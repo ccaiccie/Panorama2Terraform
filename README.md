@@ -845,6 +845,9 @@ document; the others link to it.
 - [`docs/VPN_ROUTING_CONFIG_EXAMPLES.md`](docs/VPN_ROUTING_CONFIG_EXAMPLES.md) -
   input shapes the parser reads
 - [`docs/WRITING_RULES.md`](docs/WRITING_RULES.md) - the writing rules, stated once in their owner document
+- [`docs/GATE_AND_CI.md`](docs/GATE_AND_CI.md) - the gate and CI rules, stated once in their owner document
+- [`docs/WATCHED_RULES.md`](docs/WATCHED_RULES.md) - the index of the shape-table rules and the write-path rules,
+  one entry per rule with the link to the owner that states it and the pin that holds it
 - [`docs/LICENSING.md`](docs/LICENSING.md) - the license rule: the fork source, the two holders, the
   measured split, and the scope of each grant
 

@@ -51,29 +51,25 @@ group 10, `tests/test_container_coverage.py` group 5, `tests/test_data_file_gate
 
 ## Process debt, the rules with no owner document (the `backlog.md` entry "Permanent rules have no owner document")
 
-- **Piece, the writing rules** — complete on main, 2026-11-25, and committed, so this piece's record lives in the
-  git history. The writing rules moved from `agent-status.md` to their owner document `docs/WRITING_RULES.md`,
-  named by `docs/README.md` and by the root index, and `agent-status.md` keeps the status and the links.
-- **Piece, the five pins read the committed pair through the constants** — complete on main, 2026-11-25, and
-  committed, so this piece's record lives in the git history. The five pins that read the merged rows read the pair
-  through `CODEBASE_FIXTURE` and `RUN_FIXTURE`, the constants `tests/conftest.py` owns, and each of the three modules
-  reads the two names from `conftest`. No test module defines a pair of its own, no test module imports another test
-  module, and the rule that `tests/conftest.py` is the one place the path to each set is built did not move. The item
-  is closed, so the record is removed from `backlog.md`, and the names the three modules hold for their own facts are
-  recorded there as the part that stays open.
-- **Piece, the gate and CI rules** — complete on main, 2026-11-27, and committed, so this piece's record lives in the
-  git history. The name was taken by the operator on 2026-11-27 as `docs/GATE_AND_CI.md`, and that document now holds
-  the gate-size decision, the shared test definitions rule, the Python floor rule, the missing-binary skip rule, and
-  the one-owner rule for the tool pins. It is named by `docs/README.md`, so
-  `tests/test_layout.py::test_the_indexes_name_every_document_under_them` reads it, and `agent-status.md` keeps the
-  status, the links and the recorded measurements. The writing rule that a wording check lives in
-  `tools/check_documents.py` is not restated there; the document links to `docs/WRITING_RULES.md` rule 4.
-- **Piece, the watch list** — open, and it runs next. Needs one owner document named by `docs/README.md`, holding each
-  watched rule with the link to the owner document or module that already states it, and no restatement. The name is
-  taken as `docs/WATCHED_RULES.md`, so the piece writes the document under that name.
-- Both pieces are documents only, so the pin they can move is
-  `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, the pin that holds the index rule. The gate
-  and CI piece is complete, so the watch-list piece is the one that can move it.
+Closed 2026-11-27, so the piece records are in the git history. Each rule set has an owner document named by
+`docs/README.md`: `docs/WRITING_RULES.md` for the writing rules, `docs/GATE_AND_CI.md` for the gate and CI rules, and
+`docs/WATCHED_RULES.md` for the shape-table rules and the write-path rules. The pin a documents-only piece can move is
+`tests/test_layout.py::test_the_indexes_name_every_document_under_them`, the pin that holds the index rule, and it reads
+each document through the index that owns the directory the document sits in. No pin body changed.
+
+What stays open is the rule wording no owner states, and each item needs a decision before a piece can be written:
+
+- the two lists with nothing tying them together: the console-line pin's list of modules that call the shape, and the
+  owner document's list of the kinds that print;
+- the five scans that read five lists of exceptions instead of one table of exceptions, and the writer scan's exclusion
+  set, which has no owner statement outside the pin;
+- the printed fixture set, stated as prose, so no pin holds its size;
+- the two license counts, read from the working tree by `tools/check_documents.py` lines 304 to 310 while
+  `docs/LICENSING.md` states they are read at the commit the document names;
+- the shape-word commit coupling, which has no owner statement and no measurement;
+- the plan check's cache fact, stated only inside a pin body, so no document states it and no pin reads the cache
+  itself;
+- the names the three test modules hold for their own facts, which the closed five-pins piece left open.
 
 ## Feature-sized items that stay blocked
 

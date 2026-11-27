@@ -195,21 +195,16 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   9.1.1 and ruff 0.16.10 and names no Terraform or provider version, so the piece list named a file that holds
   nothing belonging to the piece. Nothing was changed in it. If the tool pins are meant to be recorded there, the
   file needs a Terraform or provider entry and a pin that reads it; otherwise the piece lists should not name it.
-- **Permanent rules have no owner document.** Two halves, and one is closed. The writing rules have an owner document
-  since the piece of 2026-11-25: `docs/WRITING_RULES.md`, named by `docs/README.md`, which owns the rule that each rule
-  lives in one document, and by the root index. The gate and CI rules have an owner document since the piece of
-  2026-11-27: `docs/GATE_AND_CI.md`, named by `docs/README.md` and by the root index, so `agent-status.md` keeps the
-  status, the links and the recorded measurements and states no rule of its own. What stays open is the watch list,
-  because `agent-status.md`, which is rewritten between sessions, still holds the watched rules:
-  - The shape-table and write-path watch list needs one owner document named by `docs/README.md`, holding each
-    watched rule with the link to the owner document or module that already states it, and no restatement, because
-    each watched rule already names its owner today. The name is taken as `docs/WATCHED_RULES.md`, so the piece that
-    writes it runs next and the name is no longer an open decision.
-  - The writing rules separated cleanly from the gate and CI rules, so no rule was split across two documents: a
-    writing rule states what a document may hold, and a gate rule states what a run measures. The one sentence that
-    reaches both is the writing rule that a wording check lives in `tools/check_documents.py`, which the test set does
-    not read, because that sentence states why the document review sits outside the gate. It stayed with the writing
-    rules, and `docs/GATE_AND_CI.md` links to it.
+- **Permanent rules have no owner document.** Closed 2026-11-27. Each rule set has an owner document named by
+  `docs/README.md`, which owns the rule that each rule lives in one document, and by the root index: the writing rules
+  in `docs/WRITING_RULES.md`, the gate and CI rules in `docs/GATE_AND_CI.md`, and the shape-table rules and the
+  write-path rules in `docs/WATCHED_RULES.md`. `agent-status.md` keeps the status, the links and the recorded
+  measurements and states no rule, so a rewrite between sessions cannot lose one. What stays open is the rule wording no
+  owner states, read as open findings in that document §23 and held by the entries below: the two lists with nothing
+  tying them together, the five scans that read five exception lists instead of one table, the printed fixture set
+  stated as prose, the two license counts read from the working tree, the plan check's cache fact stated inside a pin
+  body, and the pending shape row that names the piece that will give its rule an owner. A rule that cannot move without
+  restating another owner stays here, and the index names the owner that should state it.
 - **The document rules are enforced outside the gate.** `AGENTS.md` names the gate as `ruff check .`,
   `ruff format --check .` and `pytest`. `tools/check_documents.py` holds the document-review checks and states that
   the test set does not read it, so the claim rule, the matrix parity, the no-test-count rule and the once-naming
@@ -229,7 +224,7 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   `src/input_shapes.py` moved the module count with Piece 13A.1), so
   the check passes by coincidence; a `src/` module that carries a notice fails a document that was correct when it
   was written. Reading both counts at the named commit settles this and the item above about the notice set not
-  being pinned.
+  being pinned. The index names this entry at `docs/WATCHED_RULES.md` §23.
 - **Three checks read an exact phrase, so those sentences cannot be reworded.** `tools/check_documents.py` lines 316
   to 336 and 379 require the console line shape string to appear once in `docs/ARCHITECTURE.md`, the phrase that the
   section states the root index names the test set, and the phrase that `README.md` §Testing names each entry once,
@@ -251,13 +246,28 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   the only place the printed line is measured at the entry point rather than at the print site. The pending rows read
   no owner, because their rule has no owner yet, so no pin measures a line for them: that is the shape the piece
   states.
+- **The rule that a shape-word change moves two pins in the same commit has no owner statement.** The two pins are
+  `tests/test_variables.py::test_the_declaration_set_is_the_names_the_run_named` and
+  `tests/test_variables.py::test_a_variable_block_is_sensitive_when_the_table_marks_its_name_reference_only`, and both
+  read the shape word set through `resource_mapping.SHAPE_WORDS`, the one owner of the set. No document states the
+  commit coupling as a rule, and no measurement shows the two pins move together, because no committed row uses a word
+  the set does not already hold. The index identifies the rule and names the owner that should state it,
+  `docs/CODEBASE_ASSEMBLY.md` §9, at `docs/WATCHED_RULES.md` §23. Owners: `resource_mapping.SHAPE_WORDS`,
+  `docs/CODEBASE_ASSEMBLY.md` §9.
+- **The plan check's cache fact is stated inside a pin body, so no document states it.** A check that runs a plan
+  writes its own cache inside the directory it ran on, which is what keeps the pinned corpus run clean: the pin that
+  reads it works on a copy, `tests/test_write_path.py::test_the_plan_check_runs_on_one_directory_per_unit`. Measured
+  2026-11-27: no document states the cache fact, and no pin reads the cache directory itself, so the rule that the cache
+  sits inside the unit directory and not at the codebase root is held only by the copy the pin makes. The owner that
+  should state it is `docs/ARCHITECTURE.md` §4.6; the copy rule is a test-set fact held by `tests/test_write_path.py`,
+  and the index names the entry at `docs/WATCHED_RULES.md` §12 and §23.
 - **The absence pins read architecture, not behaviour.** Measured 2026-11-23: 10 test modules read a `src/` module's
   own source through `Path(module.__file__)`, 53 assertions read that text, 20 assert a word is absent, 4 assert that a
   module does not define a name (46 names across the four pins), and 1 asserts a module's exact definition set
   (`tests/test_write_path.py`: `{"LF", "unit_path", "root_path", "write_file"}`). Four pins also read forbidden tokens,
   including `open(`, `write_text`, `Path(`, `os.environ`, `API_KEY_ENV`, `import os` and `console_line`. A helper rename,
   a function split, or a comment that names one of those tokens fails a pin although no behaviour changed. The pattern is
-  what `agent-status.md` states as the reason a scan reads only the tool's own modules, so the cost is that the scanned
+  what `docs/WATCHED_RULES.md` §21 states as the reason a scan reads only the tool's own modules, so the cost is that the scanned
   modules cannot use the forbidden words in a comment or a helper name. One scan that reads one table of
   (module, names, tokens) with the owner named for each row would make a new module a row and a rename a table change
   instead of a pin body.
@@ -270,10 +280,11 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   pin and the count rule is not, so the two are enforced in different places and cannot be checked by the same run.
 - **Negative pins read names, not behaviour.** Measured 2026-11-23: 105 test functions state an absence in their name, and 20
   test modules plus `tests/conftest.py` read `src/` module sources to hold them (the writer scan, the environment-name
-  scan, the console-line scan, the second-naming-rule scan, the no-flag scan). By the rule `agent-status.md` states, a
-  source that names a forbidden word cannot be scanned, so a code file cannot use the word in a comment. Cheap to run,
+  scan, the console-line scan, the second-naming-rule scan, the no-flag scan). By the rule `docs/WATCHED_RULES.md` §21
+  states, a source that names a forbidden word cannot be scanned, so a code file cannot use the word in a comment. Cheap to run,
   and the exception table pattern already exists (the writer scan excludes `src/write_path.py`, `tests/conftest.py` is
   outside the set). If the count grows, the five scans could read one table of exceptions instead of five lists.
+  The index names this entry at `docs/WATCHED_RULES.md` §23, and §21 states the scan rule the entry reads.
 - **Documentation edits are coupled to test names.** Measured over the whole history: 101 of the 136 commits that
   changed a test file also changed a markdown document, and 140 of the 289 commits (48%) changed markdown. The cause
   is the rule that each rule names the test that pins it, so a test rename is a markdown edit, and the rule that every
@@ -323,7 +334,7 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   call `container_coverage.console_line` (`entry_coverage.py`, `shadow_coverage.py`, `split_device_groups.py`), and
   `docs/ARCHITECTURE.md` §3.2 names the five kinds that print. A module that starts calling the shape has to be added
   to both lists in the same commit by hand, so a module can call the shape without being named as a kind that prints.
-  Owners: `container_coverage.console_line`, `docs/ARCHITECTURE.md` §3.2.
+  Owners: `container_coverage.console_line`, `docs/ARCHITECTURE.md` §3.2, and `docs/WATCHED_RULES.md` §5 names the entry.
 - **A console line row is measured through the block its entry point states, so its fact phrase is held as data in the
   row.** Measured 2026-11-24: the splitter row's line is the wording `split_device_groups.row_fact` builds, so that
   function cannot reword it without moving the row in the same commit, and the pin reads the row's three parts through
@@ -341,9 +352,9 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
 - **The printed fixture set is stated as prose, so no pin holds its size.** Measured 2026-11-24 during Piece 13A.3:
   the corpus pins read the set through `tests/conftest.py::corpus_fixtures`, and the places that state its size state
   it as wording (`tests/test_build_kitchen_sink.py`, `tests/test_api_requests.py`, `tests/test_policy_order.py`,
-  `docs/ARCHITECTURE.md` §5.1, and the two pair-read facts in this document), so a fixture that joins or leaves the
+  `docs/ARCHITECTURE.md` §5, and the two pair-read facts in this document), so a fixture that joins or leaves the
   corpus moves no pin and only the wording. `tools/check_documents.py` check 5 reads a document for a test count and
-  no fixture count. Owners: `tests/conftest.py::corpus_fixtures`.
+  no fixture count. Owners: `tests/conftest.py::corpus_fixtures`, and `docs/WATCHED_RULES.md` §2 names the entry.
 - **The pattern measurement in `tests/conftest.py` names corpus output counts as prose, and no pin reads them.**
   Measured 2026-11-19 for the two patterns: 87 golden `.tf` files, 584 `.tf` files from a corpus run, 387 matches, 42
   types and 238 addresses. Measured 2026-11-24 on the corpus that holds the committed shape pair, through

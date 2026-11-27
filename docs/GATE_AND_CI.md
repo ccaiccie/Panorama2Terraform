@@ -116,6 +116,7 @@ only as the pin itself, or as the measurement it made.
 
 ## What this document does not cover
 
-The shape-table and write-path watch list is outside this document. It needs one owner document named by
-`docs/README.md`, holding each watched rule with the link to the owner document or module that already states it and
-stating no restatement. Its name is taken as `docs/WATCHED_RULES.md`, and the piece stays open in `to-do.md`.
+The shape-table and write-path rules are outside this document. Their owner is `docs/WATCHED_RULES.md`, the index of
+those rules, which names this document as the owner of the gate and CI rules, so neither document keeps a watch list
+of its own. The writing rules are owned by `docs/WRITING_RULES.md`, and the layout rule, the flat test rule and the
+rule that the full run is the default gate are owned by `docs/ARCHITECTURE.md` §1.1.

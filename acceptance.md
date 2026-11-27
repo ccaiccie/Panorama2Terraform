@@ -5,53 +5,58 @@ git history and is not restated here. The epic records stay as pointers: Epic 13
 `docs/INPUT_SHAPES.md`, and Epic 14's criteria are not restated here because that epic still has open pieces in
 `to-do.md` and its decisions are in `docs/IMPORT_BINDING.md` §2.
 
-## Piece, the gate and CI rules, in `docs/GATE_AND_CI.md`
+## Piece, the watch list, in `docs/WATCHED_RULES.md`
 (the current task, main, 2026-11-27)
 
-A documents-only piece. No `src/` file changes and no test module changes, except that the index pin may move because
-a new document joins the index. The name was taken by the operator on 2026-11-27 as `docs/GATE_AND_CI.md`, so the
-piece writes the document under that name.
+A documents-only piece. No `src/` file changes and no test module body changes, except that the index pin reads the
+new document through the root index. The name was taken by the operator on 2026-11-27 as `docs/WATCHED_RULES.md`, so
+the piece writes the document under that name. The shape the piece follows is `docs/GATE_AND_CI.md`: short numbered
+sections, each naming the pin that holds the rule or stating that no pin holds it, and links to owners instead of
+restatements.
 
 ### Criteria
 
 1. The document is named by `docs/README.md`, which
-    `tests/test_layout.py::test_the_indexes_name_every_document_under_them` holds, and it is in the owner table of the
-    same index.
-2. It holds the rule set `agent-status.md` stated with no owner document: the gate-size decision, the shared test
-   definitions with the two resource-line patterns and the rule each serves, the Python floor rule, the missing-binary
-   skip rule, and the one-owner rule for the tool pins.
-3. It restates no rule another document owns. It links to `docs/ARCHITECTURE.md` §1.1 for the layout, the flat test
-   rule, `tests/conftest.py` as the one shared helper file, and the rule that the full run is the default gate. It links
-   to `docs/ARCHITECTURE.md` §4.6 for the post-run gate on the output a run wrote. It links to `docs/WRITING_RULES.md`
-   rule 4 for the rule that a wording check lives in `tools/check_documents.py`, and states no writing rule of its own.
-4. Every pin it names is a name the test module defines, read through check 1, and each rule names the pin that holds
-   it or states that no pin holds it.
-5. Plain wording: ASD-STE100 sentences, no architectural or tactile metaphor, no marketing voice, no emoji. No test
-   count. A version is stated only as the pin itself or as the measurement the document recorded, and a version stated
-   outside its owner is a finding.
-6. `agent-status.md`'s gate and CI section keeps the status, the links and the recorded measurements and states no
-   rule.
-7. The gate and CI half of the `backlog.md` entry "Permanent rules have no owner document" closes, and the watch-list
-   half stays open with its name recorded as `docs/WATCHED_RULES.md` and the piece recorded as running next.
-8. `to-do.md` marks this piece complete, so its record lives in the git history, and leaves the watch-list piece open.
+   `tests/test_layout.py::test_the_indexes_name_every_document_under_them` holds, and it is in the owner table of the
+   same index, in the shape `docs/GATE_AND_CI.md` uses.
+2. It holds one entry for each watched rule that `agent-status.md` stated, in the shortest wording that identifies the
+   rule, and each entry is a link: the owner document section or the `src/` module that already states the rule, and
+   the pin that holds it where a pin exists. The document restates no rule, so it is the links.
+3. Each entry is classified as one of three kinds, and the kind is recorded:
+   - an owner already states the rule, so the entry links to the owner and the pin;
+   - `agent-status.md` was the only statement, so the entry names the owner that states it now and records where the
+     statement landed, or the rule stays in `backlog.md` as an open finding with the reason it cannot move without
+     restating another owner;
+   - the rule is a test-set fact with no `src/` module owner, so the test module that states it is named as its owner
+     and the document says so. The three named test-set facts are the fixture-assembler rule, the corpus-scan rule,
+     and the cycle-fixture rule.
+4. Every pin name written exists in the test module, read through check 1. A rule with no pin is stated as a rule no
+   pin holds. Helper names are accepted by check 1 because it collects every `FunctionDef` and top-level assignment.
+5. No document states a test count (`docs/WRITING_RULES.md` rule 2, check 5), and the piece records each count that
+   moves as a measured number.
+6. No entry restates a row of the input shape table (check 7): four consecutive words of a row inside a quotation or
+   a code span, or six consecutive words in prose, is a restated row. The document links to `src/input_shapes.py`.
+7. Plain wording: ASD-STE100 sentences, no architectural or tactile metaphor, no marketing voice, no emoji.
+8. `agent-status.md` keeps only status, links and recorded measurements, so its watch section becomes links and the
+   rules move out of it.
+9. `docs/WRITING_RULES.md` §What these rules do not cover names this document as its own owner, and
+   `docs/GATE_AND_CI.md` §What this document does not cover names it as its own owner, so neither document keeps the
+   watch list as an unowned item.
+10. The `backlog.md` entry "Permanent rules have no owner document" closes, because both halves now have owners. The
+    open findings stay recorded there, including the two lists that nothing ties together and the two license counts
+    read from the working tree. The `docs/ARCHITECTURE.md` citation at the entry that reads the printed fixture set
+    is corrected to §5, because §5 has no subsections.
+11. `to-do.md` marks this piece complete, so its record lives in the git history, and keeps the open process-debt
+    items as they stand.
 
-### Gate measurement, 2026-11-27
+### Gate measurement
 
 Run single-threaded, in one process, with no parallel plugin:
 
 1. `ruff check .` clean at `py310` with the 120-character line length.
-2. `ruff format --check .` clean on 114 files, measured, one more than the baseline's 113 because of the new
-   markdown document.
+2. `ruff format --check .` clean on the measured file count, which moves with the new markdown document.
 3. `python3 tools/check_documents.py` reports no finding.
-4. `python3 -m pytest -p no:cacheprovider` exits 0 with 1,897 passed and 4 `tflint` skips, so 1,901 pins in 55 test
-   modules, in 411.32 s on the tree that holds this piece; the same set measured 464.24 s on the same tree before the
-   tracking files were written, so the counts agree. No pin moved: no pin was added, no pin body changed, and no test
-   module changed, so the pin count and the test module count are the baseline's. `tflint` is absent on this machine,
-   so its four pins skip, as they did at the baseline; `terraform` is present at 1.16.2, so the provider-schema pins
-   ran. No committed golden byte moved.
+4. `python3 -m pytest -p no:cacheprovider` exits 0 with the measured pass and skip counts.
 
-### Baseline
-
-From `agent-status.md` Piece 14B.1, measured 2026-11-27: 1,897 passed plus 4 `tflint` skips, 1,901 pins in 55 test
-modules, `ruff check .` and `ruff format --check .` clean on 113 files, and `python3 tools/check_documents.py` reports
-no finding.
+The numbers are recorded in `agent-status.md` after the run, and `tflint` is absent on this machine, so the four
+`tflint` pins skip.

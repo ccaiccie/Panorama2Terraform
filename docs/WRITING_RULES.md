@@ -38,6 +38,8 @@ document links to it: `docs/README.md` names this document, and the root index n
 
 ## What these rules do not cover
 
-The gate and CI rules are outside this document, and the shape-table and write-path watch list is outside it. The gate
-and CI rules have their own owner document, `docs/GATE_AND_CI.md`. The watch list stays recorded open in `backlog.md`,
-with the document it needs. This document states no rule that a run measures; it states only what a document may hold.
+The gate and CI rules are outside this document, in `docs/GATE_AND_CI.md`, and the shape-table rules and the
+write-path rules are outside it, in `docs/WATCHED_RULES.md`. Those two documents hold the rules they own, so this
+document states no rule for them; rules with no owner statement stay open in `backlog.md`. What this document does
+govern is how those documents are written: they link to the owners and restate nothing, so the three documents cannot
+drift from one another. This document states no rule that a run measures; it states only what a document may hold.
