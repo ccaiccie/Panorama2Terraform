@@ -10,8 +10,9 @@ Checks:
 
 1. A pin claim in a markdown document names a name the test module defines.
 2. The matrix table in `docs/COVERAGE_MATRIX.md` agrees with `resource_mapping.COVERAGE_MATRIX`, row for row.
-3. The counts `docs/LICENSING.md` states agree with `git blame` at the commit that document names, with each
-   notice's file total read at the same commit.
+3. The counts `docs/LICENSING.md` states agree with `git blame` at the commit that document names: the two
+   whole-set counts, the notice count and the `src/` module count, and each notice's file total are all read at
+   that commit.
 4. The wording rules the test set held before it stopped reading document prose: the console line shape stated
    once in §3.2, §3.1 pointing at the container table, §4 of `docs/API_CONVERSION_PATH.md` staying the blocked
    live facts, §1.1 stating that the test set is named by the root index, and the §1 rule column naming each
@@ -181,15 +182,14 @@ def blame_by_author(rev: str, paths: list[str]) -> dict[str, int]:
     return counts
 
 
-def file_lines_at(rev: str, name: str) -> int:
-    """The lines a file holds at the commit the document names, through `git show`.
+def content_at(rev: str, name: str) -> str:
+    """The content a tracked file holds at the commit the document names, through `git show`.
 
     The document states the split as measured at that commit, so every part of the measurement is read at that
-    commit. Reading the total from the working tree would move a count on any later edit, which is what the
-    document says must not happen.
+    commit, including the two whole-set counts. Reading them from the working tree would move a count on any
+    later edit, which is what the document says must not happen.
     """
-    out = subprocess.run(["git", "show", f"{rev}:{name}"], cwd=ROOT, capture_output=True, text=True).stdout
-    return len(out.splitlines())
+    return subprocess.run(["git", "show", f"{rev}:{name}"], cwd=ROOT, capture_output=True, text=True).stdout
 
 
 def check_licensing() -> None:
@@ -197,7 +197,8 @@ def check_licensing() -> None:
 
     The document names the commit it was measured at, so the numbers stay checkable after the tree changes:
     a later edit moves a count, and the document then has to name a new measurement. Both sides are read at that
-    commit, so the `ruff format` pass over the Python files cannot move a count the document states.
+    commit, the whole-set counts through `git ls-tree` and `git show` and the per-file counts through `git
+    blame`, so the `ruff format` pass over the Python files cannot move a count the document states.
     """
     text = (DOCS / "LICENSING.md").read_text(encoding="utf-8")
     stated_rev = re.search(r"at commit `([0-9a-f]{7,40})`", text)
@@ -292,9 +293,11 @@ def check_licensing() -> None:
             f"git blame at {rev} measures ({len(upstream_rows)}, {sum(upstream_rows.values())})"
         )
 
-    # The notice table: the count agrees, and a module the measurement shows is not upstream whole cannot be
-    # claimed as "the upstream, unchanged".
+    # The notice table and the two whole-set counts all read at the commit the document names, so a later `src/`
+    # edit cannot move a count the document states at that commit.
     notice = text.split("## The copyright notices in `src/`")[1].split("##")[0]
+    src_modules = sorted(name for name in tracked if name.startswith("src/") and name.endswith(".py"))
+    src_content = {name: content_at(rev, name) for name in src_modules}
     for line in notice.splitlines():
         if not line.startswith("| `src/"):
             continue
@@ -305,7 +308,7 @@ def check_licensing() -> None:
                 f"docs/LICENSING.md: the notice table states {count} upstream lines for {name}, "
                 f"git blame at {rev} measures {upstream_rows.get(name, 0)}"
             )
-        held = file_lines_at(rev, name)
+        held = len(src_content.get(name, "").splitlines())
         share = re.search(r"(\d+) of ([\d,]+)", claim)
         if share and int(share.group(2).replace(",", "")) != held:
             findings.append(
@@ -317,12 +320,12 @@ def check_licensing() -> None:
                 f'docs/LICENSING.md: the notice for {name} states "the upstream, unchanged", '
                 f"while the file held {held} lines at {rev} and {count} upstream lines"
             )
-    notices = len([p for p in SRC.glob("*.py") if "Copyright (c)" in p.read_text(encoding="utf-8")])
+    notices = sum(1 for name in src_modules if "Copyright (c)" in src_content[name])
     holders = re.search(r"(\d+) of the (\d+) modules carry a notice", text)
-    if holders and (int(holders.group(1)) != notices or int(holders.group(2)) != len(list(SRC.glob("*.py")))):
+    if holders and (int(holders.group(1)) != notices or int(holders.group(2)) != len(src_modules)):
         findings.append(
             f"docs/LICENSING.md: the notice table states {holders.group(1)} of {holders.group(2)} "
-            f"modules, `src/` holds {len(list(SRC.glob('*.py')))} modules and {notices} notices"
+            f"modules, git measures {len(src_modules)} `src/` modules and {notices} notices at {rev}"
         )
 
 

@@ -64,8 +64,6 @@ What stays open is the rule wording no owner states, and each item needs a decis
 - the five scans that read five lists of exceptions instead of one table of exceptions, and the writer scan's exclusion
   set, which has no owner statement outside the pin;
 - the printed fixture set, stated as prose, so no pin holds its size;
-- the two license counts, read from the working tree by `tools/check_documents.py` lines 304 to 310 while
-  `docs/LICENSING.md` states they are read at the commit the document names;
 - the shape-word commit coupling, which has no owner statement and no measurement;
 - the plan check's cache fact, stated only inside a pin body, so no document states it and no pin reads the cache
   itself;

@@ -27,8 +27,8 @@ with them.
 
 Measured 2026-11-16 at commit `ac7609e` through `git blame --line-porcelain` on the committed tree, counted by
 author. The tool that checks these numbers against the same commit is `tools/check_documents.py`, and it reads
-each notice's file total at that commit through `git show`, not from the working tree, so a later edit to a
-Python file cannot move a number this document states.
+every count at that commit through `git blame`, `git ls-tree` and `git show`, not from the working tree, so a
+later edit to a Python file cannot move a number this document states.
 
 | Measure | Upstream (`devnullNZ`) | Ours (`Ryan Brown`) |
 |---|---|---|
@@ -74,9 +74,9 @@ carries into it.
 
 ## The copyright notices in `src/`
 
-4 of the 25 modules carry a notice, and each notice names the holder for the lines that module holds. The counts
-here are the working tree, which is what `tools/check_documents.py` reads for them, so a module added later moves
-the second number and the document is re-stated, not re-measured:
+4 of the 22 modules carry a notice at the commit this document names, and each notice names the holder for the
+lines that module holds. The check reads both counts at that commit, so a later `src/` edit cannot move either
+number:
 
 | Module | Upstream lines | Notice |
 |---|---|---|
@@ -88,9 +88,10 @@ the second number and the document is re-stated, not re-measured:
 Neither of the two GSW Systems files is upstream whole, so the notice covers the lines the header names and
 not the file. A notice that said "the upstream, unchanged" would claim more than the measurement supports.
 
-The other 20 modules carry no notice. This document is the authority for them, and no header is added: a
-notice that names one holder for a file the two holders share is a claim the split does not support. The
-choice to keep the notice set unpinned is recorded in [`../backlog.md`](../backlog.md).
+The other 18 modules at that commit carry no notice. This document is the authority for them, and no header is
+added: a notice that names one holder for a file the two holders share is a claim the split does not support. The
+check reads the notice set at the commit, so the set is reviewed without a test pin (`docs/WRITING_RULES.md`
+rule 4).
 
 ## The commercial option
 

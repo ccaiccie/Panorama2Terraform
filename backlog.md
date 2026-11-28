@@ -139,12 +139,6 @@ here with that rule named.
   nothing about that shape stays here. Not built: a device an operator adds is not in an export, and a serial a live
   target names is not in a response the project holds, so both facts need a live target.
 
-- The notice set is not pinned. `docs/LICENSING.md` names the 18 files that still hold upstream text
-  and the four `src/` modules that carry a copyright notice, and `git blame` is the authority for
-  the split. No test reads a notice, so a notice can name a holder the split does not support and
-  the gate reports nothing. A pin would read every module source and compare the notice against the
-  blame author, which is a document check rather than a rule the tool enforces, so it is not built.
-
 - A lint pin move is a gate change, not a version bump. Measured 2026-11-22 on the tree before Piece 11C.1, and
   again 2026-11-23 on the merged tree: the pinned ruff 0.16.10 reports nothing, ruff 0.17.6 reports one SIM102
   finding at `tests/test_state_coverage.py:669` (653 before Piece 11C.1 moved the file), a nested `if` inside an
@@ -202,9 +196,9 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   measurements and states no rule, so a rewrite between sessions cannot lose one. What stays open is the rule wording no
   owner states, read as open findings in that document §23 and held by the entries below: the two lists with nothing
   tying them together, the five scans that read five exception lists instead of one table, the printed fixture set
-  stated as prose, the two license counts read from the working tree, the plan check's cache fact stated inside a pin
-  body, and the pending shape row that names the piece that will give its rule an owner. A rule that cannot move without
-  restating another owner stays here, and the index names the owner that should state it.
+  stated as prose, the plan check's cache fact stated inside a pin body, and the pending shape row that names the
+  piece that will give its rule an owner. A rule that cannot move without restating another owner stays here, and the
+  index names the owner that should state it.
 - **The document rules are enforced outside the gate.** `AGENTS.md` names the gate as `ruff check .`,
   `ruff format --check .` and `pytest`. `tools/check_documents.py` holds the document-review checks and states that
   the test set does not read it, so the claim rule, the matrix parity, the no-test-count rule and the once-naming
@@ -217,14 +211,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   `/tmp/opencode/tf1167` (taken from the release and checked against the published SHA256SUMS): the provider-schema
   pins answer the same bytes as on 1.16.2, so no recorded number differs between the two lines. The rule is satisfiable
   only where the CI version is installed, so every recorded gate number has to name the binary that answered it.
-- **Two license counts are read from the working tree, which the document says they are not.**
-  `docs/LICENSING.md` line 30 states the counts are read at the commit the document names and not from the working
-  tree, and the license checks read `git blame` and `git show` at that commit. The notice count and the module count
-  at `tools/check_documents.py` lines 304 to 310 read the working tree. They agree today (4 notices, 25 modules, as
-  `src/input_shapes.py` moved the module count with Piece 13A.1), so
-  the check passes by coincidence; a `src/` module that carries a notice fails a document that was correct when it
-  was written. Reading both counts at the named commit settles this and the item above about the notice set not
-  being pinned. The index names this entry at `docs/WATCHED_RULES.md` §23.
 - **Three checks read an exact phrase, so those sentences cannot be reworded.** `tools/check_documents.py` lines 316
   to 336 and 379 require the console line shape string to appear once in `docs/ARCHITECTURE.md`, the phrase that the
   section states the root index names the test set, and the phrase that `README.md` §Testing names each entry once,
