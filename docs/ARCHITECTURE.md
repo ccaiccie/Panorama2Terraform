@@ -26,7 +26,7 @@ Every file in this table is a module in `src/`, except the test harness, which i
 | `api_to_terraform.py` | The path 2 entry point (F8.9): the run order, the arguments, and the exit codes, and the join applied in run order through the one join rule | the run order is stated here and nowhere else, because `api_requests.py` states no read order and `provenance.py` rule 6 states no read rule for a path 2 run: the membership responses first, in the order `api_requests.membership_lists()` names them, then the entries `api_requests.scope_index()` names, in index order, and one response is read once; the arguments and their checks are read through `panorama_to_terraform.py`, so the entry point adds no argument of its own and accepts none that names one source; it calls `generate_run`, so it states no parse order and no block builder; it prints only through the owners' console lines, writes no file outside `write_path.py`, and states no environment name |
 | `resource_mapping.py` | The verified provider contract: `EMITTED_TYPES`, `REPORT_ONLY_TYPES`, `NOT_EMITTED_TYPES`, `LOCATION_SCHEMA`, `DATA_SOURCE_SCHEMA`, `INTERFACE_RESOURCE_TYPES`, `COVERAGE_MATRIX`, and the scope tables `SCOPE_TYPES`, `SCOPE_PLACEMENT`, `SCOPE_ANSWER`, `SCOPE_LEVEL_ORDER` and `SCOPE_SHAPE` (F6.5), plus the value-to-variable table `VALUE_VARIABLES` (F6.6) | the single source of truth; no resource name or attribute from memory; `SCOPE_SHAPE` is the shape the provider takes, so a membership cannot be printed as a string where the provider takes an object; `VALUE_VARIABLES` covers every field `LOCATION_SCHEMA` declares, so the emitter and the gate read one table and no emitter branch decides the shape for one type; the row shape `tests/test_coverage_matrix.py` reads as `MATRIX_ROW_FIELDS` is the field set of a `COVERAGE_MATRIX` row, so the test reads the table through that shape and states no row fields of its own |
 | `split_device_groups.py` | Optional pre-processing: one XML file per device group | joins scopes on the device the export lists; copies with `copy.deepcopy`; states no writer, no naming rule and no console line of its own, so the fact its own row set read prints through `container_coverage.console_line` with the module's own fact phrase and block header |
-| `container_coverage.py` | The container table (§3.1), the section rule, the one scope path definition, and the fact a place names, read through its own scope-walk rows | the table is data, so a parse method cannot exist without a row, and the pair between a place and the fact it names is stated once there, so no module holds a mapping of its own and a place with no scope-walk row answers the answer for a fact a unit does not state |
+| `container_coverage.py` | The container table (§3.1), the section rule, the one scope path definition, the fact a place names, read through its own scope-walk rows, and the kinds that print (§3.2) | the table is data, so a parse method cannot exist without a row, and the pair between a place and the fact it names is stated once there, so no module holds a mapping of its own and a place with no scope-walk row answers the answer for a fact a unit does not state |
 | `entry_coverage.py` | The per-entry report (§3.2) | the destination is answered in one place, `EntryLedger.destination`, in this order: the per-entry fact on the recorded object, then the destination `mark` recorded, then the container table row; `mark` records a destination only when the caller states it, so a call site that states `destination='report'` for a report-only entry restates a fact the entry already holds; `name_field` is the one rule for the field that carries an entry name into a block, so the emitter, the gate, and the matrix test read the same rule |
 | `shadow_coverage.py` | The cross-source shadow scan (§3.2): a child entry name that repeats a parent entry name | the key is `state_coverage.ownership_key` read with the facts the parent row declares, so one key names one parent entry; the scan compares the matrix row and entry name part of the key; both sources are read with the same row rule, so no second naming rule exists |
 | `state_input.py` | The state producer (F5.6): a Terraform state document read as a reference source, through the same door | the two byte checks run on the state bytes, and only the parse step is chosen by the kind, so a `<!DOCTYPE` inside a JSON value is not a refusal; a document the identity key cannot read is an input refusal; the state source writes no output, so no `.tf` byte changes |
@@ -716,17 +716,19 @@ source field it may name is the minimum actionable part of the provenance record
 name, the same report value the report bodies use (F4.2 rule 6). The path, the kind, the member, the
 request, the cache entry, the size and the hash are not on a console line, because a printed line protects nothing
 and the record is where the nine fields live. A block prints only when it has a finding, so a run with
-no finding in that kind prints nothing new. Five kinds print: the container coverage finding, the gap
-entry, the property finding, the shadow line, and the splitter line, which names the fact its own row set
-read and fits the shape because it names one position, one identity and one fact. The ownership, state and
-edge scans print in the report only, because their facts compare two identities or need a second position.
+no finding in that kind prints nothing new. The kinds that print, and the module that prints each, are
+`container_coverage.PRINTING_KINDS`, one row per kind, so this section names the table and holds no list
+of the kinds. Each kind fits the shape because it names one position, one identity and one fact, and a
+module that starts calling the shape has to be a row in the same commit, which the pin holds against the
+call sites it reads as data. The ownership, state and edge scans print in the report only, because their
+facts compare two identities or need a second position.
 Pinned by `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place`,
 `tests/test_property_coverage.py`, `tests/test_shadow_coverage.py`, and
 `tests/test_split_device_groups.py::test_the_splitter_prints_the_fact_it_read_for_a_file_with_no_device_group_row`.
 
 The fact the property pair answers for an entry whose two sets are the same set (`entry_coverage.WHOLE_BLOCK_FACT`,
-`docs/IMPORT_BINDING.md` §2, decision 4, taken 2026-11-26) prints in the report only, so the kinds above stay as
-they are and no sixth kind exists: the console block is built from the difference half of the pair, so a run that
+`docs/IMPORT_BINDING.md` §2, decision 4, taken 2026-11-26) prints in the report only, so the kinds in the table stay
+as they are and no sixth kind exists: the console block is built from the difference half of the pair, so a run that
 marks a unit prints the answer in its report and on no console line. Pinned by
 `tests/test_property_coverage.py::test_the_pair_answer_prints_in_the_report_only_and_moves_no_console_kind` and
 `tests/test_reports.py::test_the_report_prints_no_console_line_for_the_marked_section`.
@@ -736,8 +738,8 @@ The gate is not a scan, so it holds no console wording: its findings print throu
 A gate finding names a rule and a position and has no entry identity, so the shape above has nothing to hold, and
 the two cannot disagree. The tflint finding is the case that shows this: the fact names the rule the tool states,
 not an entry. Pinned by
-`tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place`, which lists the modules
-that call the shape, and
+`tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place`, which reads the table as data
+against the modules that call the shape, and
 `tests/test_sanity_gate.py::test_the_committed_tflint_output_reads_as_findings_through_the_harness`.
 
 ### 3.3 Provenance record

@@ -83,7 +83,8 @@ Owner: `docs/ARCHITECTURE.md` §5, read through `src/state_coverage.py` (`owners
 ## 5. The console line
 
 Owner: `docs/ARCHITECTURE.md` §3.2, read through `src/container_coverage.py` (`console_line`). Check 4 reads the
-shape string once in that section, so the section keeps the shape and every scan calls it.
+shape string once in that section, so the section keeps the shape and every scan calls it. Check 4 also reads the
+section for `PRINTING_KINDS`, so the section names the table that owns the pairing and holds no list of the kinds.
 
 | Rule | Owner | Pin |
 |---|---|---|
@@ -91,9 +92,9 @@ shape string once in that section, so the section keeps the shape and every scan
 | A finding kind that prints must fit the four parts: one position, one identity, one fact | `src/container_coverage.py` | `tests/test_property_coverage.py::test_the_console_fact_names_the_parsed_object_key_and_not_the_xml_tag`, `tests/test_shadow_coverage.py::test_the_shadow_line_shape_is_fixed`, `tests/test_state_coverage.py::test_the_ownership_line_shape_is_fixed`, `tests/test_state_coverage.py::test_the_drift_line_shape_is_fixed`, `tests/test_reference_edges.py::test_the_cycle_line_shape_is_fixed` |
 | A source named on a console line is the source name, never the path | `docs/ARCHITECTURE.md` §3.2 rule 6 | `tests/test_container_coverage.py::test_report_names_the_source_not_the_path`, `tests/test_entry_coverage.py::test_report_names_the_source_not_the_path`, `tests/test_entry_coverage.py::test_the_entry_line_prints_no_source` |
 | A fact that compares two entries or two units prints in the report only | `docs/ARCHITECTURE.md` §3.2, `docs/IMPORT_BINDING.md` §2 decision 4 | `tests/test_property_coverage.py::test_the_pair_answer_prints_in_the_report_only_and_moves_no_console_kind`, `tests/test_round_trip.py::test_the_rule_prints_no_scan_line`, `tests/test_state_coverage.py::test_the_console_prints_no_state_line_and_the_exit_code_is_unchanged`, `tests/test_reference_edges.py::test_a_cycle_does_not_change_the_exit_code_and_the_console_prints_no_line`, `tests/test_sanity_gate.py::test_the_join_prints_no_console_line_and_stays_a_warn` |
-| The five kinds that print | `docs/ARCHITECTURE.md` §3.2 | `tests/test_container_coverage.py::test_console_lists_the_findings`, `tests/test_entry_coverage.py::test_console_reports_the_gaps_and_prints_nothing_extra`, `tests/test_property_coverage.py::test_the_console_prints_the_property_findings`, `tests/test_shadow_coverage.py::test_the_console_prints_the_shadow_line_and_the_exit_code_is_unchanged`, `tests/test_split_device_groups.py::test_the_splitter_prints_the_fact_it_read_for_a_file_with_no_device_group_row` |
+| The table `PRINTING_KINDS` is the one statement of the kinds that print and the module that prints each, so the pin holds it against the call sites in both directions and holds no list of its own | `src/container_coverage.py` (`PRINTING_KINDS`), named by `docs/ARCHITECTURE.md` §3.2 | `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place` |
+| Each kind the table states prints through the shape | `src/container_coverage.py` (`PRINTING_KINDS`) | `tests/test_container_coverage.py::test_console_lists_the_findings`, `tests/test_entry_coverage.py::test_console_reports_the_gaps_and_prints_nothing_extra`, `tests/test_property_coverage.py::test_the_console_prints_the_property_findings`, `tests/test_shadow_coverage.py::test_the_console_prints_the_shadow_line_and_the_exit_code_is_unchanged`, `tests/test_split_device_groups.py::test_the_splitter_prints_the_fact_it_read_for_a_file_with_no_device_group_row` |
 | The console prints nothing for a run with no finding of that kind | `docs/ARCHITECTURE.md` §3.2 | `tests/test_property_coverage.py::test_the_console_prints_no_property_block_for_a_run_with_no_finding`, `tests/test_shadow_coverage.py::test_the_console_prints_no_shadow_block_for_a_run_with_no_parent` |
-| The pin's list of modules that call the shape and the document's list of kinds that print are not tied together | `backlog.md`, the open finding | `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place` |
 
 ## 6. The report line and the captured part
 
@@ -333,7 +334,6 @@ The table names the owner that should state it and the entry that holds it.
 
 | Rule | Owner that should state it | Status |
 |---|---|---|
-| The console-line pin holds a list of modules that call the shape, and the document holds a list of the kinds that print, with nothing tying the two together | `docs/ARCHITECTURE.md` §3.2, `src/container_coverage.py` | open in `backlog.md` |
 | The five scans read five lists of exceptions instead of one table of exceptions, and the writer scan's exclusion set has no owner statement outside the pin | `docs/ARCHITECTURE.md` §1.1, `tests/test_reference_edges.py` | open in `backlog.md` |
 | The pins that state the printed fixture set state its size as prose, so no pin holds the size | `tests/conftest.py::corpus_fixtures`; the `docs/ARCHITECTURE.md` §5 citation is corrected from §5.1, because §5 has no subsections | open in `backlog.md` |
 | A pending shape row names the piece that will give its rule an owner, so a decision cannot hold a row by itself | `docs/INPUT_SHAPES.md` §3 | open in `backlog.md` |

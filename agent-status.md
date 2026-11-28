@@ -1,6 +1,55 @@
 # Agent Status
 
-## Current position (main, decision 5 taken and the completeness half written, 2026-11-28)
+## Current position (main, the console-line pairing tie written, 2026-11-28)
+
+The process-debt item "the two lists with nothing tying them together" is closed, so this piece's detail lives in the
+git history and `to-do.md` keeps only the items that still need a decision.
+
+- The decision, recorded at its owner `docs/ARCHITECTURE.md` §3.2: the tie is data in one table,
+  `src/container_coverage.py` rule 5 (`PRINTING_KINDS`), one row per kind that prints with the module that prints it,
+  read as data by the pin that holds the shape, and §3.2 names the table instead of holding a list of its own. A pin
+  cannot read document wording (`docs/WRITING_RULES.md` rule 4), so the document half of the tie is the naming of the
+  owner, and the code half is the pin holding the table against the call sites in the code.
+- What the measurement showed, read through `ast` over the `src/` set before the piece: the pin's text scan named
+  three modules, while §3.2 named five kinds. `entry_coverage.py` prints two kinds, and the fifth kind prints through
+  `container_coverage.py` itself, which the scan could not see because the owner calls its own function without the
+  module prefix. Five kinds, four modules, five call sites, one call site per kind, so the table needs one row per
+  kind and the pin reads the call sites through `ast`.
+- What changed in `src/`: `PRINTING_KINDS`, the five rows stated as data, and rule 5 stated in the module docstring.
+  Nothing else moved; the shape function, the prefix and the warning marker are unchanged, so no printed byte moves.
+- What changed in the pin `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place`: the
+  hand-written name list is gone, and the pin reads the table as data, refuses a table written as a build, and holds
+  the table against the call sites in both directions. What it already held is kept: one function states the shape, no
+  other module builds the prefix, the three report-only scans state no console wording, and no printing module defines
+  a second shape. No pin was added and no pin was renamed, so no document claim moved and no count moved.
+- `tools/check_documents.py` check 4 gained the phrase that §3.2 names the table, which is the document half of the
+  tie and is a document review, not a pin.
+- Documents: `docs/ARCHITECTURE.md` §3.2 names the table and holds no list of the kinds, and the §1 module row names
+  §3.2; `docs/WATCHED_RULES.md` §5 names the table as the owner of the pairing, its open-finding row is removed, and
+  the §23 entry closes; `backlog.md` keeps no copy of the closed finding, and the entry that names the exact phrases
+  check reads is re-cited by check number because a line range moves on any edit to the script. `README.md` is
+  unchanged, because §Testing names each module once and names no pin.
+- Gate, measured 2026-11-28 single-threaded in one process with no parallel plugin, on the tree that holds this work:
+  `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115 files,
+  `python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with
+  1,903 passed and the same 4 `tflint` skips, so 1,907 pins in 55 test modules, in 403.60 s. No count moved against
+  the 2026-11-28 measurement of piece 14C.2, because one pin body changed and no pin was added. Run times on this
+  machine move between runs, so each figure here is one measurement. No committed golden byte moved, because
+  `tests/golden` holds no data file, only 87 `.tf` files, and the table changes no printed byte and no report byte.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/ARCHITECTURE.md` §1 and §3.2,
+  `docs/WATCHED_RULES.md` §5 and §23, `README.md` §Testing, `tools/check_documents.py`, `src/container_coverage.py`,
+  `src/entry_coverage.py`, `src/shadow_coverage.py`, `src/split_device_groups.py`, `tests/test_container_coverage.py`,
+  and the pins in `tests/test_property_coverage.py`, `tests/test_reports.py`, `tests/test_state_coverage.py` and
+  `tests/test_split_device_groups.py` that name the changed pin.
+- What stays open, each needing its own decision before a piece can be written: the five scans that read five
+  exception lists instead of one table, the printed fixture set stated as prose, the names the three test modules hold
+  for their own facts, and the pending shape row that names the piece that will give its rule an owner. Nothing was
+  pushed.
+- The next piece: one of the open process-debt items above, each of which is decidable offline, or piece 14C.3,
+  permanence, which needs the live measurement.
+
+## Previous position (main, decision 5 taken and the completeness half written, 2026-11-28)
 
 Piece 14C.2, `docs/IMPORT_BINDING.md` §2 decision 5 and the rule it lands in
 `src/sanity_checks.py::check_round_trip`, complete on main, 2026-11-28, and committed with this record, so the piece's

@@ -22,7 +22,8 @@ Five groups of checks:
 4. The console line shape. `console_line` is the one place the shape is stated, so no
    module defines a second one, and the scans whose fact names two identities or a second
    position state no console wording at all. `docs/ARCHITECTURE.md` §3.2 states the shape once
-   and points at the function.
+   and points at the function, and points at `PRINTING_KINDS` for the kinds that print, so the
+   pin holds the pairing as data against the call sites and holds no list of its own.
 5. The fact a place names. The pair between a place and the fact it names is stated once, on
    this module's own scope-walk rows, and read through `fact_of_place`, so no module holds a
    mapping of its own and a place with no scope-walk row answers the answer for a fact a unit
@@ -534,6 +535,14 @@ def test_the_console_line_shape_is_stated_in_one_place():
     The shape is the four parts, in order: scope, position, identity, fact. A scan module states its
     fact phrase and its block header and calls the shape. The scans whose fact names two identities, or a
     second position, print in the report only, so they own no console wording.
+
+    The kinds that print, and the module that prints each, are `container_coverage.PRINTING_KINDS`, read as data
+    here, so the pin holds the table against the call sites and holds no list of its own. Both directions are held:
+    every row names a module that calls the shape, and every module that calls the shape is named by exactly as many
+    rows as it has call sites, so a new caller or a new kind has to be a row. The call sites are read through `ast`,
+    which counts the owner module's own call and counts no docstring that names the shape, so the module that owns
+    the shape is a printing module like the others. Measured 2026-11-28: 5 rows, 4 printing modules, 5 call sites,
+    and `entry_coverage.py` prints two kinds, so it is named by two rows.
     """
     shape = Path(container_coverage.__file__).read_text(encoding="utf-8")
     assert "def console_line(scope: str, position: str, identity: str, fact: str) -> str:" in shape
@@ -541,24 +550,50 @@ def test_the_console_line_shape_is_stated_in_one_place():
     assert not [name for name, text in texts.items() if name != "container_coverage.py" and "CONSOLE_PREFIX" in text], (
         "no module builds the console prefix"
     )
-    assert sorted(name for name, text in texts.items() if "container_coverage.console_line(" in text) == [
-        "entry_coverage.py",
-        "shadow_coverage.py",
-        "split_device_groups.py",
-    ], "the shape is the only line builder"
+
+    # The table read as data, so a row cannot be written as a build of the scan the pin runs.
+    tree = ast.parse((SRC_DIR / "container_coverage.py").read_text(encoding="utf-8"))
+    held = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "PRINTING_KINDS"
+    ]
+    assert len(held) == 1, "the pairing is stated once, in the table"
+    assert isinstance(held[0].value, ast.Dict), "the table is data, not a build"
+    rows = ast.literal_eval(held[0].value)
+    assert rows == container_coverage.PRINTING_KINDS, (rows, "the pin reads the table the module states")
+
+    # One call site per kind, read through ast: the owner's own call counts, and a docstring that names the shape
+    # does not.
+    call_sites = {}
+    for name, text in sorted(texts.items()):
+        found = [
+            node
+            for node in ast.walk(ast.parse(text))
+            if isinstance(node, ast.Call)
+            and (getattr(node.func, "id", "") == "console_line" or getattr(node.func, "attr", "") == "console_line")
+        ]
+        if found:
+            call_sites[name] = len(found)
+    per_module: dict[str, int] = {}
+    for module in rows.values():
+        per_module[module] = per_module.get(module, 0) + 1
+    assert call_sites == per_module, (call_sites, "the table names every module that calls the shape")
+
     for name in ("ownership.py", "reference_edges.py", "state_coverage.py"):
         assert "def console_line" not in texts[name] and "def console_lines" not in texts[name], (
             name,
             "the report-only scans state no console wording",
         )
-    for name in ("entry_coverage.py", "shadow_coverage.py", "split_device_groups.py"):
+    for name in sorted(set(rows.values()) - {"container_coverage.py"}):
         assert "def console_line(" not in texts[name], (name, "the block states the fact, not the shape")
 
 
-# The two checks that read `docs/ARCHITECTURE.md` prose are document-review checks and moved to
-# `tools/check_documents.py`: §3.2 states the console line shape once and names the function that holds it,
-# and §3.1 points at `container_coverage.CONTAINER_TABLE` instead of restating it. The pins that measure the
-# code half of the rule are above: no module but the owner states a console line.
+# The checks that read `docs/ARCHITECTURE.md` prose are document-review checks and live in
+# `tools/check_documents.py`: §3.2 states the console line shape once, names the function that holds it, and names
+# `container_coverage.PRINTING_KINDS` as the owner of the pairing, and §3.1 points at
+# `container_coverage.CONTAINER_TABLE` instead of restating it. The pins that measure the code half of the rule are
+# above: no module but the owner states a console line, and the table names the modules that call it.
 
 
 def test_no_coverage_output_when_there_is_nothing_to_report(tmp_path):

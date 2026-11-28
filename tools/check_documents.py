@@ -339,6 +339,9 @@ def check_wording() -> None:
         )
     if "container_coverage.console_line" not in architecture:
         findings.append("docs/ARCHITECTURE.md §3.2: the shape must name the function that holds it")
+    section_3_2 = architecture.split("### 3.2")[1].split("### 3.3")[0]
+    if "container_coverage.PRINTING_KINDS" not in section_3_2:
+        findings.append("docs/ARCHITECTURE.md §3.2: the section must name the table that owns the pairing")
     if "The console prints the gap lines only" in architecture or "The console prints no shadow line" in architecture:
         findings.append("docs/ARCHITECTURE.md §3.2: the document still states a shape the function contradicts")
     section_3_1 = architecture.split("### 3.1")[1].split("### 3.2")[0]

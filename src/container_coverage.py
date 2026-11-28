@@ -1,6 +1,6 @@
 """F4.2 entry coverage: the container table and the unknown-container report.
 
-Four rules, stated once here:
+Five rules, stated once here:
 
 1. The container table. One row per parse method: the container it reads and
    where its entries go. `docs/ARCHITECTURE.md` §3.1 points at this table
@@ -39,6 +39,8 @@ The console line shape is the third rule stated here, and the only place it is s
 `console_line` joins the four parts (`docs/ARCHITECTURE.md` §3.2). A scan states its own
 fact phrase and its block header and calls this function, so no module defines a second
 shape. Pinned by `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place`.
+The kinds that print, and the module that prints each, are the fifth rule, `PRINTING_KINDS`, so this rule states no
+list of the kinds and `docs/ARCHITECTURE.md` §3.2 names the table instead of holding one.
 
 The fourth rule is the pair between a place and the fact it names, and this module is the only
 place that states it, because it owns both the five scope facts and the set of readable places.
@@ -47,6 +49,14 @@ path reaches a unit through this one mapping and no module holds a second mappin
 names no fact answers None, because this module states no row shape, so the answer for a field a
 row does not state stays with the module that owns that row shape. Pinned by
 `tests/test_container_coverage.py::test_the_fact_a_place_names_is_read_through_the_one_mapping`.
+
+The fifth rule is the pairing between the kinds that print a console line and the modules that print them, stated
+once as `PRINTING_KINDS`: one row per kind, each naming the module that prints it. The table is data, so a document
+names it and restates no row (`docs/ARCHITECTURE.md` §3.2). The pin that holds the shape reads the table as data and
+holds it against the call sites read through `ast`, so a module that starts calling the shape has to be a row in the
+same commit, and a row that names a module that no longer calls it is a finding. A module that prints two kinds is
+two rows, and the module that owns the shape prints its own kind through the shape it defines, so it is a row like
+the others. Pinned by `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place`.
 """
 
 import xml.etree.ElementTree as ET
@@ -743,6 +753,20 @@ SOURCE_LABEL = "Source:"
 CONSOLE_PREFIX = "  - "
 CONSOLE_WARNING = "⚠️"
 NO_PARSER_READS = "no parse method reads this container"
+
+# The kinds that print a console line, and the module that prints each (rule 5), stated once as data so the pairing
+# cannot move apart from the code. One row per kind, so a module that prints two kinds is two rows, and the module
+# that owns the shape is a row for the kind it prints through the shape it defines, which the pin reads as a call
+# site through `ast` rather than through the qualified-name text a scan would miss. The kind names are stated once
+# here, and `docs/ARCHITECTURE.md` §3.2 names this table as the owner of the pairing instead of holding a list.
+# Pinned by `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place`.
+PRINTING_KINDS = {
+    "container coverage finding": "container_coverage.py",
+    "gap entry": "entry_coverage.py",
+    "property finding": "entry_coverage.py",
+    "shadow line": "shadow_coverage.py",
+    "splitter line": "split_device_groups.py",
+}
 
 
 def entry_phrase(count: int) -> str:

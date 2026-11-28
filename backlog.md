@@ -194,10 +194,10 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   in `docs/WRITING_RULES.md`, the gate and CI rules in `docs/GATE_AND_CI.md`, and the shape-table rules and the
   write-path rules in `docs/WATCHED_RULES.md`. `agent-status.md` keeps the status, the links and the recorded
   measurements and states no rule, so a rewrite between sessions cannot lose one. What stays open is the rule wording no
-  owner states, read as open findings in that document §23 and held by the entries below: the two lists with nothing
-  tying them together, the five scans that read five exception lists instead of one table, the printed fixture set
-  stated as prose, and the pending shape row that names the piece that will give its rule an owner. A rule that
-  cannot move without restating another owner stays here, and the index names the owner that should state it.
+  owner states, read as open findings in that document §23 and held by the entries below: the five scans that read five
+  exception lists instead of one table, the printed fixture set stated as prose, and the pending shape row that names
+  the piece that will give its rule an owner. A rule that cannot move without restating another owner stays here, and
+  the index names the owner that should state it.
 - **The document rules are enforced outside the gate.** `AGENTS.md` names the gate as `ruff check .`,
   `ruff format --check .` and `pytest`. `tools/check_documents.py` holds the document-review checks and states that
   the test set does not read it, so the claim rule, the matrix parity, the no-test-count rule and the once-naming
@@ -210,12 +210,14 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   `/tmp/opencode/tf1167` (taken from the release and checked against the published SHA256SUMS): the provider-schema
   pins answer the same bytes as on 1.16.2, so no recorded number differs between the two lines. The rule is satisfiable
   only where the CI version is installed, so every recorded gate number has to name the binary that answered it.
-- **Three checks read an exact phrase, so those sentences cannot be reworded.** `tools/check_documents.py` lines 316
-  to 336 and 379 require the console line shape string to appear once in `docs/ARCHITECTURE.md`, the phrase that the
-  section states the root index names the test set, and the phrase that `README.md` §Testing names each entry once,
-  and forbid two phrases. This is allowed by the rule that a wording check is a document review and not a pin, but
-  the documents carry strings that cannot be paraphrased. The name checks in the same function (the §1 table row, the
-  function name) are the pattern that does not depend on wording.
+- **Checks read an exact phrase, so those sentences cannot be reworded.** Check 4 requires the console line shape string
+  to appear once in `docs/ARCHITECTURE.md` §3.2, requires §3.2 to name the function that holds it and the table that
+  owns the pairing (`container_coverage.PRINTING_KINDS`, added 2026-11-28), requires §3.1 to point at the container
+  table, requires the §1.1 phrase that the root index names the test set, and forbids two phrases; check 6 requires the
+  phrase that `README.md` §Testing names each entry once. The phrase names the table rather than a line range, because a
+  line range moves on any edit to the script. This is allowed by the rule that a wording check is a document review and
+  not a pin, but the documents carry strings that cannot be paraphrased. The name checks in the same function (the §1
+  table row, the function name) are the pattern that does not depend on wording.
 - **Check 7 reads a word window, so its length is what keeps it from flagging prose.** Four consecutive words of a
   row's line is enough for a quoted line, but the tool's own vocabulary reaches four words by accident: the words
   `identity key cannot` are part of a row's line and also ordinary prose about the identity rule, which three documents
@@ -305,13 +307,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   broken, because no `src/` module names it; the finding is that the name has no owner the test can read. Owner:
   `docs/CODEBASE_ASSEMBLY.md` §11.
 
-- **The console-line shape pin holds a list of the modules that call the shape, and the owner document holds a list of
-  the kinds that print, with nothing tying the two.** Measured 2026-11-24 during Piece 13A.2:
-  `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place` names the three modules that
-  call `container_coverage.console_line` (`entry_coverage.py`, `shadow_coverage.py`, `split_device_groups.py`), and
-  `docs/ARCHITECTURE.md` §3.2 names the five kinds that print. A module that starts calling the shape has to be added
-  to both lists in the same commit by hand, so a module can call the shape without being named as a kind that prints.
-  Owners: `container_coverage.console_line`, `docs/ARCHITECTURE.md` §3.2, and `docs/WATCHED_RULES.md` §5 names the entry.
 - **A console line row is measured through the block its entry point states, so its fact phrase is held as data in the
   row.** Measured 2026-11-24: the splitter row's line is the wording `split_device_groups.row_fact` builds, so that
   function cannot reword it without moving the row in the same commit, and the pin reads the row's three parts through
