@@ -65,8 +65,6 @@ What stays open is the rule wording no owner states, and each item needs a decis
   set, which has no owner statement outside the pin;
 - the printed fixture set, stated as prose, so no pin holds its size;
 - the shape-word commit coupling, which has no owner statement and no measurement;
-- the plan check's cache fact, stated only inside a pin body, so no document states it and no pin reads the cache
-  itself;
 - the names the three test modules hold for their own facts, which the closed five-pins piece left open.
 
 ## Feature-sized items that stay blocked

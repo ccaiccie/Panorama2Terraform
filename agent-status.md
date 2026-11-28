@@ -1,41 +1,41 @@
 # Agent Status
 
-## Current position (main, the two license counts read at the named commit, 2026-11-27)
+## Current position (main, the plan check's cache fact stated at its owner, 2026-11-27)
 
-This piece is the process-debt piece that closes the two `backlog.md` entries, "Two license counts are read from
-the working tree, which the document says they are not" and "The notice set is not pinned", complete on main,
-2026-11-27, and committed, so its record lives in the git history.
+This piece is the process-debt piece that closes the `backlog.md` entry "The plan check's cache fact is stated
+inside a pin body, so no document states it", complete on main, 2026-11-27, and committed, so its record lives in
+the git history.
 
-- What changed: check 3 of `tools/check_documents.py` reads the two whole-set counts, the notice count and the
-  `src/` module count, at the commit `docs/LICENSING.md` names (`ac7609e`) through `git ls-tree` and `git show`,
-  not from the working tree, so they read the same way as the per-file counts, which already read at that commit
-  through `git blame` and `git show`. The notice set is therefore read at the commit, no separate pin is needed
-  for it, and no test pin was added. No `src/` module changed, no test module body changed, and no pin moved.
-- The two measurements, both recorded. At `ac7609e` the commit measures 4 notices in 22 `src/` modules. The
-  working tree measures 4 notices in 25 modules. The document stated 4 of 25, so it is corrected to the numbers
-  the commit measures at the commit it names: 4 of 22, and the count that names the modules with no notice is
-  corrected from 20 to 18 at that commit. The two sides agreed in the working tree only, which is why the check
-  passed by coincidence before this piece.
-- `docs/LICENSING.md` states the counts as read at the commit, keeps no pointer to a closed `backlog.md` entry,
-  and states that the notice set is reviewed without a test pin (`docs/WRITING_RULES.md` rule 4).
-  `tools/README.md` states what check 3 reads. The `docs/WATCHED_RULES.md` §23 row that named the entry is
-  removed, because the rule now has its owner statement in `docs/LICENSING.md`. The closed items are removed
-  from the open lists in `backlog.md` and `to-do.md`, so their record lives in the git history.
+- What changed: `docs/ARCHITECTURE.md` §4.6 states the cache fact as a rule, in the shortest wording that states
+  it: the cache the plan check writes sits inside the directory it ran on, not at the codebase root, and the
+  statement names the pin that holds the copy rule,
+  `tests/test_write_path.py::test_the_plan_check_runs_on_one_directory_per_unit`, as a test-set fact read through
+  it as a link. Measured before writing, no document states the fact, so the wording written here is the first
+  statement of the rule and not a second statement. No pin body changed, no test module body changed, and no
+  `src/` file changed, and no new pin reads the cache directory itself, so the copy rule stays held by the pin.
+- `docs/WATCHED_RULES.md` §12 names the owner statement instead of recording an open finding, and the entry is
+  removed from the §23 open list. `docs/README.md` is unchanged: the owner table row that names
+  `docs/WATCHED_RULES.md` as the index of the shape-table rules and the write-path rules already covers the rule,
+  and that table names no separate owner for it.
+- The entry closes, so its record lives in the git history. The item is removed from the open-findings list of the
+  "Permanent rules have no owner document" entry in `backlog.md`, and the bullet is removed from the open list in
+  `to-do.md`.
 - Gate, measured 2026-11-27 single-threaded in one process with no parallel plugin, on the tree that holds this
   work: `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on the
-  115 files it reads, `python3 tools/check_documents.py` reports no finding in 10.2 s, and
+  115 files it reads, `python3 tools/check_documents.py` reports no finding in 14.2 s, and
   `python3 -m pytest -p no:cacheprovider` exits 0 with 1,897 passed and the same 4 `tflint` skips, so 1,901 pins
-  in 55 test modules, in 300.58 s. Run times on this machine move between runs, so each figure here is one
-  measurement. No pin changed, so no pin count or test module count moved. No committed golden byte moved.
-- The baseline this piece started from was the watched-rule piece's measurement, 2026-11-27: 1,897 passed and 4
+  in 55 test modules, in 397.61 s. Run times on this machine move between runs, so each figure here is one
+  measurement. The check was re-run after this status record was written and reported no finding in 17.5 s. No pin
+  changed, so no pin count or test module count moved. No committed golden byte moved.
+- The baseline this piece started from was the license-count piece's measurement, 2026-11-27: 1,897 passed and 4
   `tflint` skips, so 1,901 pins in 55 test modules, `ruff format --check .` clean on 115 files, and no document
   finding.
 - Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
-  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/LICENSING.md`, `docs/WATCHED_RULES.md`,
-  `tools/check_documents.py`, `tools/README.md`.
+  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/ARCHITECTURE.md` §4.6, `docs/WATCHED_RULES.md` §12
+  and §23, `tests/test_write_path.py`, `src/sanity_checks.py`, `tools/check_documents.py`.
 - The next piece: the Epic 14 pieces, each of which needs a decision before it can be written, and the open
-  process-debt items in `to-do.md`, which now exclude the closed license-count piece. No decision was taken by
-  this piece, so no Epic 14 piece became writable by it.
+  process-debt items in `to-do.md`, which now exclude the closed cache-fact piece. No decision was taken by this
+  piece, so no Epic 14 piece became writable by it.
 
 ## Rules to keep when writing documents
 
@@ -53,8 +53,8 @@ does not read, is read through `docs/WRITING_RULES.md` rule 4.
 
 - Status, measured 2026-11-27 on the tree that holds this piece, single-threaded in one process with no parallel
   plugin: `ruff check .` clean, `ruff format --check .` clean on 115 files, `python3 tools/check_documents.py` reports
-  no finding in 10.2 s, and `python3 -m pytest -p no:cacheprovider` exits 0 with 1,897 passed and 4 `tflint` skips,
-  so 1,901 pins in 55 test modules, in 300.58 s. Run times on this machine move between runs, so each figure here is
+  no finding in 14.2 s, and `python3 -m pytest -p no:cacheprovider` exits 0 with 1,897 passed and 4 `tflint` skips,
+  so 1,901 pins in 55 test modules, in 397.61 s. Run times on this machine move between runs, so each figure here is
   one measurement.
 - No pin changed by this piece, so the pin count and the test module count did not move. The pin that holds the
   index rule is `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, and it reads the documents

@@ -196,9 +196,8 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   measurements and states no rule, so a rewrite between sessions cannot lose one. What stays open is the rule wording no
   owner states, read as open findings in that document §23 and held by the entries below: the two lists with nothing
   tying them together, the five scans that read five exception lists instead of one table, the printed fixture set
-  stated as prose, the plan check's cache fact stated inside a pin body, and the pending shape row that names the
-  piece that will give its rule an owner. A rule that cannot move without restating another owner stays here, and the
-  index names the owner that should state it.
+  stated as prose, and the pending shape row that names the piece that will give its rule an owner. A rule that
+  cannot move without restating another owner stays here, and the index names the owner that should state it.
 - **The document rules are enforced outside the gate.** `AGENTS.md` names the gate as `ruff check .`,
   `ruff format --check .` and `pytest`. `tools/check_documents.py` holds the document-review checks and states that
   the test set does not read it, so the claim rule, the matrix parity, the no-test-count rule and the once-naming
@@ -240,13 +239,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   the set does not already hold. The index identifies the rule and names the owner that should state it,
   `docs/CODEBASE_ASSEMBLY.md` §9, at `docs/WATCHED_RULES.md` §23. Owners: `resource_mapping.SHAPE_WORDS`,
   `docs/CODEBASE_ASSEMBLY.md` §9.
-- **The plan check's cache fact is stated inside a pin body, so no document states it.** A check that runs a plan
-  writes its own cache inside the directory it ran on, which is what keeps the pinned corpus run clean: the pin that
-  reads it works on a copy, `tests/test_write_path.py::test_the_plan_check_runs_on_one_directory_per_unit`. Measured
-  2026-11-27: no document states the cache fact, and no pin reads the cache directory itself, so the rule that the cache
-  sits inside the unit directory and not at the codebase root is held only by the copy the pin makes. The owner that
-  should state it is `docs/ARCHITECTURE.md` §4.6; the copy rule is a test-set fact held by `tests/test_write_path.py`,
-  and the index names the entry at `docs/WATCHED_RULES.md` §12 and §23.
 - **The absence pins read architecture, not behaviour.** Measured 2026-11-23: 10 test modules read a `src/` module's
   own source through `Path(module.__file__)`, 53 assertions read that text, 20 assert a word is absent, 4 assert that a
   module does not define a name (46 names across the four pins), and 1 asserts a module's exact definition set

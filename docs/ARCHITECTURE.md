@@ -1295,6 +1295,12 @@ name the two sets: the `.tf` files the reader read, and the data files the data 
 records at the root plus the rule data pair's data member inside each unit directory its own rows name
 (`tests/test_write_path.py`, `tests/test_sanity_gate.py`, `tests/test_data_file_gate.py`).
 
+The cache the plan check writes sits inside the directory it ran on, not at the codebase root, because
+`check_terraform` runs `terraform init` with the working directory set to the directory it is given, so for a
+codebase run the cache sits inside each unit directory. The copy rule is a test-set fact held by
+`tests/test_write_path.py::test_the_plan_check_runs_on_one_directory_per_unit`, which reads the corpus run on a
+copy so a plan call writes no cache into the pinned output and the pinned corpus run stays clean.
+
 A value constraint the provider carries in its code, not in the schema JSON, is not data the gate can read, so
 it cannot become a gate rule: the gate is static when the run does not ask for a command, and its input is the
 files it wrote plus the tables it reads offline, because the two checks that run an external command are gated by
