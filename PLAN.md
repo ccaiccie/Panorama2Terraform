@@ -44,8 +44,9 @@ validate pins run the plan once per unit directory the manifest record names, an
 directory the same way, and Goal 2 holds for every fixture because the pin reads the files the run wrote.
 
 The cross-check rule (`sanity_checks.check_round_trip`, `tests/test_round_trip.py`) is the one exception to that
-boundary, because its fact compares two sets: the `.tf` block set it read, and the entry set the run's ledger read,
-per unit and per coverage matrix row. A disagreeing count names no broken output, so the finding is a WARN and the
+boundary, because its fact compares two sets: the `.tf` block set it read, at the `resource` kind for every unit the
+run read rows for and at the `import` kind for a unit the record marks, and the entry set the run's ledger read, per
+unit, per coverage matrix row and per kind. A disagreeing count names no broken output, so the finding is a WARN and the
 exit code stays with the rules that read the files (`docs/ARCHITECTURE.md` §4.6). The cross-check counts the entry
 side through one destination rule, `entry_coverage.EntryLedger.destination`, stated in `docs/ARCHITECTURE.md` §3.2.
 
@@ -102,8 +103,9 @@ landed; the rest are untaken, so no piece can be written from them yet. The phas
   holds, the instance half of the import row shape, and the built-in name table stay open, with the live half recorded
   in `backlog.md`.
 - **14C, the plan side and permanence**: the whole-block fact landed on 2026-11-26, through decision 4 and its report
-  section; the completeness half for a bound unit, and whether `imports.tf` is permanent codebase content or a
-  first-run file, stay open, with the plan half recorded in `backlog.md` because a plan needs a device.
+  section, and the completeness half for a bound unit landed on 2026-11-28, through decision 5, as the cross-check read
+  at the `import` kind for the units the record marks; whether `imports.tf` is permanent codebase content or a
+  first-run file stays open, with the plan half recorded in `backlog.md` because a plan needs a device.
 
 Definition of done: every rule in `docs/IMPORT_BINDING.md` names its owner, each pending decision is recorded as
 a decision before the code that reads it lands, and the pins that hold each rule run offline on committed

@@ -687,11 +687,13 @@ The records, the reports, and the write path:
   did not write is compared, and the
   byte rule between two runs
 - `tests/test_round_trip.py` - the cross-check (`round_trip`): the `.tf` block set read through the one gate
-  reader and the entry set read through the run's ledger, the join through the one scope rule and the one unit
-  rule, one finding per unit and row where the two counts do not agree, the four rule rows reading the row set
+  reader at the two kinds the count reads, the `import` kind only for a unit the record marks through
+  `unit_manifest.marked_units`, and the entry set read through the run's ledger, the join through the one scope rule
+  and the one unit rule, one finding per unit, row and kind where the two counts do not agree, the fact naming the
+  kind the count read, the four rule rows reading the row set
   through `rule_data.parse_rows` from the data member inside the unit directory, the position the reader read, the WARN
   severity, the NOT RUN result when the caller passes no ledger, the rows that enter no count, the block side read
-  inside the run's unit set for a partial run, the findings the
+  inside the run's unit set for a partial run, including a record that names units from two runs, the findings the
   corpus reports, and the byte rule between two runs. F8.8: on a path 2 run the entry set is the join's own rows,
   so the cross-check and the request-set rule read one ledger and name the same unit
 - `tests/test_write_path.py` - the write path (`write_path.py`): the two file sets and the rule that every file

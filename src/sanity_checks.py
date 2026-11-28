@@ -1401,7 +1401,7 @@ def check_rule_blocks(files: dict[str, str], output_dir: Path) -> list[Finding]:
             # Rule 7: the reader read no block, so the position is the file as a whole.
             report(
                 f"unit {unit} holds no iterated block for row {resource}, which {len(rule_rows)} rule rows name",
-                *position(read, unit, matrix_row),
+                *position(read, unit, matrix_row["output_file"]),
             )
             continue
         if len(read) > 1:
@@ -1966,22 +1966,29 @@ def check_data_files(output_dir: Path) -> list[Finding]:
 
 
 def check_round_trip(files: dict[str, str], ledger, output_dir: Path) -> list[Finding]:
-    """Compare the block set the reader read with the entry set the run's ledger read, per unit and per row (§4.6).
+    """Compare the block set the reader read with the entry set the run's ledger read, per unit, row and kind (§4.6).
 
     Two sets, each read through the module that owns it, so the rule states no reader, no count, no scope,
-    no kind, no type, no field name, no file name and no unit rule of its own:
+    no type, no field name, no file name and no unit rule of its own:
 
     - the entry side through `entry_coverage.EntryLedger`, and the count scope through
       `entry_coverage.matrix_row_for`, the property-scan scope rule, so only an `emitted` container row
       names an entry here. The destination is read per entry, so an entry the run reports is not in the
       count even when its container row is `emitted`.
-    - the block side through the one block reader, `blocks`, with `kinds = ('resource',)`, so a `data`
-      block, an `import` block, an `action` block and a `variable` declaration enter no count. The block side is read
+    - the block side through the one block reader, `blocks`, at the two kinds the count reads: the `resource`
+      kind for every unit the run read rows for, and the `import` kind additionally for a unit the record marks
+      with the value that writes blocks (`docs/IMPORT_BINDING.md` §2 decision 5, taken 2026-11-28). So a `data`
+      block, an `action` block and a `variable` declaration enter no count, and an `import` block enters no count
+      for a unit the record does not mark. The marked set is read through `unit_manifest.marked_units`,
+      `unit_manifest.unit_writes_blocks` and `unit_manifest.parse_rows`, so the rule states no unit rule, no row
+      field and no value of the pair of its own. The block side is read
       inside the run's unit set, so a unit the run read no rows for enters no count (`docs/MULTI_RUN_CODEBASE.md` §5
       rule 3), and a block in the root set still reports that its count cannot be assigned. For the four
       `*_policy_rules` rows the block prints the set and not one entry, so the block side is the row set read
       through `rule_data.parse_rows` from the data member inside the unit directory the rows name: the three
-      forms of the same rows are one row set, and the printed form is compared by `check_rule_blocks`.
+      forms of the same rows are one row set, and the printed form is compared by `check_rule_blocks`; an
+      `import` block for a rule type enters no count until decision 7, because `import_blocks.render` writes no
+      block for a row that states the rule decision.
     - the join through `entry_coverage.MATRIX_BY_RESOURCE`, the same table `matrix_row_for` reads, and
       through `unit_manifest` (`facts_of`, `directory_name`, `units`).
 
@@ -1991,20 +1998,27 @@ def check_round_trip(files: dict[str, str], ledger, output_dir: Path) -> list[Fi
     data rule's finding, so it enters no count here: the cross-check states no shape rule, so it cannot report
     the same fact twice.
 
-    One finding per unit and per row where the two counts do not agree, and the fact is the two counts, the second
-    one being the blocks the reader read or the rows `parse_rows` read for that unit and row. The rule names no
+    One finding per unit, per row and per kind the count read, and the fact is the two counts, the second
+    one being the blocks the reader read or the rows `parse_rows` read for that unit and row. The fact names the
+    kind it read, because one unit and one row can be counted at two kinds: for the blocks a run wrote the import
+    count is the same number as the resource count, since `record_import_row` is called at the block print site,
+    so a fact that named no kind would state the same fact twice. The rule names no
     entry: `docs/ARCHITECTURE.md` §3.2 owns one entry, and the gap section names the entries
     that write nothing, so the gate cannot restate the per-entry report. Both directions are findings: a
     block the reader read that no entry produced, and an entry the parse read and modelled that has no
     block. A finding is a coverage fact, not a broken output, so it is a WARN and does not change the exit
     code, the decision the property scan already states (`entry_coverage.PROPERTY_RULE`). The position is
-    the line of the first block the reader read for that unit and row; when the reader read no block, the
-    position is the file as a whole (`line` 0) and the file is the unit directory plus the row's
-    `output_file` read from the row. The position is read through `position`, the helper the rule calls.
+    the line of the first block the reader read for that unit, row and kind; when the reader read no
+    block, the position is the file as a whole (`line` 0) and the file is the unit directory plus the name the
+    kind's owner states: `output_file` read from the row, or `import_blocks.IMPORT_FILE` read from its owner for
+    the `import` kind. The position is read through `position`, the helper the rule calls.
 
-    The two populations are not the same population, so a disagreeing count is a real gap, not noise: an
+    The entry set and the block set are not the same set, so a disagreeing count is a real gap, not noise: an
     `emitted` entry whose type has no v2 attribute writes no block, a block written for a property level
-    has no ledger row, and one entry can write more than one block. The rule states no exception list for
+    has no ledger row, and one entry can write more than one block. The same three answer at the `import` kind,
+    because the import row is recorded for the same block, and a marked unit the ledger names no rows for enters no
+    count, because the unit set is read through `unit_manifest.units`, so a partial run reports nothing for a unit
+    another run wrote. The rule states no exception list for
     them; `tests/test_round_trip.py` pins the three, and `backlog.md` keeps them open.
 
     Findings sort by (file, line, detail), the rule `check_data_files` already uses, so the report is
@@ -2042,25 +2056,57 @@ def check_round_trip(files: dict[str, str], ledger, output_dir: Path) -> list[Fi
         key = (covered["resource"], directories[unit_manifest.facts_of(row)])
         entry_counts[key] = entry_counts.get(key, 0) + 1
 
-    # The block side, in the order the one reader read it, read inside the run's unit set
-    # (`docs/MULTI_RUN_CODEBASE.md` §5 rule 3): a unit the run read no rows for enters no count, so a partial run
-    # reports no finding for a unit another run wrote. A block in the root set names no unit, so the rule still
-    # reports that its count cannot be assigned, which is the fact 2.7 pins.
+    # The marked set, read through the row owner: the rows that state a value of the pair, and the answer for
+    # whether that value writes blocks. A record `parse_rows` refuses is the data rule's finding, so it names no
+    # marked unit here, the way a refused rule row enters no count, and a run that declares no pair marks no unit.
+    manifest = write_path.root_path(output_dir, unit_manifest.MANIFEST_FILE)
+    marked_rows = []
+    if manifest.is_file():
+        try:
+            marked_rows = unit_manifest.marked_units(
+                unit_manifest.parse_rows(manifest.read_text(encoding="utf-8", errors="surrogateescape"))
+            )
+        except ValueError:
+            marked_rows = []  # the data rule reports a record that does not read as its rows
+    marked = {
+        unit_manifest.directory_name(facts, naming.sanitize)
+        for facts in (unit_manifest.facts_of(row) for row in marked_rows)
+        if unit_manifest.unit_writes_blocks(marked_rows, facts)
+    }
+
+    # The block side, in the order the one reader read it, at the two kinds the count reads, read inside the run's
+    # unit set (`docs/MULTI_RUN_CODEBASE.md` §5 rule 3): a unit the run read no rows for enters no count, so a
+    # partial run reports no finding for a unit another run wrote. A block in the root set names no unit, so the
+    # rule still reports that its count cannot be assigned, which is the fact 2.7 pins.
     blocks_read: dict[tuple, list] = {}
-    for block in blocks(files, ("resource",)):
-        row = entry_coverage.MATRIX_BY_RESOURCE.get(block.rtype)
-        if row is None or row["resource"] not in count_rows:
-            continue  # not a count row: no entry measures it
-        unit = Path(block.file).parent.name
-        if unit and unit not in run_units:
-            continue  # the run read no rows for that unit, so its blocks enter no count
-        blocks_read.setdefault((row["resource"], unit), []).append(block)
+    for kind in ("resource", "import"):
+        for block in blocks(files, (kind,)):
+            row = entry_coverage.MATRIX_BY_RESOURCE.get(block.rtype)
+            if row is None or row["resource"] not in count_rows:
+                continue  # not a count row: no entry measures it
+            unit = Path(block.file).parent.name
+            if unit and unit not in run_units:
+                continue  # the run read no rows for that unit, so its blocks enter no count
+            if kind == "import" and unit and (unit not in marked or row["resource"] in import_blocks.rule_types()):
+                # The `import` kind is read only for a unit the record marks, and a rule row prints no block, so
+                # the block side for those four rows stays the row set `rule_data.parse_rows` reads.
+                continue
+            blocks_read.setdefault((row["resource"], unit, kind), []).append(block)
 
     findings = []
-    for key in sorted(set(entry_counts) | set(blocks_read)):
-        resource, unit = key
+    # A kind the count reads for a unit and row is a fact even when the reader read no block for it, which is the
+    # half that names an emitted entry with no block.
+    keys = set(blocks_read) | {
+        (resource, unit, kind)
+        for (resource, unit) in entry_counts
+        for kind in (
+            ("resource", "import") if unit in marked and resource not in import_blocks.rule_types() else ("resource",)
+        )
+    }
+    for key in sorted(keys):
+        resource, unit, kind = key
         read = blocks_read.get(key, [])
-        entries = entry_counts.get(key, 0)
+        entries = entry_counts.get((resource, unit), 0)
         row = entry_coverage.MATRIX_BY_RESOURCE[resource]
         if not unit:
             # The reader read the block in the root set, which names no unit, so the count cannot be
@@ -2072,7 +2118,7 @@ def check_round_trip(files: dict[str, str], ledger, output_dir: Path) -> list[Fi
                     read[0].file,
                     read[0].line,
                     f"row {resource}: the count cannot be assigned to a unit, because the reader read "
-                    f"{len(read)} blocks in a .tf file at the codebase root",
+                    f"{len(read)} {kind} blocks in a .tf file at the codebase root",
                 )
             )
             continue
@@ -2094,25 +2140,27 @@ def check_round_trip(files: dict[str, str], ledger, output_dir: Path) -> list[Fi
                 f"row {resource} in unit {unit}: the ledger reads {entries} entries, the reader reads {len(rows)} "
                 "rows in the data record the unit holds"
             )
-            findings.append(Finding("round_trip", WARN, *position(read, unit, row), detail))
+            findings.append(Finding("round_trip", WARN, *position(read, unit, row["output_file"]), detail))
             continue
         if entries == len(read):
             continue
         detail = (
-            f"row {resource} in unit {unit}: the ledger reads {entries} entries, the reader reads {len(read)} blocks"
+            f"row {resource} in unit {unit}: the ledger reads {entries} entries, the reader reads {len(read)} "
+            f"{kind} blocks"
         )
-        findings.append(Finding("round_trip", WARN, *position(read, unit, row), detail))
+        name = import_blocks.IMPORT_FILE if kind == "import" else row["output_file"]
+        findings.append(Finding("round_trip", WARN, *position(read, unit, name), detail))
     return sorted(findings, key=lambda finding: (finding.file, finding.line, finding.detail))
 
 
-def position(read: list, unit: str, row: dict) -> tuple:
+def position(read: list, unit: str, name: str) -> tuple:
     """The finding's position, the way the rule has always stated it: the line of the first block the reader read for
-    that unit and row, and the file as a whole when the reader read no block, which is the unit directory plus the
-    name the row states.
+    that unit, row and kind, and the file as a whole when the reader read no block, which is the unit directory plus
+    the name the kind's owner states, read through that owner by the rule.
     """
     if read:
         return read[0].file, read[0].line
-    return f"{unit}/{row['output_file']}", 0
+    return f"{unit}/{name}", 0
 
 
 def check_request_set(index, ledger) -> list[Finding]:

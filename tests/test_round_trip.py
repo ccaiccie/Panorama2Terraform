@@ -1,15 +1,20 @@
 """F4.6 (`docs/ARCHITECTURE.md` §4.6): the round-trip cross-check (`sanity_checks.check_round_trip`).
 
 The rule compares two sets, each read through the module that owns it: the `.tf` block set through the one
-block reader (`sanity_checks.blocks`, `kinds = ('resource',)`), and the entry set through the run's
-`entry_coverage.EntryLedger` and the one scope rule `entry_coverage.matrix_row_for`. For the four
+block reader (`sanity_checks.blocks`, at the two kinds the count reads: the `resource` kind for every unit the run
+read rows for, and the `import` kind for a unit the record marks with the value that writes blocks), and the entry
+set through the run's `entry_coverage.EntryLedger` and the one scope rule `entry_coverage.matrix_row_for`. The
+marked set is read through `unit_manifest.marked_units` and `unit_manifest.parse_rows`, so the rule states no unit
+rule, no row field and no value of the pair of its own, which is decision 5 taken on 2026-11-28 in
+`docs/IMPORT_BINDING.md` §2: the completeness half for a bound unit is this same rule extended to the `import`
+kind, not a second rule. For the four
 `*_policy_rules` rows the block prints the set and not one entry, so its block side is the row set read
 through `rule_data.parse_rows`, from the data member of the pair inside the unit directory the rows name: the
 three forms of the same rows are one row set, and the printed form is compared by `check_rule_blocks`, the block
 rule this piece added. The rule states no reader for the map and no shape rule of its own, so a record
 `parse_rows` refuses is the data rule's finding and enters no count here. The join is the matrix
-row and the unit, so the rule states no reader, no count, no scope, no kind, no type, no field name, no file
-`sanity_checks.position`.
+row and the unit, so the rule states no reader, no count, no scope, no type, no field name and no file name of its
+own, and the position is read through `sanity_checks.position`.
 `run_checks` takes the ledger as an argument, so a call with no ledger reports the check as NOT RUN and a
 pin that reads only the output directory is unchanged. `check_round_trip` takes the output directory as its third
 argument, because the data member sits inside the unit directories.
@@ -18,19 +23,24 @@ Pins, one per criterion in `acceptance.md`:
 
 - 1.1-1.7 what the rule reads: the one block reader, the run's ledger, the one scope rule, the one unit rule,
   the NOT RUN path, the second source, and the report's two counts;
-- 1.8 the third reading: for the four rule rows the block side is the rows `rule_data.parse_rows` reads from the
+- the third reading, for the four rule rows the block side is the rows `rule_data.parse_rows` reads from the
   data member, which is the data form of the same rows the printed map prints, so those four rows read clean
-  across the corpus and the corpus table names no rule row;
-- 2.1-2.8 the finding: one finding per unit and per row, the fact is the two counts, the position is the
-  position the reader read, the row is named through `COVERAGE_MATRIX`, both directions, the sort, the root
-  file, and no scan console line;
+  across the corpus and the corpus table names no rule row. This criterion is held by the pin that reads the rule
+  data member, `test_the_rule_reads_no_report_and_no_other_record`, and by 3.11 for the `import` kind;
+- 1.9 the fourth reading: the marked set is read through `unit_manifest.marked_units` and `unit_manifest.parse_rows`,
+  so the rule states no unit rule, no row field and no value of the pair of its own;
+- 2.1-2.8 the finding: one finding per unit, per row and per kind the count read, the fact is the two counts and the
+  kind it read, the position is the position the reader read, the row is named through `COVERAGE_MATRIX`, both
+  directions, the sort, the root file, and no scan console line; 2.9 the two kinds for one unit and row, and 2.10 the
+  file the kind's owner states when the reader read no block;
 - 3.1-3.10 which types the rule can compare: the scan scope, the destination kinds, the scope rows, and the
-  rows no entry measures;
+  rows no entry measures; 3.11 the four rule rows enter no import count until decision 7, and 3.12 a record
+  `parse_rows` refuses names no marked unit here;
 - 4.1-4.7 the `CHECK_ORDER` position, the report order, the corpus, determinism, the exit code, and the path 2
   run, where the join reads the same ledger the cross-check reads.
 - 5.1 the run's unit set for a partial run (`docs/MULTI_RUN_CODEBASE.md` §5 rule 3): the block side is read
   inside `unit_manifest.units(ledger)`, so a unit the run read no rows for enters no count, and the root-set fact
-  (2.7) is unchanged.
+  (2.7) is unchanged. 5.2 the same fact for the `import` kind, on a record that names units from two runs.
 
 Four criteria could not hold as written, and each is pinned as measured with the measurement in the
 `acceptance.md` Result:
@@ -54,13 +64,16 @@ the process. The suite runs offline.
 """
 
 import re
+import shutil
 from pathlib import Path
 
 import api_requests
 import container_coverage
 import entry_coverage
+import import_blocks
 import naming
 import panorama_to_terraform
+import rule_data
 import sanity_checks
 import unit_manifest
 from conftest import (
@@ -71,11 +84,15 @@ from conftest import (
     SAMPLE_CONFIG,
     corpus_fixtures,
     data_file_set,
+    declaration_args,
+    declaration_pairs,
     partial_run,
     path2_run,
+    record_rows,
     run_pipeline,
     run_script,
     tf_files,
+    write_merged_records,
 )
 
 CONVERTER = "panorama_to_terraform.py"
@@ -158,9 +175,24 @@ def _category_of(fact: tuple) -> str:
 
 # The two counts, read out of the fact the rule states. The second count is the blocks the reader read for a row
 # the block prints one at a time, and the entries the reader read in the map the iterated block reads for the four
-# rule rows, so the pattern stops at the number and names no shape of its own.
+# rule rows, so the pattern stops at the number and names no shape of its own. The fact also names the kind the
+# count read, which the second pattern reads: one unit and one row can be counted at two kinds, and for the blocks
+# a run wrote the import count is the same number as the block count, so a fact that named no kind would state the
+# same fact twice.
 COUNTS_RE = re.compile(r"reads (\d+) entries, the reader reads (\d+)")
+KIND_RE = re.compile(r"the reader reads \d+ ([a-z]+) blocks")
 STATE_ARGS = ("--state", str(FIXTURES_DIR / "state_workspace.json"), "--workspace", "production")
+# The value of the pair that writes blocks, read through its owner, so this module states no value of its own.
+BLOCK_VALUE = import_blocks.MODE_VALUES[0]
+# One file that holds one block of each of the four kinds, so a pin that measures which kinds the count reads
+# plants one file and not four. The `variable` declaration is not a block kind the reader reads, so it cannot enter
+# a count, and the `import` block names a row the entry side counts in the gap unit.
+PLANTED_FILE = (
+    'data "panos_address" "d_00000000" {\n  location = { vsys1 = {} }\n  name = "Other"\n}\n'
+    "import {\n  to = panos_loopback_interface.l_00000000\n}\n"
+    'action "commit" "a_00000000" {\n  location = { vsys1 = {} }\n}\n'
+    'variable "other" {\n  description = "no block"\n}\n'
+)
 
 
 def _run(fixture: str, out_dir, extra: tuple = ()) -> tuple:
@@ -168,6 +200,44 @@ def _run(fixture: str, out_dir, extra: tuple = ()) -> tuple:
     parser = run_pipeline(panorama_to_terraform, fixture, out_dir, extra)
     assert parser is not None, f"{fixture}: the run refused the input"
     return tf_files(out_dir), parser.ledger, out_dir
+
+
+def _declared_run(fixture: str, out_dir, pair_dir) -> tuple:
+    """The same run, with the pairs its own rows name, so the record marks its units and the run writes the
+    import blocks. The pairs are built from the rows of a run that writes to `pair_dir`, read through `record_rows`
+    and the value through `import_blocks.MODE_VALUES`, and the argument shape is read through `conftest`, so this
+    helper states no pair shape, no row field and no value of the pair of its own. Returns the parser, the pairs,
+    and the output directory.
+    """
+    first = run_pipeline(panorama_to_terraform, fixture, pair_dir)
+    assert first is not None, f"{fixture}: the run refused the input"
+    pairs = declaration_pairs(record_rows(pair_dir)[unit_manifest], BLOCK_VALUE)
+    parser = run_pipeline(panorama_to_terraform, fixture, out_dir, declaration_args(pairs))
+    assert parser is not None, f"{fixture}: the run refused the declaration"
+    return parser, pairs, out_dir
+
+
+def _marked(output_dir) -> set:
+    """The marked set, read the way the rule reads it: the record through `unit_manifest.parse_rows`, the rows
+    that state a value through `unit_manifest.marked_units`, the answer for whether that value writes blocks
+    through `unit_manifest.unit_writes_blocks`, and the directory through `unit_manifest.directory_name` and the one
+    naming rule. This states no unit rule, no row field and no value of the pair of its own.
+    """
+    rows = record_rows(output_dir)[unit_manifest]
+    marked_rows = unit_manifest.marked_units(rows)
+    return {
+        unit_manifest.directory_name(unit_manifest.facts_of(row), naming.sanitize)
+        for row in marked_rows
+        if unit_manifest.unit_writes_blocks(marked_rows, unit_manifest.facts_of(row))
+    }
+
+
+def _kind_of(finding) -> str:
+    """The kind the fact names, read out of the fact itself."""
+    kind = KIND_RE.search(finding.detail)
+    if kind is None:
+        raise AssertionError(finding.render())
+    return kind.group(1)
 
 
 def _rule_source() -> str:
@@ -206,10 +276,13 @@ def _count_rows() -> set:
 
 
 def test_the_rule_reads_the_block_set_through_the_gate_reader(tmp_path):
-    """1.1: one reader serves the rule, so no second reader and no field reader appears."""
+    """1.1: one reader serves the rule, so no second reader and no field reader appears. The rule reads the block
+    set at the two kinds the count reads, and 3.8 pins which unit each kind is read for.
+    """
     files, ledger, out = _run(GAP_FIXTURE, tmp_path)
     rule = _rule_source()
-    assert 'blocks(files, ("resource",))' in rule, "the rule reads through the one block reader"
+    assert 'for kind in ("resource", "import")' in rule, "the two kinds the count reads are stated once"
+    assert "blocks(files, (kind,))" in rule, "the rule reads through the one block reader"
     assert not [call for call in ("re.compile", "re.search", "re.match", "re.findall") if call in rule], (
         "the rule writes no reader of its own"
     )
@@ -277,10 +350,11 @@ def test_the_unit_is_read_through_the_one_unit_rule(tmp_path):
 
 
 def test_the_rule_reads_no_report_and_no_other_record(tmp_path):
-    """1.4: the rule reads the `.tf` block set, the run's ledger, and the rule data member through `rule_data`,
-    the module that owns the row shape, and nothing else, so the report bodies and the other three records are
-    unchanged. A record `parse_rows` refuses is the data rule's finding, so it enters no count here: the
-    cross-check states no shape rule, so it cannot report the same fact twice.
+    """1.4: the rule reads the `.tf` block set, the run's ledger, the rule data member through `rule_data`, the
+    module that owns the row shape, the marked set through `unit_manifest`, the module that owns the field decision
+    2 named, and nothing else, so the report bodies and the other three records are unchanged. A record
+    `parse_rows` refuses is the data rule's finding, so it enters no count here: the cross-check states no shape
+    rule, so it cannot report the same fact twice.
     """
     rule = _rule_source()
     for name in (
@@ -298,6 +372,8 @@ def test_the_rule_reads_no_report_and_no_other_record(tmp_path):
     assert "rule_data.parse_rows" in rule and "rule_data.data_file" in rule, (
         "the row set is read through the module that owns its shape and its three forms"
     )
+    for name in ("parse_rows", "marked_units", "unit_writes_blocks", "MANIFEST_FILE"):
+        assert f"unit_manifest.{name}" in rule, f"the marked set is read through its owner, {name}"
     # The data rule's slice ends here, so its half reads the records at the root and the pair inside the unit
     # directories its rows name, and reads no ledger: the two rules read one row set, each through its own join.
     source = Path(sanity_checks.__file__).read_text(encoding="utf-8")
@@ -377,6 +453,37 @@ def test_the_report_counts_do_not_move_for_the_cross_check(tmp_path):
     ) in ran.console_summary(), ran.console_summary()
 
 
+def test_the_marked_set_is_read_through_the_row_owner_and_the_rule_states_no_value_of_the_pair(tmp_path):
+    """1.9: the fourth reading. The marked set is the rows that state a value of the pair, read through
+    `unit_manifest.marked_units` and `unit_manifest.parse_rows`, and the answer for whether that value writes
+    blocks is read through `unit_manifest.unit_writes_blocks`, so the rule states no unit rule, no row field and no
+    value of the pair of its own.
+
+    Measured 2026-11-28: the gap fixture's run writes 2 record rows. A run that declares no pair marks no unit, so
+    `marked_units` answers 0 rows, the reader reads no `import` block, and the rule reports the 2 facts it reports
+    today. The same run with the pairs its own rows name marks 2 units, the reader reads 6 `import` blocks, and the
+    rule reports 4 facts.
+    """
+    rule = _rule_source()
+    for name in ("marked_units", "parse_rows", "unit_writes_blocks", "MANIFEST_FILE"):
+        assert f"unit_manifest.{name}" in rule, f"the marked set is read through its owner, {name}"
+    assert "imported" not in rule and "MODE_VALUES" not in rule, "the rule states no value of the pair"
+    assert '"mode"' not in rule, "the rule states no row field"
+    files, ledger, out = _run(GAP_FIXTURE, tmp_path)
+    assert len(record_rows(out)[unit_manifest]) == 2, "the run writes two rows"
+    assert unit_manifest.marked_units(record_rows(out)[unit_manifest]) == [], "a run that declares no pair"
+    assert _marked(out) == set(), "so it marks no unit and the `import` kind reads nothing for it"
+    assert len(sanity_checks.check_round_trip(files, ledger, out)) == 2, "the two counts do not agree, at one kind"
+    parser, pairs, out = _declared_run(GAP_FIXTURE, tmp_path / "declared", tmp_path / "pairs")
+    rows = unit_manifest.marked_units(record_rows(out)[unit_manifest])
+    assert len(rows) == 2, [unit_manifest.mode_of(row) for row in rows]
+    assert sorted(_marked(out)) == ["shared_a6577c11", GAP_UNIT], "the two units the record marks"
+    assert len(sanity_checks.blocks(tf_files(out), ("import",))) == 6, "the reader reads the `import` kind for them"
+    assert len(sanity_checks.check_round_trip(tf_files(out), parser.ledger, out)) == 4, [
+        f.render() for f in sanity_checks.check_round_trip(tf_files(out), parser.ledger, out)
+    ]
+
+
 # --- 2. The finding ------------------------------------------------------------
 
 
@@ -412,7 +519,8 @@ def test_the_rule_names_no_entry(tmp_path):
 
 def test_a_finding_names_the_file_and_the_line_the_reader_read(tmp_path):
     """2.2: the position is the path from the codebase root and the line of the first block the reader read
-    for that unit and row; when the reader read no block, the position is the file as a whole.
+    for that unit, row and kind; when the reader read no block, the position is the file as a whole, at the name
+    the kind's owner states (2.10). The fact names the kind the count read, so the strings below name it.
     """
     files, ledger, out = _run(KIND_FIXTURE, tmp_path)
     findings = sanity_checks.check_round_trip(files, ledger, out)
@@ -440,14 +548,19 @@ def test_a_finding_names_the_file_and_the_line_the_reader_read(tmp_path):
     single = sanity_checks.check_round_trip({}, run_pipeline(panorama_to_terraform, GAP_FIXTURE, ao).ledger, ao)
     assert [f.render() for f in single] == [
         f"{GAP_UNIT}/interfaces.tf  row panos_aggregate_interface in unit {GAP_UNIT}: "
-        f"the ledger reads 2 entries, the reader reads 0 blocks",
+        f"the ledger reads 2 entries, the reader reads 0 resource blocks",
         f"{GAP_UNIT}/interfaces.tf  row panos_loopback_interface in unit {GAP_UNIT}: "
-        f"the ledger reads 1 entries, the reader reads 0 blocks",
+        f"the ledger reads 1 entries, the reader reads 0 resource blocks",
         f"{GAP_UNIT}/interfaces.tf  row panos_tunnel_interface in unit {GAP_UNIT}: "
-        f"the ledger reads 1 entries, the reader reads 0 blocks",
+        f"the ledger reads 1 entries, the reader reads 0 resource blocks",
         f"{GAP_UNIT}/interfaces.tf  row panos_vlan_interface in unit {GAP_UNIT}: "
-        f"the ledger reads 1 entries, the reader reads 0 blocks",
+        f"the ledger reads 1 entries, the reader reads 0 resource blocks",
     ], [f.render() for f in single]
+    # A run that declares no pair marks no unit, so every fact this run states names the `resource` kind, which
+    # is why the four strings above name one kind each: the same rule on the run that declares the pairs its own
+    # rows name states the same two counts at two kinds, and 2.9 pins that.
+    assert all(_kind_of(finding) == "resource" for finding in single), [f.render() for f in single]
+    assert "import_blocks.IMPORT_FILE" in _rule_source(), "the name is read through its owner, not stated here"
 
 
 def test_the_rule_states_no_type_of_its_own(tmp_path):
@@ -603,6 +716,53 @@ def test_the_rule_prints_no_scan_line(tmp_path):
 
 
 # --- 3. Which types the rule can compare ---------------------------------------
+
+
+def test_the_fact_names_the_kind_the_count_read(tmp_path):
+    """2.9: one unit and one row can be counted at two kinds, so the fact names the kind it read.
+
+    Measured 2026-11-28 on the gap fixture, read the way decision 5 reads it: the run marks its 2 units, the reader
+    reads 6 `import` blocks for them, and the rule reports 4 facts, 2 at the `import` kind and 2 at the `resource`
+    kind. The `import` fact and the `resource` fact for one row state the same two counts, because for the blocks a
+    run wrote the import row is recorded at the block print site, so a fact that named no kind would state the same
+    fact twice.
+    """
+    parser, pairs, out = _declared_run(GAP_FIXTURE, tmp_path / "declared", tmp_path / "pairs")
+    findings = sanity_checks.check_round_trip(tf_files(out), parser.ledger, out)
+    assert len(findings) == 4, [f.render() for f in findings]
+    kinds = sorted(_kind_of(f) for f in findings)
+    assert kinds == ["import", "import", "resource", "resource"], kinds
+    by_row = {}
+    for finding in findings:
+        row, unit, entries, blocks_read = _fact(finding)
+        by_row.setdefault(row, {})[_kind_of(finding)] = (unit, entries, blocks_read)
+    assert sorted(by_row) == ["panos_aggregate_interface", "panos_aggregate_layer3_subinterface"], sorted(by_row)
+    for row, answer in by_row.items():
+        assert sorted(answer) == ["import", "resource"], (row, answer)
+        assert answer["import"] == answer["resource"], (row, answer)
+    assert all(f.check == "round_trip" and f.severity == sanity_checks.WARN for f in findings), [
+        f.render() for f in findings
+    ]
+
+
+def test_the_no_block_position_names_the_file_the_kinds_owner_states(tmp_path):
+    """2.10: when the reader read no block the position is the file as a whole, and the file is the unit directory
+    plus the name the kind's owner states: `output_file` read from the row for the `resource` kind, and
+    `import_blocks.IMPORT_FILE` read through its owner for the `import` kind.
+    """
+    rule = _rule_source()
+    assert "import_blocks.IMPORT_FILE" in rule, "the import name is read through its owner"
+    assert "*.tf" not in rule, "the rule states no file name of its own"
+    parser, pairs, out = _declared_run(GAP_FIXTURE, tmp_path / "declared", tmp_path / "pairs")
+    whole = sanity_checks.check_round_trip({}, parser.ledger, out)
+    assert len(whole) == 8, [f.render() for f in whole]
+    assert all(f.line == 0 for f in whole), [f.render() for f in whole]
+    for finding in whole:
+        row, unit = _fact(finding)[0], _fact(finding)[1]
+        kind = _kind_of(finding)
+        name = import_blocks.IMPORT_FILE if kind == "import" else entry_coverage.MATRIX_BY_RESOURCE[row]["output_file"]
+        assert finding.file == f"{unit}/{name}", finding.render()
+    assert {_kind_of(f) for f in whole} == {"import", "resource"}, [f.render() for f in whole]
 
 
 def test_the_count_scope_is_the_scan_scope_read_through_one_rule(tmp_path):
@@ -768,29 +928,56 @@ def test_a_row_no_entry_measures_is_not_a_count_row(tmp_path):
 
 
 def test_no_other_block_kind_enters_the_count(tmp_path):
-    """3.8: the decision is the reader's `kinds` argument, so a `data` block, an `import` block, an `action`
-    block and a `variable` declaration enter no count.
+    """3.8: the decision is the reader's `kinds` argument, so a `data` block, an `action` block and a `variable`
+    declaration enter no count at any unit, and an `import` block enters no count for a unit the record does not
+    mark with the value that writes blocks.
+
+    Measured 2026-11-28, with one planted file that holds one block of each of the four kinds in the gap unit: the
+    reader reads 9 blocks at the four kinds and 6 at the `resource` kind. A run that declares no pair marks no
+    unit, so the planted `import` block enters no count and the rule reports the 2 facts it reports today, both at
+    the `resource` kind. The same run with the pairs its own rows name marks the unit, so the same planted block
+    enters the count for its row, and the rule reports 5 facts, 3 at the `import` kind and 2 at the `resource`
+    kind. `PLANTED_FILE` names one block for `panos_loopback_interface`, the row the gap fact reads, so the planted
+    block is the one fact that changes between the two runs.
     """
+    rule = _rule_source()
+    assert 'for kind in ("resource", "import")' in rule, "the two kinds the count reads are stated once"
+    assert "unit_manifest.marked_units" in rule, "the marked set is read through its owner"
     files, ledger, out = _run(GAP_FIXTURE, tmp_path)
     planted = dict(files)
-    planted[f"{GAP_UNIT}/other.tf"] = (
-        'data "panos_address" "d_00000000" {\n  location = { vsys1 = {} }\n  name = "Other"\n}\n'
-        "import {\n  to = panos_aggregate_interface.ae1_5552830e\n}\n"
-        'action "commit" "a_00000000" {\n  location = { vsys1 = {} }\n}\n'
-        'variable "other" {\n  description = "no block"\n}\n'
-    )
+    planted[f"{GAP_UNIT}/other.tf"] = PLANTED_FILE
     read = sanity_checks.blocks(planted, ("resource", "data", "import", "action"))
     assert len(read) == 9, [block.kind for block in read]
-    assert len(sanity_checks.blocks(planted, ("resource",))) == 6, "the reader read one kind for the count"
+    assert len(sanity_checks.blocks(planted, ("resource",))) == 6, "the reader read the resource kind for every unit"
     assert sorted({block.kind for block in read}) == ["action", "data", "import", "resource"], sorted(
         {block.kind for block in read}
     )
-    findings = sanity_checks.check_round_trip(planted, ledger, out)
-    assert len(findings) == 2, [f.render() for f in findings]
-    assert _fact(findings[0]) == ("panos_aggregate_interface", GAP_UNIT, 2, 1), findings[0].render()
-    assert all(block.kind == "resource" for block in sanity_checks.blocks(planted, ("resource",)))
-    rule = _rule_source()
-    assert 'blocks(files, ("resource",))' in rule, "the decision is the reader's kinds argument"
+    assert len(_marked(out)) == 0, "a run that declares no pair marks no unit"
+    plain_findings = sanity_checks.check_round_trip(planted, ledger, out)
+    assert len(plain_findings) == 2, [f.render() for f in plain_findings]
+    assert {_kind_of(f) for f in plain_findings} == {"resource"}, [f.render() for f in plain_findings]
+    parser, pairs, out = _declared_run(GAP_FIXTURE, tmp_path / "declared", tmp_path / "pairs")
+    planted_files = dict(tf_files(out))
+    planted_files[f"{GAP_UNIT}/other.tf"] = PLANTED_FILE
+    marked_findings = sanity_checks.check_round_trip(planted_files, parser.ledger, out)
+    assert len(marked_findings) == 5, [f.render() for f in marked_findings]
+    assert sorted(_kind_of(f) for f in marked_findings) == ["import", "import", "import", "resource", "resource"], [
+        f.render() for f in marked_findings
+    ]
+    planted_row = [f for f in marked_findings if _fact(f)[0] == "panos_loopback_interface" and _kind_of(f) == "import"]
+    assert len(planted_row) == 1 and _fact(planted_row[0]) == ("panos_loopback_interface", GAP_UNIT, 1, 2), [
+        f.render() for f in marked_findings
+    ]
+    # The position names the first block the reader read for that unit, row and kind, which is the block the run
+    # wrote in the file the import owner states, not the planted file.
+    assert Path(planted_row[0].file).name == import_blocks.IMPORT_FILE, planted_row[0].render()
+    planted_blocks = sanity_checks.blocks(planted_files, ("import",))
+    assert len(planted_blocks) == 7, "the 6 blocks the run wrote plus the planted block"
+    clean = sanity_checks.check_round_trip(tf_files(out), parser.ledger, out)
+    assert len(clean) == 4, "the same row reads clean without the planted block"
+    assert all(f.check == "round_trip" and f.severity == sanity_checks.WARN for f in marked_findings), [
+        f.render() for f in marked_findings
+    ]
 
 
 def test_the_rule_states_no_field_name_of_its_own(tmp_path):
@@ -837,6 +1024,54 @@ def test_the_rule_reads_no_file_name_rule(tmp_path):
 
 
 # --- 4. Gate order, determinism, and the corpus -------------------------------
+
+
+def test_a_rule_row_enters_no_import_count_until_decision_7(tmp_path):
+    """3.11: `import_blocks.render` writes no block for a row that states the rule decision, so the block side for
+    the four `*_policy_rules` rows stays the row set `rule_data.parse_rows` reads, and an `import` block for a rule
+    type enters no count here even when its unit is marked. `check_import_blocks`, the block rule decision 3's piece
+    added, reads the same block as its own finding. Decision 7 is untaken, so this pin holds the count half and not
+    the shape.
+    """
+    rule = _rule_source()
+    assert "import_blocks.rule_types()" in rule, "the rule reads the rule types through their owner"
+    parser, pairs, out = _declared_run("security_rules.xml", tmp_path / "declared", tmp_path / "pairs")
+    files = tf_files(out)
+    unit = "production_dg_6ce3cc69"
+    row = "panos_security_policy_rules"
+    assert sorted(_marked(out)) == [unit, "shared_a6577c11"], sorted(_marked(out))
+    assert len(rule_data.parse_rows((out / unit / rule_data.data_file(row)).read_text(encoding="utf-8"))) == 2, row
+    assert sanity_checks.check_round_trip(files, parser.ledger, out) == [], [f.render() for f in files]
+    planted = dict(files)
+    planted[f"{unit}/planted.tf"] = 'import {\n  to = panos_security_policy_rules.r_00000000\n  id = "x"\n}\n'
+    planted_blocks = sanity_checks.blocks(planted, ("import",))
+    assert len(planted_blocks) == 2, [block.rtype for block in planted_blocks]
+    assert sanity_checks.check_round_trip(planted, parser.ledger, out) == [], "the rule row reads clean, so no count"
+    findings = sanity_checks.check_import_blocks(planted)
+    assert [f for f in findings if Path(f.file).name == "planted.tf"], findings
+    assert all(f.check == "import_blocks" for f in findings), [f.render() for f in findings]
+
+
+def test_a_record_parse_rows_refuses_names_no_marked_unit_here(tmp_path):
+    """3.12: a record `unit_manifest.parse_rows` refuses is the data rule's finding, so it names no marked unit
+    here, and the `import` kind reads nothing for that run: the cross-check reports only the facts it reports for a
+    run that marks no unit.
+    """
+    rule = _rule_source()
+    assert "unit_manifest.parse_rows" in rule, "the record is read through its owner"
+    parser, pairs, out = _declared_run(GAP_FIXTURE, tmp_path / "declared", tmp_path / "pairs")
+    files = tf_files(out)
+    text = (out / unit_manifest.MANIFEST_FILE).read_text(encoding="utf-8")
+    (out / unit_manifest.MANIFEST_FILE).write_text(
+        text.replace(f'"mode": "{BLOCK_VALUE}"', '"mode": "not a value of the pair"', 1), encoding="utf-8"
+    )
+    data_findings = sanity_checks.check_data_files(out)
+    assert len(data_findings) == 1 and data_findings[0].file == unit_manifest.MANIFEST_FILE, [
+        f.render() for f in data_findings
+    ]
+    findings = sanity_checks.check_round_trip(files, parser.ledger, out)
+    assert len(findings) == 2, [f.render() for f in findings]
+    assert {_kind_of(f) for f in findings} == {"resource"}, [f.render() for f in findings]
 
 
 def test_check_order_puts_the_cross_check_after_the_data_rule():
@@ -1047,3 +1282,55 @@ def test_the_block_side_is_read_inside_the_run_s_unit_set(tmp_path):
     planted["root.tf"] = 'resource "panos_address" "root_00000000" {\n  name = "Root"\n}\n'
     root = sanity_checks.check_round_trip(planted, run.ledger, partial)
     assert len(root) == 9 and len([f for f in root if f.file == "root.tf"]) == 1, [f.render() for f in root]
+
+
+def test_the_import_count_is_read_inside_the_run_s_unit_set(tmp_path):
+    """5.2: the same fact at the `import` kind, on a record that names units from two runs. The marked set is the
+    merged record read through `unit_manifest.marked_units`, and the block side is read inside the run's own unit
+    set read through `unit_manifest.units`, so an `import` block the reader reads for a marked unit the run read no
+    rows for enters no count.
+
+    Measured 2026-11-28 on the committed pair, read through `tests/conftest.py`, with both runs declaring the pairs
+    their own rows name so the first run marks its units and writes the `import` blocks: the first run is the
+    codebase (11 units, 10 marked, 41 `import` blocks), and `address_objects.xml` is the second run (1 unit,
+    `shared_45ca31c3`). The second run writes no record row of its own, so the merged record names 11 units and
+    marks 10, and the second run's own unit is the one row that states no value of the pair. The reader reads the
+    41 `import` blocks, all 41 in marked units outside the second run's set, and the rule reports 8 facts, all at
+    the `resource` kind and all naming the second run's own unit, because its ledger holds no entries and its own
+    unit holds no `import` block. The data rule reads the merged record clean, so the record this pin reads is the
+    record as the tool wrote it.
+    """
+    rule = _rule_source()
+    assert "unit_manifest.marked_units" in rule, "the marked set is read through its owner"
+    assert "unit_manifest.units" in rule, "the run's unit set is read through its owner"
+    pairs_dir = tmp_path / "pairs"
+    assert run_pipeline(panorama_to_terraform, CODEBASE_FIXTURE, pairs_dir) is not None, CODEBASE_FIXTURE
+    args = declaration_args(declaration_pairs(record_rows(pairs_dir)[unit_manifest], BLOCK_VALUE))
+    codebase = tmp_path / "codebase"
+    assert run_pipeline(panorama_to_terraform, CODEBASE_FIXTURE, codebase, args) is not None, CODEBASE_FIXTURE
+    # The pattern's shape: the second run writes into the directory the first run wrote, so the reader reads the
+    # bytes both runs left. The copy is the pattern's copy, as `tests/conftest.py` `partial_run` makes it.
+    partial = tmp_path / "partial"
+    shutil.copytree(codebase, partial)
+    second = run_pipeline(panorama_to_terraform, RUN_FIXTURE, partial, args)
+    assert second is not None, RUN_FIXTURE
+    rows = write_merged_records(codebase, partial, partial)[unit_manifest]
+    marked_rows = unit_manifest.marked_units(rows)
+    assert len(rows) == 11 and len(marked_rows) == 10, (len(rows), len(marked_rows))
+    marked_units = _marked(partial)
+    assert len(marked_units) == 10, sorted(marked_units)
+    run_units = {unit_manifest.directory_name(facts, naming.sanitize) for facts in unit_manifest.units(second.ledger)}
+    assert run_units == {"shared_45ca31c3"}, sorted(run_units)
+    assert run_units.isdisjoint(marked_units), "the run's own unit states no value of the pair on the merged record"
+    import_read = sanity_checks.blocks(tf_files(partial), ("import",))
+    assert len(import_read) == 41, len(import_read)
+    assert all(Path(block.file).parent.name in marked_units for block in import_read), [
+        block.file for block in import_read
+    ]
+    inside = [block for block in import_read if Path(block.file).parent.name in run_units]
+    assert not inside, "the run's own unit holds no import block"
+    findings = sanity_checks.check_round_trip(tf_files(partial), second.ledger, partial)
+    assert len(findings) == 8, [f.render() for f in findings]
+    assert all(_fact(f)[1] in run_units for f in findings), [f.render() for f in findings]
+    assert {_kind_of(f) for f in findings} == {"resource"}, [f.render() for f in findings]
+    assert sanity_checks.check_data_files(partial) == [], [f.render() for f in sanity_checks.check_data_files(partial)]

@@ -1328,7 +1328,7 @@ The provider fact itself is recorded in `backlog.md`, as a fact the tool cannot 
 | `references` | every `.name` reference resolves to a block declared in the same run, by kind | FAIL |
 | `variables` | a declared variable has a `var.` consumer, and a `var.` consumer names a variable this run declares (F6.6) | FAIL |
 | `data_files` | every data file reads as its declared rows and agrees with the rules that produced it (F6.8) | FAIL |
-| `round_trip` | the block set the reader read agrees with the entry set the run's ledger read, per unit and row (`tests/test_round_trip.py`) | WARN, or NOT RUN |
+| `round_trip` | the block set the reader read agrees with the entry set the run's ledger read, per unit, per row and per kind the count read (`tests/test_round_trip.py`) | WARN, or NOT RUN |
 | `request_set` | the request set agrees with the scope the run read, per unit and per index entry (F8.8, `docs/API_CONVERSION_PATH.md` §3) | WARN, or NOT RUN |
 | `control_chars` | no raw control character or DEL in a `.tf` file | FAIL |
 | `placeholders` | an expected placeholder, such as the VPN key `***CHANGE_ME***`, is listed | WARN |
@@ -1592,15 +1592,22 @@ order graph reads only manifest units is pinned by
 `tests/test_reference_edges.py::test_a_declared_parent_source_adds_no_dependency`.
 
 `round_trip` (`tests/test_round_trip.py`) is one of the two gate rules that read two sets, so it is one exception
-to the boundary stated above. It reads the `.tf` block set through `blocks` with `kinds = ('resource',)`, and
-the entry set through the run's ledger (`entry_coverage.EntryLedger`). It reads no report, and `run_checks` takes
+to the boundary stated above. It reads the `.tf` block set through `blocks` at the two kinds the count reads,
+`('resource', 'import')`: the `resource` kind for every unit the run read rows for, and the `import` kind only for a
+unit the record marks with the value that writes blocks, so the completeness half for a bound unit is this rule read
+at that kind and not a second rule, which is `docs/IMPORT_BINDING.md` §2 decision 5, taken 2026-11-28. The marked set
+is read through `unit_manifest.parse_rows` and `unit_manifest.marked_units`, and the answer for whether the value
+writes blocks through `unit_manifest.unit_writes_blocks`, so the rule states no unit rule, no row field and no value
+of the pair of its own. The fact names the kind the count read, because one unit and one row can be counted at two
+kinds, and the entry set is read through the run's ledger (`entry_coverage.EntryLedger`). It reads no report, and `run_checks` takes
 the ledger as an argument, so a call with no ledger reports the check as NOT RUN and a rule that reads only the
 output directory is unchanged; it gained the output directory as its third argument because the rule row set sits
 inside the unit directories. The count scope is the property-scan scope read through
 `entry_coverage.matrix_row_for` (`COVERAGE_MATRIX.md` §1), the join is the matrix row and the unit read through
 `unit_manifest`, and the destination is read per entry through `entry_coverage.EntryLedger.destination`, so the
-rule states no reader, no count, no scope, no kind, no type, no field name, no file name and no unit rule of its
-own. The entry side counts only the entries that rule answers as `emitted`, so an entry the run reports enters
+rule states no reader, no count, no scope, no destination kind, no type, no field name, no file name and no unit rule
+of its own, and it states the two block kinds once, in the reader call. The entry side counts only the entries that
+rule answers as `emitted`, so an entry the run reports enters
 no count even when its container row is an `emitted` row. For the four `*_policy_rules` rows the block prints the set
 and not one entry, so the block side is the row set read through `rule_data.parse_rows` from the data member inside
 the unit directory the rows name: the three forms of one row set are read by one shape rule, and the printed form
@@ -1608,7 +1615,15 @@ is compared by `rule_blocks`. A pair member `parse_rows` refuses is the data rul
 here, because the cross-check states no shape rule and cannot report one fact twice. Pinned by
 `tests/test_round_trip.py::test_the_entry_count_is_read_through_the_ledger_and_the_scan_scope_rule`,
 `::test_an_entry_the_run_reports_is_not_counted`, and
-`tests/test_rule_data.py::test_the_printed_map_reads_back_as_the_same_row_keys`. On a path 2 run the entry set is the join's own rows, read
+`tests/test_rule_data.py::test_the_printed_map_reads_back_as_the_same_row_keys`. Decision 5's half is pinned by
+`tests/test_round_trip.py::test_the_marked_set_is_read_through_the_row_owner_and_the_rule_states_no_value_of_the_pair`,
+`::test_the_fact_names_the_kind_the_count_read`,
+`::test_the_no_block_position_names_the_file_the_kinds_owner_states`,
+`::test_no_other_block_kind_enters_the_count`,
+`::test_a_rule_row_enters_no_import_count_until_decision_7`,
+`::test_a_record_parse_rows_refuses_names_no_marked_unit_here`, and
+`::test_the_import_count_is_read_inside_the_run_s_unit_set` for a record that names units from two runs. On a path 2
+run the entry set is the join's own rows, read
 through `api_requests.unit_findings`, so the cross-check and the join read one ledger;
 `::test_the_cross_check_reads_the_join_ledger_on_a_path_2_run` pins that one ledger serves both rules and that the
 two rules name the same unit.

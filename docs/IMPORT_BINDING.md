@@ -23,7 +23,7 @@ id, and the facts an id needs for a codebase that manages a device instead of bu
    `unit_manifest.parse_rows`. Before that decision the argument was one flag with no value, so no part of a run
    could be bound while another part was not, no record stated which units a run bound, and a gate rule could not
    name a unit that should have written blocks. The gate rule that reads a block still reads the files the run wrote,
-   and the half that names an emitted entry with no block stays decision 5's.
+   and the half that names an emitted entry with no block is decision 5's, taken 2026-11-28.
 
 2. **The address half is already stable, which is what makes a bound codebase readable after the first
    plan.** The §5 rule puts the identity digest in a local name, and `unit_manifest.py` rule 2 puts the
@@ -56,7 +56,7 @@ id, and the facts an id needs for a codebase that manages a device instead of bu
    verified name table, so the run cannot tell a built-in from an operator object, and a built-in has no
    object to bind to. So a run that declares a read-through scope can write blocks for a unit it marked, and
    the record names that unit through the mode field decision 2 took; the half that compares those blocks with
-   the entries the run's ledger read is decision 5's.
+   the entries the run's ledger read is decision 5's, taken 2026-11-28, and it is the same rule as the cross-check.
 
 6. **The whole-block fact is measurable today, and decision 4 gave it a name and an owner on 2026-11-26.** A block
    that reads fewer properties than its coverage matrix row declares is a partial block, and a plan that compares a
@@ -101,7 +101,7 @@ id, and the facts an id needs for a codebase that manages a device instead of bu
 
 ## 2. The decisions to take
 
-Each decision names what it needs. Decisions 1, 2, 3, 4 and 6 are taken, so the pieces that read them can be
+Each decision names what it needs. Decisions 1, 2, 3, 4, 5 and 6 are taken, so the pieces that read them can be
 written; the rest are untaken, so no piece can be written from them yet.
 
 1. **The mode values, and the level the mode sits at. Taken 2026-11-25: the mode stops at the unit.** Two
@@ -240,12 +240,58 @@ written; the rest are untaken, so no piece can be written from them yet.
    The plan half stays open, because a plan needs a device: the report names which entries read as zero change, and
    only a live plan shows change. That fact stays in `backlog.md`, with the rest of the Epic 14 live facts.
 
-5. **The completeness rule for a bound unit.** Today `check_import_blocks` reads one block against the block
-   it names. For a bound unit the rule needs the other half: one block per entry the run's ledger reads as
-   `emitted`, so an emitted entry with no block is a finding. That half compares the block set the reader
-   read with the entry set the run's ledger read, so it is the same shape as the round-trip cross-check, and
-   it reads the unit through `unit_manifest.units` and the mode through the record, so it states no unit rule
-   of its own. Decision needed: whether the completeness half is the same rule or a second rule.
+5. **The completeness rule for a bound unit. Taken 2026-11-28: it is the same rule, read at the `import` kind for
+   the units the record marks, and not a second rule.** Five answers, and the owner each answer needs.
+
+   - **One rule holds both halves.** `sanity_checks.check_round_trip` already compares the block set the reader read
+     with the entry set the run's ledger read, per unit and row, so the completeness half for a marked unit is that
+     same comparison at the `import` kind: one block per entry the ledger reads as `emitted` for that unit and row.
+     A second rule would state its own join, scope, unit set and destination, and each is already owned: the join
+     through `entry_coverage.MATRIX_BY_RESOURCE`, the scope through `entry_coverage.matrix_row_for` and the scan
+     scope, the unit set through `unit_manifest.units`, the marked set through `unit_manifest.marked_units`, the
+     destination through `EntryLedger.destination`, and the block set through `sanity_checks.blocks`, so no second
+     rule, no second mode rule, no second shape rule, no second name list and no second block reader appears. The
+     comparison stays offline and deterministic, and the rule reads no network.
+   - **The marked set is read through the row owner.** The record is read through `unit_manifest.parse_rows`, the
+     rows that state a value of the pair through `unit_manifest.marked_units`, and the answer for whether that value
+     writes blocks through `unit_manifest.unit_writes_blocks`, so the rule states no unit rule, no row field and no
+     value of its own, which is what fact 9 requires. A run that declares no pair marks no unit, so the `import`
+     kind reads nothing for it and the rule reports the facts it reports today. A record a reader refuses is the data
+     rule's finding and names no marked unit here.
+   - **The severity is WARN**, by `ARCHITECTURE.md` §4.6 rule 1, the severity the cross-check already states for a
+     gap: the fact names an operator action, not a broken output, so the exit code stays with the rules that read
+     the files, and a run that declares no pair and a run that declares the pairs its own rows name exit the same on
+     the same input.
+   - **The fact names the kind the count read**, because one unit and one row can be counted at two kinds. Measured
+     2026-11-28 on `interfaces_other.xml` with the pairs the run's own rows name: the reader reads 6 `import` blocks
+     for the 2 marked units, and the rule reports 4 facts, 2 at the `import` kind and 2 at the `resource` kind. For
+     the blocks a run wrote, `record_import_row` is called at the block print site, so inside a marked unit the
+     `import` count equals the `resource` count for the same row, and a fact that named no kind would state the same
+     fact twice. The pins that read the exact fact strings state the kind.
+   - **The block side is read inside the run's unit set**, so a unit the run read no rows for enters no count, which
+     is `docs/MULTI_RUN_CODEBASE.md` §5 rule 3, and the position is read through `sanity_checks.position`: the line
+     of the first block the reader read for that unit, row and kind, or the file as a whole when it read no block, at
+     the name the kind's owner states (`output_file` read from the matrix row for the `resource` kind, and
+     `import_blocks.IMPORT_FILE` for the `import` kind), so the rule states no file name of its own.
+   - **The four `*_policy_rules` rows keep `rule_data.parse_rows` as their block side and enter no `import` count
+     until decision 7**, because `import_blocks.render` writes no block for a row that states the rule decision, as
+     fact 4 states; `check_import_blocks` reads an `import` block for a rule type as its own finding, so the two
+     rules read the same block and each states its own fact. Decision 7 stays untaken.
+
+   What the decision cannot settle offline stays open: the three populations the rule cannot join, which are the
+   categories `tests/test_round_trip.py` names (an `emitted` entry with no block, a block read for a property level,
+   and one entry that writes more than one block), the read-through names fact 5 states, and the entries outside the
+   scan scope fact 7 states.
+
+   Pinned by `tests/test_round_trip.py`, one pin per criterion in `acceptance.md`:
+   `::test_the_marked_set_is_read_through_the_row_owner_and_the_rule_states_no_value_of_the_pair`,
+   `::test_the_fact_names_the_kind_the_count_read`,
+   `::test_the_no_block_position_names_the_file_the_kinds_owner_states`,
+   `::test_no_other_block_kind_enters_the_count` for the unit the record does not mark,
+   `::test_a_rule_row_enters_no_import_count_until_decision_7`,
+   `::test_a_record_parse_rows_refuses_names_no_marked_unit_here`,
+   `::test_the_import_count_is_read_inside_the_run_s_unit_set` for a record that names units from two runs, and the
+   fact-string pin `::test_a_finding_names_the_file_and_the_line_the_reader_read`, which states the kind.
 
 6. **The device fact for a bound unit. Taken 2026-11-26: the serial comes from a state document, read through
    `state_coverage.py`.** Four answers, and the owner each answer needs.

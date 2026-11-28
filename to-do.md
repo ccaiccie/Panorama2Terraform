@@ -44,8 +44,9 @@ group 10, `tests/test_container_coverage.py` group 5, `tests/test_data_file_gate
 
 ### Phase 14C, the plan side and permanence
 
-- **14C.2** — the completeness half for a bound unit: one block per entry the run's ledger reads as `emitted`.
-  Needs decision 5, which states whether it is the same rule as the round-trip cross-check or a second rule.
+- **14C.2** — the completeness half for a bound unit, complete on main, 2026-11-28, and committed, so this piece's
+  record lives in the git history. Decision 5 was taken 2026-11-28: the half is the round-trip cross-check read at the
+  `import` kind for the units the record marks, and not a second rule.
 - **14C.3** — permanence: `imports.tf` as permanent codebase content or a first-run file, decided on the
   Terraform measurement in fact 10.
 

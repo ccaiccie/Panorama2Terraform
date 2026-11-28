@@ -403,7 +403,7 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   `docs/ARCHITECTURE.md` §4.6) and the request-set rule (F8.8, `docs/API_CONVERSION_PATH.md` §3). F4.3 is the
   accounting for the entries that write nothing, and the gate cannot replace it.
 - The round-trip cross-check (`sanity_checks.check_round_trip`, pinned by `tests/test_round_trip.py`) compares
-  the block set the reader read with the entry set the run's ledger read, per unit and row. It is one of the two
+  the block set the reader read with the entry set the run's ledger read, per unit, row and kind the count read. It is one of the two
   gate rules that read two sets, so it is one exception to the boundary that the gate reads only the files it
   wrote (`docs/ARCHITECTURE.md` §4.6); the other is the request-set rule (`sanity_checks.check_request_set`,
   `docs/API_CONVERSION_PATH.md` §3, pinned by `tests/test_sanity_gate.py`). Its finding is a coverage fact, not
@@ -430,6 +430,12 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   - 1 finding: one entry that writes more than one block, on `tests/fixtures/interfaces_ethernet.xml`, because
     the `nested-block` entry writes lines inside its parent block and `matrix_row_for` answers no row for that
     container, so the entry side reads no count while the block side counts the block.
+  - The same three categories answer at the `import` kind for a unit the record marks, which is decision 5, taken
+    2026-11-28, because the import row is recorded at the block print site for the same block. Measured 2026-11-28 on
+    the same 8 fixtures with the pairs each fixture's own rows name, the rule reports 21 facts at the `resource` kind
+    and 18 at the `import` kind; pins 4.3 and 4.4 read a run that declares no pair, so they hold the 19 facts above.
+    A marked unit the run read no rows for enters no count, because the block side is read inside the run's unit set,
+    and a rule row enters no `import` count until decision 7.
   - The facts that stay open, each stated in its own entry in this document: the four `*_policy_rules` types,
     which wait for the F3.5 rulebase decision and a live target; a config entry inside a stack, which needs a
     provider location shape; the EDL `certificate_profile` field, which records no reference edge because the

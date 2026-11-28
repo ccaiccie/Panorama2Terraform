@@ -1,57 +1,56 @@
 # Agent Status
 
-## Current position (main, the shape-word commit coupling stated at its owner, 2026-11-27)
+## Current position (main, decision 5 taken and the completeness half written, 2026-11-28)
 
-This piece is the process-debt piece that closes the `backlog.md` entry "The rule that a shape-word change moves
-two pins in the same commit has no owner statement", complete on main, 2026-11-27, and committed, so its record
-lives in the git history.
+Piece 14C.2, `docs/IMPORT_BINDING.md` §2 decision 5 and the rule it lands in
+`src/sanity_checks.py::check_round_trip`, complete on main, 2026-11-28, and committed with this record, so the piece's
+detail lives in the git history.
 
-- What changed: `docs/CODEBASE_ASSEMBLY.md` §9 rule 10 states the commit rule in the shortest wording that states
-  it: a change to the word one of `resource_mapping.VALUE_VARIABLES`'s rows states moves the two pins that read
-  the table in the same commit, because both read the word through the table and neither holds a name list. The
-  statement names the two pins,
-  `tests/test_variables.py::test_the_declaration_set_is_the_names_the_run_named` and
-  `tests/test_variables.py::test_a_variable_block_is_sensitive_when_the_table_marks_its_name_reference_only`, and
-  the pin that reads the routing word set `SHAPE_WORDS`,
-  `tests/test_protocol_object.py::test_value_shape_is_the_reader_inverse_for_every_shape_word`.
-- The entry named `SHAPE_WORDS` as the owner of the word set the two pins read, and the reading does not agree
-  with that. The two pins read the words of `VALUE_VARIABLES` through the constants that table states
-  (`REFERENCE_ONLY` and `OPERATOR_SUPPLIED`); `SHAPE_WORDS` is the word set of the three routing shape tables and
-  no pin in `tests/test_variables.py` reads it. `tests/test_variables.py::_reference_names`, the helper both pins
-  read, states `string_list` as a string constant. The rule written at §9 states what the code does, and the
-  disagreeing part is recorded as an open finding in `backlog.md` rather than written as a rule.
-- `docs/WATCHED_RULES.md` §16 names the owner statement instead of stating the rule, and the entry is removed from
-  the §23 open list. `docs/README.md` is unchanged: the owner table row that names `WATCHED_RULES.md` as the index
-  already covers the rule, and that table names no separate owner for it.
-- The measurement, offline, on the tree with a temporary change that was then reverted: the two pins ran as 6 pins
-  and passed before any change. With a word no row uses added to `SHAPE_WORDS` the two pins answered unchanged,
-  6 pins passed, and one pin moved in the five modules that read the shape tables and the value table, 137 pins
-  and 1 failed: that pin compares its own sample dict with the set. With one row's word changed, the same two
-  pins both answered for the same case in the same change, so both moved together: 6 pins, 2 failed and 4 passed,
-  on `kitchen_sink`, the only case with a certificate entry. No pin body and no test module body was changed, no
-  new pin was added, and no temporary file was committed. `src/` holds no change from the measurement.
-- The entry closes, so its record lives in the git history: the entry is removed from the process-debt list in
-  `backlog.md`, and the bullet is removed from the open list in `to-do.md`. The "Permanent rules have no owner
-  document" entry is unchanged, because the shape-word rule was its own entry there and not one of its open
-  findings.
-- Gate, measured 2026-11-27 single-threaded in one process with no parallel plugin, on the tree that holds this
-  work: `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on the
-  115 files it reads, `python3 tools/check_documents.py` reports no finding in 9.5 s, and
-  `python3 -m pytest -p no:cacheprovider` exits 0 with 1,897 passed and the same 4 `tflint` skips, so 1,901 pins
-  in 55 test modules, in 263.75 s. Run times on this machine move between runs, so each figure here is one
-  measurement. The check was re-run after this status record was written and reported no finding in 9.7 s. No pin
-  changed, so no pin count or test module count moved. No committed golden byte moved.
-- The baseline this piece started from was the plan check's cache-fact piece's measurement, 2026-11-27: 1,897
-  passed and 4 `tflint` skips, so 1,901 pins in 55 test modules, `ruff format --check .` clean on 115 files, and
-  no document finding.
+- The decision: the completeness half for a bound unit is the same rule as the round-trip cross-check, read at the
+  `import` kind for the units the record marks, and not a second rule. The reasoning is what the code can read: the
+  half needs a block reader, an entry set, a join, a scope, a unit set, a destination, a marked set and a severity,
+  and each of those already has one owner — `sanity_checks.blocks`, `entry_coverage.EntryLedger`,
+  `entry_coverage.MATRIX_BY_RESOURCE`, `entry_coverage.matrix_row_for`, `unit_manifest.units`,
+  `EntryLedger.destination`, `unit_manifest.marked_units` and `entry_coverage.PROPERTY_RULE` — so a second rule would
+  state its own join, scope, unit set, destination and severity. Nothing in the half needs a device, so the decision
+  could be taken offline.
+- What changed in `src/`: `check_round_trip` reads the block set at two kinds, `resource` for every unit the run read
+  rows for and `import` only for a unit the record marks with the value that writes blocks, reads the marked set
+  through `unit_manifest.parse_rows`, `marked_units` and `unit_writes_blocks`, counts per unit, row and kind, and
+  states the fact with the kind it read. `position` takes the name the kind's owner states, so the no-block position
+  names `output_file` read from the matrix row or `import_blocks.IMPORT_FILE`, and the rule states no file name of its
+  own. The rule-data branch for the four `*_policy_rules` rows is unchanged, and `check_rule_blocks` reads the name
+  through the same row. No second rule, no second mode rule, no second shape rule, no second name list, no second
+  destination rule and no second block reader appears, and no part of the rule reads a network.
+- Pins, in `tests/test_round_trip.py`: new pins 1.9, 2.9, 2.10, 3.11, 3.12 and 5.2, and the two pins that state the
+  kind the fact read, `test_a_finding_names_the_file_and_the_line_the_reader_read` (2.2) and
+  `test_no_other_block_kind_enters_the_count` (3.8). The pins that read plain runs did not move, because a plain run
+  declares no pair and marks no unit: `tests/test_sanity_gate.py`, `tests/test_api_path.py`,
+  `tests/test_data_file_gate.py`, and the corpus pins 4.3 and 4.4.
+- The measurements are in `acceptance.md`, and the module's pins hold the numbers. The consequence the pins hold: the
+  fact names the kind, because for the blocks a run wrote `record_import_row` is called at the block print site, so
+  the import count equals the resource count for the same row inside a marked unit, and a fact that named no kind
+  would state the same fact twice.
+- Gate, measured 2026-11-28 single-threaded in one process with no parallel plugin, on the tree that holds this work:
+  `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115 files,
+  `python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with
+  1,903 passed and the same 4 `tflint` skips, so 1,907 pins in 55 test modules, in 354.68 s. Against the 2026-11-27
+  baseline of 1,897 passed and 4 skips, the 6 new pins are the whole move. Run times on this machine move between
+  runs, so each figure here is one measurement. No committed golden byte moved, because `tests/golden` holds no data
+  file, only 87 `.tf` files, and the rule writes no record.
+- What stayed open: decision 7 for the rule types, which this piece holds only as the count half; the three
+  populations the rule cannot join, which `backlog.md` keeps; the read-through names fact 5 states; the entries
+  outside the scan scope fact 7 states; and piece 14C.3, permanence, which needs the Terraform measurement in fact
+  10. `to-do.md` keeps 14C.3 as the only open item of Phase 14C. Nothing was pushed.
 - Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
-  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/CODEBASE_ASSEMBLY.md` §9, `docs/WATCHED_RULES.md`
-  §13, §16 and §23, `tests/test_variables.py`, `tests/test_protocol_object.py`, `tests/test_site_data.py`,
-  `src/resource_mapping.py`, `tools/check_documents.py`.
-- The next piece: the Epic 14 pieces, each of which needs a decision before it can be written, and the open
-  process-debt items in `to-do.md`, which now exclude the closed shape-word piece. The two names the routing word
-  set is read through, the pin's own sample dict and the string constant in `_reference_names`, stay open in
-  `backlog.md`. No decision was taken by this piece, so no Epic 14 piece became writable by it.
+  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/IMPORT_BINDING.md`, `docs/ARCHITECTURE.md` §1.1, §3.2,
+  §4.5, §4.6 and §4.8, `docs/CODEBASE_ASSEMBLY.md` §7 and §14, `docs/MULTI_RUN_CODEBASE.md` §5,
+  `docs/WATCHED_RULES.md`, `README.md` §Testing, `tools/check_documents.py`, `tests/conftest.py`,
+  `tests/test_round_trip.py`, `src/sanity_checks.py`, `src/entry_coverage.py`, `src/unit_manifest.py`,
+  `src/import_blocks.py`, `src/rule_data.py`.
+- The next piece: 14C.3, permanence, which needs the live measurement, or decision 7, which needs the F3.5 rulebase
+  value and a source that states the position a live rulebase holds. Decision 8 (the read-through order) also stays
+  untaken, so no piece can be written from it.
 
 ## Rules to keep when writing documents
 
