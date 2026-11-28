@@ -631,6 +631,15 @@ files for every run that has content.
    field. No gate rule reads the README, so it stays in the codebase root set (§14) and `CHECK_ORDER` is
    unchanged. Pinned by `tests/test_site_data.py::test_no_report_names_a_field_the_site_data_states` and
    `::test_the_readme_names_the_site_files_and_states_no_row`.
+10. **The shape words of this table are read through the table, so a change to a word one of its rows states
+    moves the two pins that read it in the same commit:**
+    `tests/test_variables.py::test_the_declaration_set_is_the_names_the_run_named` and
+    `tests/test_variables.py::test_a_variable_block_is_sensitive_when_the_table_marks_its_name_reference_only`.
+    Both pins read each row against the words this table states, and neither holds a name list, so neither can
+    move without the table. A word this table does not use moves neither pin: the pin that reads the routing word
+    set `SHAPE_WORDS` is
+    `tests/test_protocol_object.py::test_value_shape_is_the_reader_inverse_for_every_shape_word`, and it compares
+    its own sample set with the set, so a change to `SHAPE_WORDS` moves that pin alone.
 
 Pinned by `tests/test_site_data.py`, including `::test_the_corpus_rows_are_pinned`,
 `::test_the_row_joins_to_the_manifest_on_directory`, `::test_the_import_rule_compares_a_mapped_field_by_name`,

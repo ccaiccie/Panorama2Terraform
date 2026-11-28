@@ -1,41 +1,57 @@
 # Agent Status
 
-## Current position (main, the plan check's cache fact stated at its owner, 2026-11-27)
+## Current position (main, the shape-word commit coupling stated at its owner, 2026-11-27)
 
-This piece is the process-debt piece that closes the `backlog.md` entry "The plan check's cache fact is stated
-inside a pin body, so no document states it", complete on main, 2026-11-27, and committed, so its record lives in
-the git history.
+This piece is the process-debt piece that closes the `backlog.md` entry "The rule that a shape-word change moves
+two pins in the same commit has no owner statement", complete on main, 2026-11-27, and committed, so its record
+lives in the git history.
 
-- What changed: `docs/ARCHITECTURE.md` §4.6 states the cache fact as a rule, in the shortest wording that states
-  it: the cache the plan check writes sits inside the directory it ran on, not at the codebase root, and the
-  statement names the pin that holds the copy rule,
-  `tests/test_write_path.py::test_the_plan_check_runs_on_one_directory_per_unit`, as a test-set fact read through
-  it as a link. Measured before writing, no document states the fact, so the wording written here is the first
-  statement of the rule and not a second statement. No pin body changed, no test module body changed, and no
-  `src/` file changed, and no new pin reads the cache directory itself, so the copy rule stays held by the pin.
-- `docs/WATCHED_RULES.md` §12 names the owner statement instead of recording an open finding, and the entry is
-  removed from the §23 open list. `docs/README.md` is unchanged: the owner table row that names
-  `docs/WATCHED_RULES.md` as the index of the shape-table rules and the write-path rules already covers the rule,
-  and that table names no separate owner for it.
-- The entry closes, so its record lives in the git history. The item is removed from the open-findings list of the
-  "Permanent rules have no owner document" entry in `backlog.md`, and the bullet is removed from the open list in
-  `to-do.md`.
+- What changed: `docs/CODEBASE_ASSEMBLY.md` §9 rule 10 states the commit rule in the shortest wording that states
+  it: a change to the word one of `resource_mapping.VALUE_VARIABLES`'s rows states moves the two pins that read
+  the table in the same commit, because both read the word through the table and neither holds a name list. The
+  statement names the two pins,
+  `tests/test_variables.py::test_the_declaration_set_is_the_names_the_run_named` and
+  `tests/test_variables.py::test_a_variable_block_is_sensitive_when_the_table_marks_its_name_reference_only`, and
+  the pin that reads the routing word set `SHAPE_WORDS`,
+  `tests/test_protocol_object.py::test_value_shape_is_the_reader_inverse_for_every_shape_word`.
+- The entry named `SHAPE_WORDS` as the owner of the word set the two pins read, and the reading does not agree
+  with that. The two pins read the words of `VALUE_VARIABLES` through the constants that table states
+  (`REFERENCE_ONLY` and `OPERATOR_SUPPLIED`); `SHAPE_WORDS` is the word set of the three routing shape tables and
+  no pin in `tests/test_variables.py` reads it. `tests/test_variables.py::_reference_names`, the helper both pins
+  read, states `string_list` as a string constant. The rule written at §9 states what the code does, and the
+  disagreeing part is recorded as an open finding in `backlog.md` rather than written as a rule.
+- `docs/WATCHED_RULES.md` §16 names the owner statement instead of stating the rule, and the entry is removed from
+  the §23 open list. `docs/README.md` is unchanged: the owner table row that names `WATCHED_RULES.md` as the index
+  already covers the rule, and that table names no separate owner for it.
+- The measurement, offline, on the tree with a temporary change that was then reverted: the two pins ran as 6 pins
+  and passed before any change. With a word no row uses added to `SHAPE_WORDS` the two pins answered unchanged,
+  6 pins passed, and one pin moved in the five modules that read the shape tables and the value table, 137 pins
+  and 1 failed: that pin compares its own sample dict with the set. With one row's word changed, the same two
+  pins both answered for the same case in the same change, so both moved together: 6 pins, 2 failed and 4 passed,
+  on `kitchen_sink`, the only case with a certificate entry. No pin body and no test module body was changed, no
+  new pin was added, and no temporary file was committed. `src/` holds no change from the measurement.
+- The entry closes, so its record lives in the git history: the entry is removed from the process-debt list in
+  `backlog.md`, and the bullet is removed from the open list in `to-do.md`. The "Permanent rules have no owner
+  document" entry is unchanged, because the shape-word rule was its own entry there and not one of its open
+  findings.
 - Gate, measured 2026-11-27 single-threaded in one process with no parallel plugin, on the tree that holds this
   work: `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on the
-  115 files it reads, `python3 tools/check_documents.py` reports no finding in 14.2 s, and
+  115 files it reads, `python3 tools/check_documents.py` reports no finding in 9.5 s, and
   `python3 -m pytest -p no:cacheprovider` exits 0 with 1,897 passed and the same 4 `tflint` skips, so 1,901 pins
-  in 55 test modules, in 397.61 s. Run times on this machine move between runs, so each figure here is one
-  measurement. The check was re-run after this status record was written and reported no finding in 17.5 s. No pin
+  in 55 test modules, in 263.75 s. Run times on this machine move between runs, so each figure here is one
+  measurement. The check was re-run after this status record was written and reported no finding in 9.7 s. No pin
   changed, so no pin count or test module count moved. No committed golden byte moved.
-- The baseline this piece started from was the license-count piece's measurement, 2026-11-27: 1,897 passed and 4
-  `tflint` skips, so 1,901 pins in 55 test modules, `ruff format --check .` clean on 115 files, and no document
-  finding.
+- The baseline this piece started from was the plan check's cache-fact piece's measurement, 2026-11-27: 1,897
+  passed and 4 `tflint` skips, so 1,901 pins in 55 test modules, `ruff format --check .` clean on 115 files, and
+  no document finding.
 - Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
-  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/ARCHITECTURE.md` §4.6, `docs/WATCHED_RULES.md` §12
-  and §23, `tests/test_write_path.py`, `src/sanity_checks.py`, `tools/check_documents.py`.
+  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/CODEBASE_ASSEMBLY.md` §9, `docs/WATCHED_RULES.md`
+  §13, §16 and §23, `tests/test_variables.py`, `tests/test_protocol_object.py`, `tests/test_site_data.py`,
+  `src/resource_mapping.py`, `tools/check_documents.py`.
 - The next piece: the Epic 14 pieces, each of which needs a decision before it can be written, and the open
-  process-debt items in `to-do.md`, which now exclude the closed cache-fact piece. No decision was taken by this
-  piece, so no Epic 14 piece became writable by it.
+  process-debt items in `to-do.md`, which now exclude the closed shape-word piece. The two names the routing word
+  set is read through, the pin's own sample dict and the string constant in `_reference_names`, stay open in
+  `backlog.md`. No decision was taken by this piece, so no Epic 14 piece became writable by it.
 
 ## Rules to keep when writing documents
 
@@ -53,9 +69,10 @@ does not read, is read through `docs/WRITING_RULES.md` rule 4.
 
 - Status, measured 2026-11-27 on the tree that holds this piece, single-threaded in one process with no parallel
   plugin: `ruff check .` clean, `ruff format --check .` clean on 115 files, `python3 tools/check_documents.py` reports
-  no finding in 14.2 s, and `python3 -m pytest -p no:cacheprovider` exits 0 with 1,897 passed and 4 `tflint` skips,
-  so 1,901 pins in 55 test modules, in 397.61 s. Run times on this machine move between runs, so each figure here is
-  one measurement.
+  no finding in 9.5 s, and `python3 -m pytest -p no:cacheprovider` exits 0 with 1,897 passed and 4 `tflint` skips,
+  so 1,901 pins in 55 test modules, in 263.75 s. Run times on this machine move between runs, so each figure here is
+  one measurement. The measurement this piece made was taken on a temporary change to `src/resource_mapping.py` that
+  was then reverted, so the gate was measured on the tree that holds only the document edits.
 - No pin changed by this piece, so the pin count and the test module count did not move. The pin that holds the
   index rule is `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, and it reads the documents
   through the index that owns `docs/`.

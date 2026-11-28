@@ -231,14 +231,13 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   the only place the printed line is measured at the entry point rather than at the print site. The pending rows read
   no owner, because their rule has no owner yet, so no pin measures a line for them: that is the shape the piece
   states.
-- **The rule that a shape-word change moves two pins in the same commit has no owner statement.** The two pins are
-  `tests/test_variables.py::test_the_declaration_set_is_the_names_the_run_named` and
-  `tests/test_variables.py::test_a_variable_block_is_sensitive_when_the_table_marks_its_name_reference_only`, and both
-  read the shape word set through `resource_mapping.SHAPE_WORDS`, the one owner of the set. No document states the
-  commit coupling as a rule, and no measurement shows the two pins move together, because no committed row uses a word
-  the set does not already hold. The index identifies the rule and names the owner that should state it,
-  `docs/CODEBASE_ASSEMBLY.md` §9, at `docs/WATCHED_RULES.md` §23. Owners: `resource_mapping.SHAPE_WORDS`,
-  `docs/CODEBASE_ASSEMBLY.md` §9.
+- **The routing shape word set is read through one pin's own sample set, and one word is read as a string
+  constant.** Measured 2026-11-27:
+  `tests/test_protocol_object.py::test_value_shape_is_the_reader_inverse_for_every_shape_word` compares its own
+  sample dict with `resource_mapping.SHAPE_WORDS`, so a word the set gains moves that pin alone, and
+  `tests/test_variables.py::_reference_names` states `string_list` as a string constant, so that word is read
+  outside the set. Owners: `resource_mapping.SHAPE_WORDS`, `docs/CODEBASE_ASSEMBLY.md` §9 rule 10, and
+  `tests/test_variables.py::_reference_names` (test-set fact).
 - **The absence pins read architecture, not behaviour.** Measured 2026-11-23: 10 test modules read a `src/` module's
   own source through `Path(module.__file__)`, 53 assertions read that text, 20 assert a word is absent, 4 assert that a
   module does not define a name (46 names across the four pins), and 1 asserts a module's exact definition set
