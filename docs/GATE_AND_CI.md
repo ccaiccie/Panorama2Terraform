@@ -5,8 +5,8 @@ index, names it too. `agent-status.md` keeps the status, the links and the measu
 states no rule of its own.
 
 Each rule here names the test that pins it. A rule with no pin is stated as a rule a person follows when they
-run the commands, and that is recorded as such. This document states no test count; the count lives in
-`agent-status.md` and the git history (`docs/WRITING_RULES.md` rule 2).
+run the commands, or as the CI step that enforces it, and that is recorded as such. This document states no test
+count; the count lives in `agent-status.md` and the git history (`docs/WRITING_RULES.md` rule 2).
 
 Three rule sets are outside this document and are not restated here:
 
@@ -26,8 +26,12 @@ Three rule sets are outside this document and are not restated here:
    no marks, and `tests/conftest.py` states none, so a smaller set cannot become the default.
 4. The plan check pins and the corpus pins stay inside the full run, because they carry the tool's promises and
    they are the slowest pins. `docs/ARCHITECTURE.md` §1.1 owns that reason, so this document keeps the decision.
-5. The document review is not part of the test set, so a recorded gate measurement names it as its own run and
-   keeps a document-review result separate from a pin result (`tools/README.md`).
+5. The document review is not part of the test set or of the gate, so a recorded gate measurement names it as its
+   own run and keeps a document-review result separate from a pin result (`tools/README.md`). It also runs as its own
+   step in CI, in the job named below, so the separation holds on the CI line as well: what the step reports is a
+   document-review result, and never a pin result. The rule that a wording check is not a pin is owned by
+   `docs/WRITING_RULES.md` rule 4, so this rule names only which run reads the documents and how its result is
+   recorded.
 6. No pin holds the gate size, because a pin holds code and a name, not how a person runs the commands. The pin
    that holds this document's place in the index is
    `tests/test_layout.py::test_the_indexes_name_every_document_under_them`.
@@ -71,6 +75,27 @@ its own.
 4. No pin reads `pyproject.toml` or the workflow file, so a floor or a leg moves by hand. `README.md` and
    `docs/USAGE_GUIDE.md` state the same value as the run requirement, and the owner they read it through is
    `pyproject.toml`, so the wording they state and the level the gate enforces cannot move apart.
+
+## The document-review step
+
+1. The document review runs in CI as its own step, in the `document-review` job of
+   `.github/workflows/python-tests.yml`, on `python-version: '3.12'`, one of the four leg values the workflow
+   already names, so the workflow states no Python level beyond the legs, and the job runs at or above the floor
+   `pyproject.toml` owns.
+2. The step reports by exit code: the script prints one line per finding and exits 1 when it prints any, so a
+   document rule that disagrees fails that step. The script writes no file and calls no network, and the job installs
+   no package, because the script reads only the standard library, so the step reads no `requirements.txt` entry and
+   no package pin.
+3. The job checks out with `fetch-depth: 0`, because check 3 reads `git blame`, `git ls-tree`, `git show` and
+   `git log` at the commit `docs/LICENSING.md` names, and the default depth of `actions/checkout@v4` is 1, which
+   holds only the tip commit. At depth 1 the commit the document names is not in the checkout, so check 3 measures
+   nothing for it and reports findings: a shallow checkout breaks that check. The other six checks read files, so the
+   depth does not change what they read. The measurement is recorded in `agent-status.md`, and no other job needs the
+   full history.
+4. No pin reads the workflow file, so the job, its step, and its checkout depth move by hand, which is the rule
+   "The Python floor and the CI legs" rule 4 states for a floor and a leg. No pin is added for the step, because a
+   pin reads a module or a test, and the document review is the script `docs/WRITING_RULES.md` rule 4 places outside
+   the test set.
 
 ## The pins that run an external command
 

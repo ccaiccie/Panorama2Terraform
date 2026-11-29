@@ -1,6 +1,70 @@
 # Agent Status
 
-## Current position (main, the two tool-config decisions, 2026-11-29)
+## Current position (main, the document review as a CI step, 2026-11-29)
+
+The process-debt item "The document rules are enforced outside the gate" is closed, so this piece's detail lives in
+the git history and the decision is recorded at `docs/GATE_AND_CI.md`, the owner of the gate and CI rules.
+`to-do.md` names neither the script nor the workflow file as a piece file, and it keeps only the open process-debt
+item, the pending shape row recorded at `docs/WATCHED_RULES.md` §23.
+
+- The decision: the document review becomes a CI step, in the `document-review` job of
+  `.github/workflows/python-tests.yml`. The reason is that the gate already holds tool runs that are not pins:
+  `ruff check .` and `ruff format --check .` read the tree and exit non-zero on a finding, and no pin holds either.
+  A step that runs `tools/check_documents.py` enforces the claim rule, the matrix parity, the no-test-count rule and
+  the once-naming rule in the same shape, so those four rules stop being read only when a person runs the script.
+  `docs/WRITING_RULES.md` rule 4 does not move, because a CI step is not a pin and the test set still does not read
+  the script. The gate stays the three commands `AGENTS.md` names, so gate size rule 5 still keeps a document-review
+  result separate from a pin result, and the new section keeps that separation on the CI line.
+- How it reports: by exit code. The script prints one line per finding and exits 1 when it prints any, so a wording
+  edit that breaks a writing rule fails that step. The script writes no file and calls no network.
+- What it needs: a checkout with the full history. Check 3 reads `git blame`, `git ls-tree`, `git show` and `git log`
+  at commit `ac7609e`, the commit `docs/LICENSING.md` names, and `actions/checkout@v4` fetches only the tip commit at
+  its default depth of 1, so a shallow checkout has no commit for that check to read and breaks it. Measured
+  2026-11-29 in `/tmp/opencode`: a depth-1 clone answers 28 findings in 4.43 s, all of them from check 3, and exits
+  1; a full clone at
+  `fetch-depth: 0` answers no finding in 6.35 s. Checks 1, 2, 4, 5, 6 and 7 read files, so the depth does not change
+  what they read. The job installs no package, because the script reads only the standard library, and it names
+  `python-version: '3.12'`, one of the four leg values the workflow already names, so the workflow states no Python
+  level beyond the legs. No other job needs the full history.
+- No pin reads the workflow file, so the job, its step and its checkout depth move by hand. No pin is added, renamed
+  or changed, and no test reads the workflow file, so the pin count and the test module count stayed as measured in
+  the piece before this one, and
+  `tests/test_layout.py::test_the_indexes_name_every_document_under_them` is unchanged. No index gained a name,
+  because no file entered an index.
+- What changed in the files: the `document-review` job was added to the workflow, with `fetch-depth: 0` and no
+  install step. `docs/GATE_AND_CI.md` gained the section "The document-review step", gate size rule 5 was rewritten
+  to state the new position, and the rule that a rule with no pin is recorded as a rule a person follows gained the
+  CI step as the other shape it can take. `tools/README.md` stopped stating that a wording edit is not a CI failure,
+  because the step now reports a finding as a CI finding, and names the CI step and its owner.
+  `tools/check_documents.py` changed only its docstring, which no pin reads: it no longer states that the script is
+  not part of the gate.
+  `docs/README.md` names the document-review step in the two rows that describe `docs/GATE_AND_CI.md`. `README.md` is
+  unchanged, because its statement that the document-wording checks are not pins stays true and it states no CI rule
+  of its own, and `docs/WRITING_RULES.md` rule 4 is unchanged. `backlog.md` keeps no copy of the closed finding. No
+  test file changed.
+- Gate, measured 2026-11-29 single-threaded in one process with no parallel plugin, on the tree that holds this
+  work: `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115
+  files, `python3 tools/check_documents.py` reports no finding in 19.93 s, and
+  `python3 -m pytest -p no:cacheprovider` exits 0 with 1,905 passed and the same 4 `tflint` skips, so 1,909 pins in
+  55 test modules, in 505.80 s. No count moved, because no test file changed, and the pin that holds the index rule,
+  `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, is unchanged. Run times on this machine
+  move between runs, so each figure here is one measurement, and `tflint` is absent here, which is why the 4 skips
+  are the skips. No committed golden byte moved: `tests/golden` holds no data file, only 87 `.tf` files, and the
+  sha256 over the committed contents read through `git show` is
+  `e07a27537de83bdd5e31b89d76e2e315c38f19e7e7b985620f8645abf23bb708`, equal to the digest of the working set with no
+  name or content differing between the two. The measurements ran in `/tmp/opencode`, and no measurement file is
+  committed.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing and §Repository layout, `docs/README.md`, `docs/WRITING_RULES.md`,
+  `docs/ARCHITECTURE.md` §1.1, `docs/GATE_AND_CI.md`, `docs/LICENSING.md` for the pinned commit, `tools/README.md`,
+  `tools/check_documents.py`, `tests/test_layout.py`, `tests/test_api_requests.py`, `tests/conftest.py`,
+  `.github/workflows/python-tests.yml`, and `tests/golden/`.
+- What stays open, each needing its own decision before a piece can be written: the pattern measurement in
+  `tests/conftest.py` that names corpus output counts as prose, and the pending shape row that names the piece that
+  will give its rule an owner. The pin-sweep file set (`terraform_example/` and `panorama_cache/`) is a separate
+  piece and was not decided here. Nothing was pushed.
+
+## Previous position (main, the two tool-config decisions, 2026-11-29)
 
 The two process-debt items are closed, so this piece's detail lives in the git history and the decisions are
 recorded at `docs/GATE_AND_CI.md`, the owner of the gate and CI rules. `to-do.md` names neither file as a piece file.

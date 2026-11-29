@@ -2,9 +2,10 @@
 
 The test set pins the index rule once, in `tests/test_layout.py`, and reads no document wording: a wording
 edit is a document review, not a code failure. This script holds the document-review checks and prints what
-disagrees. It is a developer script, so it is not part of the gate, the test set does not read it, and it
-imports no tool module (`tools/README.md`): it reads the tool's tables through `ast` and the license split
-through `git blame`. It imports only the standard library and writes no file.
+disagrees. It is a developer script, so it is not part of the test set, and CI runs it as its own step, where a
+finding fails that step (`docs/GATE_AND_CI.md`). It imports no tool module (`tools/README.md`): it reads the
+tool's tables through `ast` and the license split through `git blame`, `git ls-tree` and `git show` at the commit
+the document names. It imports only the standard library and writes no file.
 
 Checks:
 

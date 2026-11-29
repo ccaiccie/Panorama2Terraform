@@ -193,12 +193,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   owner states, read as open findings in that document §23 and held by the entries below: the pending shape row that
   names the piece that will give its rule an owner. A rule that cannot move without restating another owner stays
   here, and the index names the owner that should state it.
-- **The document rules are enforced outside the gate.** `AGENTS.md` names the gate as `ruff check .`,
-  `ruff format --check .` and `pytest`. `tools/check_documents.py` holds the document-review checks and states that
-  the test set does not read it, so the claim rule, the matrix parity, the no-test-count rule and the once-naming
-  rule are read only when someone runs the script by hand. It reads only the standard library, writes no file, and
-  runs in 8.4 s, so one CI step could run it. Not open as a pin: the rule that a wording check is not a pin still
-  holds either way.
 - **The CI-line gate rule needs a binary this machine does not have.** `agent-status.md` states the gate is measured
   on the CI line, and the CI job pins Terraform 1.16.7 while this machine has 1.16.2, so a gate number on the CI line
   needs a downloaded binary held outside the repository. Measured 2026-11-23 with a 1.16.7 binary in

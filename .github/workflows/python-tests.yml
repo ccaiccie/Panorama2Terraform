@@ -82,3 +82,26 @@ jobs:
 
     - name: Run the whole test set with the provider schema and the rule set
       run: pytest
+
+  document-review:
+    # The document review is its own run: it is not part of the test set, so its result stays separate from a pin
+    # result, and the gate size rule that keeps them separate is stated in docs/GATE_AND_CI.md. The script prints
+    # one line per finding and exits 1 when it prints any, so a document rule that disagrees fails this step. The
+    # checkout needs the full history, because check 3 reads `git blame`, `git ls-tree`, `git show` and `git log` at
+    # the commit docs/LICENSING.md names, and `actions/checkout@v4` fetches only the tip commit at the default depth
+    # of 1, which holds no commit for that check to read. The script reads only the standard library, so the job
+    # installs no package. The Python level is one of the four leg values the workflow already names.
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Run the document review
+      run: python3 tools/check_documents.py
