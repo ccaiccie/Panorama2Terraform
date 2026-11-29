@@ -71,8 +71,12 @@ hold a name being present, and cannot hold how a document words it, so the docum
 - `tests/` is flat: the test files sit beside the four sets `fixtures/`, `golden/`, `responses/`, and `tflint/`, and
   `tests/conftest.py` is the one shared helper file and the one place the path to each set is built. A fact more
   than one test module reads is stated there once, so a test module reads it through that file instead of
-  defining its own copy, and no test module imports another test module. No test is grouped by rule area, so the
-  layout does not change again.
+  defining its own copy, and no test module imports another test module. A fact one test module reads is stated
+  inside that module, which is its owner, so a fixture name that a single module measures stays with that module's
+  pins, and the harness states a fixture name only for the pattern more than one module reads. No pin reads a test
+  module for a fixture name, so a name inside a module is held by the pin that runs it, and a document that names
+  such a name names it as a claim check 1 reads as a name the module defines. No test is grouped by rule area, so
+  the layout does not change again.
 - A committed API response is not a Panorama export, so it is not corpus material. The response set
   (`tests/responses/`) sits beside the corpus: the scan runs over the corpus, and the fixture assembler reads
   the corpus, so a response enters neither the set the scan reports nor the assembler's merge set. Each

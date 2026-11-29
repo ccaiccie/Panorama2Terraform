@@ -1376,7 +1376,9 @@ def test_for_a_single_run_the_run_set_and_the_record_set_are_the_same_set(tmp_pa
     run names the same directories in the same order and the pins that read the two command checks today are
     unchanged. Measured 2026-11-22 on three committed runs: `kitchen_sink.xml` (11 units),
     `interfaces_other.xml` (2) and `address_objects.xml` (1). For the committed pair the two sets differ, 1 against
-    11, which is the fact the pin above reads.
+    11, which is the fact the pin above reads. The three fixtures and their unit counts are this pin's own
+    measurement, so it holds them as data in the pin and states no name another module reads; the pair the pattern
+    pins read is stated in `tests/conftest.py`.
     """
     # The check runs with no binary, so each result is a SKIPPED finding naming the directory it ran on, and the pin
     # can read the order without a binary.

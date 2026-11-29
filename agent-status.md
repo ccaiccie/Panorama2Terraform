@@ -1,6 +1,65 @@
 # Agent Status
 
-## Current position (main, the size of the printed fixture set as one table, 2026-11-29)
+## Current position (main, the fixture name each test module states for its own fact, 2026-11-29)
+
+The process-debt item "the pair's two names are still stated inside the three modules, for facts of their own" is
+closed, so this piece's detail lives in the git history and `to-do.md` keeps only the item that still needs a
+decision.
+
+- The decision, recorded at `docs/MULTI_RUN_CODEBASE.md` §5 rule 1 with the rule stated once at
+  `docs/ARCHITECTURE.md` §1.1 as the other half of the import rule: the committed pair is a fact more than one test
+  module reads, so its two names stay in `tests/conftest.py` (`CODEBASE_FIXTURE` and `RUN_FIXTURE`), and a name that
+  measures one run is that module's own fact, so it stays inside the module that defines it. Each of the three names
+  is defined in one module and read only by that module's pins, so no name moved into `tests/conftest.py`.
+- What holds a name without reading document wording (`docs/WRITING_RULES.md` rule 4): the pin that runs the name
+  measures the fact the name names, so a change to the name moves that pin's measurement in the same commit; check 1
+  reads each claim written at the owner as a name the module defines, so the three names are held as names. Check 4
+  gained no phrase, so no sentence became unparaphrasable, which is the debt the "Checks read an exact phrase" entry
+  records. `tests/test_layout.py::test_the_indexes_name_every_document_under_them` is unchanged, because no new
+  document or name enters an index.
+- A fixture name cannot become table data: `tests/test_input_shapes.py::test_no_row_names_a_file_name_or_a_fixture`
+  refuses a row that names a fixture, so no table gained a row, and no pin reads a test module for a fixture name, so
+  no pin was added.
+- What changed in the code: `tests/test_data_file_gate.py::test_the_data_rule_reads_a_merged_record_through_the_same_reader`
+  was the only place a test module stated the pattern by name, so it reads the pair through `tests/conftest.py`
+  (`CODEBASE_FIXTURE`, `RUN_FIXTURE`, `partial_run`) and the merged record through `write_merged_records` instead of
+  building a merged row in the pin body, and keeps its own measurement: each row reads back as itself through
+  `parse_rows`, no finding, and the count 8. That module no longer imports `codebase_state`, so the comment in
+  `tests/conftest.py` that names the test modules reading `codebase_state.JOIN_KEYS` names one module. Each name that
+  stays with its module gained a comment at the definition, and the pin in `tests/test_sanity_gate.py` that holds
+  three single runs now states that its fixtures and unit counts are that pin's own measurement.
+- The claims at the owner: `docs/MULTI_RUN_CODEBASE.md` §5 rule 1 names
+  `tests/test_data_file_gate.py::KITCHEN`, `tests/test_round_trip.py::KIND_FIXTURE`,
+  `tests/test_round_trip.py::PROPERTY_SCAN_FIXTURE`, and
+  `tests/test_sanity_gate.py::test_for_a_single_run_the_run_set_and_the_record_set_are_the_same_set`.
+  `docs/WATCHED_RULES.md` gained no row, because the rule now has an owner statement, and its §23 table keeps only
+  the pending shape row. `README.md` §Testing is unchanged, because it names each module once and states no rule.
+- Gate, measured 2026-11-29 single-threaded in one process with no parallel plugin, on the tree that holds this work:
+  `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115 files,
+  `python3 tools/check_documents.py` reports no finding in 9.73 s, and `python3 -m pytest -p no:cacheprovider` exits
+  0 with 1,905 passed and the same 4 `tflint` skips, so 1,909 pins in 55 test modules, in 315.34 s. No count moved
+  against the 2026-11-29 measurement of the printed fixture set piece, because one pin body changed and no pin was
+  added or renamed: 30 pins in `tests/test_data_file_gate.py`, 41 in `tests/test_round_trip.py`, and 52 in
+  `tests/test_sanity_gate.py`. The two ruff reads answered from their cache in under 0.1 s each. Run times on this
+  machine move between runs, so each figure here is one measurement, and `tflint` is absent here, which is why the
+  4 skips are the skips. No committed golden byte moved: `tests/golden` holds no data file, only 87 `.tf` files, the
+  sha256 over the committed contents read through `git show` is
+  `e07a27537de83bdd5e31b89d76e2e315c38f19e7e7b985620f8645abf23bb708`, equal to the digest of the working set with no
+  name or content differing between the two, so the pin change moves no printed byte and no report byte.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/ARCHITECTURE.md` §1.1,
+  `docs/WATCHED_RULES.md` §2, §21 and §23, `docs/MULTI_RUN_CODEBASE.md` §5, `tools/check_documents.py`,
+  `tests/conftest.py`, `tests/test_layout.py`, `tests/test_input_shapes.py`, `tests/test_data_file_gate.py`,
+  `tests/test_round_trip.py`, `tests/test_sanity_gate.py`, `tests/test_codebase_state.py`,
+  `tests/test_reference_edges.py`, `tests/test_unit_manifest.py`, `tests/test_api_path.py`,
+  `tests/test_build_kitchen_sink.py` and `tests/golden/`.
+- What stays open, each needing its own decision before a piece can be written: the pattern measurement in
+  `tests/conftest.py` that names corpus output counts as prose, and the pending shape row that names the piece that
+  will give its rule an owner. Nothing was pushed.
+- The next piece: one of the two open process-debt items above, each of which is decidable offline, or piece 14C.3,
+  permanence, which needs the live measurement.
+
+## Previous position (main, the size of the printed fixture set as one table, 2026-11-29)
 
 The process-debt item "the printed fixture set is stated as prose, so no pin holds its size" is closed, so this
 piece's detail lives in the git history and `to-do.md` keeps only the item that still needs a decision.
@@ -49,11 +108,6 @@ piece's detail lives in the git history and `to-do.md` keeps only the item that 
   `docs/TEMPLATE_STACK_DEPLOYMENT.md`, `README.md` §Testing, `tools/check_documents.py`, `tests/conftest.py`,
   `tests/test_layout.py`, `tests/test_build_kitchen_sink.py`, `tests/test_api_requests.py`, and
   `tests/test_policy_order.py`.
-- What stays open, each needing its own decision before a piece can be written: the names the three test modules hold
-  for their own facts, the pattern measurement in `tests/conftest.py`, and the pending shape row that names the piece
-  that will give its rule an owner. Nothing was pushed.
-- The next piece: one of the open process-debt items above, each of which is decidable offline, or piece 14C.3,
-  permanence, which needs the live measurement.
 
 ## Previous position (main, the scan exceptions as one table, 2026-11-29)
 
@@ -99,11 +153,6 @@ git history and `to-do.md` keeps only the items that still need a decision.
   §23, `README.md` §Testing, `tools/check_documents.py`, `tests/conftest.py`, `tests/test_layout.py`,
   `tests/test_reference_edges.py`, `tests/test_write_path.py`, `tests/test_variables.py`,
   `tests/test_container_coverage.py`, and `tests/test_unit_manifest.py`.
-- What stays open, each needing its own decision before a piece can be written: the names the three test modules hold
-  for their own facts, and the pending shape row that names the piece that will give its rule an owner. Nothing was
-  pushed.
-- The next piece: one of the open process-debt items above, each of which is decidable offline, or piece 14C.3,
-  permanence, which needs the live measurement.
 
 ## Previous position (main, the console-line pairing tie written, 2026-11-28)
 
@@ -147,12 +196,6 @@ git history and `to-do.md` keeps only the items that still need a decision.
   `src/entry_coverage.py`, `src/shadow_coverage.py`, `src/split_device_groups.py`, `tests/test_container_coverage.py`,
   and the pins in `tests/test_property_coverage.py`, `tests/test_reports.py`, `tests/test_state_coverage.py` and
   `tests/test_split_device_groups.py` that name the changed pin.
-- What stays open, each needing its own decision before a piece can be written: the five scans that read five
-  exception lists instead of one table, the printed fixture set stated as prose, the names the three test modules hold
-  for their own facts, and the pending shape row that names the piece that will give its rule an owner. Nothing was
-  pushed.
-- The next piece: one of the open process-debt items above, each of which is decidable offline, or piece 14C.3,
-  permanence, which needs the live measurement.
 
 ## Previous position (main, decision 5 taken and the completeness half written, 2026-11-28)
 

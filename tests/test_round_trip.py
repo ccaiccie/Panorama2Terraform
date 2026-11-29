@@ -111,6 +111,9 @@ NESTED_FIXTURE = "interfaces_ethernet.xml"
 BOOKKEEPING_FIXTURE = "multi_device_templates.xml"
 SCOPE_FIXTURE = "scope_objects.xml"
 REPORT_FIXTURE = "application_filters.xml"
+# The single runs this module's pins measure, so these two names are the module's own facts and no other test module
+# reads them. The committed pair the partial-run pins read is stated in `tests/conftest.py`, so this module states no
+# name for the pattern.
 KIND_FIXTURE = "kitchen_sink.xml"
 # The fixture the property scan reports, so the console shape that names one identity stays visible.
 PROPERTY_SCAN_FIXTURE = "address_objects.xml"

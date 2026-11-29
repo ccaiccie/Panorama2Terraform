@@ -221,7 +221,13 @@ Three facts already hold, and they are the reason no new naming rule or identity
    three counts the report names as the codebase set (61 `.tf` files across 11 unit directories, 8 data files, 64
    blocks) for a run whose own set names 1 unit, and reads a `placeholders` finding for a unit the run read no
    rows for. The two runs the pin reads are stated in `tests/conftest.py`, so no test module states the pattern a
-   second time.
+   second time. A name that measures one run stays inside the module that defines it, which is the rule
+   `docs/ARCHITECTURE.md` §1.1 states, so the pattern's names are the only fixture names the shared harness states:
+   `tests/test_data_file_gate.py::KITCHEN`, `tests/test_round_trip.py::KIND_FIXTURE` and
+   `tests/test_round_trip.py::PROPERTY_SCAN_FIXTURE` are each their module's own fact, and
+   `tests/test_sanity_gate.py` states no fixture name at all because it reads its three single runs inside
+   `tests/test_sanity_gate.py::test_for_a_single_run_the_run_set_and_the_record_set_are_the_same_set`, the pin that
+   measures them together with the unit counts it reads.
 2. **The data rule reads the merged records as the codebase set**, and it can verify a row the run did not
    build, because the naming rule, the joins and the order rule are pure functions of the identity. Its
    printed-form half compares each unit's file inside the directory that row names, including the units the run

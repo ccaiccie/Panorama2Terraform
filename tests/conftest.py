@@ -52,7 +52,9 @@ FIXTURES_DIR = TESTS_DIR / "fixtures"
 GOLDEN_DIR = TESTS_DIR / "golden"
 # The committed pair the reference-source pins read through `partial_run`: the run that builds a whole codebase,
 # and a second run that names one unit inside it. Both records are read through `parse_rows`, the one reader of
-# the row shape, so this is the one place the pair's names are stated.
+# the row shape, so this is the one place the pair's names are stated. The pair is stated here because pins in more
+# than one test module read it; a module that measures one of these files as a single run states its own name for it
+# and reads the pair through this file, which is the rule `docs/ARCHITECTURE.md` §1.1 states.
 CODEBASE_FIXTURE = "kitchen_sink.xml"
 RUN_FIXTURE = "address_objects.xml"
 # The committed API responses (F8.4). A response is not a Panorama export, so the scan and the fixture
@@ -294,8 +296,9 @@ def data_file_set(output_dir) -> list[str]:
 
 # The join key per record, read through the table `codebase_state.py` states, so no test module states a table of its
 # own. Three test modules read this copy: `tests/test_codebase_state.py`, `tests/test_reference_edges.py` and
-# `tests/test_ownership.py`. The two that read the table without this copy, `tests/test_data_file_gate.py` and
-# `tests/test_unit_manifest.py`, read it through its owner (`codebase_state.JOIN_KEYS`), so the table is stated once.
+# `tests/test_ownership.py`. The one that reads the table without this copy, `tests/test_unit_manifest.py`, reads it
+# through its owner (`codebase_state.JOIN_KEYS`), so the table is stated once. `tests/test_data_file_gate.py` reads
+# the merge through `write_merged_records`, so it names no key of its own.
 JOIN_RECORDS = {record[0]: record for record in codebase_state.JOIN_KEYS}
 
 

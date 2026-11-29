@@ -58,12 +58,11 @@ Closed 2026-11-27, so the piece records are in the git history. Each rule set ha
 `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, the pin that holds the index rule, and it reads
 each document through the index that owns the directory the document sits in. No pin body changed.
 
-Three items closed, so their records are in the git history: the console-line pairing tie, the scan exceptions, and
-the size of the printed fixture set.
+Four items closed, so their records are in the git history: the console-line pairing tie, the scan exceptions, the
+size of the printed fixture set, and the fixture names the three test modules hold for their own facts.
 
-What stays open is the rule wording no owner states, and each item needs a decision before a piece can be written:
-
-- the names the three test modules hold for their own facts, which the closed five-pins piece left open.
+What stays open is the rule wording no owner states, and it needs a decision before a piece can be written: the
+pending shape row that names the piece that will give its rule an owner, recorded in `docs/WATCHED_RULES.md` §23.
 
 ## Feature-sized items that stay blocked
 

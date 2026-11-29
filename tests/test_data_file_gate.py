@@ -37,7 +37,6 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import codebase_state
 import entry_coverage
 import naming
 import ownership
@@ -64,6 +63,9 @@ from conftest import (
 )
 
 CONVERTER = "panorama_to_terraform.py"
+# The single runs this module's pins measure, so this name is the module's own fact and no other test module reads
+# it. The committed pair, which the pins that read the pattern measure, is stated in `tests/conftest.py`, so this
+# module states no name for the pattern.
 KITCHEN = "kitchen_sink.xml"
 
 # The fixtures the corpus pins read: the read rule's accepted set, not a name rule. A fixture the rule refuses
@@ -222,27 +224,20 @@ def test_the_data_rule_reads_a_merged_record_through_the_same_reader(tmp_path):
     rows from two runs the same way: the rows the rule reads back are the merged rows, and the rule reports nothing
     for a codebase that holds rows from two committed runs.
 
-    Measured 2026-11-22 on the committed material, with the rows read through each module's `parse_rows` and merged
-    through `codebase_state.merge_rows`: the kitchen-sink run is the codebase, `address_objects.xml` is the second
-    run, and the merged records are written through the write path into a copy of the first run's output. No finding,
-    and the count names the same four root records. The order half agrees here because the second run names no edge
-    row, so the order over a merged set is not what this pin measures; that half is piece 11B.3.
+    Measured 2026-11-22 on the committed pair, read through `tests/conftest.py`, with the merged records written at
+    the root through `write_merged_records`: the pair is the codebase run and the second run, and every row reads
+    back as itself through its own module's `parse_rows`. No finding, and the count names the same four root
+    records. The order half agrees here because the second run names no edge row, so the order over a merged set is
+    not what this pin measures; that half is piece 11B.3.
     """
-    codebase_dir, run_dir = tmp_path / "codebase", tmp_path / "run"
-    assert _run(FIXTURES_DIR / KITCHEN, codebase_dir).returncode == 0
-    assert _run(FIXTURES_DIR / "address_objects.xml", run_dir).returncode == 0
+    codebase, partial, _ = partial_run(CODEBASE_FIXTURE, RUN_FIXTURE, tmp_path)
     merged_dir = tmp_path / "merged"
-    shutil.copytree(codebase_dir, merged_dir)
-    merged = {}
-    for name, module in sanity_checks.DATA_FILES:
-        record = [entry for entry in codebase_state.JOIN_KEYS if entry[0] is module][0]
-        run_file = run_dir / name
-        run_rows = module.parse_rows(run_file.read_text(encoding="utf-8")) if run_file.is_file() else []
-        codebase_rows = module.parse_rows((codebase_dir / name).read_text(encoding="utf-8"))
-        rows = codebase_state.merge_rows(record, codebase_rows, run_rows)
-        merged[module] = rows
+    # The copy is the pattern's copy, so the unit directories hold the bytes the first run wrote.
+    shutil.copytree(codebase, merged_dir)
+    merged = write_merged_records(codebase, partial, merged_dir)
+    # The half this pin measures: the reader reads a merged row back as itself, through the shape owner.
+    for module, rows in merged.items():
         assert module.parse_rows(module.render(rows)) == rows, module.__name__
-        _write(merged_dir, name, module, rows)
     findings = sanity_checks.check_data_files(merged_dir)
     assert findings == [], ", ".join(f.render() for f in findings)
     written = data_file_set(merged_dir)
