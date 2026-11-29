@@ -15,8 +15,8 @@ Checks:
    that commit.
 4. The wording rules the test set held before it stopped reading document prose: the console line shape stated
    once in §3.2, §3.1 pointing at the container table, §4 of `docs/API_CONVERSION_PATH.md` staying the blocked
-   live facts, §1.1 stating that the test set is named by the root index, and the §1 rule column naming each
-   row shape the module defines.
+   live facts, §1.1 stating that the test set is named by the root index, §1.1 naming the table that owns the scan
+   exceptions, and the §1 rule column naming each row shape the module defines.
 5. No document states a test count. `agent-status.md` and `acceptance.md` hold the measurement, so they are
    read for the claims and not for the count rule.
 6. `README.md` §Testing names each entry once, which is the rule that section states. A pin holds a name being
@@ -342,6 +342,9 @@ def check_wording() -> None:
     section_3_2 = architecture.split("### 3.2")[1].split("### 3.3")[0]
     if "container_coverage.PRINTING_KINDS" not in section_3_2:
         findings.append("docs/ARCHITECTURE.md §3.2: the section must name the table that owns the pairing")
+    section_1_1 = architecture.split("### 1.1")[1].split("## 2. Data model")[0]
+    if "tests/conftest.py::SCAN_ROWS" not in section_1_1:
+        findings.append("docs/ARCHITECTURE.md §1.1: the section must name the table that owns the scan exceptions")
     if "The console prints the gap lines only" in architecture or "The console prints no shadow line" in architecture:
         findings.append("docs/ARCHITECTURE.md §3.2: the document still states a shape the function contradicts")
     section_3_1 = architecture.split("### 3.1")[1].split("### 3.2")[0]
@@ -354,6 +357,9 @@ def check_wording() -> None:
     layout = architecture.split("### 1.1")[1].split("\n\n")[1]
     if "test set is named by the root index" not in layout:
         findings.append("docs/ARCHITECTURE.md §1.1: the section must state that the root index names the test set")
+    section_1_1 = architecture.split("### 1.1")[1].split("## 2. Data model")[0]
+    if "tests/conftest.py::SCAN_ROWS" not in section_1_1:
+        findings.append("docs/ARCHITECTURE.md §1.1: the section must name the table that owns the scan exceptions")
     if (TESTS / "README.md").is_file():
         findings.append("tests/ holds an index, which §1.1 says it does not")
 

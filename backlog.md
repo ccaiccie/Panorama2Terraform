@@ -194,10 +194,9 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   in `docs/WRITING_RULES.md`, the gate and CI rules in `docs/GATE_AND_CI.md`, and the shape-table rules and the
   write-path rules in `docs/WATCHED_RULES.md`. `agent-status.md` keeps the status, the links and the recorded
   measurements and states no rule, so a rewrite between sessions cannot lose one. What stays open is the rule wording no
-  owner states, read as open findings in that document §23 and held by the entries below: the five scans that read five
-  exception lists instead of one table, the printed fixture set stated as prose, and the pending shape row that names
-  the piece that will give its rule an owner. A rule that cannot move without restating another owner stays here, and
-  the index names the owner that should state it.
+  owner states, read as open findings in that document §23 and held by the entries below: the printed fixture set
+  stated as prose, and the pending shape row that names the piece that will give its rule an owner. A rule that cannot
+  move without restating another owner stays here, and the index names the owner that should state it.
 - **The document rules are enforced outside the gate.** `AGENTS.md` names the gate as `ruff check .`,
   `ruff format --check .` and `pytest`. `tools/check_documents.py` holds the document-review checks and states that
   the test set does not read it, so the claim rule, the matrix parity, the no-test-count rule and the once-naming
@@ -257,13 +256,13 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   reading above: the document said 24 modules and the check measured 25, so a module that carries no notice still moves
   a count the document says was read at a pinned commit. Both are intended rules; the note is that the index rule is a
   pin and the count rule is not, so the two are enforced in different places and cannot be checked by the same run.
-- **Negative pins read names, not behaviour.** Measured 2026-11-23: 105 test functions state an absence in their name, and 20
-  test modules plus `tests/conftest.py` read `src/` module sources to hold them (the writer scan, the environment-name
-  scan, the console-line scan, the second-naming-rule scan, the no-flag scan). By the rule `docs/WATCHED_RULES.md` §21
-  states, a source that names a forbidden word cannot be scanned, so a code file cannot use the word in a comment. Cheap to run,
-  and the exception table pattern already exists (the writer scan excludes `src/write_path.py`, `tests/conftest.py` is
-  outside the set). If the count grows, the five scans could read one table of exceptions instead of five lists.
-  The index names this entry at `docs/WATCHED_RULES.md` §23, and §21 states the scan rule the entry reads.
+- **Negative pins read names, not behaviour.** Closed 2026-11-29: the five scans read one table of exceptions,
+  `tests/conftest.py::SCAN_ROWS`, so no scan pin holds an exception of its own, and `tests/conftest.py` sits outside
+  the set the scans read because it is the test harness. Measured 2026-11-23: 105 test functions state an absence in
+  their name, and 20 test modules plus `tests/conftest.py` read `src/` module sources to hold them (the writer scan,
+  the environment-name scan, the console-line scan, the second-naming-rule scan, the no-flag scan). A word list stays
+  with the pin, because a word list is what a pin measures, so the table holds the exception facts and no word list,
+  and this entry holds no open finding. `docs/WATCHED_RULES.md` §21 states the scan rule this entry reads.
 - **Documentation edits are coupled to test names.** Measured over the whole history: 101 of the 136 commits that
   changed a test file also changed a markdown document, and 140 of the 289 commits (48%) changed markdown. The cause
   is the rule that each rule names the test that pins it, so a test rename is a markdown edit, and the rule that every

@@ -803,9 +803,11 @@ Run counts are not stated here. They change with every feature and are
 recorded in the git history and in `agent-status.md`.
 
 `tests/` is flat: the test files sit beside the four sets `fixtures/`, `golden/`, `responses/`, and `tflint/`, and
-`tests/conftest.py` is the one shared helper file and the one place the path to each set is built. The rule is a
-content property of each file: a file in `tests/responses/` is a response, so its root element is `response`, and a
-file in `tests/fixtures/` is a Panorama export, so its root element is not. A response is read through the
+`tests/conftest.py` is the one shared helper file and the one place the path to each set is built. It is also the one
+place the absence-scan exceptions are stated, as the table `tests/conftest.py::SCAN_ROWS`, so a scan pin reads its own
+row instead of holding an exception list. The rule is a content property of each file: a file in `tests/responses/` is
+a response, so its root element is `response`, and a file in `tests/fixtures/` is a Panorama export, so its root
+element is not. A response is read through the
 injected producer for the request that produced it, so it is not corpus material: the scan and the fixture
 assembler read the corpus only. The five files the response set holds, each named by the key-free request
 identity that produced it, are

@@ -58,19 +58,10 @@ Closed 2026-11-27, so the piece records are in the git history. Each rule set ha
 `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, the pin that holds the index rule, and it reads
 each document through the index that owns the directory the document sits in. No pin body changed.
 
-The first item closed 2026-11-28, so its record is in the git history. The decision: the tie is data, one table
-(`src/container_coverage.py`, rule 5, `PRINTING_KINDS`), one row per kind that prints with the module that prints it,
-because a pin cannot read document wording (`docs/WRITING_RULES.md` rule 4). `docs/ARCHITECTURE.md` §3.2 names that
-table as the owner of the pairing and holds no list of the kinds, and the pin that holds the shape reads the table as
-data and holds it against the call sites in both directions, so no name list is left in the pin body. The measurement
-that decided the row count is in the commit record: five kinds across four modules, `entry_coverage.py` printing two of
-them, and one kind printed by the module that owns the shape, which the pin's earlier text scan could not see because
-the owner calls its own function without the module prefix.
+Two items closed, so their records are in the git history: the console-line pairing tie, and the scan exceptions.
 
 What stays open is the rule wording no owner states, and each item needs a decision before a piece can be written:
 
-- the five scans that read five lists of exceptions instead of one table of exceptions, and the writer scan's exclusion
-  set, which has no owner statement outside the pin;
 - the printed fixture set, stated as prose, so no pin holds its size;
 - the names the three test modules hold for their own facts, which the closed five-pins piece left open.
 

@@ -1,6 +1,56 @@
 # Agent Status
 
-## Current position (main, the console-line pairing tie written, 2026-11-28)
+## Current position (main, the scan exceptions as one table, 2026-11-29)
+
+The process-debt item "the five scans read five lists of exceptions" is closed, so this piece's detail lives in the
+git history and `to-do.md` keeps only the items that still need a decision.
+
+- The decision, recorded at its owner `docs/ARCHITECTURE.md` §1.1: the exceptions are data in one table,
+  `tests/conftest.py` (`SCAN_ROWS`), one row per scan with the fields the table states, read as data by each scan pin
+  through `tests/conftest.py::scan_row`, and §1.1 names that table as the owner of the exceptions instead of stating
+  one scan's exclusion in prose. The table sits in `tests/conftest.py` because it is a test-set fact read by pins in
+  five test modules, and no test module imports another test module. A pin cannot read document wording
+  (`docs/WRITING_RULES.md` rule 4), so the document half of the tie is the naming of the table, read by check 4, and
+  the code half is each pin holding its row against the modules the scan reads.
+- The table holds the exception facts and no word list: a word list is what a pin measures, and the pins that measure
+  one module's text hold no exception, so a table of words would be read by pins whose lists are not the scan's. A row
+  names the scan, the pin that reads it, the set the scan reads, the module the scan exempts, and the name that module
+  holds as the rule the scan forbids, so an exemption is ownership and not convenience.
+- What the measurement showed, read through `ast` over the test set and the `src/` set before the piece: five pins
+  held five lists, the scan words reached 132 pins in 20 test modules, and each exempt module held the name the row
+  states, so the table agreed with the code before any pin read a row.
+- What changed in `tests/conftest.py`: `SCAN_ROW_FIELDS`, `SRC_SET`, the five rows stated as data, `scan_row`, and
+  `src_module`, the one place a row name becomes a module.
+- What changed in the five scan pins: each reads its own row and holds no module name of its own, and each holds the
+  name the row states against the module the row names. What each already held is kept.
+- Two pins added, in the test module `docs/WATCHED_RULES.md` §21 names as the owner of the scan rule:
+  `tests/test_reference_edges.py::test_the_scan_table_is_data_with_one_row_shape` and
+  `tests/test_reference_edges.py::test_no_scan_pin_holds_an_exception_of_its_own`. No pin was renamed.
+- `tests/test_layout.py::test_the_indexes_name_every_document_under_them` gained one name claim, that the root index
+  names the table by the name `SCAN_ROWS`, and `README.md` §Testing names the table in the paragraph that describes
+  `tests/conftest.py`. `tools/check_documents.py` check 4 gained the table name for §1.1.
+- Documents: `docs/ARCHITECTURE.md` §1.1 names the table and holds no row; `docs/WATCHED_RULES.md` §21 names the table
+  where the writer scan row named `backlog.md` and the open finding, and the §23 entry closes; `backlog.md` keeps no
+  copy of the closed finding and its open list in the entry that names the §23 set loses this item.
+- Gate, measured 2026-11-29 single-threaded in one process with no parallel plugin, on the tree that holds this work:
+  `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115 files,
+  `python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with
+  1,905 passed and the same 4 `tflint` skips, so 1,909 pins in 55 test modules, in 285.61 s. The count moves by two,
+  the two pins this piece adds. Run times on this machine move between runs, so each figure here is one measurement.
+  No committed golden byte moved: `tests/golden` holds no data file, only 87 `.tf` files, and the digest of the
+  committed set equals the digest of the working set, so the table changes no printed byte and no report byte.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/ARCHITECTURE.md` §1.1, `docs/WATCHED_RULES.md` §21 and
+  §23, `README.md` §Testing, `tools/check_documents.py`, `tests/conftest.py`, `tests/test_layout.py`,
+  `tests/test_reference_edges.py`, `tests/test_write_path.py`, `tests/test_variables.py`,
+  `tests/test_container_coverage.py`, and `tests/test_unit_manifest.py`.
+- What stays open, each needing its own decision before a piece can be written: the printed fixture set stated as
+  prose, so no pin holds its size, the names the three test modules hold for their own facts, and the pending shape row
+  that names the piece that will give its rule an owner. Nothing was pushed.
+- The next piece: one of the open process-debt items above, each of which is decidable offline, or piece 14C.3,
+  permanence, which needs the live measurement.
+
+## Previous position (main, the console-line pairing tie written, 2026-11-28)
 
 The process-debt item "the two lists with nothing tying them together" is closed, so this piece's detail lives in the
 git history and `to-do.md` keeps only the items that still need a decision.

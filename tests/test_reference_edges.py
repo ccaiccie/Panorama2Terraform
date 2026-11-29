@@ -48,8 +48,13 @@ from conftest import (
     FIXTURES_DIR,
     GOLDEN_DIR,
     JOIN_RECORDS,
+    REPO_ROOT,
     SAMPLE_CONFIG,
+    SCAN_ROW_FIELDS,
+    SCAN_ROWS,
     SRC_DIR,
+    SRC_SET,
+    TESTS_DIR,
     corpus_fixtures,
     run_main,
     run_pipeline,
@@ -1172,3 +1177,92 @@ def test_the_edge_rule_and_the_order_rule_read_the_row_sets_they_are_given():
     }
     for rule in ("units", "parse_rows", "parse_associations", "row_key", "merge_rows", "join_key"):
         assert rule not in called, (rule, sorted(called))
+
+
+# --- 9. the scan exceptions as one table ---------------------------------------
+
+
+def test_the_scan_table_is_data_with_one_row_shape():
+    """`docs/ARCHITECTURE.md` §1.1: the scan exceptions are one table in `tests/conftest.py`, read as data, so a scan
+    pin holds no exception list of its own. The table is data, not a build: `ast` reads it as a tuple of dicts, every
+    row has `SCAN_ROW_FIELDS` and nothing else, and every name a row states is a name the code holds — a module under
+    `src/`, a test function the module the row names defines, and a name that module defines at its top level.
+    """
+    tree = ast.parse((TESTS_DIR / "conftest.py").read_text(encoding="utf-8"))
+    held = [
+        node for node in tree.body if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "SCAN_ROWS"
+    ]
+    assert len(held) == 1, "the exceptions are stated once, in the table"
+    assert isinstance(held[0].value, ast.Tuple), "the table is data, not a build"
+    rows = [ast.literal_eval(row) for row in held[0].value.elts]
+    assert rows == list(SCAN_ROWS), (rows, "the pin reads the table the file states")
+
+    for row in rows:
+        assert tuple(row) == SCAN_ROW_FIELDS, (row, "every row has the one row shape")
+        assert row["scan"] not in [other["scan"] for other in rows if other is not row], (row, "one row per scan")
+        assert row["pin"] not in [other["pin"] for other in rows if other is not row], (row, "one row per pin")
+
+        # The set is either the name of the whole `src/` set or the names of the modules the scan reads as a subset.
+        assert row["set"] == SRC_SET or (isinstance(row["set"], tuple) and row["set"]), (row, "the set the scan reads")
+        for name in row["set"] if isinstance(row["set"], tuple) else ():
+            assert (SRC_DIR / name).is_file(), (row, name, "a name in a row is a module under `src/`")
+        for name in row["exception"]:
+            assert (SRC_DIR / name).is_file(), (row, name, "a name in a row is a module under `src/`")
+
+        # The fact is a name the module the row names defines at its top level, which is why that module is the
+        # exemption.
+        module = SRC_DIR / row["exception"][0]
+        source = ast.parse(module.read_text(encoding="utf-8"))
+        defined = {
+            target.id
+            for node in source.body
+            if isinstance(node, ast.Assign)
+            for target in node.targets
+            if isinstance(target, ast.Name)
+        }
+        defined |= {node.name for node in source.body if isinstance(node, ast.FunctionDef)}
+        assert row["fact"] in defined, (row, row["fact"], "the exemption holds the name it owns")
+
+        # Every row names a test function that exists, in the module the row names.
+        file, name = row["pin"].split("::")
+        pin_module = REPO_ROOT / file
+        assert pin_module.is_file(), (row, file, "the row names a test module")
+        source = ast.parse(pin_module.read_text(encoding="utf-8"))
+        pins = {node.name for node in source.body if isinstance(node, ast.FunctionDef)}
+        assert name in pins, (row, name, "the row names a test the module defines")
+
+
+def test_no_scan_pin_holds_an_exception_of_its_own():
+    """`docs/ARCHITECTURE.md` §1.1, read as an absence: each row's pin reads its own row through
+    `tests/conftest.py::scan_row` and holds no exception name as a string of its own, so the exemption comes from the
+    table and not from the pin. A pin reads the three fields it measures, so a scan pin that exempted a module by
+    name, or that read no row, would state the exception twice, and a new scan pin would have to become a row.
+    """
+    exceptions = {name for other in SCAN_ROWS for name in other["exception"]}
+    for row in SCAN_ROWS:
+        file, name = row["pin"].split("::")
+        tree = ast.parse((REPO_ROOT / file).read_text(encoding="utf-8"))
+        pin = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == name)
+
+        calls = [node for node in ast.walk(pin) if isinstance(node, ast.Call)]
+        read = [node for node in calls if getattr(node.func, "id", "") == "scan_row"]
+        assert len(read) == 1, (row["pin"], "the pin reads its row once, through the shared reader")
+        assert isinstance(read[0].args[0], ast.Constant) and read[0].args[0].value == name, (
+            row["pin"],
+            "the pin reads its own row",
+        )
+        fields = {
+            node.slice.value
+            for node in ast.walk(pin)
+            if isinstance(node, ast.Subscript)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == "row"
+            and isinstance(node.slice, ast.Constant)
+        }
+        assert fields == {"set", "exception", "fact"}, (row["pin"], fields, "the pin reads the fields it measures")
+
+        # The pin holds no exception name of its own outside its docstring, because the row states it.
+        literals = [n.value for n in ast.walk(pin) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+        body = literals[1:] if literals else []
+        held = [literal for literal in body if literal in exceptions]
+        assert not held, (row["pin"], held, "the pin names no exception")

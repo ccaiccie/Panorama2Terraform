@@ -59,9 +59,12 @@ from conftest import (
     RULE_TYPES,
     RUN_FIXTURE,
     SRC_DIR,
+    SRC_SET,
     data_file_set,
     run_pipeline,
     run_script,
+    scan_row,
+    src_module,
     written_bytes,
 )
 
@@ -671,8 +674,11 @@ def test_one_function_writes_bytes_and_no_other_module_writes_a_file():
     writes `os.linesep`, so a run on a Windows desktop writes CRLF and the goldens stop matching byte for
     byte. The scan reads the tool's modules, so no module can write a file outside the write path. An element
     writer is in the set as well, because a module that builds one writes a file outside the single writer,
-    which is what the splitter did before this piece.
+    which is what the splitter did before this piece. The exception is the row this pin reads through
+    `tests/conftest.py` (`docs/ARCHITECTURE.md` §1.1), so the pin holds no module name of its own, and the row holds
+    the name that justifies the exemption.
     """
+    row = scan_row("test_one_function_writes_bytes_and_no_other_module_writes_a_file")
     source = Path(write_path.__file__).read_text(encoding="utf-8")
     assert 'LF = "\\n"' in source and "newline=LF" in source, "the byte rule is stated in the write path"
     writer = source[source.index("def write_file") :]
@@ -681,8 +687,8 @@ def test_one_function_writes_bytes_and_no_other_module_writes_a_file():
 
     writers = []
     for path in sorted(SRC_DIR.glob("*.py")):
-        if path.name == "write_path.py":
-            # The single writer is not a writer itself. The test harness is outside this set: `tests/` holds
+        if path.name in row["exception"]:
+            # The single writer is not a writer itself, and the test harness is outside this set: `tests/` holds
             # the tests, and `src/` holds the tool's modules (`docs/ARCHITECTURE.md` §1.1).
             continue
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -700,6 +706,11 @@ def test_one_function_writes_bytes_and_no_other_module_writes_a_file():
     assert not [line for line in Path(CONVERTER).read_text(encoding="utf-8").splitlines() if "write_text" in line], (
         "the tool writes through the write path"
     )
+    # The other half of the row: the set the scan reads is the set the row names, and the module the row names as the
+    # exception holds the name that makes it the single writer, so the exemption is ownership, not convenience.
+    assert row["set"] == SRC_SET, (row["set"], "the row names the set this pin reads")
+    owner = src_module(row["exception"][0])
+    assert hasattr(owner, row["fact"]), (row["fact"], "the exempt module holds the rule it owns")
 
 
 def test_the_splitter_writes_through_the_single_writer():
@@ -817,15 +828,20 @@ def test_two_runs_on_the_same_bytes_write_the_same_bytes_in_the_same_layout(tmp_
 def test_no_flag_names_the_write_path():
     """The write path is default output, so a flag cannot select the layout: a flag would give the reference
     rule two shapes and force two gate readers, and the committed goldens pin what a default run emits. The
-    modules that own the file names own no argument.
+    modules that own the file names own no argument, and the set they read is the set the row states, so this pin
+    holds no module name of its own (`docs/ARCHITECTURE.md` §1.1).
     """
+    row = scan_row("test_no_flag_names_the_write_path")
     help_text = run_script(CONVERTER, "--help").stdout
     flags = [line.split()[0] for line in help_text.splitlines() if line.strip().startswith("--")]
     assert flags, help_text
     assert not [flag for flag in flags if any(word in flag for word in LAYOUT_WORDS)], flags
-    for module in (naming, unit_manifest, import_blocks, commit_actions, site_data, sanity_checks, write_path):
-        assert not hasattr(module, "add_arguments"), module.__name__
+    for name in row["set"]:
+        assert not hasattr(src_module(name), "add_arguments"), name
     assert "unit" not in reference_edges.FIELD_ORDER, "the reference shape states no directory"
+    # The row names the module that owns the argument rule, so the seven modules read the argument through it.
+    owner = src_module(row["exception"][0])
+    assert hasattr(owner, row["fact"]), (row["fact"], "the argument rule has one owner")
 
 
 def test_the_golden_set_reads_as_the_unit_set_so_the_case_holds_unit_directories(corpus_run):

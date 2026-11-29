@@ -72,6 +72,7 @@ from conftest import (
     RUN_FIXTURE,
     SAMPLE_CONFIG,
     SRC_DIR,
+    SRC_SET,
     corpus_fixtures,
     data_file_set,
     declaration_args,
@@ -82,6 +83,8 @@ from conftest import (
     partial_run,
     record_rows,
     run_script,
+    scan_row,
+    src_module,
     tf_bytes,
     tf_files,
     written_bytes,
@@ -326,9 +329,19 @@ def test_the_directory_name_is_the_sanitized_name_plus_the_digest(gen, tmp_path)
 
 def test_the_manifest_defines_no_second_sanitize_or_naming_rule():
     """The manifest takes the §5 sanitizing rule as an argument, so the rule it owns is the identity
-    digest and the unit name only.
+    digest and the unit name only. The owner of the rule and the name it holds are the row this pin reads
+    through `tests/conftest.py` (`docs/ARCHITECTURE.md` §1.1), so the pin holds no owner of its own, and the
+    manifest is in the set the row names rather than being the exemption.
     """
+    row = scan_row("test_the_manifest_defines_no_second_sanitize_or_naming_rule")
     assert not any(hasattr(unit_manifest, name) for name in ("sanitize_name", "sanitize", "name_ref"))
+    assert row["set"] == SRC_SET, (row["set"], "the row names the set this pin reads")
+    assert f"{unit_manifest.__name__}.py" not in row["exception"], (
+        row["exception"],
+        "the manifest is read by the scan, so it is not the owner",
+    )
+    owner = src_module(row["exception"][0])
+    assert hasattr(owner, row["fact"]), (row["fact"], "the exempt module holds the rule it owns")
 
 
 def test_a_name_that_sanitizes_to_nothing_keeps_the_shape(gen):

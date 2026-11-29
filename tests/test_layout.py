@@ -28,8 +28,8 @@ INDEXES = (
 def test_the_indexes_name_every_document_under_them():
     """AC-1 to AC-4 of `docs/ARCHITECTURE.md` §1.1: each index names every markdown document under it, a
     directory with no index of its own is named by the root index, the root index names the test set and the
-    response set, and the §1 module table names every `src/` module. Each half reads a name, so a correct
-    rewording of a document cannot fail this pin.
+    response set, names the table the harness holds, and the §1 module table names every `src/` module. Each half
+    reads a name, so a correct rewording of a document cannot fail this pin.
     """
     root_index = REPO_ROOT / "README.md"
     root_text = root_index.read_text(encoding="utf-8")
@@ -56,6 +56,9 @@ def test_the_indexes_name_every_document_under_them():
     for name in modules:
         assert f"tests/{name}" in root_text, (name, "the root index names the test set")
     assert "tests/conftest.py" in root_text, "the root index names the shared harness"
+    # The harness holds the scan exception table, so the root index names it by the name the table has. A name, not a
+    # sentence about it, so this is still a name check.
+    assert "tests/conftest.py::SCAN_ROWS" in root_text, "the root index names the table the harness holds"
 
     for name in ("responses", "tflint"):
         for path in sorted(p for p in (TESTS_DIR / name).iterdir() if p.is_file()):

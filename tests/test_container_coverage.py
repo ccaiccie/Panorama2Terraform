@@ -56,11 +56,13 @@ from conftest import (
     PREDEFINED_PLACE_BODY,
     RESPONSES_DIR,
     SRC_DIR,
+    SRC_SET,
     corpus_fixtures,
     pair_for,
     per_scope_response,
     record_rows,
     run_script,
+    scan_row,
 )
 
 # A path-like string constant in a parse method: a tag name or a tag chain.
@@ -543,16 +545,22 @@ def test_the_console_line_shape_is_stated_in_one_place():
     which counts the owner module's own call and counts no docstring that names the shape, so the module that owns
     the shape is a printing module like the others. Measured 2026-11-28: 5 rows, 4 printing modules, 5 call sites,
     and `entry_coverage.py` prints two kinds, so it is named by two rows.
+
+    The shape owner and the report-only scans come from the row `tests/conftest.py` states for
+    `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place`
+    (`docs/ARCHITECTURE.md` §1.1), so this pin holds no module list of its own, and the name the row states is the
+    name the owner holds.
     """
     shape = Path(container_coverage.__file__).read_text(encoding="utf-8")
     assert "def console_line(scope: str, position: str, identity: str, fact: str) -> str:" in shape
+    row = scan_row("test_the_console_line_shape_is_stated_in_one_place")
     texts = {path.name: path.read_text(encoding="utf-8") for path in sorted(SRC_DIR.glob("*.py"))}
-    assert not [name for name, text in texts.items() if name != "container_coverage.py" and "CONSOLE_PREFIX" in text], (
+    assert not [name for name, text in texts.items() if name != row["exception"][0] and "CONSOLE_PREFIX" in text], (
         "no module builds the console prefix"
     )
 
     # The table read as data, so a row cannot be written as a build of the scan the pin runs.
-    tree = ast.parse((SRC_DIR / "container_coverage.py").read_text(encoding="utf-8"))
+    tree = ast.parse(Path(container_coverage.__file__).read_text(encoding="utf-8"))
     held = [
         node
         for node in tree.body
@@ -580,13 +588,17 @@ def test_the_console_line_shape_is_stated_in_one_place():
         per_module[module] = per_module.get(module, 0) + 1
     assert call_sites == per_module, (call_sites, "the table names every module that calls the shape")
 
-    for name in ("ownership.py", "reference_edges.py", "state_coverage.py"):
+    # The exemptions the row states: the first names the owner, the rest are the scans that print in the report only,
+    # so they hold no console wording of their own.
+    for name in row["exception"][1:]:
         assert "def console_line" not in texts[name] and "def console_lines" not in texts[name], (
             name,
             "the report-only scans state no console wording",
         )
-    for name in sorted(set(rows.values()) - {"container_coverage.py"}):
+    for name in sorted(set(rows.values()) - {row["exception"][0]}):
         assert "def console_line(" not in texts[name], (name, "the block states the fact, not the shape")
+    assert row["set"] == SRC_SET, (row["set"], "the row names the set this pin reads")
+    assert hasattr(container_coverage, row["fact"]), (row["fact"], "the exempt module holds the rule it owns")
 
 
 # The checks that read `docs/ARCHITECTURE.md` prose are document-review checks and live in

@@ -107,9 +107,14 @@ path `tests/conftest.py` builds once. `tools/quick_start.sh` runs the sample inp
 part of the converter.
 
 A pin that reads a module source reads it through the import rule (`Path(module.__file__)`) or through the
-paths `tests/conftest.py` builds once. The writer scan reads the `src/` set: the single writer
-`src/write_path.py` is the exception, and the test harness is not a tool module, so it is outside the set
-(`tests/test_write_path.py`).
+paths `tests/conftest.py` builds once. The scan exceptions are one table, `tests/conftest.py::SCAN_ROWS`, and each
+scan pin reads its own row through `tests/conftest.py::scan_row`, so no scan pin holds an exception of its own. A row
+names the scan, the pin that reads it, the set the scan reads, the module the scan exempts, and the name that module
+holds as the rule the scan forbids; the table states no word list, because the words a scan forbids are what the pin
+measures. `src/` is the set the scan reads, so `tests/conftest.py` sits outside it as the test harness
+(`docs/WATCHED_RULES.md` §21). The pins that read the table as data are
+`tests/test_reference_edges.py::test_the_scan_table_is_data_with_one_row_shape` and
+`tests/test_reference_edges.py::test_no_scan_pin_holds_an_exception_of_its_own`.
 
 The gate is the full run: `ruff check .`, `ruff format --check .` and `python3 -m pytest`. `ruff check .` enforces
 the syntax level `pyproject.toml` states, and that level is the Python floor the project runs on, so the codebase

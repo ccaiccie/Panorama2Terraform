@@ -306,13 +306,13 @@ Owner: `docs/ARCHITECTURE.md` §6, stated in `src/write_path.py` (`write_file`).
 
 ## 21. Path 2 and the scans that pin an absence
 
-Owner: `docs/ARCHITECTURE.md` §1.1 for the import rule and the flat test rule, `docs/API_CONVERSION_PATH.md` §8 and
-§7 for the two path 2 modules.
+Owner: `docs/ARCHITECTURE.md` §1.1 for the import rule, the flat test rule and the exception table,
+`docs/API_CONVERSION_PATH.md` §8 and §7 for the two path 2 modules.
 
 | Rule | Owner | Pin |
 |---|---|---|
 | A rule that pins an absence by scanning module sources cannot read a source that names the words it forbids, so a scan reads the tool's own modules, and the test name and the module docstring carry none of them | `tests/test_reference_edges.py` (test-set fact), `docs/ARCHITECTURE.md` §1.1 | `tests/test_reference_edges.py::test_the_mechanism_defines_no_writer_and_no_reader`, `tests/test_reference_edges.py::test_the_module_resolves_no_name_and_records_no_name` |
-| The writer scan reads the `src/` set and excludes `src/write_path.py`, the single writer, and `tests/conftest.py` sits outside the set because it is the test harness | `docs/ARCHITECTURE.md` §1.1, `backlog.md`, the open finding | `tests/test_write_path.py::test_one_function_writes_bytes_and_no_other_module_writes_a_file` |
+| The scan exceptions are one table, `tests/conftest.py` (`SCAN_ROWS`), read as data, so each scan pin reads its own row and holds no exception list of its own, and `tests/conftest.py` sits outside the set the scans read because it is the test harness | `tests/conftest.py` (`SCAN_ROWS`), named by `docs/ARCHITECTURE.md` §1.1 | `tests/test_reference_edges.py::test_the_scan_table_is_data_with_one_row_shape`, `tests/test_reference_edges.py::test_no_scan_pin_holds_an_exception_of_its_own` |
 | Path 2's two modules are read by the pins that scan the `src/` set: the writer scan, the environment-name scan, the console-line scan, and the second-naming-rule scan, so path 2 states no second rule of any kind and each new rule names the module that holds it and the test that pins it | `docs/API_CONVERSION_PATH.md` §7 and §8 | `tests/test_write_path.py::test_one_function_writes_bytes_and_no_other_module_writes_a_file`, `tests/test_variables.py::test_the_entry_point_names_no_environment_name_of_its_own`, `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place`, `tests/test_unit_manifest.py::test_the_manifest_defines_no_second_sanitize_or_naming_rule` |
 
 ## 22. The cycle fixture (test-set fact)
@@ -334,7 +334,6 @@ The table names the owner that should state it and the entry that holds it.
 
 | Rule | Owner that should state it | Status |
 |---|---|---|
-| The five scans read five lists of exceptions instead of one table of exceptions, and the writer scan's exclusion set has no owner statement outside the pin | `docs/ARCHITECTURE.md` §1.1, `tests/test_reference_edges.py` | open in `backlog.md` |
 | The pins that state the printed fixture set state its size as prose, so no pin holds the size | `tests/conftest.py::corpus_fixtures`; the `docs/ARCHITECTURE.md` §5 citation is corrected from §5.1, because §5 has no subsections | open in `backlog.md` |
 | A pending shape row names the piece that will give its rule an owner, so a decision cannot hold a row by itself | `docs/INPUT_SHAPES.md` §3 | open in `backlog.md` |
 

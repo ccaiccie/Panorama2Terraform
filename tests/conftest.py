@@ -7,11 +7,13 @@ paths a test reads the layout through, states no second path rule, and holds the
 test module reads: the terraform binary, the two resource-line patterns, the rule-block parser, the record
 read-back the Epic 11 pins read (the join key per record, and the four records read back through each module's
 `parse_rows`), and the two runs the partial-run pins read (one run writes a codebase, a second run writes into a
-copy of its output), the two mode values read through their owner, and the shape-table row the pins read as
-data. A test module does not define its own copy of any of them, and no test module imports another test module.
+copy of its output), the two mode values read through their owner, the shape-table row the pins read as data, and the
+scan exception table the scan pins read as data. A test module does not define its own copy of any of them, and no
+test module imports another test module.
 """
 
 import contextlib
+import importlib
 import io
 import json
 import re
@@ -79,6 +81,59 @@ TFLINT = shutil.which("tflint")
 # The decision is recorded in `acceptance.md`.
 RESOURCE_RE = re.compile(r'resource\s+"([a-z0-9_]+)"\s+"[^"]+"\s*\{')
 RESOURCE_ADDRESS_RE = re.compile(r'resource\s+"([a-z0-9_]+)"\s+"([^"]+)"\s*\{')
+
+# The scan exceptions, one row per absence scan (`docs/ARCHITECTURE.md` §1.1). A scan reads a set of `src/` modules
+# and cannot read a source that names the words it forbids, so a row names the module the scan exempts and the name
+# that module holds as the rule it owns: the exemption is the owner, and the pin measures both halves. Each scan pin
+# reads its own row through `scan_row` and holds no module name of its own. The words a scan forbids stay with the
+# pin, because a word list is what the pin measures, and a pin holds one.
+SRC_SET = "src set"
+SCAN_ROW_FIELDS = ("scan", "pin", "set", "exception", "fact")
+SCAN_ROWS = (
+    {
+        "scan": "writer scan",
+        "pin": "tests/test_write_path.py::test_one_function_writes_bytes_and_no_other_module_writes_a_file",
+        "set": "src set",
+        "exception": ("write_path.py",),
+        "fact": "write_file",
+    },
+    {
+        "scan": "no-flag scan",
+        "pin": "tests/test_write_path.py::test_no_flag_names_the_write_path",
+        "set": (
+            "naming.py",
+            "unit_manifest.py",
+            "import_blocks.py",
+            "commit_actions.py",
+            "site_data.py",
+            "sanity_checks.py",
+            "write_path.py",
+        ),
+        "exception": ("panorama_to_terraform.py",),
+        "fact": "shared_arguments",
+    },
+    {
+        "scan": "environment-name scan",
+        "pin": "tests/test_variables.py::test_the_entry_point_names_no_environment_name_of_its_own",
+        "set": "src set",
+        "exception": ("source_fetch.py",),
+        "fact": "API_KEY_ENV",
+    },
+    {
+        "scan": "console-line scan",
+        "pin": "tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place",
+        "set": "src set",
+        "exception": ("container_coverage.py", "ownership.py", "reference_edges.py", "state_coverage.py"),
+        "fact": "CONSOLE_PREFIX",
+    },
+    {
+        "scan": "second-naming-rule scan",
+        "pin": "tests/test_unit_manifest.py::test_the_manifest_defines_no_second_sanitize_or_naming_rule",
+        "set": "src set",
+        "exception": ("naming.py",),
+        "fact": "sanitize",
+    },
+)
 
 
 def tf_files(output_dir) -> dict[str, str]:
@@ -360,6 +415,27 @@ def shape_row(name: str) -> dict:
     rows = [row for row in input_shapes.SHAPE_TABLE if row["shape"] == name]
     assert len(rows) == 1, (name, "the table states each shape once")
     return rows[0]
+
+
+def scan_row(pin: str) -> dict:
+    """One row of the scan exception table, read as data through the table this file states.
+
+    The five scan pins read their own row from here, so no test module holds an exception of its own, and a scan pin
+    that is not a row in the table fails here (`docs/ARCHITECTURE.md` §1.1). `pin` is the pin's own name. The table is
+    data, so this defines no row shape.
+    """
+    rows = [row for row in SCAN_ROWS if row["pin"].split("::")[1] == pin]
+    assert len(rows) == 1, (pin, "the table states each scan once")
+    return rows[0]
+
+
+def src_module(name: str):
+    """The tool module a table row names, read through the flat `src/` namespace (`docs/ARCHITECTURE.md` §1.1).
+
+    A pin that reads a module name from a row needs the module to read a name from it, so this is the one place a row
+    name becomes a module, and no test module maps a name to a module of its own.
+    """
+    return importlib.import_module(name.removesuffix(".py"))
 
 
 def printed_refusal(error: Exception) -> str:

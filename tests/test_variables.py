@@ -57,12 +57,15 @@ from conftest import (
     SAMPLE_CONFIG,
     SERIAL_VALUE,
     SRC_DIR,
+    SRC_SET,
     file_text,
     parts,
     record_rows,
     run_pipeline,
     run_script,
+    scan_row,
     serial_run,
+    src_module,
     tf_files,
 )
 
@@ -297,14 +300,17 @@ def test_the_generated_block_names_the_environment_the_fetch_layer_reads(case):
 
 
 def test_the_entry_point_names_no_environment_name_of_its_own():
-    """F8.9 criterion 7, in the shape of the pin above: `source_fetch.py` is the only tool module that states the
-    environment name, so the path 2 entry point reads it through the door and holds none of its own. The entry
-    point does not read the environment either, because the run takes the key through `source_fetch.fetch`.
+    """F8.9 criterion 7, in the shape of the pin above: the module the row names is the only tool module that
+    states the environment name, so the path 2 entry point reads it through that module and holds none of its own.
+    The entry point does not read the environment either, because the run takes the key through `source_fetch.fetch`.
+    The exemption and the name that justifies it come from the row this pin reads through `tests/conftest.py`
+    (`docs/ARCHITECTURE.md` §1.1), so this pin holds no module name of its own.
     """
+    row = scan_row("test_the_entry_point_names_no_environment_name_of_its_own")
     stating = [
         path.name
         for path in sorted(SRC_DIR.glob("*.py"))
-        if path.name != "source_fetch.py" and source_fetch.API_KEY_ENV in path.read_text(encoding="utf-8")
+        if path.name not in row["exception"] and source_fetch.API_KEY_ENV in path.read_text(encoding="utf-8")
     ]
     assert stating == [], stating
 
@@ -317,6 +323,11 @@ def test_the_entry_point_names_no_environment_name_of_its_own():
     )
     assert not hasattr(api_to_terraform, "API_KEY_ENV"), "the entry point holds no key rule"
     assert f"source_fetch.{source_fetch.API_KEY_ENV}" not in text, "the name is read through the door"
+    # The other half of the row: the set the scan reads is the set the row names, and the module the row names holds
+    # the name that makes it the owner, so the exemption is ownership, not convenience.
+    assert row["set"] == SRC_SET, (row["set"], "the row names the set this pin reads")
+    owner = src_module(row["exception"][0])
+    assert hasattr(owner, row["fact"]), (row["fact"], "the exempt module holds the rule it owns")
 
 
 @pytest.mark.parametrize("case", list(CASES))
