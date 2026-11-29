@@ -31,6 +31,11 @@ Three rule sets are outside this document and are not restated here:
 6. No pin holds the gate size, because a pin holds code and a name, not how a person runs the commands. The pin
    that holds this document's place in the index is
    `tests/test_layout.py::test_the_indexes_name_every_document_under_them`.
+7. The project holds no hook config, so no file marks a smaller run as the default and no file denies a gate
+   command. A hook config runs a subset and writes files, because a ruff hook runs with `--fix`, so it cannot be the
+   run rule 1 states, and no file pins the hook tool itself, so no file owns a hook's version. The whole tree reads
+   as already formatted, so no format pass is outstanding that a hook could hold out of the gate. No pin reads a hook
+   config, so this is a rule a person follows when they run the commands, and it is recorded as such.
 
 ## The shared test definitions
 
@@ -100,6 +105,7 @@ only as the pin itself, or as the measurement it made.
 | The provider version | `tests/conftest.py::declared_provider`, read from the golden `provider.tf` | `tests/conftest.py::provider_schemas` |
 | The CI Terraform version | the `terraform-gate` job of `.github/workflows/python-tests.yml` | no pin reads the workflow |
 | The tflint version | the same job, and the committed answer measured on it, `tests/tflint/probe.json` | no pin reads the workflow |
+| The two package pins, `pytest` and `ruff` | `requirements.txt` | no pin reads the file |
 
 1. The pins that read the Terraform minimum read it through its owner and state no copy of it:
    `tests/test_commit_actions.py::test_the_generated_terraform_block_declares_the_minimum`,
@@ -113,6 +119,15 @@ only as the pin itself, or as the measurement it made.
    machine, and a measurement taken on the CI line names the CI version, so the two lines are not read as one
    number. A gate number measured on the CI line needs a binary held outside the repository, which `backlog.md`
    records.
+4. The two package pins have no pin that reads them, so they move by hand, and no reader is added for them. Their
+   reader is the CI install step, which is not a pin, and a pin that read a tool-config file would be the pattern
+   `pyproject.toml` and the workflow file already avoid. The file holds no tool pin, so no Terraform or provider
+   entry is added to it: each of the four pins above has one owner, and an entry here would state a version outside
+   its owner. `docs/COVERAGE_MATRIX.md` is the only document that states the two package values, and it names the
+   file it reads them through, which is the shape this section's rule allows.
+5. `pre-commit` is pinned in no file, so a hook config has no version owner and cannot be project tooling. The
+   tool-config files the layout states are `pyproject.toml` and `requirements.txt`, named by the root index and by
+   `docs/ARCHITECTURE.md` §1.1, so a third tool-config file could not enter the layout without changing that rule.
 
 ## What this document does not cover
 

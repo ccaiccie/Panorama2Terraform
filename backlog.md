@@ -185,10 +185,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   clause of the head comment in `src/panorama_to_terraform.py`). The provider version is still stated as a literal
   at the print site in `src/panorama_to_terraform.py`, because its owner is `tests/conftest.py::declared_provider`
   and `src/` reads nothing under `tests/`, so the one-owner rule for the provider holds in the test set only.
-- **`requirements.txt` holds no pin for the tool pins.** Piece 12A.2 named the file, and the file pins only pytest
-  9.1.1 and ruff 0.16.10 and names no Terraform or provider version, so the piece list named a file that holds
-  nothing belonging to the piece. Nothing was changed in it. If the tool pins are meant to be recorded there, the
-  file needs a Terraform or provider entry and a pin that reads it; otherwise the piece lists should not name it.
 - **Permanent rules have no owner document.** Closed 2026-11-27. Each rule set has an owner document named by
   `docs/README.md`, which owns the rule that each rule lives in one document, and by the root index: the writing rules
   in `docs/WRITING_RULES.md`, the gate and CI rules in `docs/GATE_AND_CI.md`, and the shape-table rules and the
@@ -269,10 +265,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   index names every document and the §1 table names every `src/` module, so a new file is a markdown edit pinned by
   `tests/test_layout.py::test_the_indexes_name_every_document_under_them`. Nothing is wrong here; the number is the
   cost of the rule set, and the pins that read names rather than wording are what keeps it bounded.
-- **The pre-commit hooks contradict the gate and state a pin twice.** `.pre-commit-config.yaml` line 10 says
-  ruff-format is not part of the gate, while `PLAN.md` says the gate runs `ruff format --check .`. The hook rev
-  `v0.16.10` restates the `requirements.txt` pin with nothing tying the two, so they can move apart. Either the hooks
-  are part of the project's tooling and one file owns the pin, or they are removed.
 - **Ignored run output in the root still carries the old pin strings.** `terraform_example/` and `panorama_cache/`
   are gitignored and present, and `terraform_example/` states 2.0.14 and `>= 1.14`. A pin sweep reports 49 files or
   44 depending on whether ignored files are counted, while Piece 12A.2 counts only the tracked goldens. Clear the

@@ -4,113 +4,92 @@ This file carries the record for the current task. Completed piece records live 
 records stay as pointers: Epic 13's rules are in `docs/INPUT_SHAPES.md`, and Epic 14's criteria are not restated
 here because that epic still has open pieces in `to-do.md` and its decisions are in `docs/IMPORT_BINDING.md` §2.
 
-## Piece, the fixture name each test module states for its own fact
-(the current task, main, 2026-11-29; the `backlog.md` entry "The pair's two names are still stated inside the three
-modules, for facts of their own", read at `docs/MULTI_RUN_CODEBASE.md` §5 rule 1)
+## Piece, the two tool-config decisions
+(the current task, main, 2026-11-29; the `backlog.md` entries "The pre-commit hooks contradict the gate and state a
+pin twice" and "`requirements.txt` holds no pin for the tool pins", read at `docs/GATE_AND_CI.md`, the owner of the
+gate and CI rules)
 
 ### The decision
 
-Two facts sit on the same two files, and the measurement separates them:
+Part 1, the hook config: the file is removed. Four facts, each measured on the tree before the change.
 
-1. **The pair, as a pair.** The committed pair is the pattern the partial-run pins read: one run writes a codebase
-   and a second run writes into a copy of its output. It is read through `tests/conftest.py` by pins in nine test
-   modules, so it is a fact more than one test module reads and its names stay in `tests/conftest.py`
-   (`CODEBASE_FIXTURE` and `RUN_FIXTURE`), which is the rule `docs/ARCHITECTURE.md` §1.1 owns.
-2. **A single run.** A name that a module uses to run one fixture measures that module's own fact: the run it
-   reads, not the pattern. Each of these names is defined in exactly one test module and read only by that module's
-   pins, so option 2 of the item does not apply and each name stays in the module that defines it. The rule that a
-   fact one test module reads is stated inside that module, which is its owner, is stated once at
-   `docs/ARCHITECTURE.md` §1.1, the owner of the import rule.
+1. **The hook config marks a smaller run as the default, and it writes files.** It runs only `ruff`, with `--fix`.
+   `docs/GATE_AND_CI.md` gate size rules 1 and 2 state that the full run is the default gate and that a smaller run
+   is an explicit command-line selection, and rule 3 states that a working loop is not a mark or a skip, so a config
+   file that fixes a subset as the default is not the gate.
+2. **Its denial of the format gate is stale by measurement.** `ruff format --check .` answers 115 files already
+   formatted on this tree, so the one-time format pass the comment waits for is not outstanding. The format gate is
+   stated by `docs/ARCHITECTURE.md` §1.1, `PLAN.md`, `README.md` §Testing, `docs/COVERAGE_MATRIX.md`,
+   `docs/USAGE_GUIDE.md` and the CI job, so the contradiction closes by removing the file that stated the denial: the
+   gate statement does not move.
+3. **The hook's pin has no owner and nothing ties it.** `pre-commit` is pinned in no file, and the config installs it
+   through `uv tool install` or `pipx`, outside the pinned set, so no file could own the hook's version, and
+   `ruff==0.16.10` in `requirements.txt` is the only statement of the ruff version. A reader that tied the two would
+   be a pin reading a tool-config file, a pattern the project does not have.
+4. **The file is outside the layout the owner states.** `docs/ARCHITECTURE.md` §1.1 states that the root holds the
+   two tool-config files, `pyproject.toml` and `requirements.txt`, and the root index names each of them. The hook
+   config is a root file no index names, so it cannot be brought into the rule by removing a name from the file.
 
-The decision is recorded at `docs/MULTI_RUN_CODEBASE.md` §5 rule 1, which already names `tests/conftest.py` as
-stating the two runs, and links to §1.1 for the rule rather than restating it.
+Part 2, `requirements.txt`: no entry is added.
 
-The half that reads the pattern by name is the only place the measurement found a module stating the pattern a
-second time, so it is the code change. `tests/test_data_file_gate.py::test_the_data_rule_reads_a_merged_record_through_the_same_reader`
-runs the pair with `KITCHEN` and a string literal, and builds the merged rows in the pin body although
-`tests/conftest.py::write_merged_records` states that step for the same module. The pin reads the pair through
-`tests/conftest.py` (`CODEBASE_FIXTURE`, `RUN_FIXTURE`, `partial_run`) and the merged record through
-`write_merged_records`, and keeps its own measurement: each row reads back as itself through `parse_rows`, no
-finding, and the count that names the four root records. `KITCHEN` stays, because the pin that measures a single
-kitchen run is the fact that name names.
-
-What holds a name, without reading document wording (`docs/WRITING_RULES.md` rule 4):
-
-- the pin that runs the name measures the fact the name names, so a change to the name moves that pin's measurement
-  in the same commit;
-- `tools/check_documents.py` check 1, which reads each claim in the shape `tests/<module>.py::<name>` and answers
-  whether the module defines that name, so the names written as claims at the owner are held as names and not as
-  wording. Check 4 gains no phrase, so no sentence in §1.1 becomes unparaphrasable, which is the debt the
-  "Checks read an exact phrase" entry records;
-- `tests/test_layout.py::test_the_indexes_name_every_document_under_them` is unchanged, because no new document or
-  name enters an index.
-
-A fixture name is not a rule, so no table states one: the shape table rule
-`tests/test_input_shapes.py::test_no_row_names_a_file_name_or_a_fixture` already refuses a row that names a fixture,
-so these names cannot become table rows, and no pin reads a test module for a fixture name, so no pin is added.
+1. Its two lines are package pins, `pytest==9.1.1` and `ruff==0.16.10`, and none of the four tool pins in
+   `docs/GATE_AND_CI.md` "The tool pins and their owners" has its owner there. A Terraform or provider entry would
+   state a version outside its owner, which the one-owner rule refuses.
+2. Nothing in `tests/` or `tools/` reads the file, so a package pin moves by hand in the same way the Python floor
+   and the CI legs move by hand. Its reader is the CI install step, which is not a pin, so no reader is added.
+3. `docs/COVERAGE_MATRIX.md` is the only document that states the two package values, and it names
+   `requirements.txt` as the file the values belong to, which is the shape the one-owner rule allows: a document
+   names the owner it reads a value through.
+4. The tracking markdown stops naming the file as a piece file, because both entries close and the decision is
+   recorded at `docs/GATE_AND_CI.md`.
 
 ### The evidence, read from the code before the piece
 
-Measured 2026-11-29 through `ast` over the test set on the tree at `e368ecc`:
+Measured 2026-11-29 on the tree at `5adf3ae`:
 
-- the pair, as the pair, is read through `tests/conftest.py` by 46 pins in 9 test modules: `test_codebase_state.py`
-  (11), `test_data_file_gate.py` (1), `test_provenance.py` (1), `test_reports.py` (4), `test_round_trip.py` (2),
-  `test_sanity_gate.py` (3), `test_state_coverage.py` (16), `test_state_input.py` (5), `test_unit_manifest.py` (4);
-- each single-run name is defined in one module and read only inside it: `KITCHEN` in
-  `tests/test_data_file_gate.py` (3 pins, 2 of them single runs), `KIND_FIXTURE` and `PROPERTY_SCAN_FIXTURE` in
-  `tests/test_round_trip.py` (5 pins and 2 pins, all single runs); `tests/test_sanity_gate.py` defines no fixture
-  name and names three files inside one pin, with the unit counts that pin measures (11, 2, 1), which are its own
-  measurement;
-- the pattern pins read the pair through `partial_run` (1 in `test_data_file_gate.py`, 1 in `test_round_trip.py`, 3
-  in `test_sanity_gate.py`), and `tests/test_round_trip.py::test_the_import_count_is_read_inside_the_run_s_unit_set`
-  reads the pair's names through `tests/conftest.py` while building its own copy, because it needs the declaration
-  built from the first run's rows before the second run;
-- the 2026-11-25 measurement still holds after `SCAN_ROWS` (`d072358`) and `CORPUS_ROWS` (`e368ecc`): no fixture
-  name moved into either table, and no pin in the three modules reads a table;
-- pins per module: `tests/test_data_file_gate.py` 30, `tests/test_round_trip.py` 41, `tests/test_sanity_gate.py`
-  52, and the test set holds 1,233 test functions in 55 modules, so 1,909 pins with parametrization and the same 4
-  `tflint` skips on this machine, where `tflint` is absent;
-- no pin reads a test module for a fixture name. The pins that read test modules read them for the shape table's
-  rows and members, for the scan exception table, and for one call pattern; none reads a module for a fixture name,
-  which is why nothing held the three names before this piece;
-- `tests/golden` holds 87 `.tf` files and no data file.
+- `ruff check .` is clean at `py310` with the 120-character line length, and `ruff format --check .` answers 115
+  files already formatted. The hook config is not one of them: ruff reads a `.yaml` file as Python and reports
+  `invalid-syntax` on its `repos:` line, so the format gate never reads it.
+- No pin and no document-review check reads `pyproject.toml`, `requirements.txt`, or `.pre-commit-config.yaml`.
+  `tests/conftest.py` names `pyproject.toml` only in a comment. `tools/check_documents.py` reads markdown documents
+  and `src/` names. The pins that read a file's content read `src/` module sources through `ast`, the committed
+  goldens, `tests/tflint/probe.json`, and the committed response set.
+- `pre-commit` appears in no file other than the hook config, and `requirements.txt` holds no entry for it.
+- `requirements.txt` holds two pins; `pyproject.toml` holds the floor 3.10, `target-version = "py310"`, the
+  120-character line length, `testpaths`, `pythonpath` and `addopts`. Both files are named by the root index and by
+  `docs/ARCHITECTURE.md` §1.1 as the two tool-config files.
+- `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, the one pin for the index rule, reads
+  markdown names, so removing a yaml config moves no pin, and no pin lists the root's files.
+- The test set holds 1,233 test functions in 55 modules, which answer as 1,905 passed with the same 4 `tflint` skips
+  on this machine, where `tflint` is absent, so 1,909 pins.
+- `tests/golden` holds 87 `.tf` files and no data file, and the sha256 over the committed contents read through
+  `git show` is `e07a27537de83bdd5e31b89d76e2e315c38f19e7e7b985620f8645abf23bb708`, equal to the digest of the
+  working set.
 
 ### Criteria
 
-1. A fixture name that a single test module measures stays in that module, and `tests/conftest.py` states a name
-   only for a fact more than one test module reads. `KITCHEN`, `KIND_FIXTURE` and `PROPERTY_SCAN_FIXTURE` are not
-   moved, and no name is added to `tests/conftest.py`.
-2. `tests/test_data_file_gate.py::test_the_data_rule_reads_a_merged_record_through_the_same_reader` reads the pair
-   through `tests/conftest.py` and the merged record through `write_merged_records`, so no test module states the
-   pattern by name or builds a merged row by hand, and keeps its own measurement: the read-back through
-   `parse_rows`, the no-finding answer, and the count 8.
-3. `tests/test_data_file_gate.py` no longer imports `codebase_state`, because the pin that read the join key
-   through it now reads the merge through `tests/conftest.py`, so the comment in `tests/conftest.py` that names the
-   test modules reading `codebase_state.JOIN_KEYS` names one module.
-4. The three names that stay with their modules are recorded as claims the owner names, in the shape check 1 reads:
-   `tests/test_data_file_gate.py::KITCHEN`, `tests/test_round_trip.py::KIND_FIXTURE`, and
-   `tests/test_round_trip.py::PROPERTY_SCAN_FIXTURE`; the three single runs `tests/test_sanity_gate.py` measures are
-   recorded through the pin that holds them,
-   `tests/test_sanity_gate.py::test_for_a_single_run_the_run_set_and_the_record_set_are_the_same_set`. Check 1 reads
-   each claim and answers whether the module defines the name.
-5. The rule is stated once, at `docs/ARCHITECTURE.md` §1.1, as the other half of the import rule it already owns;
-   `docs/MULTI_RUN_CODEBASE.md` §5 rule 1 names the facts it reads through that rule and links to §1.1, so the two
-   documents state one rule between them. `docs/WATCHED_RULES.md` gains no row, because the rule now has an owner
-   statement, and its §23 table keeps only the pending shape row.
-6. No pin is added and no pin is renamed, so the pin count and the test module count do not move, and no document
-   claim moves. `tests/test_layout.py::test_the_indexes_name_every_document_under_them` is unchanged.
-7. No pin holds a fixture-set count. The unit counts inside
-   `tests/test_sanity_gate.py::test_for_a_single_run_the_run_set_and_the_record_set_are_the_same_set` are that pin's
-   measurement, so they stay in the pin, and `CORPUS_ROWS` keeps the only fixture-set size.
-8. `backlog.md` keeps no copy of the closed finding, `to-do.md` closes the item and keeps the items that still need
-   a decision, `README.md` §Testing is unchanged because it names each module once and states no rule, and
-   `agent-status.md` records the decision, what changed, and one gate measurement.
-9. Plain wording (`docs/WRITING_RULES.md` rule 6), no test count in a document (rule 2, check 5), no restated table
+1. `.pre-commit-config.yaml` is removed, and no file states a gate smaller than the full run: the format gate
+   statement stays with `docs/ARCHITECTURE.md` §1.1, `docs/GATE_AND_CI.md`, `README.md` §Testing,
+   `docs/COVERAGE_MATRIX.md`, `docs/USAGE_GUIDE.md`, `PLAN.md` and the CI job, so one statement remains.
+2. The decision is recorded at `docs/GATE_AND_CI.md`, the owner of the gate and CI rules: the gate size rule that a
+   hook config marks a smaller run as the default, and the tool-pin rule that `requirements.txt` holds no tool pin,
+   has no reader, and so moves by hand. Each is stated as a rule a person follows when they run the commands,
+   because no pin reads a tool-config file.
+3. `requirements.txt` gains no Terraform or provider entry, and gains no reader, so the two package pins stay as the
+   file's own content, and the tool pins keep the owners `docs/GATE_AND_CI.md` names.
+4. `docs/ARCHITECTURE.md` §1.1 and `README.md` §Repository layout keep naming two tool-config files, because the
+   removed file was never in either statement, so the layout rule names the whole root set after the removal.
+5. `backlog.md` keeps no copy of either closed finding, and `to-do.md` names neither file as a piece file; the open
+   process-debt finding it keeps is the pending shape row recorded at `docs/WATCHED_RULES.md` §23.
+6. No pin is added, renamed, or changed, so the pin count, the test module count, the fixture names, and every test
+   claim in a document stay as measured before the piece, and
+   `tests/test_layout.py::test_the_indexes_name_every_document_under_them` is unchanged.
+7. Plain wording (`docs/WRITING_RULES.md` rule 6), no test count in a document (rule 2, check 5), no restated table
    row (rule 1, check 7), every test-name claim names a name the module defines (rule 3, check 1), no architectural
    or tactile metaphor, no marketing voice, no emoji, and no historical record in the markdown (rule 7).
-10. No committed golden byte moves: `tests/golden` holds no data file, only 87 `.tf` files, and the committed set is
-    compared with the working set through `git show`. The gate runs single-threaded in one process with no parallel
-    plugin, the measurements run in `/tmp/opencode`, no measurement file is committed, and no test reads a network.
+8. No committed golden byte moves: `tests/golden` holds no data file, only 87 `.tf` files, and the committed set is
+   compared with the working set through `git show`. The gate runs single-threaded in one process with no parallel
+   plugin, the measurements run in `/tmp/opencode`, no measurement file is committed, and no test reads a network.
 
 ### Measurement, 2026-11-29
 
@@ -120,16 +99,13 @@ as one measurement in `agent-status.md`.
 
 The golden set, read through `git show` against the working set: 87 committed `.tf` files and no data file, sha256
 over the committed contents `e07a27537de83bdd5e31b89d76e2e315c38f19e7e7b985620f8645abf23bb708`, equal to the digest
-of the working set, and no file name or content differs between the two, so no committed golden byte moved and no
-report byte moved. The pin that changed reads the pair and the merge through `tests/conftest.py`, so it measures the
-same bytes as before: no finding, the count 8, and each merged row reading back as itself.
+of the working set, and no file name or content differs between the two, so the piece moves no printed byte, because
+no pin reads a tool-config file.
 
 The gate, measured 2026-11-29 single-threaded in one process with no parallel plugin, on the tree that holds this
 work: `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115
-files, `python3 tools/check_documents.py` reports no finding in 9.73 s, and `python3 -m pytest -p no:cacheprovider`
-exits 0 with 1,905 passed and the same 4 `tflint` skips, so 1,909 pins in 55 test modules, in 315.34 s. No count
-moved against the 2026-11-29 measurement of the printed fixture set piece, because one pin body changed and no pin
-was added or renamed, and the three test modules that hold their own names keep the same pins: 30 in
-`tests/test_data_file_gate.py`, 41 in `tests/test_round_trip.py`, and 52 in `tests/test_sanity_gate.py`. The two
-ruff reads answered from their cache in under 0.1 s each. Run times on this machine move between runs, so each
-figure here is one measurement, and `tflint` is absent on this machine, which is why the 4 skips are the skips.
+files, `python3 tools/check_documents.py` reports no finding in 10.27 s, and `python3 -m pytest -p no:cacheprovider`
+exits 0 with 1,905 passed and the same 4 `tflint` skips, so 1,909 pins in 55 test modules, in 272.76 s. No count
+moved against the measurement of the piece before this one, because no pin was added, renamed, or changed. Run times
+on this machine move between runs, so each figure here is one measurement, and `tflint` is absent here, which is why
+the 4 skips are the skips.

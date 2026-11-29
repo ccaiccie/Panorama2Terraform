@@ -1,6 +1,47 @@
 # Agent Status
 
-## Current position (main, the fixture name each test module states for its own fact, 2026-11-29)
+## Current position (main, the two tool-config decisions, 2026-11-29)
+
+The two process-debt items are closed, so this piece's detail lives in the git history and the decisions are
+recorded at `docs/GATE_AND_CI.md`, the owner of the gate and CI rules. `to-do.md` names neither file as a piece file.
+
+- Part 1, the hook config: the file is removed, so the gate statement stays with its owners and no file denies a
+  gate command. The four facts the decision rests on are recorded at `docs/GATE_AND_CI.md` gate size rule 7 and
+  "The tool pins and their owners" rule 5: a hook config marks a smaller run as the default and writes files, so it
+  cannot be the run gate size rule 1 states; its pin has no owner, because `pre-commit` is pinned in no file; the
+  format pass its comment waited for is not outstanding, because the whole tree reads as already formatted; and the
+  tool-config files the layout states are `pyproject.toml` and `requirements.txt`, so a third could not enter the
+  layout without changing that rule.
+- Part 2, `requirements.txt`: no entry is added. Its two lines are package pins and none of the four tool pins has
+  its owner there, so an entry would state a version outside its owner. No pin reads the file, so a package pin
+  moves by hand as the Python floor and the CI legs do; its reader is the CI install step, which is not a pin, so no
+  reader is added. The table in "The tool pins and their owners" gained the package pins as a row with the file as
+  their owner and no test reading them, and `docs/COVERAGE_MATRIX.md` is the only document that states the two
+  values, naming the file it reads them through.
+- No pin reads a tool-config file, so no pin changed: the pin count, the test module count, the fixture names and
+  every test claim in a document stay as measured in the piece before this one, and
+  `tests/test_layout.py::test_the_indexes_name_every_document_under_them` is unchanged. No index gained a name,
+  because the root index names the two tool-config files it already names.
+- Gate, measured 2026-11-29 single-threaded in one process with no parallel plugin, on the tree that holds this
+  work: `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115
+  files, `python3 tools/check_documents.py` reports no finding in 10.27 s, and
+  `python3 -m pytest -p no:cacheprovider` exits 0 with 1,905 passed and the same 4 `tflint` skips, so 1,909 pins in
+  55 test modules, in 272.76 s. `tflint` is absent here, which is why the 4 skips are the skips. No committed golden
+  byte moved: `tests/golden` holds no data file, only 87 `.tf` files, and the sha256 over the committed contents
+  read through `git show` is
+  `e07a27537de83bdd5e31b89d76e2e315c38f19e7e7b985620f8645abf23bb708`, equal to the digest of the working set with no
+  name or content differing between the two.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing and §Repository layout, `docs/README.md`, `docs/WRITING_RULES.md`,
+  `docs/ARCHITECTURE.md` §1.1, `docs/GATE_AND_CI.md`, `docs/COVERAGE_MATRIX.md`, `docs/USAGE_GUIDE.md`,
+  `docs/WATCHED_RULES.md` §23, `tools/check_documents.py`, `tests/conftest.py`, `tests/test_layout.py`,
+  `pyproject.toml`, `requirements.txt`, `.pre-commit-config.yaml`, `.github/workflows/python-tests.yml` and
+  `tests/golden/`.
+- What stays open, each needing its own decision before a piece can be written: the pattern measurement in
+  `tests/conftest.py` that names corpus output counts as prose, and the pending shape row that names the piece that
+  will give its rule an owner. Nothing was pushed.
+
+## Previous position (main, the fixture name each test module states for its own fact, 2026-11-29)
 
 The process-debt item "the pair's two names are still stated inside the three modules, for facts of their own" is
 closed, so this piece's detail lives in the git history and `to-do.md` keeps only the item that still needs a
