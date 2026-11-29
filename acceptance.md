@@ -4,58 +4,69 @@ This file carries the record for the current task. Completed piece records live 
 records stay as pointers: Epic 13's rules are in `docs/INPUT_SHAPES.md`, and Epic 14's criteria are not restated
 here because that epic still has open pieces in `to-do.md` and its decisions are in `docs/IMPORT_BINDING.md` §2.
 
-## Piece, the document review as a CI step
-(the current task, main, 2026-11-29; the `backlog.md` entry "The document rules are enforced outside the gate",
-read at `docs/GATE_AND_CI.md`, the owner of the gate and CI rules)
+## Piece, the set a pin sweep reads, and the stale run output in the root
+(the current task, main, 2026-11-29; the `backlog.md` entry "Ignored run output in the root still carries the old
+pin strings", read at `docs/GATE_AND_CI.md` "The tool pins and their owners", the owner of the tool-pin rules, with
+the layout half read through `docs/ARCHITECTURE.md` §1.1)
 
 ### The decision
 
-The document review becomes a CI step. Four facts, each read from the code or measured on this tree.
+A pin sweep reads the tracked set, and the stale run output in the root is cleared as a local action. Five facts,
+each read from the code or measured on this tree.
 
-1. **The gate already holds tool runs that are not pins.** `AGENTS.md` names the gate as `ruff check .`,
-   `ruff format --check .` and `pytest`, and `docs/ARCHITECTURE.md` §1.1 states the same three commands. The lint
-   run and the format run enforce rules by reading the tree and exiting non-zero, and no pin holds either of them.
-   A document-review step has the same shape: it reads the tree, it exits 1 when it prints a finding, and it is not
-   a pin, because `docs/WRITING_RULES.md` rule 4 owns the rule that a pin measures content or a name and never
-   document wording. So the writing rules that `tools/check_documents.py` reads — the claim rule, the matrix parity,
-   the no-test-count rule and the once-naming rule — can be enforced by a CI step without any of them becoming a pin.
-2. **The step costs one run.** The script reads only the standard library, writes no file, calls no network, and
-   answers no finding in 9.64 s on this tree, measured 2026-11-29. One CI step is enough, and it needs no installed
-   package, so it reads no `requirements.txt` entry.
-3. **It needs a checkout with the full history.** Check 3 reads `git blame`, `git ls-tree`, `git show` and `git log`
-   at the commit `docs/LICENSING.md` names, `ac7609e`. `actions/checkout@v4` fetches only the tip commit, so a
-   shallow checkout holds no commit for that check to read. Measured 2026-11-29 in `/tmp/opencode`: a depth-1 clone
-   answers 28 findings, all from check 3, and exits 1; a full clone answers no finding in 6.35 s. So the CI step
-   needs `fetch-depth: 0`, and no other job needs it, because checks 1, 2, 4, 5, 6 and 7 read files only.
-4. **The step moves by hand.** `docs/GATE_AND_CI.md` "The Python floor and the CI legs" rule 4 states that no pin
-   reads `pyproject.toml` or the workflow file, so the job, its step and its checkout depth are changed by a person,
-   not by a pin. No pin is added for the step, and no test reads the workflow file, so the pin count and the test
-   module count do not move.
+1. **A pin reads a pin value through its owner, and every owner is a tracked file.**
+   `tests/conftest.py::declared_provider` reads the provider version from a committed golden `provider.tf`, and
+   `tests/conftest.py::provider_schemas` reads it through that helper. `tests/conftest.py::declared_terraform_minimum`
+   reads `src/commit_actions.py::TERRAFORM_MINIMUM`. The CI Terraform version and the tflint version are read from the
+   workflow job and from the committed answer `tests/tflint/probe.json`. No pin reads the root working tree for a pin
+   value, so the set a sweep counts is the set the owners sit in, which is the set git tracks.
+2. **The layout rule puts run output outside every rule the tool states.** `docs/ARCHITECTURE.md` §1.1 states that
+   `examples/` holds the sample input and the example text files only, and that no run output is committed. So an
+   ignored directory in the working tree holds local material, not project material, and no rule reads the strings
+   inside it.
+3. **The two reads of the tree are not the same set, so the sweep set has to be stated.** The document review reads a
+   fixed set of directories, so an ignored markdown file enters no check that reads documents. Check 3 reads the
+   tracked files at the commit `docs/LICENSING.md` names. The pin that holds the index rule,
+   `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, reads markdown names through
+   `REPO_ROOT.rglob("*.md")`, so an ignored markdown file enters the set it reads. A count that reads the whole tree
+   can report a file no rule reads, so a sweep reads the tracked set.
+4. **"Clear the tree" is a rule and an action.** As a rule: a run output directory in the working tree is not read by
+   a sweep, and a stale one is a local cleanup, not a gate finding. As an action: `terraform_example/` is removed from
+   the working tree, after `git check-ignore` confirms it is ignored and `git ls-files` confirms nothing under it is
+   tracked. `panorama_cache/` is fetched customer data, which `.gitignore` names as such, so it is left in place.
+   A gitignored file is not part of a commit, so the commit holds the document changes and the removal is reported as
+   a local action.
+5. **The decision needs no new pin and no new check.** `docs/WRITING_RULES.md` rule 4 says a pin measures content or
+   a name and never document wording, and rule 2 says no test count lives in a document, so the set a sweep reads is
+   stated at its owner and read by a person when they run a sweep.
 
-The gate definition does not change: the gate is the three commands `AGENTS.md` names, and the document review is
-not part of the test set, so a recorded gate measurement still names it as its own run and keeps its result separate
-from a pin result. What changes is that a finding is reported in CI as well as in a person's run.
+### The evidence, read from the code and the tree before the piece
 
-The job that runs it: `document-review`, on one leg value the workflow already names, with no install step, and
-reporting by exit code — one line per finding, exit 1 on any finding.
+Measured 2026-11-29 on the tree at `9f25a55`, in `/tmp/opencode`:
 
-### The evidence, read from the code before the piece
-
-Measured 2026-11-29 on the tree at `9e3a26a`:
-
+- A sweep over the tracked set, text files only, for the current pin values (2.0.15 and `>= 1.16`) answers 39 files.
+  The whole-tree read answers the same 39, so an ignored file gains nothing for the current pin values: the ignored
+  run output carries the pre-Piece-12A.2 strings, not the current ones.
+- A sweep over the same two sets for the old pin strings (2.0.14 and `>= 1.14`) answers 45 tracked files and 6
+  ignored files, so the whole-tree read is 51 and the difference an ignored file makes is 6. The 6 are all under
+  `terraform_example/`: the two `provider.tf` files, the `actions.tf` file, the two `.terraform.lock.hcl` files, and
+  the generated `README.md`. The 2026-11-23 entry recorded 49 files or 44; the tree has moved since that measurement.
+- Eight markdown documents state a pin value: `README.md`, `agent-status.md`, `backlog.md`, `docs/ARCHITECTURE.md`,
+  `docs/CODEBASE_ASSEMBLY.md`, `docs/COVERAGE_MATRIX.md`, `docs/RESOURCE_MAPPING.md`, `docs/USAGE_GUIDE.md`. The
+  files that carry the value as the pin itself are the 24 `.tf` files: the 17 golden `provider.tf` files, the 6 golden
+  `actions.tf` files, and `tests/tflint/probe.tf`; the value is also stated at the owners `src/commit_actions.py`,
+  the `terraform-gate` workflow job, and `requirements.txt`.
+- `tests/test_layout.py::test_the_indexes_name_every_document_under_them` reads 32 tracked markdown documents and 5
+  ignored markdown files, so the pin that holds the index rule reads the whole tree, not the tracked set. The 5
+  ignored files answer no finding, because each is named `README.md` and the root index names that name, so the read
+  is a name read and not a document under an index.
+- `terraform_example/` holds 28 files: run output for two unit directories plus the report and record files at the
+  root, and the `terraform` provider cache inside `.terraform/`. `panorama_cache/` holds 5 cached API responses, two
+  of which answer the same names as committed responses in `tests/responses/` and three of which are additional
+  fetched entries. Nothing under either directory is tracked, and `git check-ignore` answers `.gitignore` line 36 for
+  `terraform_example/` and line 39 for `panorama_cache/`.
 - `ruff check .` is clean at `py310` with the 120-character line length, and `ruff format --check .` answers 115
-  files already formatted.
-- `python3 tools/check_documents.py` reports no finding in 9.64 s and exits 0.
-- The script states in its own docstring that it is a document review, that the test set does not read it, and that
-  it imports no tool module; it imports `ast`, `re`, `subprocess`, `sys` and `pathlib` and writes no file.
-- Check 3 is the only check that reads git: `blame_by_author` runs `git blame --line-porcelain` at the commit, and
-  `content_at` runs `git show`; `check_licensing` also runs `git ls-tree` and `git log`. Checks 1, 2, 4, 5, 6 and 7
-  read files, so they answer the same in a shallow checkout.
-- No pin reads the workflow file. The only test-set place that names it is a comment in `tests/conftest.py`, and the
-  only pins that name the script are in a comment, not in a measurement: `tests/test_layout.py` states the index
-  rule, and `tests/test_api_requests.py` states that the wording check lives in `tools/check_documents.py`.
-- `docs/GATE_AND_CI.md` names `docs/WRITING_RULES.md` rule 4 as the owner of the rule that a wording check lives in
-  the script, which the test set does not read, so that rule is not restated here.
+  files already formatted. `python3 tools/check_documents.py` reports no finding.
 - The test set holds 1,233 test functions in 55 modules, which answer as 1,905 passed with the same 4 `tflint` skips
   on this machine, where `tflint` is absent, so 1,909 pins.
 - `tests/golden` holds 87 `.tf` files and no data file, and the sha256 over the committed contents read through
@@ -64,25 +75,32 @@ Measured 2026-11-29 on the tree at `9e3a26a`:
 
 ### Criteria
 
-1. The decision is recorded at `docs/GATE_AND_CI.md`, the owner of the gate and CI rules: the job that runs the
-   document review, how it reports, the checkout condition that check 3 needs, and the fact that the step moves by
-   hand because no pin reads the workflow file. Gate size rule 5 states the new position, and the rule that a wording
-   check is not a pin stays with `docs/WRITING_RULES.md` rule 4, so this piece states no writing rule.
-2. `tools/README.md` changes in the same commit, because it states today that the script is not part of the gate and
-   that a wording edit is not a CI failure. It names the CI step and the checkout condition, and points at the owner.
-3. `docs/README.md` names the document review in the row that describes `docs/GATE_AND_CI.md`, because the root index
-   names every document under it and the index row lists what the owner states. `README.md` is unchanged, because its
-   statement that the document-wording checks are not pins stays true, and it states no CI rule of its own.
-   `docs/WRITING_RULES.md` rule 4 is unchanged.
-4. No pin is added, renamed or changed, and no test reads the workflow file, so the pin count, the test module count
-   and every test-name claim in a document stay as measured before the piece, and
-   `tests/test_layout.py::test_the_indexes_name_every_document_under_them` is unchanged. No index gains a name.
-5. `backlog.md` keeps no copy of the closed finding; `to-do.md` is unchanged, because it never named this item as a
-   piece file and keeps only the open process-debt item, the pending shape row recorded at `docs/WATCHED_RULES.md` §23.
-6. Plain wording (`docs/WRITING_RULES.md` rule 6), no test count in a document (rule 2, check 5), no restated table
-   row (rule 1, check 7), every test-name claim names a name the module defines (rule 3, check 1), no architectural
-   or tactile metaphor, no marketing voice, no emoji, and no historical record in the markdown (rule 7).
-7. No committed golden byte moves: `tests/golden` holds no data file, only 87 `.tf` files, and the committed set is
+1. The decision is recorded at `docs/GATE_AND_CI.md` "The tool pins and their owners", the owner that states the
+   pin-fan-out rule: which set a pin sweep reads, why that set is the tracked set, and the fact that the rule has no
+   pin, so the sweep set is read by a person. It links to `docs/ARCHITECTURE.md` §1.1 for the fact that no run output
+   is committed, and states no layout rule of its own. `docs/README.md` and the root index already name that owner, so
+   neither gains a name.
+2. `docs/ARCHITECTURE.md` §1.1 keeps the layout half of the decision: an ignored directory in the working tree holds
+   local run output, not project material, and no index names a file inside it. The phrase check 4 requires in §1.1,
+   that the test set is named by the root index, stays in the same paragraph.
+3. `tools/README.md` states which set the document-review checks read, so a reader can see that an ignored file is not
+   one of the documents the checks read, and names the owner that states the sweep set.
+4. No pin is added, renamed or changed, and no check counts files: the existing pattern holds this fact because a pin
+   reads its owner and a document states the set a person reads. `docs/WRITING_RULES.md` rules 2 and 4 are unchanged,
+   and `tests/test_layout.py::test_the_indexes_name_every_document_under_them` is unchanged. No index gains a name.
+5. The stated set does not change what check 3 reads: check 3 reads the license counts, the notice count and the
+   `src/` module count at commit `ac7609e` through `git ls-tree`, `git show`, `git blame` and `git log`, so removing an
+   ignored directory moves no part of that check.
+6. `backlog.md` keeps no copy of the closed finding; `to-do.md` never named this item as a piece file and is
+   unchanged; `README.md` is unchanged, because it states no rule about what a sweep reads.
+7. The removal is verified before it is made: `git check-ignore` answers an ignore rule for both directories, and
+   `git ls-files` answers nothing tracked under `terraform_example/`. The commit holds the document changes, and the
+   removal is recorded in `acceptance.md` and `agent-status.md` as a local action. `panorama_cache/` is left in place.
+8. Plain wording (`docs/WRITING_RULES.md` rule 6), no test count in a document (rule 2, check 5), no restated table
+   row (rule 1, check 7), every test-name claim names a name the module defines (rule 3, check 1), no architectural or
+   tactile metaphor, no marketing voice, no emoji, and no historical record in the markdown (rule 7), with completed
+   detail removed from the tracking markdown (rule 9, owned by `AGENTS.md`).
+9. No committed golden byte moves: `tests/golden` holds no data file, only 87 `.tf` files, and the committed set is
    compared with the working set through `git show`. The gate runs single-threaded in one process with no parallel
    plugin, the measurements run in `/tmp/opencode`, no measurement file is committed, and no test reads a network.
 
@@ -92,20 +110,39 @@ Run in `/tmp/opencode`, single-threaded, offline, on the tree that holds this wo
 `ruff format --check .`, `python3 tools/check_documents.py`, and `python3 -m pytest -p no:cacheprovider`, recorded
 as one measurement in `agent-status.md`.
 
-The checkout measurement. A depth-1 clone, which is what `actions/checkout@v4` gives by default, answers 28 findings
-in 4.43 s and exits 1, all of them from check 3, because the commit `docs/LICENSING.md` names is not in the checkout
-and the check measures nothing for it. A full clone, `fetch-depth: 0`, answers no finding in 6.35 s. So the CI step
-needs `fetch-depth: 0`, and the checks that read files only are not affected by the depth.
+The sweep measurement, before the piece, text files only:
+
+| Set read | Current pin values (2.0.15, `>= 1.16`) | Old pin strings (2.0.14, `>= 1.14`) |
+|---|---|---|
+| tracked files | 39 | 45 |
+| ignored files | 0 | 6 |
+| whole tree | 39 | 51 |
+
+The pinned value owners sit in tracked files, so a sweep that reads the tracked set and a sweep that reads the whole
+tree answer the same number for the current pin values, and answer 45 against 51 for the strings the ignored run
+output still carries.
+
+The index rule read, before the piece: 32 tracked markdown documents and 5 ignored markdown files, so the pin reads
+the whole tree. Every ignored file answers `README.md` and the root index names that name, so the pin answers no
+finding. `tools/check_documents.py` reads a fixed set of directories, so none of the ignored markdown files is read
+by check 1, check 5, check 6 or check 7.
+
+What was removed from the working tree, after the verification: `terraform_example/`, 28 files, 2 of them unit
+directories with `.tf` files, the provider cache under `.terraform/`, the two `.terraform.lock.hcl` files, the
+generated `README.md`, the report files and the record files. Nothing under it was tracked. What was left:
+`panorama_cache/`, 5 cached API responses, which `.gitignore` names as fetched customer data. The stale strings the
+removed files carried were 2.0.14 and `>= 1.14` in the two `provider.tf` files, in `actions.tf`, in the two
+`.terraform.lock.hcl` files, and in the generated `README.md`.
 
 The golden set, read through `git show` against the working set: 87 committed `.tf` files and no data file, sha256
 over the committed contents `e07a27537de83bdd5e31b89d76e2e315c38f19e7e7b985620f8645abf23bb708`, equal to the digest
 of the working set, and no file name or content differs between the two, so the piece moves no printed byte, because
-no pin reads a workflow file or a tool-config file.
+no pin reads a document for the set a sweep reads.
 
 The gate, measured 2026-11-29 single-threaded in one process with no parallel plugin, on the tree that holds this
-work: `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115
-files, `python3 tools/check_documents.py` reports no finding in 19.93 s, and `python3 -m pytest -p no:cacheprovider`
-exits 0 with 1,905 passed and the same 4 `tflint` skips, so 1,909 pins in 55 test modules, in 505.80 s. No count
-moved against the measurement of the piece before this one, because no test file changed: no pin was added, renamed
-or changed. Run times on this machine move between runs, so each figure here is one measurement, and `tflint` is
-absent here, which is why the 4 skips are the skips.
+work: `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115 files,
+`python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with 1,905
+passed and the same 4 `tflint` skips, so 1,909 pins in 55 test modules. No test file changed, so no pin was added,
+renamed or changed, and no count moved against the measurement of the piece before this one. Run times on this machine
+move between runs, so each figure here is one measurement, and `tflint` is absent here, which is why the 4 skips are
+the skips.

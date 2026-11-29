@@ -153,6 +153,16 @@ only as the pin itself, or as the measurement it made.
 5. `pre-commit` is pinned in no file, so a hook config has no version owner and cannot be project tooling. The
    tool-config files the layout states are `pyproject.toml` and `requirements.txt`, named by the root index and by
    `docs/ARCHITECTURE.md` §1.1, so a third tool-config file could not enter the layout without changing that rule.
+6. A pin sweep reads the tracked set. Each pin in the table above reads its value through the owner that table names,
+   and every owner in it is a tracked file, so a sweep that counts the files carrying a pin value counts the files git
+   tracks. This rule has no pin, because a pin reads a module or a test and a sweep is a measurement a person runs, so
+   the set is stated here and read by the person who runs the sweep. `docs/ARCHITECTURE.md` §1.1 owns the rule that no
+   run output is committed, so an ignored run output directory in the working tree is local material and no rule reads
+   the strings inside it: a sweep that reads the whole tree can report a file that no pin and no document-review check
+   reads. A run output directory is not read by a sweep, so a stale one in the working tree is a local cleanup and not
+   a gate finding. The counts this rule rests on, and the count difference an ignored file makes, are recorded in
+   `agent-status.md`. The set this rule states does not change what `tools/check_documents.py` check 3 reads, because
+   that check reads the tracked files at the commit `docs/LICENSING.md` names.
 
 ## What this document does not cover
 

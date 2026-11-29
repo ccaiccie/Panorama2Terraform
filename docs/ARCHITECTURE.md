@@ -67,7 +67,12 @@ hold a name being present, and cannot hold how a document words it, so the docum
   `tools/` holds the developer scripts. `examples/` holds the sample input and the two example text files.
   Each directory that holds files names them through its own index.
 - The canonical sample output is the golden set `tests/golden/`, which pins the bytes of a real run.
-  `terraform_output/` is only the default value of `--output-dir` and holds no committed sample.
+  `terraform_output/` is only the default value of `--output-dir` and holds no committed sample. The project ignores
+  run output, so a run output directory in the working tree holds local material, not project material, and no index
+  names a file inside it. `tests/test_layout.py::test_the_indexes_name_every_document_under_them` reads the markdown
+  names through `REPO_ROOT.rglob("*.md")`, so an ignored markdown file enters the set that pin reads; an ignored file
+  is not a document under an index, so the read answers a name match, not a finding. Which set a pin sweep reads is
+  stated at its owner, `docs/GATE_AND_CI.md` "The tool pins and their owners".
 - `tests/` is flat: the test files sit beside the four sets `fixtures/`, `golden/`, `responses/`, and `tflint/`, and
   `tests/conftest.py` is the one shared helper file and the one place the path to each set is built. A fact more
   than one test module reads is stated there once, so a test module reads it through that file instead of

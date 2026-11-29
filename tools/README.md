@@ -12,6 +12,15 @@ through `git blame` and `git show` at the commit the document names.
 | [build_kitchen_sink.py](build_kitchen_sink.py) | Assembles the fixture corpus into one merged tree and prints it. It writes no file, so `../tests/fixtures/kitchen_sink.xml` stays the record the golden set reads |
 | [check_documents.py](check_documents.py) | Prints the document-review findings: a pin claim that names a name the module does not define, a document table that disagrees with the code table, the license counts that disagree with `git blame` at the commit the document names, with the two whole-set counts, the notice count and the `src/` module count, and each notice's file total read at that same commit, the wording checks the test set no longer holds, an entry that `README.md` §Testing names more than once, a document that states a test count, and a document that restates a row of the input shape table instead of linking to it — four consecutive words of a row's line inside a quotation or a code span, or six consecutive words anywhere. It is a document review and not a pin (`docs/WRITING_RULES.md` rule 4), and the test set does not read it. CI runs it as its own step, in the job `docs/GATE_AND_CI.md` names, so a finding fails that step. It reads only the standard library and writes no file |
 
+## What the checks read
+
+Check 1, check 5, check 6 and check 7 read the fixed set `tools/check_documents.py` builds: the root `README.md` and
+`AGENTS.md`, the four index directories, the tracking markdown, and the two `.github/` templates. So a file the
+project ignores is not one of the documents those checks read, and check 3 reads the tracked files at the commit
+`docs/LICENSING.md` names. The pin that holds the index rule reads the markdown names across the whole tree, so an
+ignored markdown file enters the set that pin reads. Which set a pin sweep reads is stated at its owner,
+`docs/GATE_AND_CI.md` "The tool pins and their owners", so this index names the owner and states no rule of its own.
+
 ## The rule the fixture assembler keeps
 
 - The tool is a generator, not a pin. `../tests/fixtures/kitchen_sink.xml` is the record that the golden set

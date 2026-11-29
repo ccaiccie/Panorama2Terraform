@@ -259,10 +259,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   index names every document and the §1 table names every `src/` module, so a new file is a markdown edit pinned by
   `tests/test_layout.py::test_the_indexes_name_every_document_under_them`. Nothing is wrong here; the number is the
   cost of the rule set, and the pins that read names rather than wording are what keeps it bounded.
-- **Ignored run output in the root still carries the old pin strings.** `terraform_example/` and `panorama_cache/`
-  are gitignored and present, and `terraform_example/` states 2.0.14 and `>= 1.14`. A pin sweep reports 49 files or
-  44 depending on whether ignored files are counted, while Piece 12A.2 counts only the tracked goldens. Clear the
-  tree and state which set a pin sweep reads.
 
 - **The one mapping pin holds a dict literal whose keys are all places, so three tables that pair a place word with a
   fact key sit outside it.** Measured 2026-11-26 on the `ast` scan the pin runs: `resource_mapping.SCOPE_ANSWER`

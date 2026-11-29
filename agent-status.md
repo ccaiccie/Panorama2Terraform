@@ -1,6 +1,74 @@
 # Agent Status
 
-## Current position (main, the document review as a CI step, 2026-11-29)
+## Current position (main, the set a pin sweep reads, and the stale run output in the root, 2026-11-29)
+
+The process-debt item "Ignored run output in the root still carries the old pin strings" is closed, so this piece's
+detail lives in the git history and the decision is recorded at `docs/GATE_AND_CI.md` "The tool pins and their owners",
+the owner of the tool-pin rules, with the layout half read through `docs/ARCHITECTURE.md` §1.1. `to-do.md` never named
+this item as a piece file and is unchanged. `README.md` is unchanged, because it states no rule about what a sweep
+reads.
+
+- The decision: a pin sweep reads the tracked set. Each tool pin reads its value through the owner
+  `docs/GATE_AND_CI.md` names, and every owner in that table is a tracked file, so the set that carries a pin value is
+  the set git tracks. The rule has no pin, because a pin reads a module or a test and a sweep is a measurement a
+  person runs, so the set is stated at the owner and read by the person who runs the sweep. `docs/ARCHITECTURE.md`
+  §1.1 owns the rule that no run output is committed, so the strings an ignored run output directory carries are read
+  by no rule, and a whole-tree count can report a file that no pin and no check reads. The rule also states that a run
+  output directory is not read by a sweep, so a stale one in the working tree is a local cleanup and not a gate
+  finding.
+- What the measurement showed before the piece, text files only. For the current pin values (2.0.15 and `>= 1.16`)
+  the tracked read answers 39 files and the whole-tree read answers the same 39, so an ignored file gains nothing for
+  the current values. For the old strings (2.0.14 and `>= 1.14`) the tracked read answers 45 files against 51 for the
+  whole tree, so the difference an ignored file makes is 6, all of them under `terraform_example/`. Eight markdown
+  documents state a pin value, and the 24 `.tf` files carry the value as the pin itself: 17 golden `provider.tf`, 6
+  golden `actions.tf`, and `tests/tflint/probe.tf`; the value is also stated at the owners `src/commit_actions.py`, the
+  `terraform-gate` workflow job, and `requirements.txt`.
+  `tests/test_layout.py::test_the_indexes_name_every_document_under_them` reads the markdown names through
+  `REPO_ROOT.rglob("*.md")`, so it read 32 tracked documents and 5 ignored markdown files, and answered no finding,
+  because each ignored file is named `README.md` and the root index names that name.
+  `tools/check_documents.py` reads a fixed set, so no ignored markdown file is read by check 1, check 5, check 6 or
+  check 7, and check 3 reads the tracked files at commit `ac7609e`, which this decision does not change. No pin and no
+  check were added, because a pin cannot hold the set a person reads.
+- What was removed from the working tree, as a local action: `terraform_example/`, 28 files, verified ignored through
+  `git check-ignore` at `.gitignore` line 36 and verified to hold no tracked file through `git ls-files`. It held run
+  output for two unit directories, the provider cache under `.terraform/`, the two `.terraform.lock.hcl` files, the
+  generated `README.md`, the report files and the record files, with the stale strings 2.0.14 and `>= 1.14` in the two
+  `provider.tf` files, in `actions.tf`, in the two lock files and in the generated `README.md`. `panorama_cache/` was
+  left in place: 5 cached API responses, fetched customer data, named by `.gitignore` line 39, two of which answer the
+  same names as committed responses in `tests/responses/` and three of which are additional fetched entries.
+  `terraform_output/` was left in place: 9 files, run output from a demonstration run. No removed file is part of the
+  commit, so the commit holds the document changes only.
+- What changed in the files: `docs/GATE_AND_CI.md` gained rule 6 in "The tool pins and their owners", the set a pin
+  sweep reads, why that set is the tracked set, and the fact that the rule has no pin. `docs/ARCHITECTURE.md` §1.1
+  gained the layout half, that an ignored run output directory holds local material and no index names a file inside
+  it, and that the pin that holds the index rule reads names across the whole tree, so an ignored markdown file enters
+  the set that pin reads without being a document under an index. `tools/README.md` gained the set the document-review
+  checks read and names the owner of the sweep set. `backlog.md` keeps no copy of the closed finding.
+  `docs/WRITING_RULES.md` rules 2 and 4 are unchanged. No pin, no check and no test file changed, so the pin count and
+  the test module count stayed as measured in the piece before this one, and
+  `tests/test_layout.py::test_the_indexes_name_every_document_under_them` is unchanged. No index gained a name.
+- Gate, measured 2026-11-29 single-threaded in one process with no parallel plugin, on the tree that holds this work
+  after `terraform_example/` was removed: `ruff check .` clean at `py310` with the 120-character line length,
+  `ruff format --check .` clean on 115 files, `python3 tools/check_documents.py` reports no finding in 16.61 s, and
+  `python3 -m pytest -p no:cacheprovider` exits 0 with 1,905 passed and the same 4 `tflint` skips, so 1,909 pins in
+  55 test modules, in 453.17 s. No count moved, because no test file changed. Run times on this machine move between
+  runs, so each figure here is one measurement, and `tflint` is absent here, which is why the 4 skips are the skips. No
+  committed golden byte moved: `tests/golden` holds no data file, only 87 `.tf` files, and the sha256 over the
+  committed contents read through `git show` is
+  `e07a27537de83bdd5e31b89d76e2e315c38f19e7e7b985620f8645abf23bb708`, equal to the digest of the working set with no
+  name or content differing between the two. The measurements ran in `/tmp/opencode`, and no measurement file is
+  committed.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing and §Repository layout, `docs/README.md`, `docs/WRITING_RULES.md`,
+  `docs/ARCHITECTURE.md` §1.1, `docs/GATE_AND_CI.md`, `docs/LICENSING.md` for the pinned commit,
+  `docs/WATCHED_RULES.md` §23, `tools/README.md`, `tools/check_documents.py`, `tests/test_layout.py`,
+  `tests/test_sanity_gate.py`, `tests/conftest.py`, `tests/golden/`, `pyproject.toml`, `requirements.txt`,
+  `.gitignore`, `terraform_example/` before the removal, and `panorama_cache/`.
+- What stays open, each needing its own decision before a piece can be written: the pattern measurement in
+  `tests/conftest.py` that names corpus output counts as prose, and the pending shape row that names the piece that
+  will give its rule an owner. Nothing was pushed.
+
+## Previous position (main, the document review as a CI step, 2026-11-29)
 
 The process-debt item "The document rules are enforced outside the gate" is closed, so this piece's detail lives in
 the git history and the decision is recorded at `docs/GATE_AND_CI.md`, the owner of the gate and CI rules.
