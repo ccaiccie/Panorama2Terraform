@@ -11,7 +11,7 @@ links and the recorded measurements, and states no rule.
 
 Three rules are test-set facts: the fixture-assembler rule, the corpus-scan rule, and the cycle-fixture rule. Each
 has no `src/` module owner, so the test module that states it is named as its owner. Rule wording that no owner
-states is recorded in `backlog.md` as an open finding, and the entry below links to it.
+states is recorded in `backlog.md` as an open finding, and §23 names the owner that should state it.
 
 ## 1. The shape table
 
@@ -25,8 +25,8 @@ Owner: `src/input_shapes.py` (`SHAPE_TABLE`), stated in `docs/INPUT_SHAPES.md` �
 | No test module holds a row line or a print shape of its own | `docs/INPUT_SHAPES.md` §3 | `tests/test_input_shapes.py::test_no_test_module_holds_a_row_line_or_a_print_shape_of_its_own` |
 | The module states no rule an owner states | `docs/INPUT_SHAPES.md` §3 | `tests/test_input_shapes.py::test_the_module_states_no_rule_an_owner_states` |
 | Each held row is measured through the owner its `measured_through` names | `docs/INPUT_SHAPES.md` §3 | `tests/test_input_shapes.py::test_no_row_is_pending_so_the_pins_measure_every_row_through_an_owner_they_call` |
-| A pending row states no line and names no owner, so no pin measures a line for it | `docs/INPUT_SHAPES.md` §3 | the same pin, which reads `measured_through` as empty |
-| A pending row names the piece that will give its rule an owner, so a decision cannot hold a row by itself | `docs/INPUT_SHAPES.md` §3 rule 3; the open decision is in `backlog.md` | `tests/test_input_shapes.py::test_no_row_is_pending_so_the_pins_measure_every_row_through_an_owner_they_call`, which reads the pending set as an absence |
+| A pending row states no line and names no owner, so no pin measures a line for it | `docs/INPUT_SHAPES.md` §3 rules 1 and 3 | `tests/test_input_shapes.py::test_the_table_is_data_with_one_row_shape`, which reads `measured_through` as the empty value a pending row states and holds the two-word vocabulary; no row is pending, so the read answers as an absence |
+| A pending row names the decision or the piece it waits for, so a decision cannot hold a row by itself | `docs/INPUT_SHAPES.md` §3 rule 3, which states it | `tests/test_input_shapes.py::test_no_row_is_pending_so_the_pins_measure_every_row_through_an_owner_they_call`, which reads `pending_on` as empty for every row |
 | A held refusal row prints the line its owner states | `docs/INPUT_SHAPES.md` §3 | `tests/test_input_shapes.py::test_a_held_refusal_row_prints_the_line_its_owner_states` |
 | An accepted row answers no refusal when the shared read rule reads its content | `docs/INPUT_SHAPES.md` §3 | `tests/test_input_shapes.py::test_an_accepted_row_answers_no_refusal_through_the_shared_read_rule` |
 | A console-line row holds no prefix, because the prefix is the part its owner states | `src/container_coverage.py` (`CONSOLE_PREFIX`) | `tests/test_input_shapes.py::test_a_held_console_row_prints_the_fact_through_the_block_its_owner_states` |
@@ -332,9 +332,9 @@ Each rule below is identified here and is not stated here: no owner document sta
 into an index entry without restating another owner, and it stays in `backlog.md` as an open finding with the reason.
 The table names the owner that should state it and the entry that holds it.
 
-| Rule | Owner that should state it | Status |
-|---|---|---|
-| A pending shape row names the piece that will give its rule an owner, so a decision cannot hold a row by itself | `docs/INPUT_SHAPES.md` §3 | open in `backlog.md` |
+No rule is open today, so this section holds no row. The rule it held, the pending shape row that names the piece
+that will give its rule an owner, is stated by its owner at `docs/INPUT_SHAPES.md` §3 rule 3, and the pin that holds
+the pending half as an absence is named in §1, so the rule is an index entry and `backlog.md` holds no copy of it.
 
 ## 24. What this document does not cover
 

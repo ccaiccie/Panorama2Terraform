@@ -189,10 +189,12 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   `docs/README.md`, which owns the rule that each rule lives in one document, and by the root index: the writing rules
   in `docs/WRITING_RULES.md`, the gate and CI rules in `docs/GATE_AND_CI.md`, and the shape-table rules and the
   write-path rules in `docs/WATCHED_RULES.md`. `agent-status.md` keeps the status, the links and the recorded
-  measurements and states no rule, so a rewrite between sessions cannot lose one. What stays open is the rule wording no
-  owner states, read as open findings in that document §23 and held by the entries below: the pending shape row that
-  names the piece that will give its rule an owner. A rule that cannot move without restating another owner stays
-  here, and the index names the owner that should state it.
+  measurements and states no rule, so a rewrite between sessions cannot lose one. A rule that cannot move without
+  restating another owner stays here as an open finding, and the index names the owner that should state it. The one
+  finding this entry held, the pending shape row that names the piece that will give its rule an owner, is closed
+  2026-11-29, because its owner states it at `docs/INPUT_SHAPES.md` §3 rule 3, which names the pin that reads the
+  pending half as an absence, so the rule is an index entry in `docs/WATCHED_RULES.md` §1, and no rule wording stays
+  open here.
 - **The CI-line gate rule needs a binary this machine does not have.** `agent-status.md` states the gate is measured
   on the CI line, and the CI job pins Terraform 1.16.7 while this machine has 1.16.2, so a gate number on the CI line
   needs a downloaded binary held outside the repository. Measured 2026-11-23 with a 1.16.7 binary in
@@ -219,9 +221,11 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   `tests/test_input_shapes.py` compares the line each owner builds with the row that mirrors it, so `xml_input.py` or
   `state_input.py` cannot reword a refusal without the table changing, and the pins read the table as data so a row
   that is written as a build is a finding. The two entry-point pins run both entry points in a subprocess, which is
-  the only place the printed line is measured at the entry point rather than at the print site. The pending rows read
-  no owner, because their rule has no owner yet, so no pin measures a line for them: that is the shape the piece
-  states.
+  the only place the printed line is measured at the entry point rather than at the print site. A pending row reads
+  no owner, because its rule has no owner yet, so no pin measures a line for one, and no row is pending today, so the
+  pins read the pending half as an absence, which is what `docs/INPUT_SHAPES.md` §3 rule 3 states. The cost is that a
+  rule with no owner can enter the table only as a pending row, so the pending half cannot be dropped: `pending_on` is
+  a field every row carries and the row-shape pin reads it as data.
 - **The routing shape word set is read through one pin's own sample set, and one word is read as a string
   constant.** Measured 2026-11-27:
   `tests/test_protocol_object.py::test_value_shape_is_the_reader_inverse_for_every_shape_word` compares its own

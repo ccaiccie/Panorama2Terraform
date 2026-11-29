@@ -1,6 +1,65 @@
 # Agent Status
 
-## Current position (main, the set a pin sweep reads, and the stale run output in the root, 2026-11-29)
+## Current position (main, the owner of the pending shape row rule, 2026-11-29)
+
+The process-debt entry "Permanent rules have no owner document" is closed, so this piece's detail lives in the git
+history and the decision is recorded at `docs/INPUT_SHAPES.md` §3 rule 3, the owner of the shape-table rules, with the
+index entry in `docs/WATCHED_RULES.md` §1. `to-do.md` shows the piece closed and keeps no open process-debt item.
+
+- The decision: the rule that a pending shape row names the piece that will give its rule an owner, so a decision
+  cannot hold a row by itself, is already stated by its owner at `docs/INPUT_SHAPES.md` §3 rule 3, so the rule is an
+  index entry in `docs/WATCHED_RULES.md` §1 and the open row in §23 closes. The pending vocabulary is not removed.
+  The reason is that `pending_on` is a field of `SHAPE_ROW_FIELDS` that every row carries and three pins read as data,
+  so removing the word `pending` would be a row-shape change that moves the row-shape pin in the same commit and
+  renames the pin that reads the pending half as an absence, and it would remove a rule its owner states. The pending
+  half also has a use, because the table is the only place a shape the pins cannot measure is recorded with the reason
+  it cannot be measured, so a shape whose rule needs a fact a live target states enters the table as a pending row.
+- What the table answers today, read as data through `ast`: 25 rows, 25 held and 0 pending, 16 rows that state a line
+  and 9 that state none, `pending_on` empty on every row, `SHAPE_ROW_FIELDS` eight fields, and the two status values
+  `STATUS_HELD` and `STATUS_PENDING`. The pins that read the pending half are
+  `tests/test_input_shapes.py::test_the_table_is_data_with_one_row_shape`,
+  `tests/test_input_shapes.py::test_no_row_is_pending_so_the_pins_measure_every_row_through_an_owner_they_call`, and
+  `tests/test_input_shapes.py::test_the_module_states_no_rule_an_owner_states`, which holds the table module's
+  definition set. No pin reaches a pending row as a live statement, because no row is pending, so the pending half is
+  held as the row shape and as an absence.
+- What changed in the files: `docs/INPUT_SHAPES.md` §3 gained the decision, the row field list gained the decision or
+  the piece a pending row waits for with the field name `pending_on`, and the pin claim that was broken inside a
+  sentence now sits at the end of the rule. `docs/WATCHED_RULES.md` §1 changed the pin two entries name: the entry for
+  the pending row shape now names `tests/test_input_shapes.py::test_the_table_is_data_with_one_row_shape`, because the
+  pending-absence pin reads `pending_on` as empty for every row and does not read `measured_through` as empty, and the
+  entry for the rule decided here names `docs/INPUT_SHAPES.md` §3 rule 3 and the pending-absence pin, dropping the
+  claim that an open decision sits in `backlog.md`. §23 holds no rule today, and the top of the document names §23 as
+  the section that names the owner a rule should have. `backlog.md` closes its open half, and the shape-table pins
+  entry states the pending half as the current state with the cost that a rule with no owner can enter the table only
+  as a pending row. No pin was added, renamed or changed, so no pin claim moved; `README.md` §Testing and
+  `docs/README.md` are unchanged, because both stay true. `tests/fixtures/` gained no archive file, because the two
+  byte checks read that directory as corpus material and a compressed stream is skipped.
+- Check 7, read on the tree that holds this work: no finding. It reads only a row's `printed_line`, at four words
+  inside a quotation or a code span and six words anywhere in prose, over the 31 markdown files it reads, so the rule
+  wording at `docs/INPUT_SHAPES.md` §3 rule 3 is read by document review and not by the check; no row's line names the
+  words `pending` or `piece`. Check 1 answers no finding for the two pin claims written in the rule.
+- Gate, measured 2026-11-29 single-threaded in one process with no parallel plugin, on the tree that holds this work:
+  `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115 files,
+  `python3 tools/check_documents.py` reports no finding in 20.22 s, and `python3 -m pytest -p no:cacheprovider` exits
+  0 with 1,905 passed and the same 4 `tflint` skips, so 1,909 pins in 55 test modules, in 349.20 s. The passed and
+  skipped figures are read from a junit report written in `/tmp/opencode`, because the plain `-q` run on this machine
+  printed no summary line; the report answers 1,909 tests, 0 failures and 0 errors, and 55 test modules plus
+  `tests/conftest.py` hold the 1,233 test functions the run reads. No count moved, because no test file changed. Run
+  times on this machine move between runs, so each figure here is one measurement, and `tflint` is absent here, which
+  is why the 4 skips are the skips. No committed golden byte moved: `tests/golden` holds no data file, only 87 `.tf`
+  files, and the sha256 over the committed contents read through `git show` is
+  `e07a27537de83bdd5e31b89d76e2e315c38f19e7e7b985620f8645abf23bb708`, equal to the digest of the working set with no
+  name or content differing between the two. The measurements ran in `/tmp/opencode`, and no measurement file is
+  committed.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/INPUT_SHAPES.md` §3,
+  `docs/WATCHED_RULES.md` §1 and §23, `tools/check_documents.py`, `src/input_shapes.py`,
+  `tests/test_input_shapes.py`, `tests/conftest.py`, `tests/test_layout.py`, and `tests/golden/`.
+- What stays open, each needing its own decision before a piece can be written: the pattern measurement in
+  `tests/conftest.py` that names corpus output counts as prose. The two `--member` facts for an api run and the api
+  read facts are not process debt and stay open in `backlog.md`, each needing a live target. Nothing was pushed.
+
+## Previous position (main, the set a pin sweep reads, and the stale run output in the root, 2026-11-29)
 
 The process-debt item "Ignored run output in the root still carries the old pin strings" is closed, so this piece's
 detail lives in the git history and the decision is recorded at `docs/GATE_AND_CI.md` "The tool pins and their owners",

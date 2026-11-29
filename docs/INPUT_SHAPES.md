@@ -123,7 +123,7 @@ owner, landed by Piece 13B.2 on 2026-11-24. Rule 4 and rule 5 are the two decisi
 
 The table is one machine-readable table, held as data in `src/input_shapes.py`, which is its only
 owner. Each row states the byte shape, the content that shows it, the entry point that accepts it,
-the line the run prints for it, the status, the decision a pending row waits for, and the owner
+the line the run prints for it, the status, the decision or the piece a pending row waits for, and the owner
 function the pins read the row through, and the member the row is read through when the operator declares one, as `SHAPE_ROW_FIELDS`. The document names the owner and
 states the rules around the table; it holds no row, and the row wording appears in no document,
 which `tools/check_documents.py` reports. Every document that describes a shape links here.
@@ -149,14 +149,24 @@ which `tools/check_documents.py` reports. Every document that describes a shape 
    wording measured by running the content through the owner, so no row states a number the pins cannot read from it.
    The member rule's line holds only `{origin}`, because the number of members a bundle holds is a
    fact a pin reads from the row's content, so the line names no count.
-3. **The status vocabulary is two words.** `held` is a row the pins measure today; `pending` is a row whose line does
-   not exist yet, and a pending row states no line, names no entry point as accepting its shape, and names the
-   decision in §2 it waits for, or the piece that will give its rule an owner once the decision is taken. Both §2
-   decisions are taken, and the rule that needed an owner was the member rule, so no row is pending today and the pins read the pending set as an absence: every row names a function its owner defines. A decision that lands, or a line that is written for a
-   Pinned by
-   `tests/test_input_shapes.py::test_no_row_is_pending_so_the_pins_measure_every_row_through_an_owner_they_call`.
-   held shape, moves the row in the same commit. A pending row cannot be held by a decision alone, because the pins
-   read a held row only through an owner function they call, and the table module states no rule an owner states.
+3. **The status vocabulary is two words, and this rule is the owner of the pending half.** `held` is a row the pins
+   measure today; `pending` is a row whose line does not exist yet, so a pending row states no line, names no entry
+   point as accepting its shape, names no owner in `measured_through`, which rule 1 states, and names in `pending_on`
+   the decision in §2 it waits for, or the piece that will give its rule an owner once the decision is taken. A
+   pending row cannot be held by a decision alone, because the pins read a held row only through an owner function
+   they call, so a decision cannot hold a row by itself. A decision that lands, or a line that is written for a held
+   shape, moves the row in the same commit.
+   **Decision, taken 2026-11-29:** the vocabulary stays two words, because `pending_on` is a field every row carries
+   and the pins read it as data, and because the table is the only place a shape the pins cannot measure is recorded
+   with the reason it cannot be measured, so a shape whose rule needs a fact a live target states enters the table as
+   a pending row. Both §2 decisions are taken, and the rule that needed an owner was the member rule, so no row is
+   pending today and the pins read the pending half as an absence: every row names a function its owner defines and
+   carries the empty value for `pending_on`. Pinned by
+   `tests/test_input_shapes.py::test_no_row_is_pending_so_the_pins_measure_every_row_through_an_owner_they_call`, which
+   reads the pending set as an absence, and by
+   `tests/test_input_shapes.py::test_the_table_is_data_with_one_row_shape`, which reads `pending_on` as part of the one
+   row shape. The rule wording is read by document review, because check 7 reads a row's printed line and not a rule,
+   so this rule has no pin for its wording and no pin can hold one.
 4. **The shape is read from the bytes**, so no row names a file name, an extension, or a committed fixture, and the
    pins decide acceptance from the row's content under different names, read with the declaration the row states. The committed fixture pair (Piece 13A.3)
    shows the two shapes as two files and adds no row here, so the pins read its shape from its bytes and not from

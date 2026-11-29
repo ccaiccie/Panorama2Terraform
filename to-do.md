@@ -61,8 +61,12 @@ each document through the index that owns the directory the document sits in. No
 Four items closed, so their records are in the git history: the console-line pairing tie, the scan exceptions, the
 size of the printed fixture set, and the fixture names the three test modules hold for their own facts.
 
-What stays open is the rule wording no owner states, and it needs a decision before a piece can be written: the
-pending shape row that names the piece that will give its rule an owner, recorded in `docs/WATCHED_RULES.md` §23.
+Closed 2026-11-29, so this piece's record lives in the git history, and no rule wording stays open in `backlog.md`.
+The last item, the pending shape row that names the piece that will give its rule an owner, is decided: the rule has an
+owner, `docs/INPUT_SHAPES.md` §3 rule 3, which states it, so it is an index entry in `docs/WATCHED_RULES.md` §1 with
+the pin that reads the pending half as an absence, and `docs/WATCHED_RULES.md` §23 holds nothing. The pending
+vocabulary is not removed, because `pending_on` is a field every row carries and the pins read it as data, so the piece
+is documents only: no pin was added, renamed or changed.
 
 ## Feature-sized items that stay blocked
 
