@@ -52,7 +52,7 @@ read is stated in the test module, so the test module is its owner.
 | The rule answers for a fixture the tool has never seen | `tests/conftest.py::corpus_fixtures` | `tests/test_build_kitchen_sink.py::test_the_read_rule_answers_for_a_fixture_the_tool_has_never_seen` |
 | A fixture name is not a rule | `tests/conftest.py::corpus_fixtures` | `tests/test_build_kitchen_sink.py::test_the_committed_shape_pair_is_read_by_rule_and_not_by_name` |
 | A committed API response is not corpus material, so it sits in its own set | `docs/ARCHITECTURE.md` §1.1 | `tests/test_build_kitchen_sink.py::test_the_assembler_reads_the_corpus_and_not_the_response_set` |
-| No pin holds the size of the printed fixture set | `backlog.md`, the open finding | no pin; check 5 reads a document for a test count and no fixture count |
+| The size of the printed fixture set is data in one table, read as data by the pin that holds it, so a fixture that joins or leaves the corpus moves that pin in the same commit | `tests/conftest.py` (`CORPUS_ROWS`), named by `docs/ARCHITECTURE.md` §1.1 | `tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record` |
 
 ## 3. The fixture assembler (test-set fact)
 
@@ -334,7 +334,6 @@ The table names the owner that should state it and the entry that holds it.
 
 | Rule | Owner that should state it | Status |
 |---|---|---|
-| The pins that state the printed fixture set state its size as prose, so no pin holds the size | `tests/conftest.py::corpus_fixtures`; the `docs/ARCHITECTURE.md` §5 citation is corrected from §5.1, because §5 has no subsections | open in `backlog.md` |
 | A pending shape row names the piece that will give its rule an owner, so a decision cannot hold a row by itself | `docs/INPUT_SHAPES.md` §3 | open in `backlog.md` |
 
 ## 24. What this document does not cover

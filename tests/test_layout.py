@@ -10,7 +10,8 @@ a code failure, so the wording checks live in `tools/check_documents.py`, which 
 `.github/`, which holds the two contribution templates, so the root index names them. The pin reads the name of
 every markdown file in the tree, so `backlog.md` and `AGENTS.md` are read for a name, not for wording. A count is
 not a name, so the response-set count is not read here; it is held by `tests/test_api_requests.py`, which reads
-the requests the files answer.
+the requests the files answer. The size of the printed fixture set is data read by the pin that holds it, so no
+number is read here either.
 """
 
 from conftest import REPO_ROOT, SRC_DIR, TESTS_DIR
@@ -28,7 +29,7 @@ INDEXES = (
 def test_the_indexes_name_every_document_under_them():
     """AC-1 to AC-4 of `docs/ARCHITECTURE.md` §1.1: each index names every markdown document under it, a
     directory with no index of its own is named by the root index, the root index names the test set and the
-    response set, names the table the harness holds, and the §1 module table names every `src/` module. Each half
+    response set, names the tables the harness holds, and the §1 module table names every `src/` module. Each half
     reads a name, so a correct rewording of a document cannot fail this pin.
     """
     root_index = REPO_ROOT / "README.md"
@@ -56,9 +57,10 @@ def test_the_indexes_name_every_document_under_them():
     for name in modules:
         assert f"tests/{name}" in root_text, (name, "the root index names the test set")
     assert "tests/conftest.py" in root_text, "the root index names the shared harness"
-    # The harness holds the scan exception table, so the root index names it by the name the table has. A name, not a
-    # sentence about it, so this is still a name check.
-    assert "tests/conftest.py::SCAN_ROWS" in root_text, "the root index names the table the harness holds"
+    # The harness holds two tables, so the root index names each by the name it has. A name, not a sentence about
+    # it, so this is still a name check.
+    for table in ("SCAN_ROWS", "CORPUS_ROWS"):
+        assert f"tests/conftest.py::{table}" in root_text, (table, "the root index names the table the harness holds")
 
     for name in ("responses", "tflint"):
         for path in sorted(p for p in (TESTS_DIR / name).iterdir() if p.is_file()):

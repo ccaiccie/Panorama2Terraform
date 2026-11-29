@@ -175,8 +175,8 @@ that read a unit naming a device read `kitchen_sink.xml`, so this pin reads the 
 field on the manifest row or on an edge row, and it changes no `src/` module: every part of the decision is an
 existing rule answering for a fixture that shows the shape. The piece's rule content is this section and the pins.
 The `.tf` goldens are unchanged, because the piece writes no `.tf` byte on them. The fixture is read by the corpus
-pins through `corpus_fixtures()`, so the pins that state the printed fixture set read the measured value, and the
-corpus edge, gap, property, ownership and site-row sets did not move: the fixture writes no row for them.
+pins through `corpus_fixtures()`, so the size of the printed fixture set covers it, and the corpus edge, gap,
+property, ownership and site-row sets did not move: the fixture writes no row for them.
 
 **What stays in `backlog.md`.** The device the operator adds to the device group for a new site, and the serial a
 push target names, are facts only a live target states, so they stay in `backlog.md` and no pin asserts them.

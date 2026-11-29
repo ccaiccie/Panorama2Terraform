@@ -1,6 +1,61 @@
 # Agent Status
 
-## Current position (main, the scan exceptions as one table, 2026-11-29)
+## Current position (main, the size of the printed fixture set as one table, 2026-11-29)
+
+The process-debt item "the printed fixture set is stated as prose, so no pin holds its size" is closed, so this
+piece's detail lives in the git history and `to-do.md` keeps only the item that still needs a decision.
+
+- The decision, recorded at its owner `tests/conftest.py` (`corpus_fixtures`, the test-set fact
+  `docs/WATCHED_RULES.md` §2 names): the size of the printed fixture set is data in one table, `tests/conftest.py`
+  (`CORPUS_ROWS`), one row per fact with the fields the table states, read as data by the pin that holds it, following
+  `tests/conftest.py::SCAN_ROWS` and `src/container_coverage.py` (`PRINTING_KINDS`). The size becomes data a pin holds
+  rather than stopping being stated anywhere, because a pin that derives the set through the read rule cannot hold a
+  number it only computes, so the number needs a stated value to be held against.
+- Which pin holds the number:
+  `tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record`, the pin §2
+  names for the read set, because it already derives the three sets through the rule. It reads the table through
+  `ast`, refuses a table written as a build, holds the row shape, holds every row against itself, and holds each count
+  against the set it derives, so a fixture that joins or leaves the corpus moves the pin and the row in the same
+  commit. The pin is not renamed, because holding the size of a set is holding that set, and no pin is added.
+- What each prose statement became: the two pins that stated the size in their own wording state no number and name
+  the pin that holds it, and keep their own measurements. Every document that stated the size names the pin and states
+  no number. Check 5 reads a document for a test count and no fixture count, so this half is a document review and
+  not a pin, which is what `docs/WRITING_RULES.md` rule 4 allows.
+- The citation half of the §23 row: the entry cited `docs/ARCHITECTURE.md` §5.1, §5 has no subsections, and the
+  statement the entry named sits in §4.9, so the citation now reads §4.9. `docs/WATCHED_RULES.md` §2 gained the row
+  for the pinned rule, §23 lost the row, and `backlog.md` keeps no copy of the closed finding.
+- The entry "The pattern measurement in `tests/conftest.py` names corpus output counts as prose, and no pin reads
+  them" is not merged here: it holds `.tf` output counts, not the size of the set. It stays open and no decision was
+  taken for it in this piece.
+- What changed in `tests/conftest.py`: `CORPUS_ROW_FIELDS`, the three rows stated as data, and the docstring line that
+  names the table. `tests/test_layout.py::test_the_indexes_name_every_document_under_them` gained one name claim, that
+  the root index names the table by the name `CORPUS_ROWS`, and `README.md` §Testing names the table in the paragraph
+  that describes `tests/conftest.py`. `tools/check_documents.py` check 4 gained the table name for §1.1.
+- What the measurement showed before the piece, read through `tests/conftest.py::input_refusal` over the committed
+  corpus: 72 `.xml` files, 69 accepted, 68 read, 3 refused, so the three rows agreed with the sets the rule answered
+  before a pin read a row. The 4,692 ordered pair reads in the two pair-read facts are 69 x 68, which is the same size
+  read a second way.
+- Gate, measured 2026-11-29 single-threaded in one process with no parallel plugin, on the tree that holds this work:
+  `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115 files,
+  `python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with
+  1,905 passed and the same 4 `tflint` skips, so 1,909 pins in 55 test modules, in 318.88 s. No count moved against
+  the 2026-11-29 measurement of the scan exceptions piece, because one pin body changed and no pin was added or
+  renamed. Run times on this machine move between runs, so each figure here is one measurement. No committed golden
+  byte moved: `tests/golden` holds no data file, only 87 `.tf` files, and the digest of the committed set equals the
+  digest of the working set, so the table changes no printed byte and no report byte.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/ARCHITECTURE.md` §1.1 and §4.9,
+  `docs/WATCHED_RULES.md` §2, §21 and §23, `docs/INPUT_SHAPES.md` §3 rule 4,
+  `docs/TEMPLATE_STACK_DEPLOYMENT.md`, `README.md` §Testing, `tools/check_documents.py`, `tests/conftest.py`,
+  `tests/test_layout.py`, `tests/test_build_kitchen_sink.py`, `tests/test_api_requests.py`, and
+  `tests/test_policy_order.py`.
+- What stays open, each needing its own decision before a piece can be written: the names the three test modules hold
+  for their own facts, the pattern measurement in `tests/conftest.py`, and the pending shape row that names the piece
+  that will give its rule an owner. Nothing was pushed.
+- The next piece: one of the open process-debt items above, each of which is decidable offline, or piece 14C.3,
+  permanence, which needs the live measurement.
+
+## Previous position (main, the scan exceptions as one table, 2026-11-29)
 
 The process-debt item "the five scans read five lists of exceptions" is closed, so this piece's detail lives in the
 git history and `to-do.md` keeps only the items that still need a decision.
@@ -44,9 +99,9 @@ git history and `to-do.md` keeps only the items that still need a decision.
   §23, `README.md` §Testing, `tools/check_documents.py`, `tests/conftest.py`, `tests/test_layout.py`,
   `tests/test_reference_edges.py`, `tests/test_write_path.py`, `tests/test_variables.py`,
   `tests/test_container_coverage.py`, and `tests/test_unit_manifest.py`.
-- What stays open, each needing its own decision before a piece can be written: the printed fixture set stated as
-  prose, so no pin holds its size, the names the three test modules hold for their own facts, and the pending shape row
-  that names the piece that will give its rule an owner. Nothing was pushed.
+- What stays open, each needing its own decision before a piece can be written: the names the three test modules hold
+  for their own facts, and the pending shape row that names the piece that will give its rule an owner. Nothing was
+  pushed.
 - The next piece: one of the open process-debt items above, each of which is decidable offline, or piece 14C.3,
   permanence, which needs the live measurement.
 

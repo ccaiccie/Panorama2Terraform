@@ -7,7 +7,8 @@ Four groups:
    skipped by rule and not by name. The tool's decision agrees with `xml_input` for every committed fixture,
    the tool names no fixture in its source except its own record, and the rule answers for a fixture the test
    writes. F8.4 adds the pin that the tool reads the corpus and not the committed response set, and Piece 13A.3
-   adds the pin that reads the committed shape pair through that rule.
+   adds the pin that reads the committed shape pair through that rule. The pin that holds the read set holds its
+   size as data read from `tests/conftest.py`, so the size has one holder and no pin states a number.
 2. The generator, not a pin: the tool writes no file, the record is not an input, and the tool's output for
    the committed set is not the record, because the record is curated by hand.
 3. The merge rule: an entry merges with the entry of the same name, a leaf with text always appends, and
@@ -27,7 +28,15 @@ import xml.etree.ElementTree as ET
 
 import split_device_groups
 import xml_input
-from conftest import FIXTURES_DIR, RESPONSES_DIR, TOOLS_DIR, corpus_fixtures
+from conftest import (
+    CORPUS_ROW_FIELDS,
+    CORPUS_ROWS,
+    FIXTURES_DIR,
+    RESPONSES_DIR,
+    TESTS_DIR,
+    TOOLS_DIR,
+    corpus_fixtures,
+)
 
 TOOL_PATH = TOOLS_DIR / "build_kitchen_sink.py"
 _spec = importlib.util.spec_from_file_location("build_kitchen_sink", TOOL_PATH)
@@ -136,13 +145,30 @@ def test_the_read_rule_answers_for_a_fixture_the_tool_has_never_seen(tmp_path):
 def test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record():
     """The corpus pins read the fixtures that are not hostile, so the tool reads the same set, less its own
     record. The pin compares the tool's decision with the rule's decision for every file in the corpus, in both
-    directions, so a file the two answer differently on is a finding. Measured 2026-11-24 on the tree that holds the
-    committed shape pair: 69 accepted, 68 read, 3 skipped.
+    directions, so a file the two answer differently on is a finding.
 
-    Restated 2026-11-18 as the derivation, because the pin held the set as three numbers, which a file that leaves
-    the corpus can move without any rule being wrong. `tests/conftest.py::corpus_fixtures` is the rule's answer, so
-    the pin reads the rule and not a name list.
+    The size of that set is the table `tests/conftest.py` (`CORPUS_ROWS`), so this pin reads its rows through `ast`,
+    refuses a table written as a build, and holds each count against the set it derives here through the read rule.
+    Every row names this pin, so the size has one holder and no test module states a number of its own
+    (`docs/ARCHITECTURE.md` §1.1).
     """
+    tree = ast.parse((TESTS_DIR / "conftest.py").read_text(encoding="utf-8"))
+    held = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "CORPUS_ROWS"
+    ]
+    assert len(held) == 1, "the size is stated once, in the table"
+    assert isinstance(held[0].value, ast.Tuple), "the table is data, not a build"
+    rows = [ast.literal_eval(row) for row in held[0].value.elts]
+    assert rows == list(CORPUS_ROWS), (rows, "the pin reads the table the file states")
+
+    own = "tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record"
+    for row in rows:
+        assert tuple(row) == CORPUS_ROW_FIELDS, (row, "every row has the one row shape")
+        assert isinstance(row["count"], int), (row, "the row states a count, not a name")
+        assert row["pin"] == own, (row, "the size has one holder, so every row names this pin")
+
     globbed = sorted(FIXTURES_DIR.glob("*.xml"))
     corpus = sorted(path.name for path in globbed)
     tool_accepted = sorted(path.name for path in globbed if tool.refusal_reason(path) is None)
@@ -154,6 +180,13 @@ def test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record():
     read = [name for name in tool_accepted if name != tool.RECORD]
     assert read == sorted(set(rule_accepted) - {tool.RECORD}), read
     assert tool.RECORD in rule_accepted, "the record is not hostile, so the rule keeps it out for another reason"
+
+    # Each row's count is the size of the set this pin derives through the rule, so a fixture that joins or leaves
+    # the corpus moves the row in the same commit as the pin.
+    measured = {"accepted": rule_accepted, "read": read, "refused": tool_skipped}
+    assert set(measured) == {row["fact"] for row in rows}, (rows, measured, "one row per fact this pin measures")
+    for row in rows:
+        assert row["count"] == len(measured[row["fact"]]), (row, measured[row["fact"]], "the row holds this pin's set")
 
 
 def test_the_assembler_reads_the_corpus_and_not_the_response_set():

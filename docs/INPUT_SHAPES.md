@@ -160,7 +160,9 @@ which `tools/check_documents.py` reports. Every document that describes a shape 
 4. **The shape is read from the bytes**, so no row names a file name, an extension, or a committed fixture, and the
    pins decide acceptance from the row's content under different names, read with the declaration the row states. The committed fixture pair (Piece 13A.3)
    shows the two shapes as two files and adds no row here, so the pins read its shape from its bytes and not from
-   its name, and the pins that state the printed fixture set read the measured value, so they move with the pair.
+   its name, and the size of the printed fixture set, held as data by
+   `tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record`, covers both
+   halves.
 5. **Every entry point prints the same line for the same bytes**, which the pins measure by running both entry points
    on one row's content, read with the declaration the row states, so the pins pass no member name of their own. A row that names `none` as its accepted entry point is a refusal row: the entry point prints
    the refusal, and the line is that refusal. A row that names an entry point is a shape that entry point accepts, so

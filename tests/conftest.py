@@ -7,9 +7,10 @@ paths a test reads the layout through, states no second path rule, and holds the
 test module reads: the terraform binary, the two resource-line patterns, the rule-block parser, the record
 read-back the Epic 11 pins read (the join key per record, and the four records read back through each module's
 `parse_rows`), and the two runs the partial-run pins read (one run writes a codebase, a second run writes into a
-copy of its output), the two mode values read through their owner, the shape-table row the pins read as data, and the
-scan exception table the scan pins read as data. A test module does not define its own copy of any of them, and no
-test module imports another test module.
+copy of its output), the two mode values read through their owner, the shape-table row the pins read as data, the scan
+exception table the scan pins read as data, and the size of the printed fixture set as the table the pin that holds it
+reads as data. A test module does not define its own copy of any of them, and no test module imports another test
+module.
 """
 
 import contextlib
@@ -465,9 +466,36 @@ def corpus_fixtures() -> list[str]:
     """The fixture names a corpus pin reads: the committed corpus, less the fixtures the read rule refuses.
 
     Names, in the order the corpus pins read them, so a pin's failure message names the fixture. The rule is
-    `input_refusal`; a fixture name is not a rule.
+    `input_refusal`; a fixture name is not a rule. The size of this set is the table below, so the pin that states
+    the set holds its size against the set this answers.
     """
     return [path.name for path in sorted(FIXTURES_DIR.glob("*.xml")) if input_refusal(path) is None]
+
+
+# The size of the printed fixture set, one row per fact the pin holds (`docs/ARCHITECTURE.md` §1.1). The table is
+# data with one owner, and the pin each row names reads it as data and holds every count against the set it derives
+# through the read rule, so a fixture that joins or leaves the corpus moves the row in the same commit. A row states
+# the pin, the fact and the count, and names no fixture, because a fixture name is not a rule and a hostile fixture
+# is skipped by the read rule and not by name. The size has one holder, so no test module or document states a
+# number here (`docs/WRITING_RULES.md` rule 1).
+CORPUS_ROW_FIELDS = ("pin", "fact", "count")
+CORPUS_ROWS = (
+    {
+        "pin": "tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record",
+        "fact": "accepted",
+        "count": 69,
+    },
+    {
+        "pin": "tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record",
+        "fact": "read",
+        "count": 68,
+    },
+    {
+        "pin": "tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record",
+        "fact": "refused",
+        "count": 3,
+    },
+)
 
 
 def declared_terraform_minimum() -> str:

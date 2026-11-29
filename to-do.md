@@ -58,11 +58,11 @@ Closed 2026-11-27, so the piece records are in the git history. Each rule set ha
 `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, the pin that holds the index rule, and it reads
 each document through the index that owns the directory the document sits in. No pin body changed.
 
-Two items closed, so their records are in the git history: the console-line pairing tie, and the scan exceptions.
+Three items closed, so their records are in the git history: the console-line pairing tie, the scan exceptions, and
+the size of the printed fixture set.
 
 What stays open is the rule wording no owner states, and each item needs a decision before a piece can be written:
 
-- the printed fixture set, stated as prose, so no pin holds its size;
 - the names the three test modules hold for their own facts, which the closed five-pins piece left open.
 
 ## Feature-sized items that stay blocked
@@ -96,9 +96,10 @@ measurement over the committed corpus rather than from a name; the tag half also
   line, and no environment name, so the pins that scan the `src/` set read it with the other modules.
   `codebase_state.py` is a data module named in the same table, so the same pins read it: it holds no
   writer, names no file, and states no key or shape rule of its own.
-- The corpus is the directory the scan runs over. A hostile fixture in it changes the set the scan
-  reports for the other fixtures, so pins that state the printed set name the fixture count. The
-  fixture assembler reads the same set by rule: a fixture the F3.8 input rule refuses is skipped,
-  and the record is not an input (`tests/test_build_kitchen_sink.py`). A committed API response is
-  not corpus material, so it sits in its own set (`tests/responses/`), and the pins that state the
-  printed fixture set are not changed by it (`docs/ARCHITECTURE.md` §1.1).
+- The corpus is the directory the scan runs over. A hostile fixture in it changes the set the scan reports for the
+  other fixtures, so the size of the printed set is data in one table, `tests/conftest.py` (`CORPUS_ROWS`), read as
+  data by the pin that holds it, and no pin or document states the number. The fixture assembler reads the same set
+  by rule: a fixture the F3.8 input rule refuses is skipped, and the record is not an input
+  (`tests/test_build_kitchen_sink.py`). A committed API response is not corpus material, so it sits in its own set
+  (`tests/responses/`), and the pins that read the printed fixture set are not changed by it
+  (`docs/ARCHITECTURE.md` §1.1).

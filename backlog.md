@@ -194,9 +194,9 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   in `docs/WRITING_RULES.md`, the gate and CI rules in `docs/GATE_AND_CI.md`, and the shape-table rules and the
   write-path rules in `docs/WATCHED_RULES.md`. `agent-status.md` keeps the status, the links and the recorded
   measurements and states no rule, so a rewrite between sessions cannot lose one. What stays open is the rule wording no
-  owner states, read as open findings in that document §23 and held by the entries below: the printed fixture set
-  stated as prose, and the pending shape row that names the piece that will give its rule an owner. A rule that cannot
-  move without restating another owner stays here, and the index names the owner that should state it.
+  owner states, read as open findings in that document §23 and held by the entries below: the pending shape row that
+  names the piece that will give its rule an owner. A rule that cannot move without restating another owner stays
+  here, and the index names the owner that should state it.
 - **The document rules are enforced outside the gate.** `AGENTS.md` names the gate as `ruff check .`,
   `ruff format --check .` and `pytest`. `tools/check_documents.py` holds the document-review checks and states that
   the test set does not read it, so the claim rule, the matrix parity, the no-test-count rule and the once-naming
@@ -320,12 +320,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   part for a finding with no line is `container_coverage.position_part`. A document that states either wording is
   prose, which check 7 reads, so neither is recorded as a row. Owners: `src/split_device_groups.py`,
   `container_coverage.position_part`.
-- **The printed fixture set is stated as prose, so no pin holds its size.** Measured 2026-11-24 during Piece 13A.3:
-  the corpus pins read the set through `tests/conftest.py::corpus_fixtures`, and the places that state its size state
-  it as wording (`tests/test_build_kitchen_sink.py`, `tests/test_api_requests.py`, `tests/test_policy_order.py`,
-  `docs/ARCHITECTURE.md` §5, and the two pair-read facts in this document), so a fixture that joins or leaves the
-  corpus moves no pin and only the wording. `tools/check_documents.py` check 5 reads a document for a test count and
-  no fixture count. Owners: `tests/conftest.py::corpus_fixtures`, and `docs/WATCHED_RULES.md` §2 names the entry.
 - **The pattern measurement in `tests/conftest.py` names corpus output counts as prose, and no pin reads them.**
   Measured 2026-11-19 for the two patterns: 87 golden `.tf` files, 584 `.tf` files from a corpus run, 387 matches, 42
   types and 238 addresses. Measured 2026-11-24 on the corpus that holds the committed shape pair, through
@@ -981,9 +975,10 @@ holds them, so this document holds only what a piece cannot be written from.
   referrer and the target of a membership row are always units of the same run. A cross-run membership row needs a
   pair where one fixture declares the stack and the other declares the template, so the condition stays here and no
   rule is invented for it (measured 2026-11-24 on the tree that holds the committed shape pair: 0 of the 4,692
-  ordered pair reads over the 69 accepted fixtures).
+  ordered pair reads over the accepted corpus, whose size is held by
+  `tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record`).
 - The acyclic rule cannot state a cycle whose two halves come from two runs on committed material: 0 of the 4,692
-  ordered pair reads over the 69 accepted fixtures gives one, because a cycle needs two units that each declare a name
+  ordered pair reads over the same corpus gives one, because a cycle needs two units that each declare a name
   the other one uses, and no committed pair holds that split. The pin reads the walk over a merged set only for the
   cycle the codebase's own rows wrote
   (`tests/test_reference_edges.py::test_the_acyclic_rule_reads_a_finding_from_a_unit_the_run_did_not_build`). The

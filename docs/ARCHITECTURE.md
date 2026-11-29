@@ -81,6 +81,11 @@ hold a name being present, and cannot hold how a document words it, so the docum
   through the file producer, because the wrapper decision belongs to the request that produced it. The pins are
   `tests/test_api_requests.py::test_the_committed_responses_are_not_corpus_material` and
   `tests/test_build_kitchen_sink.py::test_the_assembler_reads_the_corpus_and_not_the_response_set`.
+- The size of the printed fixture set is data in one table, `tests/conftest.py::CORPUS_ROWS`, read as data by the
+  pin that holds it, so a fixture that joins or leaves the corpus moves that pin in the same commit. A row names the
+  pin that reads it, the fact that pin measures, and the count the fact answers, and states no fixture name, because
+  a fixture name is not a rule and a hostile fixture is skipped by the read rule. The pin is
+  `tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record`.
  - The tflint set (`tests/tflint/`) is test material for the gate's rule set, not corpus material: no tool rule
    reads it, and the pair it holds is the content a rule refuses plus the answer the tool gave for that content.
    The root index names both test material sets, which is held by
@@ -1921,8 +1926,10 @@ block's own level as well as at each level below.
     The fact is stated only when the caller holds the set for the entry, so the input layer is not the owner:
     `xml_input.py` reads no shape table and cannot know which element is a `number` field, and an input-layer
     refusal would change no CI output but would move the exit code to 1 and write no file (§4.6). Measured on the
-    accepted corpus: 144 `number` field reads across the 69 accepted fixtures, 79 integers and 65 absent, and no
-    present-but-unreadable text, so no golden and no report golden moves. `bool` is not the same blind side,
+    accepted corpus, whose size is data in `tests/conftest.py` (`CORPUS_ROWS`) and is held by
+    `tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record`: 144
+    `number` field reads, 79 integers and 65 absent, and no present-but-unreadable text, so no golden and no report
+    golden moves. `bool` is not the same blind side,
     because an unread `bool` answers `False`, which prints, so the gate sees a field for it. Pinned by
     `tests/test_parse_helpers.py::test_the_number_rule_answers_for_the_text_it_can_read_and_the_text_it_cannot`
     and `tests/test_entry_coverage.py::test_the_entry_line_prints_the_fact_the_number_rule_cannot_read`.
