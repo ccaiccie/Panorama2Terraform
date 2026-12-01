@@ -106,8 +106,8 @@ GAP_UNIT = "vsys1_b3e94a35"
 SHARED_UNIT = "shared_45ca31c3"
 # A `nested-block` container row: `network/interface/virtual-wire/units`.
 NESTED_FIXTURE = "interfaces_ethernet.xml"
-# Bookkeeping rows, the five scope containers, and the run that names `report`, `count-only`, `inventory`
-# and `skipped` rows together.
+# Bookkeeping rows, the five scope containers, and the run that names `report`, `count-only` and `skipped`
+# rows together.
 BOOKKEEPING_FIXTURE = "multi_device_templates.xml"
 SCOPE_FIXTURE = "scope_objects.xml"
 REPORT_FIXTURE = "application_filters.xml"
@@ -771,7 +771,7 @@ def test_the_no_block_position_names_the_file_the_kinds_owner_states(tmp_path):
 def test_the_count_scope_is_the_scan_scope_read_through_one_rule(tmp_path):
     """3.1: the count scope is the property-scan scope, so the rule states no kind list of its own."""
     count_rows = _count_rows()
-    assert len(count_rows) == 41, sorted(count_rows)
+    assert len(count_rows) == 47, sorted(count_rows)
     assert "panos_address" in count_rows and "panos_device_group_parent" not in count_rows, sorted(count_rows)
     rule = _rule_source()
     assert "matrix_row_for" in rule, "one scope rule serves the scan and the cross-check"
@@ -852,14 +852,16 @@ def test_a_bookkeeping_row_is_not_counted(tmp_path):
 
 
 def test_a_kind_that_writes_no_block_is_not_counted(tmp_path):
-    """3.5: `count-only`, `inventory`, `skipped` and `unaccounted` write no block, so they enter no count; the
+    """3.5: `count-only`, `skipped` and `unaccounted` write no block, so they enter no count; the
     report section and the console line are the output for those entries. The destination is read per entry,
-    so a `skipped` entry inside a container row the scope rule answers is still not counted.
+    so a `skipped` entry inside a container row the scope rule answers is still not counted. `inventory` is no
+    longer in the set: F15.1 made the six profile rows `emitted`, so the run that names all the kinds names no
+    inventory row.
     """
     files, ledger, out = _run(KIND_FIXTURE, tmp_path)
     kinds = {r["destination"] for r in ledger.rows()}
-    assert {"count-only", "inventory", "skipped", "report"} <= kinds, sorted(kinds)
-    for kind in ("count-only", "inventory", "skipped", "report", "bookkeeping"):
+    assert {"count-only", "skipped", "report"} <= kinds, sorted(kinds)
+    for kind in ("count-only", "skipped", "report", "bookkeeping"):
         rows = [r for r in ledger.rows() if r["destination"] == kind]
         assert rows, kind
         # The count reads only `emitted` rows, so a kind that writes no block enters no count even when its
@@ -1261,21 +1263,23 @@ def test_the_block_side_is_read_inside_the_run_s_unit_set(tmp_path):
     block side is read inside the run's unit set, read through `unit_manifest.units` over the rows its own ledger
     read, so a unit the run read no rows for enters no count and the rule states no unit rule of its own.
 
-    Measured 2026-11-22 on the committed pair, read through `tests/conftest.py`: the kitchen-sink run is the
+    Measured 2026-11-30 on the committed pair, read through `tests/conftest.py`: the kitchen-sink run is the
     codebase (11 units) and `address_objects.xml` is the second run (1 unit, `shared_45ca31c3`). The rule reports
-    8 findings for the second run, all naming the run's own unit, and no finding names one of the 10 units the
-    second run read only through the record. Before the block side read the run's set the same run reported 44
-    findings, 36 of them for units it read no rows for. The count inside the run's own unit still disagrees,
-    because the reader reads the `.tf` files that unit holds, and those are the bytes the first run wrote.
+    14 findings for the second run, all naming the run's own unit, and no finding names one of the 10 units the
+    second run read only through the record, because a unit the run read no rows for enters no count. F15.1 added
+    the six findings the six profile rows reach inside the run's own unit, because the second run read no profile
+    entries while the reader reads the profile blocks the first run wrote. The count inside the run's own unit
+    still disagrees, because the reader reads the `.tf` files that unit holds, and those are the bytes the first
+    run wrote.
     """
     _, partial, run = partial_run(CODEBASE_FIXTURE, RUN_FIXTURE, tmp_path)
     files = tf_files(partial)
     findings = sanity_checks.check_round_trip(files, run.ledger, partial)
     run_units = {unit_manifest.directory_name(facts, naming.sanitize) for facts in unit_manifest.units(run.ledger)}
-    assert len(findings) == 8, [f.render() for f in findings]
+    assert len(findings) == 14, [f.render() for f in findings]
     assert all(_fact(f)[1] == "shared_45ca31c3" for f in findings), [f.render() for f in findings]
     assert all(Path(f.file).parent.name in run_units for f in findings), [f.render() for f in findings]
-    assert len({_fact(f)[0] for f in findings}) == 8, "one finding per row, inside one unit"
+    assert len({_fact(f)[0] for f in findings}) == 14, "one finding per row, inside one unit"
     # The set is read through its owner, so the rule states no unit rule and no naming rule of its own.
     rule = _rule_source()
     assert "unit_manifest.units" in rule and "unit_manifest.directory_name" in rule, rule
@@ -1284,7 +1288,7 @@ def test_the_block_side_is_read_inside_the_run_s_unit_set(tmp_path):
     planted = dict(files)
     planted["root.tf"] = 'resource "panos_address" "root_00000000" {\n  name = "Root"\n}\n'
     root = sanity_checks.check_round_trip(planted, run.ledger, partial)
-    assert len(root) == 9 and len([f for f in root if f.file == "root.tf"]) == 1, [f.render() for f in root]
+    assert len(root) == 15 and len([f for f in root if f.file == "root.tf"]) == 1, [f.render() for f in root]
 
 
 def test_the_import_count_is_read_inside_the_run_s_unit_set(tmp_path):
@@ -1293,15 +1297,15 @@ def test_the_import_count_is_read_inside_the_run_s_unit_set(tmp_path):
     set read through `unit_manifest.units`, so an `import` block the reader reads for a marked unit the run read no
     rows for enters no count.
 
-    Measured 2026-11-28 on the committed pair, read through `tests/conftest.py`, with both runs declaring the pairs
+    Measured 2026-11-30 on the committed pair, read through `tests/conftest.py`, with both runs declaring the pairs
     their own rows name so the first run marks its units and writes the `import` blocks: the first run is the
     codebase (11 units, 10 marked, 41 `import` blocks), and `address_objects.xml` is the second run (1 unit,
     `shared_45ca31c3`). The second run writes no record row of its own, so the merged record names 11 units and
     marks 10, and the second run's own unit is the one row that states no value of the pair. The reader reads the
-    41 `import` blocks, all 41 in marked units outside the second run's set, and the rule reports 8 facts, all at
+    41 `import` blocks, all 41 in marked units outside the second run's set, and the rule reports 14 facts, all at
     the `resource` kind and all naming the second run's own unit, because its ledger holds no entries and its own
-    unit holds no `import` block. The data rule reads the merged record clean, so the record this pin reads is the
-    record as the tool wrote it.
+    unit holds no `import` block, the six profile facts among them. The data rule reads the merged record clean, so
+    the record this pin reads is the record as the tool wrote it.
     """
     rule = _rule_source()
     assert "unit_manifest.marked_units" in rule, "the marked set is read through its owner"
@@ -1333,7 +1337,7 @@ def test_the_import_count_is_read_inside_the_run_s_unit_set(tmp_path):
     inside = [block for block in import_read if Path(block.file).parent.name in run_units]
     assert not inside, "the run's own unit holds no import block"
     findings = sanity_checks.check_round_trip(tf_files(partial), second.ledger, partial)
-    assert len(findings) == 8, [f.render() for f in findings]
+    assert len(findings) == 14, [f.render() for f in findings]
     assert all(_fact(f)[1] in run_units for f in findings), [f.render() for f in findings]
     assert {_kind_of(f) for f in findings} == {"resource"}, [f.render() for f in findings]
     assert sanity_checks.check_data_files(partial) == [], [f.render() for f in sanity_checks.check_data_files(partial)]

@@ -54,6 +54,7 @@ Checks, in report order:
 | `protocol_object` | a `protocol` object on a `panos_virtual_router` block matches its `PROTOCOL_SHAPE` row | FAIL |
 | `filter_blocks` | a filter container block matches its `FILTER_SHAPE` row | FAIL |
 | `certificate_blocks` | a certificate block matches its `CERTIFICATE_SHAPE` row | FAIL |
+| `profile_blocks` | a security profile block matches its `PROFILE_SHAPE` row (F15.1) | FAIL |
 | `rule_blocks` | an iterated rule block matches the row set the map it reads prints (Epic 9) | FAIL |
 | `references` | every `.name` reference resolves to a block declared in the same run, by kind | FAIL |
 | `variables` | a declared variable has a `var.` consumer, and a `var.` consumer names a declared variable | FAIL |
@@ -124,6 +125,7 @@ CHECK_ORDER = (
     "protocol_object",
     "filter_blocks",
     "certificate_blocks",
+    "profile_blocks",
     "rule_blocks",
     "references",
     "variables",
@@ -1249,6 +1251,40 @@ def check_certificate_blocks(files: dict[str, str]) -> list[Finding]:
                 )
             )
         # The entry row is the level the walk enters for a certificate block, so the choice is read here too.
+        if not _shape_choice_findings(block, path, fields, findings, table):
+            _shape_field_findings(block, path, fields, findings, table)
+    return findings
+
+
+def check_profile_blocks(files: dict[str, str]) -> list[Finding]:
+    """Every security profile block must match its `PROFILE_SHAPE` row (F15.1).
+
+    Three findings, each a FAIL, read through the same block reader and field reader the other three shape-table
+    rules use:
+
+    1. A level the table states no row for, a field the row does not declare, or a value whose shape the
+       reader reads differently from the shape the row states.
+    2. The exactly-one choice a row states as `selects`, at the level or entry the walk enters, which for a
+       profile block includes the block's own level, because the entry row is the level the emitter printed.
+    3. An element inside a `[` container that states no `name`, which is the field the row reads for the
+       entry name.
+
+    `location` is the placement fact, so the rule reads the fields at the block's own level and not the
+    sub-block: `location_present` is the rule that asks for it. The choice is read before the field rule, as in
+    `_shape_level_findings`, so a selected key is not read twice. `sensitive` is empty for every profile row, so
+    the sensitive rule never fires for a profile block: no profile field is marked sensitive by the provider.
+
+    The rule reads no data file: the block text and the table are the whole input.
+    """
+    findings = []
+    table = resource_mapping.PROFILE_TABLE
+    for block in sorted(blocks(files, ("resource",)), key=lambda b: (b.file, b.line)):
+        path = resource_mapping.profile_path(block.rtype)
+        if path is None:
+            continue
+        # `location` is the placement sub-block, not a field the entry row declares.
+        fields = {key: value for key, value in import_blocks.fields_at(block.body).items() if key != "location"}
+        # The entry row is the level the walk enters for a profile block, so the choice is read here too.
         if not _shape_choice_findings(block, path, fields, findings, table):
             _shape_field_findings(block, path, fields, findings, table)
     return findings
@@ -2512,6 +2548,7 @@ def run_checks(
         CheckResult("protocol_object", tuple(check_protocol_object(files))),
         CheckResult("filter_blocks", tuple(check_filter_blocks(files))),
         CheckResult("certificate_blocks", tuple(check_certificate_blocks(files))),
+        CheckResult("profile_blocks", tuple(check_profile_blocks(files))),
         CheckResult("rule_blocks", tuple(check_rule_blocks(files, Path(output_dir)))),
         CheckResult("references", tuple(check_references(files))),
         CheckResult("variables", tuple(check_variables(files))),

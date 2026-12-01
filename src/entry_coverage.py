@@ -365,7 +365,7 @@ def matrix_row_for(section: str) -> dict | None:
     """The matrix row that covers a section path (F4.4 scan scope).
 
     None when no row covers it, or when the covering row is not an emitted row: a
-    report, inventory, bookkeeping, count-only, or nested-block destination has no
+    report, bookkeeping, count-only, or nested-block destination has no
     matrix row, so the property scan and the shadow scan do not read an entry there.
     """
     container_row = covering_row(section)
@@ -639,7 +639,7 @@ class EntryLedger:
         (decision 4 of `docs/IMPORT_BINDING.md` §2, taken 2026-11-26).
 
         Scope is the entries a matrix row covers. An entry whose container row is a
-        report, inventory, bookkeeping, count-only, or nested-block destination has no
+        report, bookkeeping, count-only, or nested-block destination has no
         matrix row, so the scan answers nothing for it; those field gaps are recorded in
         `backlog.md`. A property entry inside a config-object entry is in scope when its
         container maps to a matrix row.

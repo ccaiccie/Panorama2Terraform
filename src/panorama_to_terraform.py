@@ -1904,94 +1904,38 @@ class PanoramaParser:
         return self._parse_routers("logical-router", "next-lr", router_type="logical")
 
     def parse_security_profiles(self) -> dict[str, list[dict]]:
-        """Parse security profiles (antivirus, vulnerability, spyware, url-filtering, file-blocking, wildfire)"""
-        profiles = {
-            "antivirus": [],
-            "vulnerability": [],
-            "anti_spyware": [],
-            "url_filtering": [],
-            "file_blocking": [],
-            "wildfire_analysis": [],
-        }
+        """Read the six security profile containers (F15.1).
 
-        # Antivirus profiles
-        for prof in self.root.findall(".//profiles/virus/entry"):
-            name = prof.get("name")
-            if not name:
-                self.mark_skipped(prof, "entry has no name attribute")
-                continue
+        The six paths are the six `CONTAINER_TABLE` rows, which are the entry rows of `PROFILE_SHAPE`. Each
+        entry is the object one resource block prints, so it carries the five scope facts and is marked here
+        (F4.3 rule 1). The levels inside an entry are read through the table, so this method states the paths
+        and no field name (F7.1 rule).
 
-            profiles["antivirus"].append(
-                self.mark(
-                    prof, {"name": name, **self.identity_of(prof), "description": self._get_text(prof, "description")}
-                )
-            )
+        A choice inside an entry is read by the choice rule, which states the reason the mapping cannot name the
+        value when the export names an alternative the row does not select; an entry with that reason is marked
+        for the report and is not put in the printed list, the same rule as `parse_bgp`.
 
-        # Vulnerability profiles
-        for prof in self.root.findall(".//profiles/vulnerability/entry"):
-            name = prof.get("name")
-            if not name:
-                self.mark_skipped(prof, "entry has no name attribute")
-                continue
-
-            profiles["vulnerability"].append(
-                self.mark(
-                    prof, {"name": name, **self.identity_of(prof), "description": self._get_text(prof, "description")}
-                )
-            )
-
-        # Anti-spyware profiles
-        for prof in self.root.findall(".//profiles/spyware/entry"):
-            name = prof.get("name")
-            if not name:
-                self.mark_skipped(prof, "entry has no name attribute")
-                continue
-
-            profiles["anti_spyware"].append(
-                self.mark(
-                    prof, {"name": name, **self.identity_of(prof), "description": self._get_text(prof, "description")}
-                )
-            )
-
-        # URL filtering profiles
-        for prof in self.root.findall(".//profiles/url-filtering/entry"):
-            name = prof.get("name")
-            if not name:
-                self.mark_skipped(prof, "entry has no name attribute")
-                continue
-
-            profiles["url_filtering"].append(
-                self.mark(
-                    prof, {"name": name, **self.identity_of(prof), "description": self._get_text(prof, "description")}
-                )
-            )
-
-        # File blocking profiles
-        for prof in self.root.findall(".//profiles/file-blocking/entry"):
-            name = prof.get("name")
-            if not name:
-                self.mark_skipped(prof, "entry has no name attribute")
-                continue
-
-            profiles["file_blocking"].append(
-                self.mark(
-                    prof, {"name": name, **self.identity_of(prof), "description": self._get_text(prof, "description")}
-                )
-            )
-
-        # WildFire analysis profiles
-        for prof in self.root.findall(".//profiles/wildfire-analysis/entry"):
-            name = prof.get("name")
-            if not name:
-                self.mark_skipped(prof, "entry has no name attribute")
-                continue
-
-            profiles["wildfire_analysis"].append(
-                self.mark(
-                    prof, {"name": name, **self.identity_of(prof), "description": self._get_text(prof, "description")}
-                )
-            )
-
+        The return is `{container path: the entries it holds}`, in the order `PROFILE_PATHS` states, so
+        `tests/test_multi_vsys_location.py` sees every entry the method read.
+        """
+        table = resource_mapping.PROFILE_TABLE
+        profiles = {}
+        # The paths are read through the table, so the method states no path of its own (F7.1).
+        for path in resource_mapping.PROFILE_PATHS:
+            entries = []
+            for container in self.root.findall(f".//{path}"):
+                for entry in container.findall("./entry"):
+                    if not entry.get("name"):
+                        self.mark_skipped(entry, "entry has no name attribute")
+                        continue
+                    captured = self._protocol_level(entry, path, True, table)
+                    detail = self._protocol_body(path, entry, captured, table)
+                    marked = self.mark(entry, captured, detail, destination="report" if detail else None)
+                    # The print reads the list this method returns, so an entry with the reason prints no block,
+                    # the same rule `_protocol_entries` states for an entry inside an entry (F15.1).
+                    if not detail:
+                        entries.append(marked)
+            profiles[path] = entries
         return profiles
 
     def parse_security_profile_groups(self) -> list[dict]:
@@ -2292,6 +2236,7 @@ class PanoramaParser:
                 group,
                 None,
                 captured.get(entry_coverage.NUMBER_TEXT_NOT_READ),
+                stated_by_text=True,
             )
             captured[field] = choice
             entry = self.mark(group, captured, detail, destination="report" if detail else None)
@@ -2639,7 +2584,9 @@ class PanoramaParser:
         the field names. `body` is the element that holds them, which is the chosen flag element for an area
         type and the entry itself for an interface entry. The provider requires exactly one of the alternatives,
         so a level that states none prints nothing, and the detail the mapping cannot state is captured here
-        because the entry is the object the ledger marks. A `member_list` field and a `block` field hold no
+        because the entry is the object the ledger marks. The reason a level inside the entry states is read up
+        through this rule to the entry that holds it, which is why the print that takes the returned list prints
+        no block for an entry the table cannot state (F15.1). A `member_list` field and a `block` field hold no
         entries, so `_protocol_level` reads them and this rule states nothing for them.
 
         `unread` is the fact set the entry level holds, so a `number` text read at a level under the entry is
@@ -2665,8 +2612,10 @@ class PanoramaParser:
                 self._protocol_entries(entry_path, fields[field], element.findall("./entry"), table)
             elif shape == "object":
                 # F7.6: a level dict is not an entry, so the entries a `string_list` field holds live under the
-                # element this field names. The same rule fills them, through the path the field names.
-                self._protocol_body(entry_path, element, fields[field], table, unread)
+                # element this field names. The same rule fills them, through the path the field names, and the
+                # reason a level inside the entry states is read up to here, because the entry is the object the
+                # ledger marks and the object the print reads (F15.1).
+                detail = detail or self._protocol_body(entry_path, element, fields[field], table, unread)
         return detail
 
     def _protocol_presence_choice(
@@ -2675,18 +2624,29 @@ class PanoramaParser:
         element: ET.Element,
         table: resource_mapping.ShapeTable | None = None,
         unread: dict | None = None,
+        level: ET.Element | None = None,
     ) -> tuple:
         """The one key a `one_of` level states when the export states the level by presence (F7.4, F7.5).
 
         The export holds the choice as the element under the level, so the value is that element's tag and
         the holder is that element: `advertise` or `no` for a default route. `selects` is the one lookup, so
         the key the print uses is the key the row selects for the value, not the tag the export states. A
-        level element with no child states none of the alternatives the provider requires, so the mapping
-        cannot state a key for it and the caller marks the entry with that reason. `unread` is the fact set the
-        caller holds for the entry, so a field alternative the `number` rule cannot read is stated for the entry
-        line (F7.1 rule 11).
+        level element with no text and no child states none of the alternatives the provider requires, so the
+        mapping cannot state a key for it and the caller marks the entry with that reason. `unread` is the fact
+        set the caller holds for the entry, so a field alternative the `number` rule cannot read is stated for
+        the entry line (F7.1 rule 11).
+
+        F15.2: an element that holds text states the choice with that text, which is the shape a profile entry
+        uses (`<action>default</action>`), so the value is the text when the element has text and the child tag
+        when it has none. The two cases put the alternative's value in different places: a text-stated choice
+        keeps the level's fields at the level, so `level` is the element the caller read the row's fields from
+        while the choice itself is the element the caller read it from, and a child-stated choice reads the
+        fields from the choice element.
         """
         table = table or resource_mapping.PROTOCOL_TABLE
+        text = read_text(element.text) or ""
+        if text:
+            return self._protocol_choice(path, text, level, level, table, unread, stated_by_text=True, choice_text=text)
         child = element[0] if len(element) else None
         # The table is passed on, so a choice read for a shape table other than `protocol` cannot fall back to
         # the protocol table (`test_the_shape_tables_are_the_only_shape_owners`).
@@ -2728,6 +2688,7 @@ class PanoramaParser:
             iface,
             table,
             captured.get(entry_coverage.NUMBER_TEXT_NOT_READ),
+            stated_by_text=True,
         )
         captured[field] = choice
         return captured, detail
@@ -2749,6 +2710,8 @@ class PanoramaParser:
         holder: ET.Element | None,
         table: resource_mapping.ShapeTable | None = None,
         unread: dict | None = None,
+        stated_by_text: bool = False,
+        choice_text: str = "",
     ) -> tuple:
         """The one key a `one_of` level states, as `({the report value: the alternative's value}, detail)` (F7.1).
 
@@ -2761,6 +2724,13 @@ class PanoramaParser:
         the entry for the report with it, because a one-of level with no key prints nothing. `unread` is the fact
         set the caller holds for the entry, so the alternative's field reader can state a `number` text it cannot
         read (F7.1 rule 11).
+
+        `stated_by_text` is the F15.2 case: `report_value` came from the element's text, so no element names the
+        alternative. A `block` alternative is then the empty object, because the text that named it is the
+        statement that the entry stated that alternative, which is the same value the presence rule reads for a
+        `block` field from the element the alternative names. `choice_text` is that text, which is also the value a
+        leaf alternative states when the entry states no element for it; an alternative the entry states as an
+        element under the level is still read by the field reader.
         """
         table = table or resource_mapping.PROTOCOL_TABLE
         row = table.row(path)
@@ -2776,12 +2746,35 @@ class PanoramaParser:
             )
         if chosen in row["fields"]:
             field = self._protocol_field_name(f"{path}/{chosen}", table)
-            return (
-                {
-                    report_value: self._protocol_field(
-                        level, field, self._protocol_xml_name(field, table), row["fields"][chosen], unread
+            word = row["fields"][chosen]
+            if stated_by_text:
+                # F15.2: the entry named the alternative with the element's text, so the text is the value the
+                # word states for it when the entry also states no element for the alternative. An element the
+                # entry does state is read first, which is how the export keeps a value separate from the choice
+                # that named it. A level word has no fields to read when no element names the alternative, so the
+                # statement itself is the whole value, which is the empty object the presence rule reads for a
+                # `block` field. A `number` word reads the text through the one number rule, and a `member_list`
+                # word states the text as its one member, the shape a single-value list reads as.
+                field = self._protocol_field_name(f"{path}/{chosen}", table)
+                xml_name = self._protocol_xml_name(field, table)
+                child = level.find(xml_name) if level is not None else None
+                if child is not None:
+                    value = (
+                        self._protocol_level(child, f"{path}/{chosen}", False, table, unread)
+                        if word == "object"
+                        else self._protocol_field(level, field, xml_name, word, unread)
                     )
-                },
+                elif word in ("block", "object"):
+                    value = HclRef("{}")
+                elif word == "number":
+                    value = self._number_from_text(choice_text, field, unread)
+                elif word == "member_list":
+                    value = [choice_text]
+                else:
+                    value = choice_text
+                return {report_value: value}, ""
+            return (
+                {report_value: self._protocol_field(level, field, self._protocol_xml_name(field, table), word, unread)},
                 "",
             )
         return ({report_value: self._protocol_level(holder, f"{path}/{chosen}", False, table, unread)}, "")
@@ -2834,7 +2827,9 @@ class PanoramaParser:
                     # alternative there is a level the export states by presence.
                     element = entry.find(self._protocol_xml_name(field, path, table)) if entry is not None else None
                     level[field] = (
-                        self._protocol_presence_choice(f"{path}/{field}", element, table, unread)[0]
+                        # F15.2: `entry` is the element this level's fields are read from, so a choice stated as
+                        # the element's text reads its alternative from the level.
+                        self._protocol_presence_choice(f"{path}/{field}", element, table, unread, entry)[0]
                         if element is not None
                         else {}
                     )
@@ -2861,6 +2856,21 @@ class PanoramaParser:
         export does not (F7.3).
         """
         return (table or resource_mapping.PROTOCOL_TABLE).xml_name(field, path)
+
+    @staticmethod
+    def _number_from_text(text: str, field: str, unread: dict | None):
+        """The `number` rule, read from text, which is the same text the field reader reads from an element.
+
+        The choice rule reads a leaf alternative from the level's text instead of from a child element (F15.2),
+        so the number fact needs one owner rather than a second copy of the sign rule. A text the rule cannot
+        read is stated once for the entry line, the fact `docs/ARCHITECTURE.md` §4.9 rule 11 states, and the
+        value answer stays the no-value answer.
+        """
+        if text.isdigit() or (text.startswith("-") and text[1:].isdigit()):
+            return int(text)
+        if text and unread is not None:
+            unread[field] = f"{field} {text!r} is not a signed integer"
+        return ""
 
     def _protocol_field(
         self,
@@ -2893,15 +2903,7 @@ class PanoramaParser:
         if shape == "number":
             # A signed integer is what the provider reads for a number field, so `set-med -1` is a value.
             # `isdigit` answers false for the sign, so the sign is read before the digits (F7.1 rule 8).
-            if text.isdigit() or (text.startswith("-") and text[1:].isdigit()):
-                return int(text)
-            # The element is there and holds text the shape word cannot read, which is not the same fact as an
-            # element that is absent or holds no text. The value answer stays the no-value answer, so the block
-            # prints nothing for the field and the gate sees no field to check, and the fact is stated for the
-            # entry line (`docs/ARCHITECTURE.md` §4.9 rule 11).
-            if text and unread is not None:
-                unread[field] = f"{field} {text!r} is not a signed integer"
-            return ""
+            return self._number_from_text(text, field, unread)
         if shape == "block":
             # Presence is the value: the provider reads an empty block as the export having stated it, so
             # the field prints `{}` when the element is there and prints nothing when it is not (F7.1).
@@ -5708,142 +5710,32 @@ class TerraformGenerator:
         self.write_root_file("INTERFACE_MIGRATION_REPORT.txt", content)
 
     def generate_security_profiles(self, profiles: dict[str, list[dict]]):
-        """Generate security profile Terraform configuration"""
-        if not any(profiles.values()):
-            return
+        """Generate the six security profile containers (F15.1): one `security_profiles.tf` block per entry.
 
-        out = UnitText(
-            self,
-            "security_profiles.tf",
-            "# Security Profiles\n"
-            "# Note: These are simplified profile references.\n"
-            "# Detailed profile rules must be configured manually or imported.\n\n",
-        )
-
-        # Note: Full profile configuration with all rules is complex
-        # This generates basic profile declarations that can be enhanced
-
-        # Antivirus profiles
-        if profiles.get("antivirus"):
-            for facts in self.units_of(profiles["antivirus"]):
-                out.add_once(facts, "# Antivirus Profiles\n")
-            for prof in profiles["antivirus"]:
-                resource_name = self.declare_resource_name(
-                    prof["name"],
-                    "panos_antivirus_security_profile",
-                    prof,
-                    # F3.1: contextless. This stub emits no location, so
-                    # the device group and template stay out of its name;
-                    # F3.2: vsys is part of the identity key
-                    context="",
-                    vsys=prof.get("vsys") or "",
+        `PROFILE_SHAPE` states the fields and the shapes, so the block prints exactly what the entry row
+        declares, in the table's order, and the gate rule `profile_blocks` checks the same names. The resource
+        type is the one `CONTAINER_TABLE` names in the row note, reached through `PROFILE_TYPES`. `location` is
+        the placement fact, so it is written by the placement rule and not from a row.
+        """
+        out = UnitText(self, "security_profiles.tf", "# Security profile containers (F15.1)\n\n")
+        wrote = False
+        for path in resource_mapping.PROFILE_PATHS:
+            for entry in profiles.get(path) or []:
+                resource = resource_mapping.PROFILE_TYPES[path]
+                name = entry["name"]
+                block_name = self.declare_resource_name(
+                    name, resource, entry, context=self.scope_context(entry), vsys=entry.get("vsys") or ""
                 )
-                out.add(prof, f"# Profile: {prof['name']}\n")
-                if prof.get("description"):
-                    out.add(prof, f"# Description: {prof['description']}\n")
-                out.add(prof, f"# Resource: panos_antivirus_security_profile.{resource_name}\n\n")
-
-        # Vulnerability profiles
-        if profiles.get("vulnerability"):
-            for facts in self.units_of(profiles["vulnerability"]):
-                out.add_once(facts, "# Vulnerability Protection Profiles\n")
-            for prof in profiles["vulnerability"]:
-                resource_name = self.declare_resource_name(
-                    prof["name"],
-                    "panos_vulnerability_security_profile",
-                    prof,
-                    # F3.1: contextless. This stub emits no location, so
-                    # the device group and template stay out of its name;
-                    # F3.2: vsys is part of the identity key
-                    context="",
-                    vsys=prof.get("vsys") or "",
-                )
-                out.add(prof, f"# Profile: {prof['name']}\n")
-                if prof.get("description"):
-                    out.add(prof, f"# Description: {prof['description']}\n")
-                out.add(prof, f"# Resource: panos_vulnerability_security_profile.{resource_name}\n\n")
-
-        # Anti-spyware profiles
-        if profiles.get("anti_spyware"):
-            for facts in self.units_of(profiles["anti_spyware"]):
-                out.add_once(facts, "# Anti-Spyware Profiles\n")
-            for prof in profiles["anti_spyware"]:
-                resource_name = self.declare_resource_name(
-                    prof["name"],
-                    "panos_anti_spyware_security_profile",
-                    prof,
-                    # F3.1: contextless. This stub emits no location, so
-                    # the device group and template stay out of its name;
-                    # F3.2: vsys is part of the identity key
-                    context="",
-                    vsys=prof.get("vsys") or "",
-                )
-                out.add(prof, f"# Profile: {prof['name']}\n")
-                if prof.get("description"):
-                    out.add(prof, f"# Description: {prof['description']}\n")
-                out.add(prof, f"# Resource: panos_anti_spyware_security_profile.{resource_name}\n\n")
-
-        # URL filtering profiles
-        if profiles.get("url_filtering"):
-            for facts in self.units_of(profiles["url_filtering"]):
-                out.add_once(facts, "# URL Filtering Profiles\n")
-            for prof in profiles["url_filtering"]:
-                resource_name = self.declare_resource_name(
-                    prof["name"],
-                    "panos_url_filtering_security_profile",
-                    prof,
-                    # F3.1: contextless. This stub emits no location, so
-                    # the device group and template stay out of its name;
-                    # F3.2: vsys is part of the identity key
-                    context="",
-                    vsys=prof.get("vsys") or "",
-                )
-                out.add(prof, f"# Profile: {prof['name']}\n")
-                if prof.get("description"):
-                    out.add(prof, f"# Description: {prof['description']}\n")
-                out.add(prof, f"# Resource: panos_url_filtering_security_profile.{resource_name}\n\n")
-
-        # File blocking profiles
-        if profiles.get("file_blocking"):
-            for facts in self.units_of(profiles["file_blocking"]):
-                out.add_once(facts, "# File Blocking Profiles\n")
-            for prof in profiles["file_blocking"]:
-                resource_name = self.declare_resource_name(
-                    prof["name"],
-                    "panos_file_blocking_security_profile",
-                    prof,
-                    # F3.1: contextless. This stub emits no location, so
-                    # the device group and template stay out of its name;
-                    # F3.2: vsys is part of the identity key
-                    context="",
-                    vsys=prof.get("vsys") or "",
-                )
-                out.add(prof, f"# Profile: {prof['name']}\n")
-                if prof.get("description"):
-                    out.add(prof, f"# Description: {prof['description']}\n")
-                out.add(prof, f"# Resource: panos_file_blocking_security_profile.{resource_name}\n\n")
-
-        # WildFire profiles
-        if profiles.get("wildfire_analysis"):
-            for facts in self.units_of(profiles["wildfire_analysis"]):
-                out.add_once(facts, "# WildFire Analysis Profiles\n")
-            for prof in profiles["wildfire_analysis"]:
-                resource_name = self.declare_resource_name(
-                    prof["name"],
-                    "panos_wildfire_analysis_security_profile",
-                    prof,
-                    # F3.1: contextless. This stub emits no location, so
-                    # the device group and template stay out of its name;
-                    # F3.2: vsys is part of the identity key
-                    context="",
-                    vsys=prof.get("vsys") or "",
-                )
-                out.add(prof, f"# Profile: {prof['name']}\n")
-                if prof.get("description"):
-                    out.add(prof, f"# Description: {prof['description']}\n")
-                out.add(prof, f"# Resource: panos_wildfire_analysis_security_profile.{resource_name}\n\n")
-
-        out.write()
+                out.add(entry, f'resource "{resource}" "{block_name}" {{\n')
+                out.add(entry, self.location_block(resource, entry, block_name))
+                printed = self._protocol_fields(path, entry, entry, name, resource_mapping.PROFILE_TABLE)
+                # The row order is the print order (F7.1, §4.9), so no field is sorted here.
+                for field in printed:
+                    out.add(entry, f"  {field} = {self.hcl_value(printed[field])}\n")
+                out.add(entry, "}\n\n")
+                wrote = True
+        if wrote:
+            out.write()
 
     def generate_security_profile_groups(self, groups: list[dict]):
         """Generate security profile group Terraform configuration (v2: panos_security_profile_group)
@@ -6943,8 +6835,8 @@ Terraform configuration, one file per unit inside the unit directory the manifes
   Policy rules, one resource per rule
 - `monitor_profiles.tf` - PBF path monitoring profiles
 - `zones.tf`, `virtual_routers.tf`, `interfaces.tf` - Network objects
-- `security_profiles.tf` - Profile names and descriptions as comments, because the
-  parse does not capture the profile body
+- `security_profiles.tf` - Security profile containers, one resource per entry for the
+  six profile rows, printed through the `PROFILE_SHAPE` row (F15.1)
 - `security_profile_groups.tf` - Security profile groups
 - `vpn.tf` - IKE and IPsec crypto profiles, IKE gateways, IPsec tunnels
 - `imports.tf` - the import rows for a name this run references but did not read, written before

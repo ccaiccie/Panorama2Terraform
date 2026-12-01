@@ -64,14 +64,15 @@ from dataclasses import dataclass
 
 from xml_input import ENTRY_SEGMENT, ParsedSource
 
-# Where the entries of a container go. Six destinations match
+# Where the entries of a container go. Five destinations match
 # docs/ARCHITECTURE.md §2.4. F4.3 adds two entry kinds: `skipped` is an entry a
 # parse method visited and did not model, and `unaccounted` is an entry no parse
-# method read.
+# method read. F15.4 removes `inventory`: the six profile containers were the only
+# rows that used it and the profile comment was the only output that kind printed, so
+# when the six rows became `emitted` the kind had no row and no printing module.
 DESTINATION_KINDS = (
     "emitted",  # a resource block
     "report",  # MANUAL_SETUP_REPORT.txt
-    "inventory",  # the inventory comment
     "count-only",  # counted, nothing written (a gap)
     "bookkeeping",  # a table or a scope fact, no object
     "nested-block",  # lines inside a parent resource block, not a resource
@@ -263,12 +264,45 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         "emitted",
         "panos_virtual_router, labelled router_type = logical",
     ),
-    ContainerRow("parse_security_profiles", "profiles/virus", "inventory", "profile inventory comment"),
-    ContainerRow("parse_security_profiles", "profiles/spyware", "inventory", "profile inventory comment"),
-    ContainerRow("parse_security_profiles", "profiles/vulnerability", "inventory", "profile inventory comment"),
-    ContainerRow("parse_security_profiles", "profiles/url-filtering", "inventory", "profile inventory comment"),
-    ContainerRow("parse_security_profiles", "profiles/file-blocking", "inventory", "profile inventory comment"),
-    ContainerRow("parse_security_profiles", "profiles/wildfire-analysis", "inventory", "profile inventory comment"),
+    # F15.1: the six security profile containers. Each row is an entry row of the shape table
+    # (`resource_mapping.PROFILE_SHAPE`), so the parse reads the container through the table and the emitter
+    # prints one block per entry. The row note names the provider type the shape table names for the row.
+    ContainerRow(
+        "parse_security_profiles",
+        "profiles/virus",
+        "emitted",
+        "panos_antivirus_security_profile",
+    ),
+    ContainerRow(
+        "parse_security_profiles",
+        "profiles/spyware",
+        "emitted",
+        "panos_anti_spyware_security_profile",
+    ),
+    ContainerRow(
+        "parse_security_profiles",
+        "profiles/vulnerability",
+        "emitted",
+        "panos_vulnerability_security_profile",
+    ),
+    ContainerRow(
+        "parse_security_profiles",
+        "profiles/url-filtering",
+        "emitted",
+        "panos_url_filtering_security_profile",
+    ),
+    ContainerRow(
+        "parse_security_profiles",
+        "profiles/file-blocking",
+        "emitted",
+        "panos_file_blocking_security_profile",
+    ),
+    ContainerRow(
+        "parse_security_profiles",
+        "profiles/wildfire-analysis",
+        "emitted",
+        "panos_wildfire_analysis_security_profile",
+    ),
     ContainerRow("parse_security_profile_groups", "profile-group", "emitted", "panos_security_profile_group"),
     ContainerRow("parse_zone_protection_profiles", "zone-protection-profile", "report", "name and description only"),
     ContainerRow("parse_log_settings", "log-settings/profiles", "report", "name and description only"),

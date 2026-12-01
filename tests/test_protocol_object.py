@@ -182,17 +182,19 @@ def test_the_table_is_the_only_shape_owner(converter_module):
     there too. `name` is the field the rule reads for the entry name, and `protocol` is the table's own
     `PROTOCOL_FIELD`: those two are the names the rule has to state.
     F7.10 added the two methods the `protocol` row names for the redist profile lists and the path-only helper
-    they read through, so those three are owners too. F7.14 added the certificate rule to the owners, so the
-    pin reads the three shape tables and no rule states a certificate field.
+    they read through, so those three are owners too. F7.14 added the certificate rule to the owners, and F15.1
+    added the profile table, its parse method, its emitter, and the profile rule, so the pin reads the four shape
+    tables and no rule states a profile field.
     """
-    # The three shape tables are shape owners, so a field name written as a string constant in a reader, an
-    # emitter or a gate branch is a second owner for any of them (F7.8, F7.14).
+    # The four shape tables are shape owners, so a field name written as a string constant in a reader, an
+    # emitter or a gate branch is a second owner for any of them (F7.8, F7.14, F15.1).
     fields = {
         field
         for table in (
             resource_mapping.PROTOCOL_TABLE,
             resource_mapping.FILTER_TABLE,
             resource_mapping.CERTIFICATE_TABLE,
+            resource_mapping.PROFILE_TABLE,
         )
         for row in table.rows.values()
         for field in row["fields"]
@@ -207,11 +209,15 @@ def test_the_table_is_the_only_shape_owner(converter_module):
     ][0]
     # `entry` is the element the reader walks for an entry list, and it is also a schema attribute name for a
     # nested entry list (F7.8), so the reader has to state it.
+    # F15.1: `default` is the name the route the emitter prints for the router's default route carries, so the
+    # emitter states it as a name and not as a field the choice row states. The two exceptions are the input
+    # spellings the reader reads, which the reader has to state to look them up.
     allowed = (
         set(resource_mapping.SHAPE_WORDS)
         | {"name", "entry", resource_mapping.PROTOCOL_FIELD}
         | set(static_route["properties"])
-        | {"interfaces"}
+        | {"interfaces", "default"}
+        | set(resource_mapping.XML_NAME_EXCEPTIONS)
     )
     owners = [
         getattr(sanity_checks, name, None)
@@ -219,6 +225,7 @@ def test_the_table_is_the_only_shape_owner(converter_module):
             "check_protocol_object",
             "check_filter_blocks",
             "check_certificate_blocks",
+            "check_profile_blocks",
             "_shape_level_findings",
             "_shape_field_findings",
             "_shape_choice_findings",
@@ -227,7 +234,10 @@ def test_the_table_is_the_only_shape_owner(converter_module):
     ]
     generator = converter_module.TerraformGenerator
     parser = converter_module.PanoramaParser
-    owners += [getattr(generator, name) for name in ("generate_virtual_routers", "_protocol_fields", "printed_value")]
+    owners += [
+        getattr(generator, name)
+        for name in ("generate_virtual_routers", "generate_security_profiles", "_protocol_fields", "printed_value")
+    ]
     owners += [
         getattr(parser, name)
         for name in (
@@ -238,6 +248,7 @@ def test_the_table_is_the_only_shape_owner(converter_module):
             "parse_rip",
             "parse_redist_profile",
             "parse_redist_profile_ipv6",
+            "parse_security_profiles",
             "_protocol_areas",
             "_protocol_level",
             "_protocol_field",

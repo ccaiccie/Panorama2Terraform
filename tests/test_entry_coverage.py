@@ -270,15 +270,15 @@ def _records_in_branch(statements) -> bool:
 def test_every_name_guard_records_the_entry_it_reads(converter_module):
     """Every entry-name guard records the entry it skips (F4.3 rule 1, `GAP_RULE`).
 
-    Measured 2026-11-13: 69 guards, 68 of them call `mark_skipped` in the branch that skips. `_list_names`
+    Measured 2026-11-30: 64 guards, 63 of them call `mark_skipped` in the branch that skips. `_list_names`
     is the one the rule does not reach: its name can come from a `member` child, which is not an entry, and
-    it marks every `entry` child before the guard, so a nameless entry there still has a record. Before the
-    change the same definition measured 77 guards and 47 records, 11 negative-form guards and 19
-    positive-form guards with no record.
+    it marks every `entry` child before the guard, so a nameless entry there still has a record. F15.1 read the
+    six profile containers through `PROFILE_PATHS` with one guard for all six, which replaced the six guards
+    that named one container each, so the count the 2026-11-13 measurement held is no longer the fact.
     """
     cls = converter_module.PanoramaParser
     guards = _name_guards(cls)
-    assert len(guards) == 69, len(guards)
+    assert len(guards) == 64, len(guards)
     unrecorded = [(g[0], g[1]) for g in guards if not _records_in_branch(g[2])]
     assert unrecorded == [("_list_names", "positive")], unrecorded
     # The exception is honest: the mark is before the guard, so the guard is not the record for that entry.
@@ -411,13 +411,14 @@ def test_corpus_entries_in_a_covered_container_are_all_marked(converter_module):
 # --- 3. Row rules -----------------------------------------------------------
 
 
-def test_destination_kinds_are_the_documented_eight():
-    """F4.3 added `skipped` and `unaccounted` to the six F4.2 kinds."""
+def test_destination_kinds_are_the_documented_seven():
+    """F4.3 added `skipped` and `unaccounted` to the six F4.2 kinds; F15.1 removed `inventory`, because the six
+    profile rows became `emitted` and the profile comment was the only output that kind printed.
+    """
     assert entry_coverage.DESTINATION_KINDS == container_coverage.DESTINATION_KINDS
     assert set(entry_coverage.DESTINATION_KINDS) == {
         "emitted",
         "report",
-        "inventory",
         "count-only",
         "bookkeeping",
         "nested-block",

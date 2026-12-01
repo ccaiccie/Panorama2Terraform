@@ -5,31 +5,103 @@
       <virus>
         <entry name="AV-Default">
           <description>Default antivirus</description>
+          <disable-override>yes</disable-override>
+          <packet-capture>true</packet-capture>
+          <!-- A `string_list` level, which the export holds as entries under the element the field names. -->
+          <decoders>
+            <entry name="default">
+              <action>virus</action>
+            </entry>
+          </decoders>
         </entry>
       </virus>
       <vulnerability>
         <entry name="VULN-Default">
           <description>Default vulnerability</description>
+          <cloud-inline-analysis>true</cloud-inline-analysis>
+          <rules>
+            <entry name="rule-high">
+              <!-- A choice stated as the element's text, where the alternative is a `block` field. -->
+              <action>drop</action>
+              <!-- A `member_list` field: the export holds it as `member` children. -->
+              <severity>
+                <member>high</member>
+                <member>critical</member>
+              </severity>
+              <packet-capture>single packet per request</packet-capture>
+            </entry>
+          </rules>
+          <threat-exception>
+            <entry name="exception-1">
+              <!-- A `one_of` row whose choice is stated as the element's text, the shape a profile entry uses. -->
+              <action>block_ip</action>
+            </entry>
+          </threat-exception>
         </entry>
       </vulnerability>
       <spyware>
         <entry name="SPY-Default">
           <description>Default spyware</description>
+          <!-- Three of the `selects` rows, each stating one alternative as the element's text.
+               `terraform validate` reads each of these levels as exactly one, and the `threat-exception` entry
+               states an alternative the row does not select, so the choice rule cannot name a key for it. -->
+          <rules>
+            <entry name="rule-high">
+              <action>default</action>
+              <severity>
+                <member>high</member>
+              </severity>
+            </entry>
+          </rules>
+          <threat-exception>
+            <entry name="exception-1">
+              <action>forwarding</action>
+            </entry>
+          </threat-exception>
+          <botnet-domains>
+            <lists>
+              <entry name="list-1">
+                <action>allow</action>
+                <packet-capture>single packet per request</packet-capture>
+              </entry>
+            </lists>
+          </botnet-domains>
         </entry>
       </spyware>
       <url-filtering>
         <entry name="URL-Default">
           <description>Default URL filtering</description>
+          <block>
+            <member>malware</member>
+          </block>
+          <credential-enforcement>
+            <!-- The choice row whose alternatives are leaf words: the element's text names the choice, and the
+                 same text is the value the `string` word states for it, because the entry states no alternative
+                 element under it. -->
+            <mode>group_mapping</mode>
+          </credential-enforcement>
         </entry>
       </url-filtering>
       <file-blocking>
         <entry name="FB-Default">
           <description>Default file blocking</description>
+          <rules>
+            <entry name="rule-1">
+              <action>block file</action>
+              <direction>both</direction>
+            </entry>
+          </rules>
         </entry>
       </file-blocking>
       <wildfire-analysis>
         <entry name="WF-Default">
           <description>Default WildFire</description>
+          <rules>
+            <entry name="rule-1">
+              <analysis>best</analysis>
+              <direction>client</direction>
+            </entry>
+          </rules>
         </entry>
       </wildfire-analysis>
     </profiles>

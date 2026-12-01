@@ -487,13 +487,14 @@ MAPPED_KEY = "static_members"
 MAPPED_STATE_NAME = "static"
 GROUP_ADDRESS = "panos_address_group.web_servers_group_c3c3c3c3"
 
-# Measured 2026-11-21, read through the measurement helper below: the matrix rows it reads, the types it
+# Measured 2026-11-30, read through the measurement helper below: the matrix rows it reads, the types it
 # reached a pair for, the rows that reached no field, and the table rows, which are the pairs where the two
 # names differ. Measured on the 16 rows that reach no field: 10 print none of their properties at the block's
 # own level, 4 print one there as a reference, a nested object, or a number text rather than as the same data
-# the parse key holds, and 2 hold no report entry in the run, so nothing pairs with them.
-MEASURED_ROWS = 42
-MEASURED_TYPES_WITH_PAIRS = 26
+# the parse key holds, and 2 hold no report entry in the run, so nothing pairs with them. F15.1 added the six
+# profile rows, and each of the six reaches a pair through the `description` field the entry row declares.
+MEASURED_ROWS = 48
+MEASURED_TYPES_WITH_PAIRS = 32
 MEASURED_ROWS_REACHING_NO_FIELD = 16
 MEASURED_TYPES_WITH_DIFFERING_PAIRS = 2
 MEASURED_TABLE_ROWS = 4
@@ -730,10 +731,11 @@ def test_the_reference_source_is_read_as_data_through_the_readers_the_shape_owne
     so the read is the same data read the gate already makes and no container table, parent walk, expat line map or
     second key appears in it.
 
-    Measured 2026-11-22 on the committed pair through `tests/conftest.py`: the kitchen-sink run is the codebase and
-    `address_objects.xml` is the second run, so the read answers 11, 61, 9 and 3 rows through `parse_rows` and the
-    merge answers 11, 62, 9 and 3. Read through `ast`, `state_coverage.py` defines no reader, writer, path rule, row
-    shape or unit rule of its own, so the entry point is the only reader and it reads through the owners.
+    Measured 2026-11-30 on the committed pair through `tests/conftest.py`: the kitchen-sink run is the codebase and
+    `address_objects.xml` is the second run, so the read answers 11, 67, 9 and 3 rows through `parse_rows` and the
+    merge answers 11, 68, 9 and 3; F15.1 added the six ownership rows the six profile entries write. Read through
+    `ast`, `state_coverage.py` defines no reader, writer, path rule, row shape or unit rule of its own, so the entry
+    point is the only reader and it reads through the owners.
     """
     codebase_dir, partial_dir, _second = partial_run(CODEBASE_FIXTURE, RUN_FIXTURE, tmp_path)
     held = record_rows(codebase_dir)
@@ -741,7 +743,7 @@ def test_the_reference_source_is_read_as_data_through_the_readers_the_shape_owne
     merged = {module: codebase_state.merge_rows(JOIN_RECORDS[module], held[module], built[module]) for module in held}
     assert {module.__name__: len(merged[module]) for module in merged} == {
         "unit_manifest": 11,
-        "ownership": 62,
+        "ownership": 68,
         "reference_edges": 9,
         "site_data": 3,
     }, merged

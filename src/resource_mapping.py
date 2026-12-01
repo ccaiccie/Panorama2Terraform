@@ -41,6 +41,9 @@ panos provider v2:
      CERTIFICATE_SHAPE  - one row per level of the two certificate containers (F7.14), read by the two
                           certificate emitters and pinned against the live schema by
                           tests/test_data_source_schema.py, and read by the gate rule `certificate_blocks`.
+     PROFILE_SHAPE      - one row per level of the six security profile containers (F15.1), read by the
+                           profile parse and the profile emitter, pinned against the live schema by
+                           tests/test_profile_blocks.py, and read by the gate rule `profile_blocks`.
      RESOURCE_NAME_FIELDS - the field that carries the entry name for a type `DATA_SOURCE_SCHEMA` has no
                           row for (F6.5 decision 4), read by `entry_coverage.name_field`.
 
@@ -199,6 +202,38 @@ LOCATION_SCHEMA = {
         "vsys": ("name", "ngfw_device"),
     },
     "panos_security_profile_group": {
+        "device_group": ("name", "panorama_device"),
+        "shared": (),
+    },
+    # F15.1: the six security profile types, kept as one group because they are the six entry rows of
+    # `PROFILE_SHAPE`. Only the sub-blocks the location rule can reach are stated, the same rule as every other
+    # row: the schema declares `vsys` for the five types that can sit in a virtual system and not for
+    # vulnerability, url-filtering or wildfire, so those three rows state no `vsys` and an entry the export
+    # places inside a virtual system for one of them is reported rather than printed.
+    "panos_anti_spyware_security_profile": {
+        "device_group": ("name", "panorama_device"),
+        "shared": (),
+        "vsys": ("name", "ngfw_device"),
+    },
+    "panos_antivirus_security_profile": {
+        "device_group": ("name", "panorama_device"),
+        "shared": (),
+        "vsys": ("name", "ngfw_device"),
+    },
+    "panos_file_blocking_security_profile": {
+        "device_group": ("name", "panorama_device"),
+        "shared": (),
+        "vsys": ("name", "ngfw_device"),
+    },
+    "panos_url_filtering_security_profile": {
+        "device_group": ("name", "panorama_device"),
+        "shared": (),
+    },
+    "panos_vulnerability_security_profile": {
+        "device_group": ("name", "panorama_device"),
+        "shared": (),
+    },
+    "panos_wildfire_analysis_security_profile": {
         "device_group": ("name", "panorama_device"),
         "shared": (),
     },
@@ -1420,6 +1455,15 @@ EMITTED_TYPES = frozenset(
         "panos_pbf_policy_rules",
         # Profiles (device-group scoped)
         "panos_security_profile_group",
+        # F15.1: the six security profile types, printed from the rows `PROFILE_SHAPE` states. The whole entry is
+        # readable, so no profile block prints a field the export did not state, which is the F2.9 condition that
+        # kept them as comments.
+        "panos_anti_spyware_security_profile",
+        "panos_antivirus_security_profile",
+        "panos_file_blocking_security_profile",
+        "panos_url_filtering_security_profile",
+        "panos_vulnerability_security_profile",
+        "panos_wildfire_analysis_security_profile",
         # F7.14: the two certificate types. `panos_certificate_import` is the first emitted type with no data
         # source, so the name rule reads its name fact through `RESOURCE_NAME_FIELDS`, and
         # `panos_certificate_profile` leaves `NOT_EMITTED_TYPES` because the whole entry is readable.
@@ -4491,6 +4535,492 @@ def certificate_path(resource: str) -> str | None:
     return None
 
 
+# F15.1: the six security profile containers as their own shape table. A profile container sits under
+# `profiles` and outside the `protocol` object, so its shape is its own table: one row per level the converter
+# prints, read through `terraform providers schema -json` on the pinned provider (2.0.15) and pinned by
+# tests/test_profile_blocks.py.
+#
+# The container row is the level the resource block prints, so its `fields` are the properties the
+# `COVERAGE_MATRIX` row declares for that resource, with `name` first because the block prints the entry name
+# before its content and the rest in the order the schema names them. A `block` field states no row under it, so
+# the choice rows state their alternatives as their own fields.
+#
+# `selects` states the choice for the four rows `terraform validate` (provider 2.0.15, Terraform 1.16.2,
+# measured 2026-11-30) reads as exactly one attribute, and it is empty for the rest. Each mapping is the
+# identity, because the export spells the provider key at a profile choice level. A profile entry states the
+# choice as the element's text, which is the case the choice reader states, and one alternative is a level with
+# fields the export states at the entry's own level. `sensitive` is empty: no profile field is marked sensitive in
+# the schema, so `VALUE_VARIABLES` gains no row for a profile field.
+PROFILE_SHAPE: dict[str, dict] = {
+    "profiles/file-blocking": {
+        "shape": "object",
+        "fields": {"name": "string", "description": "string", "disable_override": "string", "rules": "string_list"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/file-blocking/rules": {
+        "shape": "string_list",
+        "fields": {
+            "name": "string",
+            "action": "string",
+            "applications": "member_list",
+            "direction": "string",
+            "file_types": "member_list",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware": {
+        "shape": "object",
+        "fields": {
+            "name": "string",
+            "botnet_domains": "object",
+            "cloud_inline_analysis": "bool",
+            "description": "string",
+            "disable_override": "string",
+            "inline_exception_edl_url": "member_list",
+            "inline_exception_ip_address": "member_list",
+            "mica_engine_spyware_enabled": "string_list",
+            "rules": "string_list",
+            "threat_exception": "string_list",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/botnet_domains": {
+        "shape": "object",
+        "fields": {
+            "dns_security_categories": "string_list",
+            "lists": "string_list",
+            "rtype_action": "object",
+            "sinkhole": "object",
+            "threat_exception": "string_list",
+            "whitelist": "string_list",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/botnet_domains/dns_security_categories": {
+        "shape": "string_list",
+        "fields": {"name": "string", "action": "string", "log_level": "string", "packet_capture": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/botnet_domains/lists": {
+        "shape": "string_list",
+        "fields": {"name": "string", "action": "one_of", "packet_capture": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/botnet_domains/lists/action": {
+        "shape": "one_of",
+        "fields": {"alert": "block", "allow": "block", "block": "block", "sinkhole": "block"},
+        "selects": {"alert": "alert", "allow": "allow", "block": "block", "sinkhole": "sinkhole"},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/botnet_domains/rtype_action": {
+        "shape": "object",
+        "fields": {"any": "string", "https": "string", "svcb": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/botnet_domains/sinkhole": {
+        "shape": "object",
+        "fields": {"ipv4_address": "string", "ipv6_address": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/botnet_domains/threat_exception": {
+        "shape": "string_list",
+        "fields": {"name": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/botnet_domains/whitelist": {
+        "shape": "string_list",
+        "fields": {"name": "string", "description": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/mica_engine_spyware_enabled": {
+        "shape": "string_list",
+        "fields": {"name": "string", "inline_policy_action": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/rules": {
+        "shape": "string_list",
+        "fields": {
+            "name": "string",
+            "action": "one_of",
+            "category": "string",
+            "packet_capture": "string",
+            "severity": "member_list",
+            "threat_name": "string",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/rules/action": {
+        "shape": "one_of",
+        "fields": {
+            "alert": "block",
+            "allow": "block",
+            "block_ip": "object",
+            "default": "block",
+            "drop": "block",
+            "reset_both": "block",
+            "reset_client": "block",
+            "reset_server": "block",
+        },
+        "selects": {
+            "alert": "alert",
+            "allow": "allow",
+            "block_ip": "block_ip",
+            "default": "default",
+            "drop": "drop",
+            "reset_both": "reset_both",
+            "reset_client": "reset_client",
+            "reset_server": "reset_server",
+        },
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/rules/action/block_ip": {
+        "shape": "object",
+        "fields": {"duration": "number", "track_by": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/threat_exception": {
+        "shape": "string_list",
+        "fields": {"name": "string", "action": "one_of", "exempt_ip": "string_list", "packet_capture": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/threat_exception/action": {
+        "shape": "one_of",
+        "fields": {
+            "alert": "block",
+            "allow": "block",
+            "block_ip": "object",
+            "default": "block",
+            "drop": "block",
+            "reset_both": "block",
+            "reset_client": "block",
+            "reset_server": "block",
+        },
+        "selects": {
+            "alert": "alert",
+            "allow": "allow",
+            "block_ip": "block_ip",
+            "default": "default",
+            "drop": "drop",
+            "reset_both": "reset_both",
+            "reset_client": "reset_client",
+            "reset_server": "reset_server",
+        },
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/threat_exception/action/block_ip": {
+        "shape": "object",
+        "fields": {"duration": "number", "track_by": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/spyware/threat_exception/exempt_ip": {
+        "shape": "string_list",
+        "fields": {"name": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/url-filtering": {
+        "shape": "object",
+        "fields": {
+            "name": "string",
+            "alert": "member_list",
+            "allow": "member_list",
+            "block": "member_list",
+            "cloud_inline_cat": "bool",
+            "continue": "member_list",
+            "credential_enforcement": "object",
+            "description": "string",
+            "disable_override": "string",
+            "enable_container_page": "bool",
+            "http_header_insertion": "string_list",
+            "local_inline_cat": "bool",
+            "log_container_page_only": "bool",
+            "log_http_hdr_referer": "bool",
+            "log_http_hdr_user_agent": "bool",
+            "log_http_hdr_xff": "bool",
+            "mlav_category_exception": "member_list",
+            "override": "member_list",
+            "safe_search_enforcement": "bool",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/url-filtering/credential_enforcement": {
+        "shape": "object",
+        "fields": {
+            "alert": "member_list",
+            "allow": "member_list",
+            "block": "member_list",
+            "continue": "member_list",
+            "log_severity": "string",
+            "mode": "one_of",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/url-filtering/credential_enforcement/mode": {
+        "shape": "one_of",
+        "fields": {"disabled": "block", "domain_credentials": "block", "group_mapping": "string", "ip_user": "block"},
+        "selects": {
+            "disabled": "disabled",
+            "domain_credentials": "domain_credentials",
+            "group_mapping": "group_mapping",
+            "ip_user": "ip_user",
+        },
+        "sensitive": frozenset(),
+    },
+    "profiles/url-filtering/http_header_insertion": {
+        "shape": "string_list",
+        "fields": {"name": "string", "disable_override": "string", "type": "string_list"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/url-filtering/http_header_insertion/type": {
+        "shape": "string_list",
+        "fields": {"name": "string", "domains": "member_list", "headers": "string_list"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/url-filtering/http_header_insertion/type/headers": {
+        "shape": "string_list",
+        "fields": {"name": "string", "header": "string", "log": "bool", "value": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/virus": {
+        "shape": "object",
+        "fields": {
+            "name": "string",
+            "application_exceptions": "string_list",
+            "decoders": "string_list",
+            "description": "string",
+            "disable_override": "string",
+            "machine_learning_exceptions": "string_list",
+            "machine_learning_models": "string_list",
+            "packet_capture": "bool",
+            "threat_exceptions": "string_list",
+            "wfrt_hold_mode": "bool",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/virus/application_exceptions": {
+        "shape": "string_list",
+        "fields": {"name": "string", "action": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/virus/decoders": {
+        "shape": "string_list",
+        "fields": {"name": "string", "action": "string", "ml_action": "string", "wildfire_action": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/virus/machine_learning_exceptions": {
+        "shape": "string_list",
+        "fields": {"name": "string", "description": "string", "filename": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/virus/machine_learning_models": {
+        "shape": "string_list",
+        "fields": {"name": "string", "action": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/virus/threat_exceptions": {
+        "shape": "string_list",
+        "fields": {"name": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/vulnerability": {
+        "shape": "object",
+        "fields": {
+            "name": "string",
+            "cloud_inline_analysis": "bool",
+            "description": "string",
+            "disable_override": "string",
+            "inline_exception_edl_url": "member_list",
+            "inline_exception_ip_address": "member_list",
+            "mica_engine_vulnerability_enabled": "string_list",
+            "rules": "string_list",
+            "threat_exception": "string_list",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/vulnerability/mica_engine_vulnerability_enabled": {
+        "shape": "string_list",
+        "fields": {"name": "string", "inline_policy_action": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/vulnerability/rules": {
+        "shape": "string_list",
+        "fields": {
+            "name": "string",
+            "action": "one_of",
+            "category": "string",
+            "cve": "member_list",
+            "host": "string",
+            "packet_capture": "string",
+            "severity": "member_list",
+            "threat_name": "string",
+            "vendor_id": "member_list",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/vulnerability/rules/action": {
+        "shape": "one_of",
+        "fields": {
+            "alert": "block",
+            "allow": "block",
+            "block_ip": "object",
+            "default": "block",
+            "drop": "block",
+            "reset_both": "block",
+            "reset_client": "block",
+            "reset_server": "block",
+        },
+        "selects": {
+            "alert": "alert",
+            "allow": "allow",
+            "block_ip": "block_ip",
+            "default": "default",
+            "drop": "drop",
+            "reset_both": "reset_both",
+            "reset_client": "reset_client",
+            "reset_server": "reset_server",
+        },
+        "sensitive": frozenset(),
+    },
+    "profiles/vulnerability/rules/action/block_ip": {
+        "shape": "object",
+        "fields": {"duration": "number", "track_by": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/vulnerability/threat_exception": {
+        "shape": "string_list",
+        "fields": {
+            "name": "string",
+            "action": "one_of",
+            "exempt_ip": "string_list",
+            "packet_capture": "string",
+            "time_attribute": "object",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/vulnerability/threat_exception/action": {
+        "shape": "one_of",
+        "fields": {
+            "alert": "block",
+            "allow": "block",
+            "block_ip": "object",
+            "default": "block",
+            "drop": "block",
+            "reset_both": "block",
+            "reset_client": "block",
+            "reset_server": "block",
+        },
+        "selects": {
+            "alert": "alert",
+            "allow": "allow",
+            "block_ip": "block_ip",
+            "default": "default",
+            "drop": "drop",
+            "reset_both": "reset_both",
+            "reset_client": "reset_client",
+            "reset_server": "reset_server",
+        },
+        "sensitive": frozenset(),
+    },
+    "profiles/vulnerability/threat_exception/action/block_ip": {
+        "shape": "object",
+        "fields": {"duration": "number", "track_by": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/vulnerability/threat_exception/exempt_ip": {
+        "shape": "string_list",
+        "fields": {"name": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/vulnerability/threat_exception/time_attribute": {
+        "shape": "object",
+        "fields": {"interval": "number", "threshold": "number", "track_by": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/wildfire-analysis": {
+        "shape": "object",
+        "fields": {"name": "string", "description": "string", "disable_override": "string", "rules": "string_list"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "profiles/wildfire-analysis/rules": {
+        "shape": "string_list",
+        "fields": {
+            "name": "string",
+            "analysis": "string",
+            "application": "member_list",
+            "direction": "string",
+            "file_type": "member_list",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+}
+
+
+# The provider type each profile container row names, which the emitter and the gate both need. It is the
+# same fact `CONTAINER_TABLE` states in the row note, so tests/test_profile_blocks.py pins the two
+# against each other instead of letting this be a second decision.
+PROFILE_TYPES = {
+    "profiles/file-blocking": "panos_file_blocking_security_profile",
+    "profiles/spyware": "panos_anti_spyware_security_profile",
+    "profiles/url-filtering": "panos_url_filtering_security_profile",
+    "profiles/virus": "panos_antivirus_security_profile",
+    "profiles/vulnerability": "panos_vulnerability_security_profile",
+    "profiles/wildfire-analysis": "panos_wildfire_analysis_security_profile",
+}
+
+# The six profile containers: the entry rows of `PROFILE_SHAPE`, which are the keys of `PROFILE_TYPES` and the
+# paths `CONTAINER_TABLE` names.
+PROFILE_PATHS = tuple(sorted(PROFILE_TYPES))
+
+
+def profile_row(path: str) -> dict | None:
+    """The shape row for one profile level. None when the table states no shape for the level."""
+    return PROFILE_SHAPE.get(path)
+
+
+def profile_path(resource: str) -> str | None:
+    """The container path a profile resource type belongs to (`PROFILE_TYPES`, read the other way)."""
+    for path, name in PROFILE_TYPES.items():
+        if name == resource:
+            return path
+    return None
+
+
 class ShapeTable:
     """One shape table: its rows, and the input spellings the field-name rule cannot produce.
 
@@ -4538,7 +5068,7 @@ class ShapeTable:
         return XML_NAME_EXCEPTIONS.get(field, field.replace("_", "-"))
 
 
-# The three shape tables as the reader, the printer and the gate rule see them.
+# The four shape tables as the reader, the printer and the gate rule see them.
 PROTOCOL_TABLE = ShapeTable(
     "PROTOCOL_SHAPE", PROTOCOL_SHAPE, word="protocol", rule="protocol_object", root="virtual-router"
 )
@@ -4549,6 +5079,10 @@ FILTER_TABLE = ShapeTable("FILTER_SHAPE", FILTER_SHAPE, FILTER_XML_NAME_EXCEPTIO
 CERTIFICATE_TABLE = ShapeTable(
     "CERTIFICATE_SHAPE", CERTIFICATE_SHAPE, word="certificate", rule="certificate_blocks", root="certificate"
 )
+# `root` is the container the six entry rows hang under, so a walk that reads the table names no container of its
+# own; the six paths are `PROFILE_PATHS`, and each row is one of them with its levels under it. The profile table
+# states no spelling exception, because every profile field name reaches the input element name through `xml_name`.
+PROFILE_TABLE = ShapeTable("PROFILE_SHAPE", PROFILE_SHAPE, word="profile", rule="profile_blocks", root="profiles")
 
 
 def protocol_row(path: str) -> dict | None:
@@ -5420,5 +5954,117 @@ COVERAGE_MATRIX = (
         # F7.8: the emitter prints the fields the entry row states, so the properties are the
         # entry row's fields without the entry name, and the scan measures them through the fixture.
         "properties": ("bgp", "connected_static", "description", "ospf", "ospfv3", "rip"),
+    },
+    # F15.1: the six security profile containers. The emitter prints the fields the entry row of
+    # `PROFILE_SHAPE` states, so each row's properties are that row's fields without the entry
+    # name, in the sorted order `captured_fields` reads, and the pin grounds them through the table.
+    # `xml_name` is the entry the kitchen-sink fixture names for the container.
+    {
+        "resource": "panos_file_blocking_security_profile",
+        "xml_element": "profiles/file-blocking/entry",
+        "xml_name": "FB-Default",
+        "emitted_name": "FB-Default",
+        "fixture": "kitchen_sink.xml",
+        "output_file": "security_profiles.tf",
+        "emitter": ("generate_security_profiles",),
+        "properties": ("description", "disable_override", "rules"),
+    },
+    {
+        "resource": "panos_anti_spyware_security_profile",
+        "xml_element": "profiles/spyware/entry",
+        "xml_name": "SPY-Default",
+        "emitted_name": "SPY-Default",
+        "fixture": "kitchen_sink.xml",
+        "output_file": "security_profiles.tf",
+        "emitter": ("generate_security_profiles",),
+        "properties": (
+            "botnet_domains",
+            "cloud_inline_analysis",
+            "description",
+            "disable_override",
+            "inline_exception_edl_url",
+            "inline_exception_ip_address",
+            "mica_engine_spyware_enabled",
+            "rules",
+            "threat_exception",
+        ),
+    },
+    {
+        "resource": "panos_url_filtering_security_profile",
+        "xml_element": "profiles/url-filtering/entry",
+        "xml_name": "URL-Default",
+        "emitted_name": "URL-Default",
+        "fixture": "kitchen_sink.xml",
+        "output_file": "security_profiles.tf",
+        "emitter": ("generate_security_profiles",),
+        "properties": (
+            "alert",
+            "allow",
+            "block",
+            "cloud_inline_cat",
+            "continue",
+            "credential_enforcement",
+            "description",
+            "disable_override",
+            "enable_container_page",
+            "http_header_insertion",
+            "local_inline_cat",
+            "log_container_page_only",
+            "log_http_hdr_referer",
+            "log_http_hdr_user_agent",
+            "log_http_hdr_xff",
+            "mlav_category_exception",
+            "override",
+            "safe_search_enforcement",
+        ),
+    },
+    {
+        "resource": "panos_antivirus_security_profile",
+        "xml_element": "profiles/virus/entry",
+        "xml_name": "AV-Default",
+        "emitted_name": "AV-Default",
+        "fixture": "kitchen_sink.xml",
+        "output_file": "security_profiles.tf",
+        "emitter": ("generate_security_profiles",),
+        "properties": (
+            "application_exceptions",
+            "decoders",
+            "description",
+            "disable_override",
+            "machine_learning_exceptions",
+            "machine_learning_models",
+            "packet_capture",
+            "threat_exceptions",
+            "wfrt_hold_mode",
+        ),
+    },
+    {
+        "resource": "panos_vulnerability_security_profile",
+        "xml_element": "profiles/vulnerability/entry",
+        "xml_name": "VULN-Default",
+        "emitted_name": "VULN-Default",
+        "fixture": "kitchen_sink.xml",
+        "output_file": "security_profiles.tf",
+        "emitter": ("generate_security_profiles",),
+        "properties": (
+            "cloud_inline_analysis",
+            "description",
+            "disable_override",
+            "inline_exception_edl_url",
+            "inline_exception_ip_address",
+            "mica_engine_vulnerability_enabled",
+            "rules",
+            "threat_exception",
+        ),
+    },
+    {
+        "resource": "panos_wildfire_analysis_security_profile",
+        "xml_element": "profiles/wildfire-analysis/entry",
+        "xml_name": "WF-Default",
+        "emitted_name": "WF-Default",
+        "fixture": "kitchen_sink.xml",
+        "output_file": "security_profiles.tf",
+        "emitter": ("generate_security_profiles",),
+        "properties": ("description", "disable_override", "rules"),
     },
 )

@@ -306,7 +306,7 @@ directory, so a table row names the file, not the path.
 | `address_objects.tf`, `address_groups.tf`, `service_objects.tf`, `service_groups.tf`, `tags.tf`, `custom_url_categories.tf`, `application_groups.tf`, `external_lists.tf` | Object resources |
 | `security_rules.tf`, `nat_rules.tf`, `decryption_rules.tf`, `pbf_rules.tf` | Policy rules: the unit's rows as a `locals` map, and one `for_each` block per rule type per unit that reads it. The instances create in the sorted key order, which is the XML order inside the chain, so every instance anchors at the end of the rulebase. The map is the only place the file states a row value; the block body prints references into it (Epic 9, Piece 19) |
 | `security_profile_groups.tf` | Profile group resources |
-| `security_profiles.tf` | Inventory only: names and descriptions, with the resource name the emitter would use |
+| `security_profiles.tf` | Security profile containers, one resource per entry for the six profile rows, printed through the `PROFILE_SHAPE` row (F15.1) |
 | `certificates.tf` | Certificate blocks, one resource per entry for the `panos_certificate_import` row, printed through the `CERTIFICATE_SHAPE` row; a `sensitive` field prints as the variable reference ([ARCHITECTURE.md](ARCHITECTURE.md) §4.11) |
 | `certificate_profiles.tf` | Certificate profile blocks, one resource per entry, printed through the `CERTIFICATE_SHAPE` row ([ARCHITECTURE.md](ARCHITECTURE.md) §4.11) |
 | `interfaces.tf`, `zones.tf`, `virtual_routers.tf`, `monitor_profiles.tf`, `vpn.tf` | Network and VPN resources |
@@ -706,8 +706,11 @@ The limits are recorded in [`../backlog.md`](../backlog.md) and in
   report-only areas: they print as the `protocol` object attribute on
   `panos_virtual_router` ([ARCHITECTURE.md](ARCHITECTURE.md) §4.9), and the report names the
   routing entries that object cannot express.
-- Security profile bodies, log forwarding profiles, and schedules are captured
-  only as name and description, so they are reported, not emitted.
+- Log forwarding profiles and zone protection profiles are captured only as name
+  and description, so they are reported, not emitted. The six security profile
+  categories print one resource per entry through the `PROFILE_SHAPE` row (F15.1);
+  schedules stay report-only, because `panos_schedule` declares a time range as a list
+  of strings the export's shape cannot carry.
 - Address types with no `panos_address` attribute (country, region, continent,
   container, external) are reported.
 - A service that defines both tcp and udp emits one leg, because the provider

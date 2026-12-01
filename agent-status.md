@@ -1,6 +1,92 @@
 # Agent Status
 
-## Current position (main, the owner of the pending shape row rule, 2026-11-29)
+## Current position (main, the fourth shape table and its pins, 2026-12-01)
+
+Epic 15 is closed, the pieces landed 2026-11-30 and the final gate run is the one below, so the piece records for
+F15.1 to F15.6 live in the git history and the open profile facts are the zone protection facts in `backlog.md`.
+`to-do.md` holds no Epic 15 piece list. The owner document for the shape rules is `docs/ARCHITECTURE.md` §4.12, read
+through `src/resource_mapping.py` (`PROFILE_SHAPE`, `PROFILE_TABLE`, `PROFILE_TYPES`, `PROFILE_PATHS`), and the index
+entry is `docs/WATCHED_RULES.md` §13.
+
+- The two rules this piece adds to the shape reading rules: the choice read answers the element's text when the
+  element has text and the child tag when it does not, so one rule reads the profile case and the case the other
+  three tables have; and for a profile choice row the choice is the whole value, because the row states its
+  alternatives as its own fields and no other field, which is why the walk can enter the choice level and read it
+  there. The third rule is the entry the table cannot state: an entry with no value for its choice carries the
+  reason the mapping cannot name a value for it, is marked for the report, and is not put in the printed list, so no
+  block is written for it and the property scan counts it on the entry that holds it, because no row covers a level
+  inside an entry. `sensitive` is empty for every profile row, so `VALUE_VARIABLES` gained no row, and the profile
+  table states no exception map, because every profile field name reaches the input element name through the one
+  `-` spelling rule.
+- What the pin module holds, `tests/test_profile_blocks.py` (24 pins, six groups): the table against the live
+  provider schema, the row scope, the six choice rows as the levels `terraform validate` reads as exactly one, the
+  six `CONTAINER_TABLE` rows with `PROFILE_TYPES` as the same fact read the other way, the matrix rows as the entry
+  rows, the parse read and the marks, the print and the print-site order rule, the choice print shape, the entry
+  that prints no block, the gate order, the two-reader pin, the lookup pin, one pin per finding, the file and line
+  pin, the `-` spelling pin read on the fixture and on a real run, and the golden run for the six containers. The
+  module states no profile row and no row shape, and it runs no `terraform validate` for a choice row, because the
+  choice measurement is held as data and the ground for the choice is the row.
+- What the first run answered, and what each pin needed: `name` is a field of the entry row so the parse-method pin
+  reads the constants without the name rule; the fixture entry whose choice value is not one the row selects prints
+  no block, so the two pins that read the choice print cannot read that entry; the report's header line is not a
+  finding line, so the report pins filter it; `entry_coverage.name_field` answers the field name and the row states
+  its shape word, so the entry-name pin compares the two and does not call one the other; the name finding fires
+  before the choice finding at an element inside a `[` container, so the name pin holds one finding and the choice
+  pin holds its own; the file and line pin reads every `.tf` file the gate read, so it filters to
+  `security_profiles.tf`; the print-site pin reads the method source through `inspect.getsource`, which is indented,
+  so `ast.parse` needs the dedented source; and the print pin compares the keys the run printed with the fields the
+  parse kept for that entry, not with every field the row declares, because a level the input leaves empty prints no
+  key. The second run answered no finding.
+- What changed in the files: `src/resource_mapping.py` gained the table, the lookup, the path statement, the six
+  `LOCATION_SCHEMA` rows, the six `EMITTED_TYPES` entries, the six `COVERAGE_MATRIX` rows and `SHAPE_TO_SCHEMA` now
+  reads as the mapping for four tables. `src/panorama_to_terraform.py` gained the choice-as-text half of
+  `_protocol_choice` and `_protocol_body`, and `parse_security_profiles` and `generate_security_profiles` read the
+  six paths through the table and state no field name of their own. `src/container_coverage.py` lost the `inventory`
+  destination kind and the six profile rows became `emitted` rows whose note names the provider type.
+  `src/sanity_checks.py` gained `check_profile_blocks`, the `CHECK_ORDER` entry after `certificate_blocks`, the
+  module doc row and the `run_checks` line. `src/entry_coverage.py` lost `inventory` from the two destination lists
+  its docstrings state, because the kind is no longer a kind. `tests/fixtures/security_profiles.xml` gained body
+  content for the six containers, and the vulnerability `rules` entry `rule-high` states `drop`, so the run covers
+  five of the six choice rows and the pin splits between an alternative the row states as `block` and the one
+  alternative it states as `string`. One golden content moved,
+  `tests/golden/kitchen_sink/shared_45ca31c3/security_profiles.tf`. `README.md` §Testing gained the module entry,
+  `docs/README.md` gained the profile row in the rule-owner table, `docs/ARCHITECTURE.md` gained §4.12 and the
+  `profile_blocks` row in the §4.6 gate table, `docs/WATCHED_RULES.md` §13 reads as four tables with the profile
+  pins, `docs/COVERAGE_MATRIX.md` §1 names the six rows as the F15.1 rows, `docs/RESOURCE_MAPPING.md` and `README.md`
+  state zone protection as the category the table states no row for, and `backlog.md` closed the profile-body entry
+  and the empty naming-context entry for the six categories.
+- Gate, measured 2026-12-01 single-threaded in one process with no parallel plugin, on the tree that holds this
+  work: `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115
+  files, `python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0
+  with 1,977 passed and the same 4 `tflint` skips, so 1,981 pins in 56 test modules, in 310.88 s. The passed and
+  skipped figures are read from a junit report written in `/tmp/opencode`, because the plain `-q` run on this machine
+  printed no summary line; the report answers 1,981 tests, 0 failures and 0 errors, and 56 test modules plus
+  `tests/conftest.py` hold the 1,257 test functions the run reads. `tflint` is absent here, which is why the 4 skips
+  are the skips. `tests/golden` holds no data file and 87 `.tf` files; the sha256 over the committed contents read
+  through `git show` is `e07a27537de83bdd5e31b89d76e2e315c38f19e7e7b985620f8645abf23bb708` against
+  `038ab858347fa3833c7fa6579a1b3c32666c5ec840b588d2483c29ebe711b549` for the working set, and the one file that
+  differs is the kitchen-sink profile golden. The choice measurement ran in `/tmp/opencode` (78 `terraform validate`
+  calls, provider 2.0.15 read in `/tmp/opencode/schemacheck2`, Terraform 1.16.2) and no measurement file is
+  committed.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing, `docs/README.md`, `docs/ARCHITECTURE.md` §1.1, §2.4, §3.2, §4.6, §4.9, §4.10,
+  §4.11 and §4.12, `docs/COVERAGE_MATRIX.md`, `docs/RESOURCE_MAPPING.md`, `docs/USAGE_GUIDE.md`,
+  `docs/WATCHED_RULES.md` §13, `tools/check_documents.py`, `src/resource_mapping.py`, `src/panorama_to_terraform.py`,
+  `src/container_coverage.py`, `src/entry_coverage.py`, `src/sanity_checks.py`, `tests/conftest.py`,
+  `tests/fixtures/security_profiles.xml`, `tests/fixtures/kitchen_sink.xml`, `tests/golden/`,
+  `tests/test_profile_blocks.py`, `tests/test_filter_containers.py`, `tests/test_certificate_blocks.py`,
+  `tests/test_layout.py`, and the pins that read the tables as owners in `tests/test_protocol_object.py`,
+  `tests/test_property_coverage.py`, `tests/test_container_coverage.py`, `tests/test_coverage_matrix.py`,
+  `tests/test_entry_coverage.py`, `tests/test_state_coverage.py`, `tests/test_codebase_state.py`,
+  `tests/test_write_path.py`, `tests/test_unit_manifest.py`, `tests/test_data_file_gate.py`,
+  `tests/test_parse_profiles.py`, `tests/test_round_trip.py` and `tests/test_sanity_gate.py`.
+- What stays open, each needing its own decision before a piece can be written: the zone protection body fields;
+  `network/virtual-wire` and `network/vlan`, which need a rule that reads a value from a place a row cannot name;
+  the stale claim in `tests/fixtures/interfaces_ethernet.xml` that the provider has no virtual-wire resource type,
+  which a documents-only piece can fix; and the blocked live facts in `backlog.md` and `docs/IMPORT_BINDING.md` §2
+  decisions 7 and 8. Nothing was pushed.
+
+## Previous position (main, the owner of the pending shape row rule, 2026-11-29)
 
 The process-debt entry "Permanent rules have no owner document" is closed, so this piece's detail lives in the git
 history and the decision is recorded at `docs/INPUT_SHAPES.md` §3 rule 3, the owner of the shape-table rules, with the

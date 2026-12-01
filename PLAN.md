@@ -27,10 +27,12 @@ A value the parse cannot carry has one shape: the block prints the variable refe
 (`backlog.md`, the value the parse cannot carry). A choice the provider reads as exactly one is stated as a
 `selects` key, the one place a row states it (`docs/ARCHITECTURE.md` §4.9 and §4.10).
 
-The three shape tables each have one owner and one gate rule that reads them: `PROTOCOL_SHAPE` and
-`protocol_object`, `FILTER_SHAPE` and `filter_blocks`, `CERTIFICATE_SHAPE` and `certificate_blocks`. Each
-rule reads the block through the same block reader and the same field reader, so a printed block and a
-hand-written block are read the same way.
+The four shape tables each have one owner and one gate rule that reads them: `PROTOCOL_SHAPE` and
+`protocol_object`, `FILTER_SHAPE` and `filter_blocks`, `CERTIFICATE_SHAPE` and `certificate_blocks`,
+`PROFILE_SHAPE` and `profile_blocks`. Each rule reads the block through the same block reader and the same
+field reader, so a printed block and a hand-written block are read the same way. The choice a row states as
+`selects` is read by one rule for all four tables, and for the profile table the choice is the whole value of
+the level, because a profile choice row states its alternatives as its own fields and no other field.
 
 Rules as data: the row shape `rule_data.RULE_ROW_FIELDS`, the three forms of one row set, the iterated
 block that reads the printed map, and the key order as the apply order are in `docs/ARCHITECTURE.md` §4.4

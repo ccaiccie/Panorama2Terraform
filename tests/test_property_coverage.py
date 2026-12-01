@@ -35,7 +35,7 @@ Six groups:
    entry carries no value for. Nine pins, one per gap; the ninth is the name the writer joins,
    which the scan cannot measure because the name is the row identity, not a captured field.
 
-The scan scope is the entries a matrix row covers. A report, inventory, bookkeeping,
+The scan scope is the entries a matrix row covers. A report, bookkeeping,
 count-only, or nested-block container has no matrix row, so the scan does not report it;
 `docs/COVERAGE_MATRIX.md` §1 names the output that reads the field for each shape. F7.11: an entry the
 parse reaches through a field the parent row names is

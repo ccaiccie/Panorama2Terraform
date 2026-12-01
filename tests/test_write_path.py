@@ -95,8 +95,9 @@ OPERATOR_FILE = "terraform.tfvars"
 
 # The unit set, as the decision states it: the per-type `.tf` files of one unit, plus the files the run
 # writes once per unit, plus that unit's printed form. The per-type table names one file per resource kind,
-# so the list here names the shapes the table does not: the files that hold no resource block, and the file
-# that holds the profile names as comments.
+# so the list here names the shapes the table does not: the files that hold no resource block. F15.1 moved
+# `security_profiles.tf` out of this list, because the six profile types are now resource kinds the per-type
+# table names, and the file holds one resource block per profile entry.
 UNIT_FILES = (
     "provider.tf",
     "scope.tf",
@@ -104,7 +105,6 @@ UNIT_FILES = (
     commit_actions.ACTIONS_FILE,
     "variables.tf",
     "read_through.tf",
-    "security_profiles.tf",
     site_data.TFVARS_FILE,
 )
 

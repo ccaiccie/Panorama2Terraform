@@ -1324,8 +1324,9 @@ def test_the_block_rules_read_the_whole_codebase_for_a_partial_run(tmp_path):
     (11 units) and `address_objects.xml` is the second run (1 unit, `shared_45ca31c3`). The second run wrote one
     `.tf` file inside the one directory its own set names, so the other 10 directories hold the bytes the first run
     wrote. The gate's three counts name the codebase and not the run's set: 61 `.tf` files across 11 unit
-    directories, 8 data files, 64 blocks. The `placeholders` WARN sits in `shared_a6577c11`, a unit the second run
-    read no rows for, so a block rule can report a finding for a unit the run did not write.
+    directories, 8 data files, 70 blocks; F15.1 added the six profile blocks the kitchen-sink run writes, which are
+    part of the codebase set the second run reads. The `placeholders` WARN sits in `shared_a6577c11`, a unit the second
+    run read no rows for, so a block rule can report a finding for a unit the run did not write.
     """
     _, partial, run = partial_run(CODEBASE_FIXTURE, RUN_FIXTURE, tmp_path)
     run_units = [unit_manifest.directory_name(facts, naming.sanitize) for facts in unit_manifest.units(run.ledger)]
@@ -1334,7 +1335,7 @@ def test_the_block_rules_read_the_whole_codebase_for_a_partial_run(tmp_path):
     read_units = sorted({Path(name).parent.name for name in files})
     assert len(read_units) == 11 and run_units[0] in read_units, read_units
     report = sanity_checks.run_checks(partial, ledger=run.ledger)
-    assert (report.file_count, report.data_file_count, report.resource_count) == (61, 8, 64), report.render()
+    assert (report.file_count, report.data_file_count, report.resource_count) == (61, 8, 70), report.render()
     finding = report.findings("placeholders")[0]
     assert Path(finding.file).parent.name == "shared_a6577c11", finding.render()
     assert Path(finding.file).parent.name not in run_units, "the rule read a unit the run read no rows for"
@@ -1403,18 +1404,19 @@ def test_a_partial_run_exit_code_follows_the_rules_that_read_the_files(tmp_path)
     """The severity rule and the exit-code rule are unchanged for a partial run: FAIL for the rules that read the
     files, WARN for the two rules that read two sets, so a cross-check finding cannot change the exit code.
 
-    Measured 2026-11-22 on the committed pair: the second run reports 41 FAIL findings and 9 WARN findings, and the
+    Measured 2026-11-30 on the committed pair: the second run reports 41 FAIL findings and 15 WARN findings, and the
     entry point exits 1 for it, the rule `test_a_data_file_finding_exits_non_zero` holds for the data rule. All 41
     FAIL findings are read by `data_files` (37) and `rule_blocks` (4) against the record the run wrote at the root,
-    while the tree holds 11 unit directories. The cross-check reports 8 WARN findings inside the run's own unit set,
-    so it cannot fail the gate. With the merged record written at the root through `codebase_state.merge_rows` and
-    `write_path`, the same tree reports 0 FAIL and 9 WARN, so `SanityReport.failed`, the fact the entry point
-    decides on, is False and the exit code is 0. The fact that the run writes the merged record at the root is
-    Piece 11C, so this pin reads the merged record written through its owner.
+    while the tree holds 11 unit directories. The cross-check reports 14 WARN findings inside the run's own unit set,
+    so it cannot fail the gate, the six profile facts F15.1 added among them. With the merged record written at the
+    root through `codebase_state.merge_rows` and `write_path`, the same tree reports 0 FAIL and 15 WARN, so
+    `SanityReport.failed`, the fact the entry point decides on, is False and the exit code is 0. The fact that the
+    run writes the merged record at the root is Piece 11C, so this pin reads the merged record written through its
+    owner.
     """
     codebase, partial, run = partial_run(CODEBASE_FIXTURE, RUN_FIXTURE, tmp_path)
     report = sanity_checks.run_checks(partial, ledger=run.ledger)
-    assert (report.fail_count, report.warn_count) == (41, 9), report.render()
+    assert (report.fail_count, report.warn_count) == (41, 15), report.render()
     assert report.failed, "a FAIL finding from a rule that reads the files decides the exit code"
     argv = [str(FIXTURES_DIR / RUN_FIXTURE), "--output-dir", str(partial)]
     assert run_main(panorama_to_terraform, argv) == 1
@@ -1425,5 +1427,5 @@ def test_a_partial_run_exit_code_follows_the_rules_that_read_the_files(tmp_path)
     shutil.copytree(partial, merged)
     write_merged_records(codebase, partial, merged)
     merged_report = sanity_checks.run_checks(merged, ledger=run.ledger)
-    assert (merged_report.fail_count, merged_report.warn_count) == (0, 9), merged_report.render()
+    assert (merged_report.fail_count, merged_report.warn_count) == (0, 15), merged_report.render()
     assert merged_report.failed is False, "no FAIL finding, so the exit code is 0"

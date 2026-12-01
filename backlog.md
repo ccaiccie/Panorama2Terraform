@@ -61,11 +61,10 @@ Completed work is not recorded here; the git history and the owner document hold
   shape with the fact, not before, because a column that names a field the parse cannot capture is a finding under
   `COVERAGE_MATRIX.md` §1.
 
-- Security profile bodies are not parsed (antivirus, anti-spyware, vulnerability, URL filtering,
-  file blocking, WildFire, zone protection). The v2 provider has resources for them, but emitting
-  empty profile objects would silently create misconfigured resources. F2.9 decision (2026-10-04):
-  the names and descriptions go to `MANUAL_SETUP_REPORT.txt` with the reason; real emission waits
-  for the profile body parsing.
+- Zone protection is the security profile category `PROFILE_SHAPE` states no row for, so its entries stay
+  reported with name and description. F2.9 decision (2026-10-04) covered all seven categories; the six rows
+  `PROFILE_SHAPE` states landed in F15.1 (2026-11-30), and the body fields for zone protection — the SIP, UDP,
+  TCP, ICMP and DNS options — are still not captured.
 
 - Schedules: `panos_schedule` exists in v2, but only entry names are parsed (day/time ranges not
   captured) and v2.0.14 has no monthly schedule support. F2.9 decision (2026-10-04): report entry;
@@ -74,13 +73,6 @@ Completed work is not recorded here; the git history and the owner document hold
 - IPsec tunnel monitor profiles have no v2 resource: `panos_monitor_profile` is the PBF path
   monitoring profile (`network/profiles/monitor-profile`), a different PAN-OS object — verified in
   the provider/pango source. F2.9 decision (2026-10-04): report entry.
-
-- The six security profile categories are declared with an empty naming
-  context (F3.1) because their emitter is a stub that writes no `location`
-  at all: the objects carry `device_group` and `vsys`, but putting either in
-  the digest would promise a scope the emitted resource does not have.
-  F3.6 left them alone for that reason. When real profile bodies land, give
-  them their device group or template context and regenerate the digests.
 
 - A config entry the export nests inside a stack entry is read and placed in the stack unit
   (F6.10.5), but `resource_mapping.LOCATION_SCHEMA` declares no `template_stack` sub-block for a

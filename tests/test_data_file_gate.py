@@ -296,7 +296,8 @@ def test_check_order_puts_the_data_rule_after_the_block_rules(tmp_path):
 
     `rule_blocks` is the last block rule, because it is the block rule that also reads the row set the data rule
     reads: it reads the `.tf` files through the one block reader, so it stays in the block-rule group, and the block
-    it reads is the printed form of those rows.
+    it reads is the printed form of those rows. The four shape-table rules sit together in the group, and
+    `tests/test_profile_blocks.py` is where the fourth one is pinned.
     """
     assert sanity_checks.CHECK_ORDER == (
         "emitted_types",
@@ -308,6 +309,7 @@ def test_check_order_puts_the_data_rule_after_the_block_rules(tmp_path):
         "protocol_object",
         "filter_blocks",
         "certificate_blocks",
+        "profile_blocks",
         "rule_blocks",
         "references",
         "variables",

@@ -4,34 +4,31 @@ Order decision (`docs/ARCHITECTURE.md` §4.4): the pin that asserts a list of na
 policy-chain rule states, so the asserted list is the order the fixture names its entries. The pin reads one
 profile by name, so it also states the uniqueness rule the name-keyed read depends on: it holds one row per name
 only when the fixture names each profile once.
+
+The keys the method answers are the entry rows of the shape table, so the pin reads them through
+`resource_mapping.PROFILE_PATHS` and states no path of its own; the read, the marks and the print are pinned by
+`tests/test_profile_blocks.py`.
 """
+
+import resource_mapping
+from conftest import FIXTURES_DIR
 
 
 def _parser(make_parser, fixture_name):
     return make_parser(fixture_name)
 
 
-def test_parse_security_profiles(make_parser):
+def test_parse_security_profiles(make_parser, xml_input_module):
     p = _parser(make_parser, "security_profiles.xml")
     profiles = p.parse_security_profiles()
 
-    # All six profile kinds are present as empty lists.
-    assert set(profiles) == {
-        "antivirus",
-        "vulnerability",
-        "anti_spyware",
-        "url_filtering",
-        "file_blocking",
-        "wildfire_analysis",
-    }
-
-    assert [a["name"] for a in profiles["antivirus"]] == ["AV-Default"]
-    assert profiles["antivirus"][0]["description"] == "Default antivirus"
-    assert [v["name"] for v in profiles["vulnerability"]] == ["VULN-Default"]
-    assert [s["name"] for s in profiles["anti_spyware"]] == ["SPY-Default"]
-    assert [u["name"] for u in profiles["url_filtering"]] == ["URL-Default"]
-    assert [f["name"] for f in profiles["file_blocking"]] == ["FB-Default"]
-    assert [w["name"] for w in profiles["wildfire_analysis"]] == ["WF-Default"]
+    # The six keys are the six entry rows, read through the table, and each holds the entries that container names.
+    assert list(profiles) == list(resource_mapping.PROFILE_PATHS), list(profiles)
+    source = xml_input_module.parse_xml(FIXTURES_DIR / "security_profiles.xml")
+    for path in resource_mapping.PROFILE_PATHS:
+        names = [entry.get("name") for entry in source.root.findall(f".//{path}/entry")]
+        assert len(names) == len(set(names)), "the fixture names each profile once, so one name reads one row"
+        assert [entry["name"] for entry in profiles[path]] == names, (path, names)
 
 
 def test_parse_security_profile_groups(make_parser):

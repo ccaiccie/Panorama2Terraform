@@ -184,11 +184,9 @@ stays in `MANUAL_SETUP_REPORT.txt` with the reason:
 | `panos_zone_protection_profile` | the SIP/UDP/TCP/ICMP/DNS options body is not captured |
 | `panos_schedule` | the parse reads the name, the description and the schedule type; the day and time ranges are not captured, and v2.0.14 has no monthly schedule support |
 
-Security profile bodies (antivirus, anti-spyware, vulnerability, URL
-filtering, file blocking, WildFire, zone protection) follow the same
-policy: the parser captures only name and description, and the v2
-resources (for example `panos_antivirus_security_profile`) require the
-detailed configuration that is not captured.
+Zone protection is the security profile category the shape table states no row for, so its entries are reported
+with name and description. The other six categories print one resource per entry through
+`resource_mapping.PROFILE_SHAPE` ([ARCHITECTURE.md](ARCHITECTURE.md) §4.12).
 
 ## Other limits the converter states in the report
 

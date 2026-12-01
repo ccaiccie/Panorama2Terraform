@@ -2,9 +2,9 @@
 
 The tracking markdown for the completed pieces is removed here; the git history and the owner
 documents hold it. The items that need a fact a live target states are in `backlog.md`. Epic 11 is complete as of
-2026-11-23 and Epic 13 as of 2026-11-25, so their piece lists are in the git history and their open facts are in
-`backlog.md`. The acceptance criteria for the current piece are in `acceptance.md`, with pointers to the Epic 13
-design record and the Epic 14 record.
+2026-11-23, Epic 13 as of 2026-11-25, and Epic 15 as of 2026-12-01, so their piece lists are in the git history and
+their open facts are in `backlog.md`. The acceptance criteria for the current piece are in `acceptance.md`, with
+pointers to the Epic 13 design record and the Epic 14 record.
 
 ## Epic 14 — the blocks a run binds to the live config (design record `docs/IMPORT_BINDING.md`)
 

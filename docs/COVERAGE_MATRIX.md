@@ -24,7 +24,8 @@ The document index is in [README.md](README.md).
 One row per emitted provider resource type, so the count is the number of rows in the table below and no
 number is stored here: `tests/test_coverage_matrix.py::test_matrix_covers_exactly_the_emitted_types` measures
 the table against `EMITTED_TYPES`, and `tools/check_documents.py` measures the table below against the code
-table. The six routing-profile filter containers are the F7.8 rows, and the six scope rows are the F6.5 rows.
+table. The six routing-profile filter containers are the F7.8 rows, the six security profile containers are the
+F15.1 rows, and the six scope rows are the F6.5 rows.
 The table below shows the six identity fields; the Row schema section names the other two, which are too
 long to read in a table. Read a whole row from the command at the top of this
 document.
@@ -44,6 +45,12 @@ document.
 | `panos_decryption_policy_rules` | `decryption/rules/entry` | `Decrypt-HTTPS` | `Decrypt-HTTPS` | `decryption_rules.xml` | `decryption_rules.tf` |
 | `panos_pbf_policy_rules` | `pbf/rules/entry` | `PBF-Forward` | `PBF-Forward` | `pbf_rules.xml` | `pbf_rules.tf` |
 | `panos_security_profile_group` | `profile-group/entry` | `Strict-Profile` | `Strict-Profile` | `security_profile_groups.xml` | `security_profile_groups.tf` |
+| `panos_file_blocking_security_profile` | `profiles/file-blocking/entry` | `FB-Default` | `FB-Default` | `kitchen_sink.xml` | `security_profiles.tf` |
+| `panos_anti_spyware_security_profile` | `profiles/spyware/entry` | `SPY-Default` | `SPY-Default` | `kitchen_sink.xml` | `security_profiles.tf` |
+| `panos_url_filtering_security_profile` | `profiles/url-filtering/entry` | `URL-Default` | `URL-Default` | `kitchen_sink.xml` | `security_profiles.tf` |
+| `panos_antivirus_security_profile` | `profiles/virus/entry` | `AV-Default` | `AV-Default` | `kitchen_sink.xml` | `security_profiles.tf` |
+| `panos_vulnerability_security_profile` | `profiles/vulnerability/entry` | `VULN-Default` | `VULN-Default` | `kitchen_sink.xml` | `security_profiles.tf` |
+| `panos_wildfire_analysis_security_profile` | `profiles/wildfire-analysis/entry` | `WF-Default` | `WF-Default` | `kitchen_sink.xml` | `security_profiles.tf` |
 | `panos_certificate_import` | `certificate/entry` | `Edge-Cert` | `Edge-Cert` | `certificates.xml` | `certificates.tf` |
 | `panos_certificate_profile` | `certificate-profile/entry` | `Strict-OCSP` | `Strict-OCSP` | `certificates.xml` | `certificate_profiles.tf` |
 | `panos_monitor_profile` | `profiles/monitor-profile/entry` | `PM-Branch` | `PM-Branch` | `pbf_monitor_profiles.xml` | `monitor_profiles.tf` |
@@ -202,7 +209,7 @@ Two levels sit beside the matrix:
   above). A property the parse captured but no output read is a finding, and the
   per-entry report prints those findings in their own section
   ([`ARCHITECTURE.md`](ARCHITECTURE.md) §3.2). The scan scope is the entries a matrix
-  row covers, so a report, inventory, bookkeeping, count-only, or nested-block
+  row covers, so a report, bookkeeping, count-only, or nested-block
   container is not a finding: it has no row, and only a row can name the properties an
   emitter reads. The cross-check reads the same scope through `matrix_row_for`, so the
   rule about a read keeps one owner and one reader (`ARCHITECTURE.md` §4.6). It reads the
