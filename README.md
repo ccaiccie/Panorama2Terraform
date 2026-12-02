@@ -200,9 +200,6 @@ The following have a v2 provider resource, but the converter cannot emit
 the whole object — emitting a partial one would create a misconfigured
 resource — so the missing part stays in the report:
 
-- Security profile bodies: the six categories the `PROFILE_SHAPE` row covers now print one resource per
-  entry (F15.1), and zone protection is the category the table states no row for, so its entries are
-  reported with name and description
 - Log forwarding profiles
 - Schedules
 - Address objects whose type has no `panos_address` attribute (location
@@ -621,12 +618,13 @@ The emit set and the naming rules:
 - `tests/test_certificate_blocks.py` - the certificate gate rule: `CERTIFICATE_SHAPE` against the live provider
   schema, the choice the export states by presence, the `sensitive` field printed as the variable reference, and
   each violation type
-- `tests/test_profile_blocks.py` - the six security profile containers: `PROFILE_SHAPE` against the live provider
-  schema, the rows that state an exactly-one choice and the gate refusing two of them or none, the choice read as
-  the element's text with a leaf alternative printing as the text itself, the row scope with the choice as the whole
-  value, the six `CONTAINER_TABLE`, `COVERAGE_MATRIX`, `EMITTED_TYPES` and `LOCATION_SCHEMA` entries with
-  `PROFILE_TYPES` as the one decision owner, the parse read and the print, the entry that states no key the choice
-  selects and prints no block, the `-` spelling rule with no exception map, and each violation type of the gate rule
+- `tests/test_profile_blocks.py` - the seven security profile containers: `PROFILE_SHAPE` against the live provider
+  schema, the rows that state an exactly-one choice and the gate refusing two of them or none, the choice read as the
+  element's text or as an element under the level with the key the reader looks up, the row scope for a choice that is
+  part of a row's value, the seven `CONTAINER_TABLE`, `COVERAGE_MATRIX`, `EMITTED_TYPES` and `LOCATION_SCHEMA` entries
+  with `PROFILE_TYPES` as the one decision owner, the parse read and the print, the entry that states no key the
+  choice selects and prints no block, the `-` spelling rule with no exception map, the placement for the type that
+  declares no shared sub-block, and each violation type of the gate rule
 - `tests/test_scope_objects.py` - the scope objects (`scope.tf`): one block per scope entry, the level
   order and the document order, the file written before the config inside it, the file written only when
   it has content, emission as the default with no flag, the name field for the parent record, the value

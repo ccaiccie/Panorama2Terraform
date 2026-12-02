@@ -1,6 +1,125 @@
 # Agent Status
 
-## Current position (main, the fourth shape table and its pins, 2026-12-01)
+## Current position (main, the seventh security profile container read through the table, 2026-12-02)
+
+Piece F16.1, Epic 16, is complete and committed, so the piece record lives in the git history and `to-do.md` holds no
+Epic 16 piece list. The two facts that cannot be held through the measured reading are in `backlog.md`. The owner
+document for the shape rules is `docs/ARCHITECTURE.md` §4.12, read through `src/resource_mapping.py`
+(`PROFILE_SHAPE`, `PROFILE_TABLE`, `PROFILE_TYPES`, `PROFILE_PATHS`), and the index entry is `docs/WATCHED_RULES.md`
+§13. The commit is the one on top of `02249c3`; nothing was pushed.
+
+- What the table answers now: 298 rows and 1,004 fields, of which 255 rows are the seventh container and 43 are the
+  six rows F15.1 landed. Ten rows state `selects`, six for the six containers and four for the seventh:
+  `flood/tcp_syn` (`red`, `syn-cookies`, kept as `object` because the row also states `enable`),
+  `net_inspection` (`predefined-rule`, `rule`), `scan/action` (the four action words), and `scan_white_list`
+  (`ipv4`, `ipv6`, kept as `string_list` because the row also states `name`). `sensitive` is empty on every row.
+- The two decisions the piece took, and the one the pins read: the entry row is keyed `zone-protection-profile`
+  because that is the input element name and the export holds the entry outside the `profiles` group, so the row hangs
+  at the top level while `PROFILE_TABLE.root` stays `profiles`; and `LOCATION_SCHEMA` states `ngfw` and `template` for
+  the type with no `shared`, so the validating fixture entry sits in a template and the kitchen-sink shared entry stays
+  as the record of what the run prints for a placement the type cannot carry. The key rule is that a `selects` key is
+  the spelling the reader looks up: identity for a choice the export states as the element's text, and the `-` spelling
+  the one name rule produces for a choice it states as an element under the level.
+- What changed in the code: `parse_zone_protection_profiles` is gone, so `parse_security_profiles` reads the seven
+  paths through `PROFILE_TABLE` and states no field name of its own, and `PARSE_ORDER`, `COUNT_LINES`, the report
+  section and the generator argument for the category moved away with it. `_protocol_choice` now reads a level-word alternative from the
+  holder in the branch that reads a child element, which is the half the profile case needs: before the change a level
+  stated as an element under the level could not be read as a choice at all.
+- What the pin module holds, `tests/test_profile_blocks.py`: the table against the live provider schema, the row scope,
+  the choice rows as the levels `terraform validate` reads as exactly one, the seven `CONTAINER_TABLE` rows with
+  `PROFILE_TYPES` as the same fact read the other way, the matrix rows as the entry rows, the parse read and the marks,
+  the print and the print-site order rule, the choice print shape, the entry that prints no block, the gate order, the
+  two-reader pin, the lookup pin, one pin per finding, the file and line pin, the `-` spelling pin, the placement pin
+  for the type that declares no shared sub-block, and the golden run for the seven containers. Two pins are renamed for
+  the seven rows, the report-line pin filters the template line, and the golden pins read two profile files for the
+  seven entries.
+- The pins that hold a count moved with the seventh row: ownership 68 to 69, the measured types with pairs 32 to 33,
+  the round-trip count rows 47 to 48 and its findings 14 to 15, the gate blocks 70 to 71 and its WARN rows 15 to 16,
+  the entry-coverage guards 64 to 63, and `tests/test_parse_profiles.py` gained one pin that reads the seventh path
+  through the table, which replaced the pin that read the removed method.
+- Gate, measured 2026-12-02 single-threaded in one process with no parallel plugin, on the tree that holds this work:
+  `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 116 files,
+  `python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with
+  1,984 passed and the same 4 `tflint` skips, so 1,988 pins in 56 test modules, in 284.75 s; the four commands run as
+  one process took 5 min 18 s. `tflint` is absent here,
+  which is why the 4 skips are the skips. Run times on this machine move between runs, so each figure here is one
+  measurement. `tests/golden` holds no data file and 87 `.tf` files; the sha256 over the committed contents read
+  through `git show` is `038ab858347fa3833c7fa6579a1b3c32666c5ec840b588d2483c29ebe711b549` against
+  `1fc6b7dedfd375a9d6573cf3dbb4839ca6c44939c66027d8a9ad5263930c2ca8` for the working set, and the one file that differs
+  is the kitchen-sink profile golden, which is the file this piece moved. `terraform validate` (Terraform 1.16.2,
+  provider 2.0.15) answers `Success! The configuration is valid.` for the blocks both runs write. The measurements ran
+  in `/tmp/opencode` and no measurement file is committed.
+- Documents that moved for six becoming seven: `docs/ARCHITECTURE.md` §4.12, the §3.2 and §4.6 gate rows,
+  `docs/README.md` §4.12 index row, `README.md` §Testing entry and the report-only list that named the category,
+  `docs/RESOURCE_MAPPING.md`, `docs/USAGE_GUIDE.md`, `docs/WATCHED_RULES.md` §13, `docs/COVERAGE_MATRIX.md` §1, the
+  generated README file-inventory line, and `backlog.md`, which keeps only the two open facts. The golden header stays
+  `# Security profile containers (F15.1)`, because no pin reads header wording.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing, `docs/README.md`, `docs/ARCHITECTURE.md` §3.2, §4.6 and §4.12,
+  `docs/COVERAGE_MATRIX.md` §1, `docs/RESOURCE_MAPPING.md`, `docs/USAGE_GUIDE.md`, `docs/WATCHED_RULES.md` §13,
+  `docs/WRITING_RULES.md`, `tools/check_documents.py`, `pyproject.toml`, `src/resource_mapping.py`,
+  `src/panorama_to_terraform.py`, `src/container_coverage.py`, `src/entry_coverage.py`, `src/sanity_checks.py`,
+  `tests/conftest.py`, `tests/fixtures/security_profiles.xml`, `tests/fixtures/kitchen_sink.xml`, `tests/golden/`,
+  `tests/test_profile_blocks.py`, `tests/test_parse_profiles.py`, `tests/test_real_or_report.py`,
+  `tests/test_protocol_object.py`, `tests/test_property_coverage.py`, `tests/test_container_coverage.py`,
+  `tests/test_coverage_matrix.py`, `tests/test_entry_coverage.py`, `tests/test_state_coverage.py`,
+  `tests/test_codebase_state.py`, `tests/test_round_trip.py`, `tests/test_sanity_gate.py`, and
+  `tests/test_site_data.py`.
+- What stays open, each needing its own decision before a piece can be written: the two zone protection facts in
+  `backlog.md`, the identity spelling a profile choice key holds, and the blocked live facts (`backlog.md`,
+  `docs/IMPORT_BINDING.md` §2 decisions 7 and 8). The next piece is one of the open Epic 14 pieces or a process-debt
+  item that can be decided offline.
+
+## Previous position (main, the seventh security profile container, in progress, 2026-12-01)
+
+Piece F16.1, `PROFILE_SHAPE` gains the zone protection entry row and its levels. Nothing was committed when this
+record was written: `acceptance.md` and `to-do.md` held the piece record in the working tree, on `02249c3`.
+
+- The first measurement was void and was stopped. It wrote `location = { shared = {} }`, which this type does not
+  declare, so every call answered the location error instead of the level's own reading: `panos_zone_protection_profile`
+  declares only `ngfw`, `template` and `template_stack`, and requires exactly one of the three, so a shared location is
+  refused and hides the pair the rule needs. The 34 answers read before the stop are not the choice set. The results
+  file is `/tmp/opencode/zpp_choice_results_invalid_location.txt`; the script now writes the `ngfw` sub-block,
+  `/tmp/opencode/measure_zpp_choice.py`, and its results file is `/tmp/opencode/zpp_choice_results.txt`. The 148 levels
+  with two or more fields are measured in one `terraform validate` call; a call with 40 resources measured 11 min 52 s
+  on this machine, so the whole set is a multi-hour job, and `validate` on five resources answers in under a second.
+- What the provider source says, read at tag `v2.0.15`
+  (`https://raw.githubusercontent.com/PaloAltoNetworks/terraform-provider-panos/v2.0.15/internal/provider/zone_protection_profile.go`,
+  resource schema from line 63560): 8 distinct `ExactlyOneOf` name groups, each written as a validator on every
+  alternative with `path.MatchRelative().AtParent().AtName(...)`, at `flood/tcp_syn` (`red`, `syn_cookies`),
+  `net_inspection` (`predefined_rule`, `rule`), `operator` (the five operator words), the `context` level under
+  each operator word (64, 59, and one group of 49 read through `greater_than`, `less_than` and `range`),
+  `scan/action` (the four action words), `scan_white_list` (`ipv4`, `ipv6`, written as a string validator on
+  `ipv4`), and `location` (the three sub-blocks). A level that carries no group answers nothing: `flood` carries
+  none, so the reading that looked like a choice for `flood` came from the `flood/tcp_syn` pair inside the same
+  resource. The `mask` and `prefix` pair is a string validator on four fields of `equal_to/context`, which is not
+  a choice the table can state because those levels also state `value`.
+- The three readings the choice rule has to answer, and where they now stand: a level that refuses more than one
+  alternative and refuses none is a `one_of` row; a level that refuses more than one but accepts none is an `object`
+  row; and a level that states the entry name or another field beside its alternatives keeps the level word as its
+  shape word and states the choice as part of the value, which is the reading `PROTOCOL_SHAPE` has for
+  `protocol/ospfv3/auth_profile` and the reading `sanity_checks._shape_choice_findings` already reads. The pair
+  answers for `flood/tcp_syn`, `net_inspection`, `scan/action` and `scan_white_list`; `and_condition/operator` answers
+  only `Invalid Path Expression for Schema`, the provider's own path fault, for both readings even when the reading
+  writes none of the four fields that carry the string validator, so those rows keep `selects` empty and the fact is in
+  `backlog.md`. A block that prints one alternative at a context level validates, so the fixture states one alternative
+  there.
+- What pango says, `network/profiles/zoneprotection`: the entry, location and service files are read through the tree
+  at `main`. The field-name rule needs no exception for this container: every provider key reaches the input element
+  name through the one `-` spelling rule, checked by reading the `xml:"..."` tags in
+  `/tmp/opencode/zpp_pango_entry.go` against the measured schema keys, which leaves only the location words. pango
+  states `Operator`, `Context` and `ScanAction` as pointers to one alternative, so the input names the choice as a
+  child element, not as the entry's text.
+- The measurement scripts, kept in `/tmp/opencode` and not committed: `/tmp/opencode/measure_min.py` (each alternative
+  as its smallest value, the level the error names credited), `/tmp/opencode/measure_pair.py` (the same pair written so
+  a `[` level reads as a list), `/tmp/opencode/measure_context.py` and `/tmp/opencode/measure_net_inspection.py` for
+  the two readings those two could not answer, and `/tmp/opencode/gen_zpp_rows.py`, which writes the table rows from the
+  measured schema and the choice set and states `one_of` only when the choice is the whole value. The workspace that
+  answers the readings is `/tmp/opencode/schemacheck7` and `/tmp/opencode/schemacheck9`; a workspace with no
+  `.terraform` and no lock file answers "accepted" for every call, so the pinned provider is read through the copied
+  cache.
+
+## Previous position (main, the fourth shape table and its pins, 2026-12-01)
 
 Epic 15 is closed, the pieces landed 2026-11-30 and the final gate run is the one below, so the piece records for
 F15.1 to F15.6 live in the git history and the open profile facts are the zone protection facts in `backlog.md`.
@@ -17,7 +136,9 @@ entry is `docs/WATCHED_RULES.md` §13.
   block is written for it and the property scan counts it on the entry that holds it, because no row covers a level
   inside an entry. `sensitive` is empty for every profile row, so `VALUE_VARIABLES` gained no row, and the profile
   table states no exception map, because every profile field name reaches the input element name through the one
-  `-` spelling rule.
+  `-` spelling rule. The first two rules hold as the whole-value reading for the six F15.1 rows; the seventh
+  container shows the other half, because two of its rows state a field beside their alternatives and keep the level
+  word, and its choice is read as an element under the level rather than as the element's text.
 - What the pin module holds, `tests/test_profile_blocks.py` (24 pins, six groups): the table against the live
   provider schema, the row scope, the six choice rows as the levels `terraform validate` reads as exactly one, the
   six `CONTAINER_TABLE` rows with `PROFILE_TYPES` as the same fact read the other way, the matrix rows as the entry
@@ -80,10 +201,11 @@ entry is `docs/WATCHED_RULES.md` §13.
   `tests/test_entry_coverage.py`, `tests/test_state_coverage.py`, `tests/test_codebase_state.py`,
   `tests/test_write_path.py`, `tests/test_unit_manifest.py`, `tests/test_data_file_gate.py`,
   `tests/test_parse_profiles.py`, `tests/test_round_trip.py` and `tests/test_sanity_gate.py`.
-- What stays open, each needing its own decision before a piece can be written: the zone protection body fields;
-  `network/virtual-wire` and `network/vlan`, which need a rule that reads a value from a place a row cannot name;
-  the stale claim in `tests/fixtures/interfaces_ethernet.xml` that the provider has no virtual-wire resource type,
-  which a documents-only piece can fix; and the blocked live facts in `backlog.md` and `docs/IMPORT_BINDING.md` §2
+- What stays open, each needing its own decision before a piece can be written: the zone protection body fields,
+  which landed the same day as this record and is the current position above; `network/virtual-wire` and
+  `network/vlan`, which need a rule that reads a value from a place a row cannot name; the stale claim in
+  `tests/fixtures/interfaces_ethernet.xml` that the provider has no virtual-wire resource type, which a
+  documents-only piece can fix; and the blocked live facts in `backlog.md` and `docs/IMPORT_BINDING.md` §2
   decisions 7 and 8. Nothing was pushed.
 
 ## Previous position (main, the owner of the pending shape row rule, 2026-11-29)
@@ -107,7 +229,7 @@ index entry in `docs/WATCHED_RULES.md` §1. `to-do.md` shows the piece closed an
   `tests/test_input_shapes.py::test_no_row_is_pending_so_the_pins_measure_every_row_through_an_owner_they_call`, and
   `tests/test_input_shapes.py::test_the_module_states_no_rule_an_owner_states`, which holds the table module's
   definition set. No pin reaches a pending row as a live statement, because no row is pending, so the pending half is
-  held as the row shape and as an absence.
+  held as the table's row shape and as an absence.
 - What changed in the files: `docs/INPUT_SHAPES.md` §3 gained the decision, the row field list gained the decision or
   the piece a pending row waits for with the field name `pending_on`, and the pin claim that was broken inside a
   sentence now sits at the end of the rule. `docs/WATCHED_RULES.md` §1 changed the pin two entries name: the entry for
@@ -464,222 +586,3 @@ git history and `to-do.md` keeps only the items that still need a decision.
   `python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with
   1,905 passed and the same 4 `tflint` skips, so 1,909 pins in 55 test modules, in 285.61 s. The count moves by two,
   the two pins this piece adds. Run times on this machine move between runs, so each figure here is one measurement.
-  No committed golden byte moved: `tests/golden` holds no data file, only 87 `.tf` files, and the digest of the
-  committed set equals the digest of the working set, so the table changes no printed byte and no report byte.
-- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
-  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/ARCHITECTURE.md` §1.1, `docs/WATCHED_RULES.md` §21 and
-  §23, `README.md` §Testing, `tools/check_documents.py`, `tests/conftest.py`, `tests/test_layout.py`,
-  `tests/test_reference_edges.py`, `tests/test_write_path.py`, `tests/test_variables.py`,
-  `tests/test_container_coverage.py`, and `tests/test_unit_manifest.py`.
-
-## Previous position (main, the console-line pairing tie written, 2026-11-28)
-
-The process-debt item "the two lists with nothing tying them together" is closed, so this piece's detail lives in the
-git history and `to-do.md` keeps only the items that still need a decision.
-
-- The decision, recorded at its owner `docs/ARCHITECTURE.md` §3.2: the tie is data in one table,
-  `src/container_coverage.py` rule 5 (`PRINTING_KINDS`), one row per kind that prints with the module that prints it,
-  read as data by the pin that holds the shape, and §3.2 names the table instead of holding a list of its own. A pin
-  cannot read document wording (`docs/WRITING_RULES.md` rule 4), so the document half of the tie is the naming of the
-  owner, and the code half is the pin holding the table against the call sites in the code.
-- What the measurement showed, read through `ast` over the `src/` set before the piece: the pin's text scan named
-  three modules, while §3.2 named five kinds. `entry_coverage.py` prints two kinds, and the fifth kind prints through
-  `container_coverage.py` itself, which the scan could not see because the owner calls its own function without the
-  module prefix. Five kinds, four modules, five call sites, one call site per kind, so the table needs one row per
-  kind and the pin reads the call sites through `ast`.
-- What changed in `src/`: `PRINTING_KINDS`, the five rows stated as data, and rule 5 stated in the module docstring.
-  Nothing else moved; the shape function, the prefix and the warning marker are unchanged, so no printed byte moves.
-- What changed in the pin `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place`: the
-  hand-written name list is gone, and the pin reads the table as data, refuses a table written as a build, and holds
-  the table against the call sites in both directions. What it already held is kept: one function states the shape, no
-  other module builds the prefix, the three report-only scans state no console wording, and no printing module defines
-  a second shape. No pin was added and no pin was renamed, so no document claim moved and no count moved.
-- `tools/check_documents.py` check 4 gained the phrase that §3.2 names the table, which is the document half of the
-  tie and is a document review, not a pin.
-- Documents: `docs/ARCHITECTURE.md` §3.2 names the table and holds no list of the kinds, and the §1 module row names
-  §3.2; `docs/WATCHED_RULES.md` §5 names the table as the owner of the pairing, its open-finding row is removed, and
-  the §23 entry closes; `backlog.md` keeps no copy of the closed finding, and the entry that names the exact phrases
-  check reads is re-cited by check number because a line range moves on any edit to the script. `README.md` is
-  unchanged, because §Testing names each module once and names no pin.
-- Gate, measured 2026-11-28 single-threaded in one process with no parallel plugin, on the tree that holds this work:
-  `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115 files,
-  `python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with
-  1,903 passed and the same 4 `tflint` skips, so 1,907 pins in 55 test modules, in 403.60 s. No count moved against
-  the 2026-11-28 measurement of piece 14C.2, because one pin body changed and no pin was added. Run times on this
-  machine move between runs, so each figure here is one measurement. No committed golden byte moved, because
-  `tests/golden` holds no data file, only 87 `.tf` files, and the table changes no printed byte and no report byte.
-- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
-  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/ARCHITECTURE.md` §1 and §3.2,
-  `docs/WATCHED_RULES.md` §5 and §23, `README.md` §Testing, `tools/check_documents.py`, `src/container_coverage.py`,
-  `src/entry_coverage.py`, `src/shadow_coverage.py`, `src/split_device_groups.py`, `tests/test_container_coverage.py`,
-  and the pins in `tests/test_property_coverage.py`, `tests/test_reports.py`, `tests/test_state_coverage.py` and
-  `tests/test_split_device_groups.py` that name the changed pin.
-
-## Previous position (main, decision 5 taken and the completeness half written, 2026-11-28)
-
-Piece 14C.2, `docs/IMPORT_BINDING.md` §2 decision 5 and the rule it lands in
-`src/sanity_checks.py::check_round_trip`, complete on main, 2026-11-28, and committed with this record, so the piece's
-detail lives in the git history.
-
-- The decision: the completeness half for a bound unit is the same rule as the round-trip cross-check, read at the
-  `import` kind for the units the record marks, and not a second rule. The reasoning is what the code can read: the
-  half needs a block reader, an entry set, a join, a scope, a unit set, a destination, a marked set and a severity,
-  and each of those already has one owner — `sanity_checks.blocks`, `entry_coverage.EntryLedger`,
-  `entry_coverage.MATRIX_BY_RESOURCE`, `entry_coverage.matrix_row_for`, `unit_manifest.units`,
-  `EntryLedger.destination`, `unit_manifest.marked_units` and `entry_coverage.PROPERTY_RULE` — so a second rule would
-  state its own join, scope, unit set, destination and severity. Nothing in the half needs a device, so the decision
-  could be taken offline.
-- What changed in `src/`: `check_round_trip` reads the block set at two kinds, `resource` for every unit the run read
-  rows for and `import` only for a unit the record marks with the value that writes blocks, reads the marked set
-  through `unit_manifest.parse_rows`, `marked_units` and `unit_writes_blocks`, counts per unit, row and kind, and
-  states the fact with the kind it read. `position` takes the name the kind's owner states, so the no-block position
-  names `output_file` read from the matrix row or `import_blocks.IMPORT_FILE`, and the rule states no file name of its
-  own. The rule-data branch for the four `*_policy_rules` rows is unchanged, and `check_rule_blocks` reads the name
-  through the same row. No second rule, no second mode rule, no second shape rule, no second name list, no second
-  destination rule and no second block reader appears, and no part of the rule reads a network.
-- Pins, in `tests/test_round_trip.py`: new pins 1.9, 2.9, 2.10, 3.11, 3.12 and 5.2, and the two pins that state the
-  kind the fact read, `test_a_finding_names_the_file_and_the_line_the_reader_read` (2.2) and
-  `test_no_other_block_kind_enters_the_count` (3.8). The pins that read plain runs did not move, because a plain run
-  declares no pair and marks no unit: `tests/test_sanity_gate.py`, `tests/test_api_path.py`,
-  `tests/test_data_file_gate.py`, and the corpus pins 4.3 and 4.4.
-- The measurements are in `acceptance.md`, and the module's pins hold the numbers. The consequence the pins hold: the
-  fact names the kind, because for the blocks a run wrote `record_import_row` is called at the block print site, so
-  the import count equals the resource count for the same row inside a marked unit, and a fact that named no kind
-  would state the same fact twice.
-- Gate, measured 2026-11-28 single-threaded in one process with no parallel plugin, on the tree that holds this work:
-  `ruff check .` clean at `py310` with the 120-character line length, `ruff format --check .` clean on 115 files,
-  `python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with
-  1,903 passed and the same 4 `tflint` skips, so 1,907 pins in 55 test modules, in 354.68 s. Against the 2026-11-27
-  baseline of 1,897 passed and 4 skips, the 6 new pins are the whole move. Run times on this machine move between
-  runs, so each figure here is one measurement. No committed golden byte moved, because `tests/golden` holds no data
-  file, only 87 `.tf` files, and the rule writes no record.
-- What stayed open: decision 7 for the rule types, which this piece holds only as the count half; the three
-  populations the rule cannot join, which `backlog.md` keeps; the read-through names fact 5 states; the entries
-  outside the scan scope fact 7 states; and piece 14C.3, permanence, which needs the Terraform measurement in fact
-  10. `to-do.md` keeps 14C.3 as the only open item of Phase 14C. Nothing was pushed.
-- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
-  `commit.md`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/IMPORT_BINDING.md`, `docs/ARCHITECTURE.md` §1.1, §3.2,
-  §4.5, §4.6 and §4.8, `docs/CODEBASE_ASSEMBLY.md` §7 and §14, `docs/MULTI_RUN_CODEBASE.md` §5,
-  `docs/WATCHED_RULES.md`, `README.md` §Testing, `tools/check_documents.py`, `tests/conftest.py`,
-  `tests/test_round_trip.py`, `src/sanity_checks.py`, `src/entry_coverage.py`, `src/unit_manifest.py`,
-  `src/import_blocks.py`, `src/rule_data.py`.
-- The next piece: 14C.3, permanence, which needs the live measurement, or decision 7, which needs the F3.5 rulebase
-  value and a source that states the position a live rulebase holds. Decision 8 (the read-through order) also stays
-  untaken, so no piece can be written from it.
-
-## Rules to keep when writing documents
-
-The writing rules have an owner document, `docs/WRITING_RULES.md`, named by `docs/README.md` and by the root index.
-This file keeps the status and the links and states no writing rule of its own.
-
-## Test gate and CI
-
-The gate and CI rules have an owner document, `docs/GATE_AND_CI.md`, named by `docs/README.md` and by the root index.
-This section keeps the status, the links and the measurements recorded here, and states no rule of its own. The gate
-size, the shared test definitions, the Python floor, the missing-binary skip and the one-owner rule for the tool pins
-are read through that document, and the layout and the rule that the full run is the default gate are read through
-`docs/ARCHITECTURE.md` §1.1. The rule that a wording check lives in `tools/check_documents.py`, which the test set
-does not read, is read through `docs/WRITING_RULES.md` rule 4.
-
-- Status, measured 2026-11-27 on the tree that holds this piece, single-threaded in one process with no parallel
-  plugin: `ruff check .` clean, `ruff format --check .` clean on 115 files, `python3 tools/check_documents.py` reports
-  no finding in 9.5 s, and `python3 -m pytest -p no:cacheprovider` exits 0 with 1,897 passed and 4 `tflint` skips,
-  so 1,901 pins in 55 test modules, in 263.75 s. Run times on this machine move between runs, so each figure here is
-  one measurement. The measurement this piece made was taken on a temporary change to `src/resource_mapping.py` that
-  was then reverted, so the gate was measured on the tree that holds only the document edits.
-- No pin changed by this piece, so the pin count and the test module count did not move. The pin that holds the
-  index rule is `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, and it reads the documents
-  through the index that owns `docs/`.
-- Binary measurements on this machine: `tflint` is absent, so the four skips are the four `tflint` pins in
-  `tests/test_sanity_gate.py`, and `terraform` is present at 1.16.2, so the provider-schema pins ran. A gate number
-  measured on the CI line names the CI version, and the CI-line measurement is recorded in `backlog.md`.
-
-## Watch for the shape tables and the write path
-
-The rules are in their owner document, `docs/WATCHED_RULES.md`, named by `docs/README.md` and by the root index, which
-`tests/test_layout.py::test_the_indexes_name_every_document_under_them` holds. This section keeps the links and states
-no rule, so a rewrite between sessions cannot lose one: each entry in that document names the owner that states the
-rule, or names the test module that states it as a test-set fact, and the pin that holds it where a pin exists.
-
-The sections that document indexes: §1 the shape table, §2 the corpus read set, §3 the fixture assembler, §4 the
-identity key, §5 the console line, §6 the report line and the captured part, §7 the destination one entry takes, §8 the
-two file sets, §9 the write boundary, §10 the two unit sets, §11 the gate readers, §12 the `.tf` set, the plan check and
-the cache, §13 the three routing shape tables, §14 the placement key and the location sub-block, §15 the device fact,
-the site record and the generated file inventory, §16 the value shape, the reference field and the naming rule, §17 the
-import position for the rule types, §18 the prune action, §19 the splitter, §20 the byte rule, §21 path 2 and the scans
-that pin an absence, §22 the cycle fixture, and §23 the rules that stayed open in `backlog.md`.
-
-Three rules are test-set facts with no `src` module owner, so the test module that states them is named as their owner:
-the fixture-assembler rule (§3), the corpus-scan rule (§2), and the cycle-fixture rule (§22).
-
-
-## The version pins (planning, 2026-11-22)
-
-This work was planned in the `pin-update` worktree, which merged into main on 2026-11-23. Nothing was pinned at the
-time of the plan: the decisions are in `PLAN.md`, the pieces are in `to-do.md`, and `acceptance.md` holds the
-criteria and the measurements the decisions rest on.
-
-The measurements taken 2026-11-22, single-threaded, in `/tmp/opencode`:
-
-- `terraform providers schema -json` answers byte for byte the same for provider 2.0.14 and 2.0.15: 2,146,209
-  bytes, md5 `dfab791bae568bdd5ccdc69ca066a5b4`. So the provider move changes no measured provider fact and changes
-  only the bytes the pin states.
-- The 17 golden unit directories validate on provider 2.0.15 with Terraform 1.16.2, and the same 17 validate with
-  Terraform 1.17.2, so the action grammar is accepted on both lines.
-- `tests/tflint/probe.json` reproduces byte for byte on tflint v0.66.0 with the bundled ruleset v0.17.0, for the
-  probe at either provider version, read through the flags `sanity_checks.TFLINT_FLAGS` and
-  `sanity_checks.TFLINT_RULE_FLAG` state.
-- The gate answers the same on the pinned tool versions as on the newer ones, apart from the one ruff finding listed
-  in `backlog.md`.
-
-The two decisions, taken 2026-11-22: the floor is `>= 1.16` with CI at 1.16.7, so no statement in the documents
-reaches past what was measured, and the Terraform minimum gets one owner the way the provider version has one. The
-pieces are 12A.1 to 12A.3 in `to-do.md`. The gate baseline this task starts from is the Piece 11C.1 measurement in the
-Current position above; the measurements below were taken on the tree before Piece 11C.1 landed.
-
-## Position in the `import-pairing` worktree (Epic 14 planning, 2026-11-23)
-
-Epic 14, the blocks a run binds to the live config, is planned in the `import-pairing` worktree on branch
-`import-pairing`, based on main `c845f07`. The design record is `docs/IMPORT_BINDING.md`, the pieces are in
-`to-do.md`, the criteria are in `acceptance.md`, and the facts that need a live target are in `backlog.md`. No
-decision is taken, so no piece can be written from one yet, and no `src/` file is touched until a piece lands. The
-shared tracking markdown needs a manual join against main at merge.
-
-What the record states, measured offline: the binding decision is run-wide and reaches no record, so a later run
-cannot read it back and no gate rule can name a unit that should have written blocks; the address half is already
-stable across runs; no id can name a device because an id states only what the block states; the four
-`*_policy_rules` types cannot be bound with the shape the emitter writes; a read-through name is never bound; the
-whole-block fact is measurable today and has no name and no owner; the change half of a plan is not the tool's
-output; the mode cannot ride on the selection; a mode field is a shape change, so the committed rows move with it.
-
-The nine pending decisions are in the record §2, each naming what it needs: the mode values and the level, the
-mode's owner, the declaration rule, the whole-block fact's name and owner and severity, the completeness half, the
-device fact, the rule types, the read-through order, and permanence. One Terraform behaviour stays a decision to
-take on measurement, because a pin cannot read it without a device.
-
-Gate, measured 2026-11-23 single-threaded on the tree that holds this work: `ruff check .` clean at `py310`,
-`ruff format --check .` clean on the 110 files it reads (81 Python, 29 markdown),
-`python3 tools/check_documents.py` reports no finding, `python3 -m pytest` in one process exits 0 with 1,796
-passed and the same 4 `tflint` skips in 256.8 s, the same counts as the main baseline this branch starts from,
-because no test and no `src/` file changed. `tflint` is absent, so the 4 skips are the `tflint` pins in
-`tests/test_sanity_gate.py`; `terraform` is present, so the provider-schema pins ran. The new document is named in
-the `docs/README.md` index and carries its owner row, which
-`tests/test_layout.py::test_the_indexes_name_every_document_under_them` holds.
-
-Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
-`commit.md`, `docs/README.md`, `docs/INPUT_SHAPES.md` for the record shape, `docs/CODEBASE_ASSEMBLY.md` §7 and
-§13, `docs/ARCHITECTURE.md` §3.2 and §4.6, `docs/MULTI_RUN_CODEBASE.md` §1 rules 1 and 2,
-`src/import_blocks.py`, `src/rule_data.py`, `src/unit_manifest.py`, `src/ownership.py`, `src/entry_coverage.py`,
-`src/codebase_state.py`, `src/sanity_checks.py`, `tools/check_documents.py`, `tests/test_layout.py`.
-
-The next step is the acceptance review of the criteria, then the first decision, which is whether the mode stops at
-the unit (record §2 decision 1). The second decision is the shape cost in fact 11, because it names the committed
-files a piece would move. `acceptance.md` holds the Epic 14 criteria until the first piece lands.
-
-Merge, 2026-11-23: the branch merged into main at `9fe33c7` with a merge commit, so the Epic 14 pieces run on main
-and the `import-pairing` worktree holds no further work. No manual join was needed, because main had not moved past
-`c845f07`, the commit the branch was based on. Neither was pushed. The gate re-measured 2026-11-23 single-threaded
-on the merged tree: `ruff check .` clean at `py310`, `ruff format --check .` clean on the 110 files it reads,
-`python3 tools/check_documents.py` reports no finding, and `python3 -m pytest` in one process exits 0 with 1,796
-passed and the same 4 `tflint` skips in 271.5 s, the same counts as the measurement above, because no test and no
-`src/` file changed by the merge.

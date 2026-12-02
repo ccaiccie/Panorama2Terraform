@@ -1524,13 +1524,13 @@ by `tests/test_certificate_blocks.py`, one test per finding, the two-reader pin,
 `tests/test_protocol_object.py::test_the_table_is_the_only_shape_owner`, and the report order is pinned by
 `tests/test_data_file_gate.py::test_check_order_puts_the_data_rule_after_the_block_rules`.
 
-`profile_blocks` (F15.1) reads a security profile block against `resource_mapping.PROFILE_SHAPE` (§4.12), through
+`profile_blocks` (F15.1, F16.1) reads a security profile block against `resource_mapping.PROFILE_SHAPE` (§4.12), through
 the same block reader and the same field reader the other three shape rules use. Three findings, each a FAIL, read
 from the file text: a level, a field, or a value must be the shape the row states; a row that states `selects` names
 the attributes the provider reads as exactly one, read at the level the walk enters, which for a profile block is a
 level below the block's own level, because the entry row states no choice; and an element inside a `[` container
 states the name the row reads as the entry name, which for this table is a field of the entry row, so the rule reads
-it through the element-name rule and states no field name of its own, and the two answer the same name for the six
+it through the element-name rule and states no field name of its own, and the two answer the same name for the seven
 types. `location` is the placement fact, so the rule reads the fields at the block's own level and not the sub-block.
 The table states no `sensitive` field, so the sensitive rule cannot fire for a profile block. The choice is read
 before the field rule, as in `_shape_level_findings`, so a selected key is not read twice. `CHECK_ORDER` puts the
@@ -2061,53 +2061,72 @@ the emitter by the grounding branch in `tests/test_coverage_matrix.py`, the prin
 on `tests/fixtures/kitchen_sink.xml`, and the gate rule by `tests/test_certificate_blocks.py`. The facts that stay
 open are in `backlog.md`.
 
-### 4.12 The security profile containers (F15.1)
+### 4.12 The security profile containers (F15.1, F16.1)
 
-The six security profile containers sit under `profiles` and outside the `protocol` object, so each one is its own
-resource block. `resource_mapping.PROFILE_SHAPE` is the one table that states their shape, with the same row shape
-the other three tables use: `shape`, `fields`, `selects`, `sensitive`. `resource_mapping.PROFILE_TABLE` is the object
-the parse method (`PanoramaParser.parse_security_profiles`), the emitter
-(`TerraformGenerator.generate_security_profiles`) and the gate rule (`sanity_checks.check_profile_blocks`) read it
-through, so no second table names a profile shape, and `SHAPE_TO_SCHEMA` is the one mapping between a table word and
-the schema word for all four tables.
+The seven security profile containers are the categories the provider declares as its own resource, so each entry
+prints as its own resource block. Six of them sit inside the `profiles` group; the seventh, zone protection, sits
+outside it in the export, so its entry row is the container element itself and hangs at the top level of the table,
+while `PROFILE_TABLE.root` names the group that holds the other six. pango states the same container as
+`network/profiles/zoneprotection`, so the row key and the pango path name one container read two ways: the table
+states no path of its own, and `container_coverage.CONTAINER_TABLE` holds the row key.
+
+`resource_mapping.PROFILE_SHAPE` is the one table that states the shape for all seven, with the same row shape the
+other three tables use: `shape`, `fields`, `selects`, `sensitive`. `resource_mapping.PROFILE_TABLE` is the object the
+parse method (`PanoramaParser.parse_security_profiles`), the emitter (`TerraformGenerator.generate_security_profiles`)
+and the gate rule (`sanity_checks.check_profile_blocks`) read it through, so no second table names a profile shape,
+and `SHAPE_TO_SCHEMA` is the one mapping between a table word and the schema word for all four tables.
 
 `resource_mapping.PROFILE_TYPES` is the lookup from a container path to the provider type, and
 `container_coverage.CONTAINER_TABLE` holds one `emitted` row per container whose note names the same type, so the
-decision has one owner. `PROFILE_PATHS` is the statement of the six entry rows, which `COVERAGE_MATRIX` reads as the
+decision has one owner. `PROFILE_PATHS` is the statement of the seven entry rows, which `COVERAGE_MATRIX` reads as the
 property scope: a profile entry is a section entry, so the scan measures it against its own row, and the properties
 that row declares are the entry row's fields without the entry name. The parse returns the entries in the order the
 paths are stated, and the print reads that list.
 
-Three things the table states:
+Four things the table states:
 
-1. **The choice is the whole value for a profile choice row**, because a choice row states its alternatives as its
-   own fields and no other field, so the walk can enter the choice level and read it there. `selects` is still the
-   one place a row states a choice, so the same rule (`_shape_choice_findings`) reads it. Measured 2026-11-30 with
-   `terraform validate` (provider 2.0.15, Terraform 1.16.2): each row that states `selects` refuses more than one of
-   its alternatives and also refuses none, so the provider reads the level as exactly one. The mapping is the
-   identity, because the export spells the provider key at a profile choice level, so the profile table gained no
-   exception map and no shape word changed.
-2. **A profile entry states its choice as the element's text**, which is the shape the export holds for these
-   containers: the choice element holds text and no child element. The read rule takes the element's text when the
-   element has text, and the child tag when it does not, so one rule reads the profile case and the case the other
-   three tables have. A leaf alternative prints as the text itself, because the row states it as a `string` field,
-   and an alternative the row states as `block` prints as the empty object. An entry that states no key the row
-   selects is an entry the table cannot state: it carries the reason the mapping cannot name a value for it, is
-   marked for the report, and is not put in the printed list, the same rule `_protocol_entries` states for an entry
+1. **`selects` states the choice the provider reads as exactly one, measured with `terraform validate`** (provider
+   2.0.15, Terraform 1.16.2): a row that states `selects` refuses more than one of its alternatives and also refuses
+   none. The choice is the whole value only for a row whose fields are all its alternatives, so a row that states a
+   field beside its alternatives keeps the level word the schema states for it, which is the same reading
+   `PROTOCOL_SHAPE` has for `protocol/ospfv3/auth_profile`. `selects` is still the one place a row states a choice, so
+   the same rule (`_shape_choice_findings`) reads both readings. Measured 2026-11-30 for the rows the six containers
+   have and 2026-12-01 for the rows the seventh has; no other level under the seventh container answers the pair, and
+   the levels the measurement cannot read are recorded in `backlog.md`.
+2. **A `selects` key is the spelling the reader looks up**, which is the export's spelling: the identity for a choice
+   the export states as the element's text, and the `-` spelling the table's one name rule produces for a choice the
+   export states as an element under the level, because pango reads those alternatives as nested attributes. So the
+   profile table gained no exception map and no shape word changed.
+3. **The choice read is the element's text when the element holds text and the child tag when it does not**, so one
+   rule reads the profile case and the case the other three tables have. A leaf alternative prints as the text itself,
+   because the row states it as a `string` field, an alternative the row states as `block` prints as the empty object,
+   and an alternative the row states as a level prints as the fields that element holds. An entry that states no key
+   the row selects is an entry the table cannot state: it carries the reason the mapping cannot name a value for it,
+   is marked for the report, and is not put in the printed list, the same rule `_protocol_entries` states for an entry
    inside an entry, so no block is written for it and the report counts it as a property of its parent entry.
-3. **`sensitive` is empty for every row**, because no profile field is marked `sensitive` in the pinned schema, so
+4. **`sensitive` is empty for every row**, because no profile field is marked `sensitive` in the pinned schema, so
    `VALUE_VARIABLES` gains no row for a profile field.
 
 The entry name is a field of the entry row, so the gate rule reads it through the element-name rule and states no
-field name of its own; `entry_coverage.name_field` answers the same name for the six types. The emitter prints the
+field name of its own; `entry_coverage.name_field` answers the same name for the seven types. The emitter prints the
 fields the entry row declares, in the row's order, with no sort, and `location` is written by the placement rule and
 not from a row. One file, `security_profiles.tf`, holds one block per entry, and the print order rule is read for
 this print site by `tests/test_profile_blocks.py::test_the_profile_print_site_states_no_sort_rule`.
 
+The placement rule reads `LOCATION_SCHEMA` for the type, so a profile entry can only be placed in a sub-block that
+type declares, and the pin that holds it is
+`tests/test_profile_blocks.py::test_the_gate_does_not_read_the_location_sub_block`.
+`panos_zone_protection_profile` declares `ngfw` and `template` and no `shared`, which is the one profile type with no
+`shared` sub-block, so an entry in the shared section reaches the template placeholder for it;
+`tests/fixtures/security_profiles.xml` holds that container's entry inside a template, so the block it prints carries
+a location the provider declares for the type, which is the case the matrix-row pin reads through the placement key
+(`tests/test_profile_blocks.py::test_the_matrix_rows_are_the_entry_rows`).
+
 Pinned by `tests/test_profile_blocks.py`, on `tests/fixtures/security_profiles.xml` and on the goldens from one real
 run on `tests/fixtures/kitchen_sink.xml`; the table is read as a shape owner by
-`tests/test_protocol_object.py::test_the_table_is_the_only_shape_owner`. Zone protection is the profile category the
-table states no row for, and the facts that stay open are in `backlog.md`.
+`tests/test_protocol_object.py::test_the_table_is_the_only_shape_owner`. The `equal_to/context` levels under
+`operator` are the levels `terraform validate` cannot read inside an entry, so those rows state no choice; the levels
+and the four fields that carry the `mask` and `prefix` string validator are recorded in `backlog.md`.
 
 ## 5. Naming rules
 

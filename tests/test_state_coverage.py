@@ -492,9 +492,10 @@ GROUP_ADDRESS = "panos_address_group.web_servers_group_c3c3c3c3"
 # names differ. Measured on the 16 rows that reach no field: 10 print none of their properties at the block's
 # own level, 4 print one there as a reference, a nested object, or a number text rather than as the same data
 # the parse key holds, and 2 hold no report entry in the run, so nothing pairs with them. F15.1 added the six
-# profile rows, and each of the six reaches a pair through the `description` field the entry row declares.
+# profile rows, and each of the six reaches a pair through the `description` field the entry row declares; F16.1
+# added the seventh profile row, which reaches a pair through the same field, so the two counts read 48 and 33.
 MEASURED_ROWS = 48
-MEASURED_TYPES_WITH_PAIRS = 32
+MEASURED_TYPES_WITH_PAIRS = 33
 MEASURED_ROWS_REACHING_NO_FIELD = 16
 MEASURED_TYPES_WITH_DIFFERING_PAIRS = 2
 MEASURED_TABLE_ROWS = 4
@@ -731,9 +732,10 @@ def test_the_reference_source_is_read_as_data_through_the_readers_the_shape_owne
     so the read is the same data read the gate already makes and no container table, parent walk, expat line map or
     second key appears in it.
 
-    Measured 2026-11-30 on the committed pair through `tests/conftest.py`: the kitchen-sink run is the codebase and
-    `address_objects.xml` is the second run, so the read answers 11, 67, 9 and 3 rows through `parse_rows` and the
-    merge answers 11, 68, 9 and 3; F15.1 added the six ownership rows the six profile entries write. Read through
+    Measured 2026-12-01 on the committed pair through `tests/conftest.py`: the kitchen-sink run is the codebase and
+    `address_objects.xml` is the second run, so the read answers 11, 68, 9 and 3 rows through `parse_rows` and the
+    merge answers 11, 69, 9 and 3; F15.1 added the six ownership rows the six profile entries write and F16.1 added
+    the row the seventh profile entry writes. Read through
     `ast`, `state_coverage.py` defines no reader, writer, path rule, row shape or unit rule of its own, so the entry
     point is the only reader and it reads through the owners.
     """
@@ -743,7 +745,7 @@ def test_the_reference_source_is_read_as_data_through_the_readers_the_shape_owne
     merged = {module: codebase_state.merge_rows(JOIN_RECORDS[module], held[module], built[module]) for module in held}
     assert {module.__name__: len(merged[module]) for module in merged} == {
         "unit_manifest": 11,
-        "ownership": 68,
+        "ownership": 69,
         "reference_edges": 9,
         "site_data": 3,
     }, merged

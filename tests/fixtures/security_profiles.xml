@@ -106,4 +106,80 @@
       </wildfire-analysis>
     </profiles>
   </shared>
+  <templates>
+    <entry name="FW-Template">
+      <!-- F16.1: the seventh container, which the export holds outside the `profiles` group, so the row for the entry
+           is the element itself. `panos_zone_protection_profile` declares no `shared` sub-block, so the entry that
+           prints a block is placed in a template, which is a placement the provider declares for it. The content
+           states one alternative for each choice row the table holds, and it states none of the four
+           `equal_to/context` fields that carry the `mask`/`prefix` string validator, because `terraform validate`
+           answers its own path fault for a block that writes one of them. -->
+      <zone-protection-profile>
+        <!-- The fields are stated in the order the entry row states them, which is the order the print uses. A
+             `block` field states no row, so no element names one here, and the four `equal_to/context` fields that
+             carry the `mask`/`prefix` string validator are left out because `terraform validate` answers its own
+             path fault for a block that writes one of them. -->
+        <entry name="ZPP-Default">
+          <description>Default zone protection</description>
+          <discard-ip-frag>yes</discard-ip-frag>
+          <!-- A choice that is part of the value: the row states `enable` beside its two alternatives, and this
+               entry states one of them as its own element. -->
+          <flood>
+            <tcp-syn>
+              <enable>yes</enable>
+              <red>
+                <alarm-rate>100</alarm-rate>
+                <activate-rate>50</activate-rate>
+                <maximal-rate>200</maximal-rate>
+              </red>
+            </tcp-syn>
+          </flood>
+          <ipv6>
+            <routing-header-0>yes</routing-header-0>
+          </ipv6>
+          <l2-sec-group-tag-protection>
+            <tags>
+              <entry name="tag-1">
+                <enable>yes</enable>
+                <tag>green</tag>
+              </entry>
+            </tags>
+          </l2-sec-group-tag-protection>
+          <net-inspection>
+            <!-- The whole-value choice read as the element the entry holds under the level. The row is grounded on
+                 the reading that writes none, so this is the alternative the run can print. -->
+            <predefined-rule>
+              <enable>yes</enable>
+              <threat-id>1</threat-id>
+            </predefined-rule>
+          </net-inspection>
+          <non-ip-protocol>
+            <list-type>display-url</list-type>
+            <protocol>
+              <entry name="gre">
+                <enable>yes</enable>
+                <ether-type>47</ether-type>
+              </entry>
+            </protocol>
+          </non-ip-protocol>
+          <scan>
+            <entry name="sweep-1">
+              <!-- The choice stated as the element's text, which is the shape a profile entry uses, and the
+                   alternative is a `block` field. -->
+              <action>alert</action>
+              <interval>100</interval>
+              <threshold>10</threshold>
+            </entry>
+          </scan>
+          <!-- The same reading at a `string_list` row: the choice is which alternative field the entry states. -->
+          <scan-white-list>
+            <entry name="white-1">
+              <ipv4>10.0.0.1</ipv4>
+            </entry>
+          </scan-white-list>
+          <strip-mptcp-option>yes</strip-mptcp-option>
+        </entry>
+      </zone-protection-profile>
+    </entry>
+  </templates>
 </config>

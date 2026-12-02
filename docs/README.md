@@ -41,7 +41,7 @@ that document instead of restating the rule.
 | The protocol object shape, the one-of mapping, and what prints | `ARCHITECTURE.md` §4.9, and `resource_mapping.PROTOCOL_SHAPE` |
 | The filter container shape, the row scope, and the path-keyed input spellings | `ARCHITECTURE.md` §4.10, and `resource_mapping.FILTER_SHAPE` |
 | The certificate container shape, the choice by presence, and the `sensitive` print | `ARCHITECTURE.md` §4.11, and `resource_mapping.CERTIFICATE_SHAPE` |
-| The security profile container shape, the choice as the whole value, the choice read as the element's text, and the entry the table cannot state | `ARCHITECTURE.md` §4.12, and `resource_mapping.PROFILE_SHAPE` |
+| The security profile container shape, the choice as data with the spelling its key holds, the choice read, and the entry the table cannot state | `ARCHITECTURE.md` §4.12, and `resource_mapping.PROFILE_SHAPE` |
 | Local resource naming | `ARCHITECTURE.md` §5 |
 | Determinism | `ARCHITECTURE.md` §6 |
 | Provider type per object kind | `RESOURCE_MAPPING.md`, and `resource_mapping.py` |

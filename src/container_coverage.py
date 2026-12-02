@@ -304,7 +304,9 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         "panos_wildfire_analysis_security_profile",
     ),
     ContainerRow("parse_security_profile_groups", "profile-group", "emitted", "panos_security_profile_group"),
-    ContainerRow("parse_zone_protection_profiles", "zone-protection-profile", "report", "name and description only"),
+    # F16.1: the seventh container, read through the same table as the six. It is the entry row whose path is the
+    # element itself, because the export holds this category outside the `profiles` group.
+    ContainerRow("parse_security_profiles", "zone-protection-profile", "emitted", "panos_zone_protection_profile"),
     ContainerRow("parse_log_settings", "log-settings/profiles", "report", "name and description only"),
     ContainerRow("parse_qos_profiles", "qos/profile", "report", "no v2 resource"),
     ContainerRow(

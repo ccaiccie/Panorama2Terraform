@@ -22,7 +22,7 @@ def test_parse_security_profiles(make_parser, xml_input_module):
     p = _parser(make_parser, "security_profiles.xml")
     profiles = p.parse_security_profiles()
 
-    # The six keys are the six entry rows, read through the table, and each holds the entries that container names.
+    # The seven keys are the seven entry rows, read through the table, and each holds the entries that container names.
     assert list(profiles) == list(resource_mapping.PROFILE_PATHS), list(profiles)
     source = xml_input_module.parse_xml(FIXTURES_DIR / "security_profiles.xml")
     for path in resource_mapping.PROFILE_PATHS:
@@ -45,12 +45,30 @@ def test_parse_security_profile_groups(make_parser):
     assert group["wildfire_analysis"] == []
 
 
-def test_parse_zone_protection_profiles(make_parser):
+def test_parse_profiles_reads_the_seventh_container_through_the_table(make_parser):
+    """The seventh container is read by the same table rule as the six, so the method states no path for it (F16.1).
+
+    `zone_protection_profiles.xml` holds one shared entry, which is the shape the export has for the seventh
+    container: it sits outside the `profiles` group, so the entry row is the element name the export holds for it,
+    and the read is the same walk the six use. The record is the object the print reads, so it carries the scope
+    fact the placement rule reads to choose the sub-block; for this type that can only be the placeholder, because
+    the provider declares no `shared` sub-block for it. The print, the marks and the golden case are pinned by
+    `tests/test_profile_blocks.py`.
+    """
     p = _parser(make_parser, "zone_protection_profiles.xml")
-    profiles = p.parse_zone_protection_profiles()
-    assert len(profiles) == 1
-    assert profiles[0]["name"] == "ZPP-Default"
-    assert profiles[0]["description"] == "Default zone protection"
+    profiles = p.parse_security_profiles()
+    # The path is read through `PROFILE_PATHS`, which states no path of its own: the entry row outside the
+    # `profiles` group is the seventh container.
+    seventh = [path for path in resource_mapping.PROFILE_PATHS if not path.startswith("profiles/")]
+    assert len(seventh) == 1, seventh
+    path = seventh[0]
+    entries = profiles[path]
+    assert len(entries) == 1, entries
+    entry = entries[0]
+    assert entry["name"] == "ZPP-Default", entry
+    assert entry["description"] == "Default zone protection", entry
+    assert entry["device_group"] == "Shared", entry
+    assert resource_mapping.PROFILE_TABLE.row(path)["fields"].get("description") == "string", path
 
 
 def test_parse_log_settings(make_parser):

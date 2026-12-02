@@ -181,11 +181,9 @@ stays in `MANUAL_SETUP_REPORT.txt` with the reason:
 | Type | Reason |
 |---|---|
 | `panos_log_forwarding_profile` | the `match_list` body is not captured |
-| `panos_zone_protection_profile` | the SIP/UDP/TCP/ICMP/DNS options body is not captured |
 | `panos_schedule` | the parse reads the name, the description and the schedule type; the day and time ranges are not captured, and v2.0.14 has no monthly schedule support |
 
-Zone protection is the security profile category the shape table states no row for, so its entries are reported
-with name and description. The other six categories print one resource per entry through
+The seven security profile categories print one resource per entry through
 `resource_mapping.PROFILE_SHAPE` ([ARCHITECTURE.md](ARCHITECTURE.md) §4.12).
 
 ## Other limits the converter states in the report

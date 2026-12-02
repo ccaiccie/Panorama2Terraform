@@ -223,7 +223,7 @@ def test_the_run_rows_replace_the_codebase_rows_for_the_rows_the_run_built(tmp_p
                 assert row in codebase[module], (module.__name__, key, "a row for a unit the run did not build")
     counts = {
         unit_manifest: 11,
-        ownership: 68,
+        ownership: 69,
         reference_edges: 9,
         site_data: 3,
     }
@@ -480,7 +480,7 @@ def test_the_run_reads_the_existing_records_through_the_readers_the_shapes_owner
     merged = {module: _merged(module, codebase[module], run_rows[module]) for module in codebase}
     assert {module.__name__: len(merged[module]) for module in merged} == {
         "unit_manifest": 11,
-        "ownership": 68,
+        "ownership": 69,
         "reference_edges": 9,
         "site_data": 3,
     }, merged

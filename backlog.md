@@ -61,10 +61,21 @@ Completed work is not recorded here; the git history and the owner document hold
   shape with the fact, not before, because a column that names a field the parse cannot capture is a finding under
   `COVERAGE_MATRIX.md` §1.
 
-- Zone protection is the security profile category `PROFILE_SHAPE` states no row for, so its entries stay
-  reported with name and description. F2.9 decision (2026-10-04) covered all seven categories; the six rows
-  `PROFILE_SHAPE` states landed in F15.1 (2026-11-30), and the body fields for zone protection — the SIP, UDP,
-  TCP, ICMP and DNS options — are still not captured.
+- Zone protection is pinned through the measured reading for the levels `terraform validate` can answer (F16.1,
+  landed 2026-12-01). Two facts of this category cannot be pinned that way. The provider source states the fields of
+  each `context` level under `operator` as exactly one, but `terraform validate` answers only its own path fault,
+  `Invalid Path Expression for Schema`, at those levels: measured 2026-12-01 at a 240 s limit, `operator` itself
+  answers that fault on both readings and every level under it answers the same fault or does not answer inside the
+  limit, so those rows state no `selects`. And the `mask` and `prefix` pair is a string validator on the address
+  fields of `equal_to/context` (`ip_source_address`, `ip_destination_address`, `ip6_source_address` and
+  `ip6_destination_address`), which the table cannot state as a choice because those levels also state `value`, and a
+  block that writes one of them inside a `[` entry does not validate, so the fixture holds no content for them and the
+  `terraform validate` check covers the rows that do not carry them.
+
+- The identity spelling a profile choice key holds assumes the export states the choice as the element's text and
+  spells it as the provider name. An export that spells an alternative differently, such as `block-ip` or `reset-both`
+  as the element's text, would move the key rule for the rows read through that branch, and no corpus fixture shows
+  such an entry, so the fact rests on the measurement rather than on an export.
 
 - Schedules: `panos_schedule` exists in v2, but only entry names are parsed (day/time ranges not
   captured) and v2.0.14 has no monthly schedule support. F2.9 decision (2026-10-04): report entry;

@@ -1904,12 +1904,13 @@ class PanoramaParser:
         return self._parse_routers("logical-router", "next-lr", router_type="logical")
 
     def parse_security_profiles(self) -> dict[str, list[dict]]:
-        """Read the six security profile containers (F15.1).
+        """Read the seven security profile containers (F15.1, F16.1).
 
-        The six paths are the six `CONTAINER_TABLE` rows, which are the entry rows of `PROFILE_SHAPE`. Each
-        entry is the object one resource block prints, so it carries the five scope facts and is marked here
-        (F4.3 rule 1). The levels inside an entry are read through the table, so this method states the paths
-        and no field name (F7.1 rule).
+        The seven paths are the `CONTAINER_TABLE` rows, which are the entry rows of `PROFILE_SHAPE`. Six name the
+        group the export holds them in and the seventh names the element itself, because that category sits outside
+        the group, so the method reads every path the same way and states no path of its own. Each entry is the
+        object one resource block prints, so it carries the five scope facts and is marked here (F4.3 rule 1). The
+        levels inside an entry are read through the table, so this method states no field name (F7.1 rule).
 
         A choice inside an entry is read by the choice rule, which states the reason the mapping cannot name the
         value when the export names an alternative the row does not select; an entry with that reason is marked
@@ -1972,28 +1973,6 @@ class PanoramaParser:
             )
 
         return groups
-
-    def parse_zone_protection_profiles(self) -> list[dict]:
-        """Parse zone protection profiles.
-
-        F3.1: one object per XML entry, keyed by
-        (device group, vsys, type, name); single pass, no name dedup.
-        """
-        profiles = []
-
-        for prof in self.root.findall(".//zone-protection-profile/entry"):
-            name = prof.get("name")
-            if not name:
-                self.mark_skipped(prof, "entry has no name attribute")
-                continue
-
-            profiles.append(
-                self.mark(
-                    prof, {"name": name, **self.identity_of(prof), "description": self._get_text(prof, "description")}
-                )
-            )
-
-        return profiles
 
     def parse_log_settings(self) -> list[dict]:
         """Parse log forwarding profiles.
@@ -2773,6 +2752,17 @@ class PanoramaParser:
                 else:
                     value = choice_text
                 return {report_value: value}, ""
+            # A level word lives in the element the export states for the alternative, so the level reader
+            # reads it from `holder`; the entries of a `string_list` alternative are that element's children,
+            # the same rule `_protocol_body` states for the entries under an `object` field. A `block` word is
+            # the statement itself, which the field reader reads as presence.
+            if word == "object":
+                return ({report_value: self._protocol_level(holder, f"{path}/{chosen}", False, table, unread)}, "")
+            if word == "string_list":
+                entries: list = []
+                children = holder.findall("./entry") if holder is not None else []
+                self._protocol_entries(f"{path}/{chosen}", entries, children, table)
+                return ({report_value: entries}, "")
             return (
                 {report_value: self._protocol_field(level, field, self._protocol_xml_name(field, table), word, unread)},
                 "",
@@ -5710,7 +5700,7 @@ class TerraformGenerator:
         self.write_root_file("INTERFACE_MIGRATION_REPORT.txt", content)
 
     def generate_security_profiles(self, profiles: dict[str, list[dict]]):
-        """Generate the six security profile containers (F15.1): one `security_profiles.tf` block per entry.
+        """Generate the seven security profile containers (F15.1, F16.1): one `security_profiles.tf` block per entry.
 
         `PROFILE_SHAPE` states the fields and the shapes, so the block prints exactly what the entry row
         declares, in the table's order, and the gate rule `profile_blocks` checks the same names. The resource
@@ -5824,7 +5814,6 @@ class TerraformGenerator:
         tunnel_monitor_profiles: list[dict] | None = None,
         schedules: list[dict] | None = None,
         log_settings: list[dict] | None = None,
-        zone_protection_profiles: list[dict] | None = None,
         report_only_addresses: list[dict] | None = None,
         dual_protocol_services: list[dict] | None = None,
         entry_report: str = "",
@@ -5837,8 +5826,9 @@ class TerraformGenerator:
           override rule, the QoS profile;
         - a v2 resource exists but the converter intentionally does not emit
           it, because only the name and description were parsed and an empty
-          object would be a misconfiguration (log forwarding and zone
-          protection profiles).
+          object would be a misconfiguration (log forwarding profiles). Zone
+          protection left this bucket with F16.1, because the table now states
+          its body and the block is the record for the entry.
 
         The parsed data is preserved here instead of being emitted as .tf
         resources, so nothing is silently dropped (see resource_mapping.py).
@@ -5855,7 +5845,7 @@ class TerraformGenerator:
             or tunnel_monitor_profiles
             or schedules
             or log_settings
-            or zone_protection_profiles
+            or report_only_addresses
             or report_only_addresses
             or dual_protocol_services
             or entry_report
@@ -5995,18 +5985,6 @@ class TerraformGenerator:
             lines.append("  match_list body is not captured, and an empty profile")
             lines.append("  would be a misconfigured object. Configure the profile")
             lines.append("  manually (GUI or CLI).")
-            lines.append("")
-
-        if zone_protection_profiles:
-            lines.append("--- Zone Protection Profiles (v2 resource exists, not emitted) ---")
-            for prof in zone_protection_profiles:
-                lines.append(f"  {prof.get('name')}" + (f" ({prof['description']})" if prof.get("description") else ""))
-            lines.append("  v2 resource: panos_zone_protection_profile")
-            lines.append("  Reason: only the name and description are parsed. The")
-            lines.append("  SIP/UDP/TCP/ICMP/DNS options body is not captured, and an")
-            lines.append("  empty profile would be a misconfigured object. Real")
-            lines.append("  emission needs profile parsing (Epic 3). Configure the")
-            lines.append("  profile manually (GUI or CLI).")
             lines.append("")
 
         if report_only_addresses:
@@ -6836,7 +6814,7 @@ Terraform configuration, one file per unit inside the unit directory the manifes
 - `monitor_profiles.tf` - PBF path monitoring profiles
 - `zones.tf`, `virtual_routers.tf`, `interfaces.tf` - Network objects
 - `security_profiles.tf` - Security profile containers, one resource per entry for the
-  six profile rows, printed through the `PROFILE_SHAPE` row (F15.1)
+  seven profile rows, printed through the `PROFILE_SHAPE` row (F15.1, F16.1)
 - `security_profile_groups.tf` - Security profile groups
 - `vpn.tf` - IKE and IPsec crypto profiles, IKE gateways, IPsec tunnels
 - `imports.tf` - the import rows for a name this run references but did not read, written before
@@ -6956,7 +6934,6 @@ PARSE_ORDER = (
     ("logical_routers", "parse_logical_routers"),
     ("security_profiles", "parse_security_profiles"),
     ("security_profile_groups", "parse_security_profile_groups"),
-    ("zone_protection_profiles", "parse_zone_protection_profiles"),
     ("log_settings", "parse_log_settings"),
     ("qos_profiles", "parse_qos_profiles"),
     ("tunnel_monitor_profiles", "parse_tunnel_monitor_profiles"),
@@ -7005,7 +6982,6 @@ COUNT_LINES = (
     (ROUTERS_BLOCK, ""),
     ("security_profiles", "security profiles"),
     ("security_profile_groups", "security profile groups"),
-    ("zone_protection_profiles", "zone protection profiles"),
     ("log_settings", "log forwarding profiles"),
     ("qos_profiles", "QoS profiles"),
     ("tunnel_monitor_profiles", "IPsec tunnel monitor profiles"),
@@ -7492,7 +7468,6 @@ def generate_run(
         tunnel_monitor_profiles=results["tunnel_monitor_profiles"],
         schedules=results["schedules"],
         log_settings=results["log_settings"],
-        zone_protection_profiles=results["zone_protection_profiles"],
         report_only_addresses=[a for a in results["addresses"] if a.get("report_only")],
         dual_protocol_services=[
             s

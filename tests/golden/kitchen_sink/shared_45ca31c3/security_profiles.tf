@@ -48,3 +48,13 @@ resource "panos_wildfire_analysis_security_profile" "wf_default_b561d090" {
   description = "Default WildFire"
 }
 
+resource "panos_zone_protection_profile" "zpp_default_057536f1" {
+  location = {
+    template = {
+      name = "Shared"
+    }
+  }
+  name = "ZPP-Default"
+  description = "Default zone protection"
+}
+

@@ -25,7 +25,7 @@ One row per emitted provider resource type, so the count is the number of rows i
 number is stored here: `tests/test_coverage_matrix.py::test_matrix_covers_exactly_the_emitted_types` measures
 the table against `EMITTED_TYPES`, and `tools/check_documents.py` measures the table below against the code
 table. The six routing-profile filter containers are the F7.8 rows, the six security profile containers are the
-F15.1 rows, and the six scope rows are the F6.5 rows.
+F15.1 rows, the seventh security profile container is the F16.1 row, and the six scope rows are the F6.5 rows.
 The table below shows the six identity fields; the Row schema section names the other two, which are too
 long to read in a table. Read a whole row from the command at the top of this
 document.
@@ -51,6 +51,7 @@ document.
 | `panos_antivirus_security_profile` | `profiles/virus/entry` | `AV-Default` | `AV-Default` | `kitchen_sink.xml` | `security_profiles.tf` |
 | `panos_vulnerability_security_profile` | `profiles/vulnerability/entry` | `VULN-Default` | `VULN-Default` | `kitchen_sink.xml` | `security_profiles.tf` |
 | `panos_wildfire_analysis_security_profile` | `profiles/wildfire-analysis/entry` | `WF-Default` | `WF-Default` | `kitchen_sink.xml` | `security_profiles.tf` |
+| `panos_zone_protection_profile` | `zone-protection-profile/entry` | `ZPP-Default` | `ZPP-Default` | `kitchen_sink.xml` | `security_profiles.tf` |
 | `panos_certificate_import` | `certificate/entry` | `Edge-Cert` | `Edge-Cert` | `certificates.xml` | `certificates.tf` |
 | `panos_certificate_profile` | `certificate-profile/entry` | `Strict-OCSP` | `Strict-OCSP` | `certificates.xml` | `certificate_profiles.tf` |
 | `panos_monitor_profile` | `profiles/monitor-profile/entry` | `PM-Branch` | `PM-Branch` | `pbf_monitor_profiles.xml` | `monitor_profiles.tf` |

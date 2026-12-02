@@ -1,11 +1,11 @@
-"""F15.1: the six security profile containers as output.
+"""F15.1 and F16.1: the seven security profile containers as output.
 
 `resource_mapping.PROFILE_SHAPE` is the one table that states the shape of a profile container, because a profile
-container sits under `profiles` and outside the `protocol` object. The parse method
-(`PanoramaParser.parse_security_profiles`), the emitter (`TerraformGenerator.generate_security_profiles`), the gate
-rule (`sanity_checks.check_profile_blocks`) and these tests all read the same table through
-`resource_mapping.PROFILE_TABLE`, so no second table names a shape. `tests/test_protocol_object.py` is where the
-one-shape-owner rule is pinned for the four shape tables.
+container sits under `profiles` and outside the `protocol` object, and the seventh container sits outside the
+`profiles` group. The parse method (`PanoramaParser.parse_security_profiles`), the emitter
+(`TerraformGenerator.generate_security_profiles`), the gate rule (`sanity_checks.check_profile_blocks`) and these
+tests all read the same table through `resource_mapping.PROFILE_TABLE`, so no second table names a shape.
+`tests/test_protocol_object.py` is where the one-shape-owner rule is pinned for the four shape tables.
 
 Pins:
 
@@ -13,18 +13,20 @@ Pins:
   declares, and the shape word for each field. `selects` states the choice for the rows `terraform validate` reads
   as exactly one attribute, and it is empty for the rest; `sensitive` is empty, because no profile field is marked
   sensitive, so `VALUE_VARIABLES` gains no row for a profile field;
-- the row scope: the six entry rows are the six containers, every row hangs under one of them, and a choice row
-  states its alternatives as its own fields, so the choice is the whole value for a profile row;
-- the six `CONTAINER_TABLE` rows, the six `COVERAGE_MATRIX` rows, the six `EMITTED_TYPES` entries and the six
-  `LOCATION_SCHEMA` rows, with `PROFILE_TYPES` pinned against the `CONTAINER_TABLE` row notes so the decision has
-  one owner;
-- the parse read: the method reads the six paths through the table and states no path of its own, and one mark per
+- the row scope: the seven entry rows are the seven containers, every row hangs under one of them, and a choice row
+  states its alternatives as its own fields, so the choice is the whole value for a row whose fields are all
+  alternatives; a row that states a field beside its alternatives keeps the level word, so `selects` is a subset of
+  its fields there;
+- the seven `CONTAINER_TABLE` rows, the seven `COVERAGE_MATRIX` rows, the seven `EMITTED_TYPES` entries and the
+  seven `LOCATION_SCHEMA` rows, with `PROFILE_TYPES` pinned against the `CONTAINER_TABLE` row notes so the decision
+  has one owner;
+- the parse read: the method reads the seven paths through the table and states no path of its own, and one mark per
   entry carries the five scope facts and the entry row's fields;
 - the print: one block per entry in `security_profiles.tf`, in the entry row's order, the choice level prints the
   one key `selects` names, and an entry the choice rule cannot state prints no block, because the reason is held on
   that entry's own record;
 - one negative test per gate rule, and the gate reporting no finding on a real run;
-- the golden case for the six containers.
+- the golden case for the seven containers.
 """
 
 import ast
@@ -50,7 +52,7 @@ OUTPUT_FILE = "security_profiles.tf"
 # A block a test hand-writes is read by the rule, so the address a finding prints is this one.
 LOCAL = "profile_00000000"
 
-# The six containers, and the entry the coverage matrix row names for each one. A pin that reads the fixture reads
+# The seven containers, and the entry the coverage matrix row names for each one. A pin that reads the fixture reads
 # the entries through `_fixture_entries`.
 ENTRIES = {
     "profiles/virus": "AV-Default",
@@ -59,12 +61,20 @@ ENTRIES = {
     "profiles/url-filtering": "URL-Default",
     "profiles/file-blocking": "FB-Default",
     "profiles/wildfire-analysis": "WF-Default",
+    "zone-protection-profile": "ZPP-Default",
 }
 
-# F15.2: the profile rows `terraform validate` (provider 2.0.15, Terraform 1.16.2, measured 2026-11-30) reads as
-# exactly one attribute. Each row is written as `PROFILE_SHAPE` names it, and the names are the fields the row
-# states that form the choice. Each of them refuses more than one of its alternatives and also refuses none. The
-# mapping is the identity, because the export spells the provider key at a profile choice level.
+# F15.2 and F16.1: the profile rows `terraform validate` (provider 2.0.15, Terraform 1.16.2, measured 2026-11-30
+# and 2026-12-01) reads as exactly one attribute. Each row is written as `PROFILE_SHAPE` names it, and the names are
+# the fields the row states that form the choice. Each of them refuses more than one of its alternatives and also
+# refuses none. `selects` holds the value as the reader gets it, so each key is what the export states and each value
+# is the name the row prints, which is the field the row states for that alternative.
+#
+# The two spellings depend on where the export puts the choice. The six rows the six containers have state it as the
+# element's text, which pango reads as a string, so the key is the text and each mapping is the identity there. The
+# rows the seventh container has state it as an element under the level, which pango reads as a nested attribute, so
+# the key is the element name the table's `-` rule produces for the provider name: `predefined-rule`, `syn-cookies`
+# and `block-ip`. A single-word alternative spells the same both ways.
 CHOICE_ROWS = {
     "profiles/spyware/rules/action": (
         "alert",
@@ -113,7 +123,26 @@ CHOICE_ROWS = {
         "group_mapping",
         "ip_user",
     ),
+    # F16.1: the four rows the seventh container holds. `flood/tcp_syn` states `enable` beside its alternatives and
+    # `scan_white_list` states `name`, so the choice is part of the value for those two rows and they keep the level
+    # word; `net_inspection` and `scan/action` state no other field, so the choice is the whole value and the row is
+    # a `one_of` row. `net_inspection` is grounded on the reading that refuses none, because the alternative `rule`
+    # answers `Invalid Path Expression for Schema` for a block that writes it; `scan_white_list` is held on the
+    # reading where its none answer is written as a member entry, because a set cannot be written as an empty object.
+    "zone-protection-profile/flood/tcp_syn": ("red", "syn-cookies"),
+    "zone-protection-profile/net_inspection": ("predefined-rule", "rule"),
+    "zone-protection-profile/scan/action": ("alert", "allow", "block", "block-ip"),
+    "zone-protection-profile/scan_white_list": ("ipv4", "ipv6"),
 }
+
+# The choice rows the export states as an element under the level, which the choice rule reads through the child
+# branch, so their keys are spellings the `-` rule produces. The rest are read through the text branch, where the
+# key is the text as the export states it.
+ELEMENT_CHOICE = [
+    "zone-protection-profile/flood/tcp_syn",
+    "zone-protection-profile/net_inspection",
+    "zone-protection-profile/scan/action",
+]
 
 
 def _container_of(path: str) -> str:
@@ -238,6 +267,21 @@ def _printed_blocks(tf: dict) -> dict:
         for block in sanity_checks.blocks(tf, ("resource",))
         if block.rtype in set(resource_mapping.PROFILE_TYPES.values())
     }
+
+
+def _report_lines(report: str) -> list:
+    """The per-entry report lines that name a profile entry.
+
+    A run also writes a line for the template that holds an entry, so the pin keeps the lines that name one of the
+    container paths the table states.
+    """
+    return [
+        line
+        for line in report.split("\n")
+        if line.strip().startswith("line ")
+        and "<source line>" not in line
+        and any(f"{path}/" in line for path in resource_mapping.PROFILE_PATHS)
+    ]
 
 
 def _constants(source: str) -> set:
@@ -374,8 +418,10 @@ def test_the_profile_table_is_the_measured_provider_shape(provider_schema):
     A row that states `selects` states an exactly-one choice as data, and the schema states no word for it: it
     declares every alternative as an optional attribute of a `single` level, so the shape word for a profile
     choice row keeps the word a level whose whole value is the choice has, and the choice is a rule the gate reads
-    from `selects`. Each key `selects` names is a field the row states. `sensitive` is empty for every row,
-    because no profile field is marked sensitive: so `VALUE_VARIABLES` gains no row for a profile field.
+    from `selects`. Each value `selects` names is a field the row states, and each key is what the reader looks up:
+    the element name the table's `-` rule produces for the provider name where the export states the choice as an
+    element, and the provider name itself where the export states it as the element's text. `sensitive` is empty for
+    every row, because no profile field is marked sensitive: so `VALUE_VARIABLES` gains no row for a profile field.
     """
     for path, row in sorted(resource_mapping.PROFILE_SHAPE.items()):
         node = _schema_node(provider_schema, path)
@@ -389,20 +435,25 @@ def test_the_profile_table_is_the_measured_provider_shape(provider_schema):
                 field,
                 shape_word,
             )
-        for key in row["selects"]:
-            assert key in row["fields"], (path, key, row["fields"])
-            assert attributes[key].get("optional"), (path, key)
+        for key, value in row["selects"].items():
+            assert value in row["fields"], (path, key, row["fields"])
+            assert attributes[value].get("optional"), (path, value)
+            if path in ELEMENT_CHOICE:
+                assert key == value.replace("_", "-"), (path, key, value)
+            else:
+                assert key == value, (path, key, value)
         assert row["sensitive"] == frozenset(), (path, row["sensitive"])
 
 
 def test_the_row_scope_is_the_decision_acceptance_states():
-    """The six entry rows are the six containers, and every row hangs under one of them.
+    """The seven entry rows are the seven containers, and every row hangs under one of them.
 
     A profile row states a level the converter prints, so every row is a level the parse reaches through the
     table. The entry row is the object one block prints, and the entry name is the field the row reads for it. The
-    choice rows state their alternatives as their own fields, so the choice is the whole value for a profile row
-    and the walk can enter it, which is the case the filter table's `redist-entry` row does not have because it
-    also states the entry name and the description.
+    choice rows state their alternatives as their own fields, so the choice is the whole value for a row whose
+    fields are all alternatives, which is the case the walk can enter; a row that states the entry name or another
+    field beside its alternatives keeps the level word, which is the same reading `PROTOCOL_SHAPE` has for
+    `protocol/ospfv3/auth_profile`, so `flood/tcp_syn` states `object` and `scan_white_list` states `string_list`.
     """
     for path in resource_mapping.PROFILE_PATHS:
         row = _row(path)
@@ -418,12 +469,19 @@ def test_the_row_scope_is_the_decision_acceptance_states():
         # An element inside a `[` container is an entry, so its row states the name rule 4 reads.
         if row["shape"] == "string_list":
             assert row["fields"].get("name") == "string", path
-        # A choice row states its alternatives as its own fields, so the choice is the whole value here.
+        # A choice row states its alternatives as its own fields. The whole value is the choice only when the row
+        # states nothing else, so a subset choice keeps the level word it already has.
         if row["selects"]:
-            assert sorted(row["selects"]) == sorted(row["fields"]), (path, row["fields"], row["selects"])
-            assert sorted(row["selects"].values()) == sorted(row["selects"]), (path, row["selects"])
-        # A row that states a choice is a `one_of` row, and a `one_of` row states a choice.
-        assert bool(row["selects"]) == (row["shape"] == "one_of"), (path, row["shape"], row["selects"])
+            alternatives = set(row["selects"].values())
+            assert alternatives <= set(row["fields"]), (path, row["fields"], row["selects"])
+            assert (alternatives == set(row["fields"])) == (row["shape"] == "one_of"), (path, row["shape"])
+        # A `one_of` row states a choice.
+        if row["shape"] == "one_of":
+            assert row["selects"], (path, row["selects"])
+        # The spelling rule is the only difference between a key and the field it selects, so the table gained no
+        # exception map for the seventh container.
+        for key, value in row["selects"].items():
+            assert key in (value, value.replace("_", "-")), (path, key, value)
 
     # Every profile row that states the entry name states it at the front, which is why the print order cannot be
     # told from the name-first sort on content: that rule is held by the print-site pin, not by a run.
@@ -433,37 +491,53 @@ def test_the_row_scope_is_the_decision_acceptance_states():
 
 
 def test_the_choice_rows_are_the_levels_the_provider_reads_as_exactly_one(provider_schema):
-    """F15.2: the profile rows that state `selects` are the choice rows the measurement names, and no others.
+    """F15.2 and F16.1: the profile rows that state `selects` are the choice rows the measurement names, and no others.
 
-    Measured 2026-11-30 with `terraform validate` (provider 2.0.15, Terraform 1.16.2): each of these rows refuses
-    more than one of its alternatives and also refuses none, so the provider reads the level as exactly one.
-    `selects` is the one place any table states a choice, so a rule that read "a choice stated as fields" would
-    need to say which fields form it, which is a second place that states it. Each mapping is the identity,
-    because the export spells the provider key at a profile choice level, so the profile table gained no exception
-    map and no shape word changed.
+    Measured with `terraform validate` (provider 2.0.15, Terraform 1.16.2): the six rows measured on 2026-11-30 and
+    the four rows measured on 2026-12-01 each refuse more than one of its alternatives and also refuse none, so the
+    provider reads the level as exactly one. `selects` is the one place any table states a choice, so a rule that
+    read "a choice stated as fields" would need to say which fields form it, which is a second place that states it.
+    Each mapping is the identity for the rows the export states as the element's text, because pango reads a profile
+    choice as a string there, and the `-` spelling of the provider name for the rows it states as an element under
+    the level, because the reader looks up the element name the table's one spelling rule produces. So the profile
+    table gained no exception map and no shape word changed.
+
+    Measured 2026-12-01: no level under the seventh container reads as a choice besides these four. The `operator`
+    level answers `Invalid Path Expression for Schema` on both readings, so it keeps an empty `selects`, and the
+    levels under it could not be measured inside a `[` entry at a 240 s limit.
     """
     measured = sorted(CHOICE_ROWS)
     assert sorted(p for p, row in resource_mapping.PROFILE_SHAPE.items() if row["selects"]) == measured
-    for path, alternatives in sorted(CHOICE_ROWS.items()):
+    # The rows read through the text branch are the six the six containers have plus `scan_white_list`, whose
+    # alternatives are fields the entry states as text; the three below are read through the child branch.
+    assert sorted(ELEMENT_CHOICE) == sorted(
+        p
+        for p in measured
+        if p.startswith("zone-protection-profile") and p != "zone-protection-profile/scan_white_list"
+    )
+    for path, keys in sorted(CHOICE_ROWS.items()):
         row = _row(path)
-        assert row["selects"] == {key: key for key in alternatives}, (path, row["selects"])
-        assert sorted(row["selects"]) == sorted(alternatives), (path, row["selects"])
-        assert row["shape"] == "one_of", (path, row["shape"])
+        expected = {key: key.replace("-", "_") if path in ELEMENT_CHOICE else key for key in keys}
+        assert row["selects"] == expected, (path, row["selects"])
+        assert sorted(row["selects"]) == sorted(keys), (path, row["selects"])
         attributes = _schema_node(provider_schema, path)["nested_type"].get("attributes", {})
         for key in row["selects"]:
-            assert key in row["fields"] and attributes[key].get("optional"), (path, key)
-        # The choice is the whole value for a profile choice row, because the row states no other field.
-        assert set(row["selects"]) == set(row["fields"]), (path, row["fields"])
+            value = row["selects"][key]
+            assert value in row["fields"] and attributes[value].get("optional"), (path, key, value)
+        # The choice is the whole value only for a row whose fields are all alternatives; the two subset rows keep
+        # the level word the schema states for them.
+        whole = set(row["selects"].values()) == set(row["fields"])
+        assert whole == (row["shape"] == "one_of"), (path, row["shape"], row["fields"])
     # The words that carry a choice are the ones the readers already had, so the shape rules are unchanged.
     assert resource_mapping.SHAPE_TO_SCHEMA.get("one_of") == "single", resource_mapping.SHAPE_TO_SCHEMA
     assert sanity_checks.SHAPE_READS_AS.get("one_of") == "object", sanity_checks.SHAPE_READS_AS
     assert "one_of" in sanity_checks.SHAPE_LEVELS, sanity_checks.SHAPE_LEVELS
 
 
-# --- 2. the tables that name the six containers -------------------------------
+# --- 2. the tables that name the seven containers -------------------------------
 
 
-def test_the_six_container_rows_name_the_provider_types():
+def test_the_seven_container_rows_name_the_provider_types():
     """`CONTAINER_TABLE` holds one emitted row per container, and the row note names the provider type.
 
     `PROFILE_TYPES` is the same fact the row note states, so it is a lookup the emitter and the gate read and not
@@ -483,7 +557,7 @@ def test_the_six_container_rows_name_the_provider_types():
 
 
 def test_the_matrix_rows_are_the_entry_rows():
-    """The six matrix rows read the same six containers, and their properties are the entry row's fields.
+    """The seven matrix rows read the same seven containers, and their properties are the entry row's fields.
 
     The emitter prints the fields the entry row declares, so the properties the scan measures are that row's
     fields without the entry name (F4.4 scan scope). The file the row names is the one file the emitter writes for
@@ -504,7 +578,15 @@ def test_the_matrix_rows_are_the_entry_rows():
         )
         assert row["resource"] in resource_mapping.EMITTED_TYPES, row
         assert row["xml_name"] == ENTRIES[path], (path, row["xml_name"])
-        assert "shared" in resource_mapping.LOCATION_SCHEMA[row["resource"]], row["resource"]
+        # The placement key a run prints for an entry is a key the `LOCATION_SCHEMA` row states for its type. Six
+        # types declare a `shared` sub-block; `panos_zone_protection_profile` declares none, so the run can only
+        # print the placeholder for an entry in the shared section, which is why the fixture grounds that container
+        # with an entry inside a template.
+        placement = resource_mapping.LOCATION_SCHEMA[row["resource"]]
+        if row["resource"] == resource_mapping.PROFILE_TYPES["zone-protection-profile"]:
+            assert "shared" not in placement and "template" in placement, row
+        else:
+            assert "shared" in placement, row
         # The scan reads an entry through the matrix row, so the row must cover the container it names.
         assert entry_coverage.matrix_row_for(path) is row, path
 
@@ -513,10 +595,10 @@ def test_the_matrix_rows_are_the_entry_rows():
 
 
 def test_the_parse_method_states_no_path_of_its_own(converter_module):
-    """The parse method reads the six container paths through the table, so it states no path of its own
+    """The parse method reads the seven container paths through the table, so it states no path of its own
     (F7.1 rule, `docs/ARCHITECTURE.md` §4.9).
 
-    `PROFILE_PATHS` is the one statement of the six paths, so a path written as a string constant inside the method
+    `PROFILE_PATHS` is the one statement of the seven paths, so a path written as a string constant inside the method
     would be a second shape owner. The two words the method states are the ones the walk must name: `name`, the
     attribute the mark is read from, and `report`, the destination an entry the choice rule cannot state takes.
     `name` is a field of every entry row, so it is the one field name the method states, and it is stated as the
@@ -540,7 +622,7 @@ def test_the_parse_reads_the_paths_the_table_states(converter_module, xml_input_
     """The container keys the parse returns are `PROFILE_PATHS`, in the order the table states them (F7.1 rule).
 
     The return order is what `tests/test_multi_vsys_location.py` reads, so the order the method answers is the
-    order the one statement of the six paths states, not an order the method wrote of its own. The list the method
+    order the one statement of the seven paths states, not an order the method wrote of its own. The list the method
     returns is the list the print reads, so an entry the choice rule refused is not in it, which the pin below
     reads from the same marks.
     """
@@ -638,7 +720,7 @@ def test_the_emitter_prints_the_fields_the_entry_row_declares(converter_module, 
                     assert sanity_checks.value_shape(printed[field]) == reads_as, (path, field, shape_word)
     # The per-entry report is the same mark the parse wrote, so it names the entry and its properties.
     report = files["CONVERSION_REPORT.txt"]
-    lines = [line for line in report.split("\n") if line.strip().startswith("line ") and "<source line>" not in line]
+    lines = _report_lines(report)
     assert len(lines) == len(set(ENTRIES.values())), lines
     for path, name in sorted(ENTRIES.items()):
         line = next(line for line in lines if f"{path}/{name}" in line)
@@ -671,10 +753,13 @@ def test_the_choice_levels_print_the_one_key_selects_names(tmp_path):
     """The print path: each choice level the run reaches prints the one key `selects` names.
 
     The parse reads the fields the entry states, so the run can only print the one alternative the input states.
-    The fixture states five of the choice rows, and each choice element holds text and no child, which is the case
-    the choice rule states for a profile entry: the value is the text, and the alternative's fields stay at the
-    level the entry holds. A leaf alternative prints as the text itself, because the row states it as a `string`
-    field, and an alternative the row states as `block` prints as the empty object.
+    The fixture states every choice row except the spyware exception row, and it states the choice three ways: as the
+    element's text, which is the shape a profile entry uses (`<action>drop</action>`), as an element under the level,
+    which is the shape the seventh container's `net_inspection` and `flood/tcp_syn` use, and as the field the entry
+    states at a `string_list` choice row (`<ipv4>` inside a `scan-white-list` entry). A leaf alternative prints as the
+    text itself, because the row states it as a `string` field, an alternative the row states as `block` prints as the
+    empty object, and an alternative the row states as a level prints as the fields that element holds. A subset
+    choice row also prints the field it states beside the choice, so this pin reads the selected keys only.
     """
     _run(FIXTURE, tmp_path)
     tf = tf_files(tmp_path)
@@ -688,35 +773,47 @@ def test_the_choice_levels_print_the_one_key_selects_names(tmp_path):
             node = _entry_level(entry, path)
             if node is None:
                 continue
-            text = (node.text or "").strip()
-            selects = table.row(path)["selects"]
-            if text not in selects:
-                # The entry states an alternative the row does not select, so the choice rule states a reason for
-                # it and the entry prints no block: the case the next pin reads.
-                continue
+            row = table.row(path)
+            selects = row["selects"]
+            if row["shape"] == "string_list":
+                # `node` is the entry the level holds, so the choice is which alternative field that entry states.
+                stated = sorted(key for key in selects if node.find(table.xml_name(key, path)) is not None)
+                if not stated:
+                    continue
+                assert len(stated) == 1, (path, stated)
+                value = stated[0]
+                key = value
+                text = (node.find(table.xml_name(value, path)).text or "").strip()
+            else:
+                text = (node.text or "").strip()
+                # The choice rule takes the element's first child, which is the alternative when the row states
+                # nothing beside its alternatives. A subset row can state another field first, so this pin reads the
+                # child that names one of the keys the row selects.
+                child = next((c for c in node if c.tag in selects), None)
+                value = text or (child.tag if child is not None else "")
+                if value not in selects:
+                    # The entry states an alternative the row does not select, so the choice rule states a reason
+                    # for it and the entry prints no block: the case the next pin reads.
+                    continue
+                key = selects[value]
             covered.append(path)
-            assert text in set(selects.values()) and selects[text] == text, (path, text)
-            assert text in CHOICE_ROWS[path], (path, text)
+            assert value in CHOICE_ROWS[path], (path, value)
+            assert key in row["fields"], (path, key)
             printed = _printed_level(blocks[entry.get("name")], path)
-            assert list(printed) == [text], (path, entry.get("name"), sorted(printed))
-            word = table.row(path)["fields"][text]
-            assert sanity_checks.value_shape(printed[text]) == sanity_checks.SHAPE_READS_AS.get(word, word), (
+            chosen = sorted(field for field in printed if field in set(selects.values()))
+            assert chosen == [key], (path, entry.get("name"), sorted(printed))
+            word = row["fields"][key]
+            assert sanity_checks.value_shape(printed[key]) == sanity_checks.SHAPE_READS_AS.get(word, word), (
                 path,
                 word,
             )
             if word == "string":
-                assert printed[text] == f'"{text}"', (path, printed[text])
+                assert printed[key] == f'"{text}"', (path, printed[key])
+            elif word == "block":
+                assert printed[key] == "{}", (path, printed[key])
             else:
-                assert printed[text] == "{}", (path, printed[text])
-    assert sorted(set(covered)) == sorted(
-        [
-            "profiles/spyware/botnet_domains/lists/action",
-            "profiles/spyware/rules/action",
-            "profiles/url-filtering/credential_enforcement/mode",
-            "profiles/vulnerability/rules/action",
-            "profiles/vulnerability/threat_exception/action",
-        ]
-    ), covered
+                assert sanity_checks.value_shape(printed[key]) == "object", (path, printed[key])
+    assert sorted(set(covered)) == sorted(set(CHOICE_ROWS) - {"profiles/spyware/threat_exception/action"}), covered
     # The choice row the fixture cannot ground with a run is the row whose entry states no selected alternative,
     # which the pin below reads through the record and the gate.
     missing = sorted(set(CHOICE_ROWS) - set(covered))
@@ -756,7 +853,7 @@ def test_an_entry_the_table_cannot_state_prints_no_block(converter_module, xml_i
     printed = {key for key in import_blocks.fields_at(blocks[parent.get("name")].body) if key != "location"}
     assert path.rsplit("/", 1)[-1] not in printed, sorted(printed)
     report = files["CONVERSION_REPORT.txt"]
-    lines = [line for line in report.split("\n") if line.strip().startswith("line ") and "<source line>" not in line]
+    lines = _report_lines(report)
     assert len(lines) == len(set(ENTRIES.values())), lines
     assert entry.get("name") not in "\n".join(lines), lines
     line = next(line for line in lines if parent.get("name") in line)
@@ -774,7 +871,7 @@ def test_an_entry_the_table_cannot_state_prints_no_block(converter_module, xml_i
 
 
 def test_the_gate_reads_the_run_and_reports_nothing(tmp_path):
-    """The blocks the run wrote for the six containers report no finding, and the report states the check.
+    """The blocks the run wrote for the seven containers report no finding, and the report states the check.
 
     The run's summary is the whole gate, so the pin that reads the fixture's entries also reads the count the run
     reported: no FAIL and no WARN for a fixture that states one alternative per choice level.
@@ -827,7 +924,7 @@ def test_the_type_row_lookup_is_the_table_read_the_other_way():
 
 def test_the_entry_name_is_the_field_the_entry_row_declares():
     """For the profile table the entry name is a field of the entry row, so the gate reads it through rule 4 and
-    not through the naming rule: the two agree on `name` for the six types, and the rule states no field name of
+    not through the naming rule: the two agree on `name` for the seven types, and the rule states no field name of
     its own. The only name the rule states is `location`, the sub-block `location_present` owns.
     """
     for resource in sorted(resource_mapping.PROFILE_TYPES.values()):
@@ -890,9 +987,12 @@ def test_the_gate_reads_the_choice_at_the_level_the_walk_enters():
     only come from a level the walk enters below it. One helper (`_shape_choice_findings`) serves all four tables,
     so the finding wording is the wording F7.12 states, read through the table object. Every measured row is read
     for the number the provider refuses: more than one alternative, and none. A level that states one alternative
-    is not a finding, and a key the row does not select is the other wording the same helper states.
+    is not a finding, and a key the row does not select is the other wording the same helper states. The keys the
+    block writes are the values `selects` states, because the gate reads the key the print wrote, which is the name
+    the row selects for the alternative and not the spelling the export states.
     """
-    for path, alternatives in sorted(CHOICE_ROWS.items()):
+    for path in sorted(CHOICE_ROWS):
+        alternatives = sorted(_row(path)["selects"].values())
         findings = _findings(path, _choice_block_body(path, alternatives))
         assert [f.detail for f in findings] == [
             _detail(path, f"states {len(alternatives)} keys, which is not the one key PROFILE_SHAPE selects")
@@ -956,20 +1056,27 @@ def test_the_gate_does_not_read_the_location_sub_block():
     assert "location" not in _row(path)["fields"], _row(path)["fields"]
     assert sanity_checks.check_profile_blocks({OUTPUT_FILE: block}) == [], block
     # The placement key a run prints for a profile entry is a key the `LOCATION_SCHEMA` row states for its type.
+    # The seventh type declares no `shared` sub-block, so the key its entry's block prints is the template
+    # placeholder, which is the case the golden case holds.
     for resource in sorted(resource_mapping.PROFILE_TYPES.values()):
-        assert "shared" in resource_mapping.LOCATION_SCHEMA[resource], resource
+        if resource == resource_mapping.PROFILE_TYPES["zone-protection-profile"]:
+            assert "template" in resource_mapping.LOCATION_SCHEMA[resource], resource
+        else:
+            assert "shared" in resource_mapping.LOCATION_SCHEMA[resource], resource
 
 
 def test_a_finding_names_the_file_and_the_line_the_reader_read(tmp_path):
     """A finding names the unit directory the file is in, through the reader that keys the `.tf` set.
 
-    The fixture holds one entry for each of the six containers, all in the shared section, so the run wrote one
-    profile file, and the pin reads the file set the way the gate reads it.
+    The fixture holds one entry for each of the seven containers, so the run wrote one profile file per unit the
+    entries land in: the shared unit, and the unit the template that holds the seventh entry gets. A profile type
+    that declares no `shared` sub-block places its shared entry in the placeholder unit, which is the case the pin
+    below reads, so the profile file set is two files for seven entries.
     """
     _run(FIXTURE, tmp_path)
     tf = tf_files(tmp_path)
     written = sorted(key for key in tf if Path(key).name == OUTPUT_FILE)
-    assert len(written) == 1, written
+    assert len(written) == 2, written
     bad = {
         key: value.replace("\n}\n", '\n  made_up = "x"\n}\n')
         for key, value in tf.items()
@@ -1041,13 +1148,14 @@ def test_the_field_names_reach_the_element_names_through_the_one_rule(converter_
     assert read, "the fixture must state a field name the `-` rule changes"
 
 
-def test_the_golden_case_holds_a_real_run_for_the_six_containers():
-    """The corpus case for the six containers is a real run, so a table change moves the goldens with it.
+def test_the_golden_case_holds_a_real_run_for_the_seven_containers():
+    """The corpus case for the seven containers is a real run, so a table change moves the goldens with it.
 
-    The kitchen-sink case holds one entry for each of the six containers, so the property scan scope, the per-entry
+    The kitchen-sink case holds one entry for each of the seven containers, so the property scan scope, the per-entry
     report and the `.tf` goldens move together for the same table. That case states no choice, so a table change
     that moved a choice row moved no golden line: the choice print is held by the run pin and the gate pin above,
-    not by the golden.
+    not by the golden. The seventh entry is the one the run places in the placeholder unit, because its type declares
+    no `shared` sub-block, so its golden line is the record of that placement.
     """
     golden = sorted((GOLDEN_DIR / "kitchen_sink").rglob(OUTPUT_FILE))
     assert golden, "no golden .tf for the profile case"
