@@ -375,7 +375,10 @@ written; decision 7 is untaken, so no piece can be written from it yet.
    run names the units it built is unchanged, and no report rule moves. The file stays for the reason decision 9
    already stated: a run that writes a codebase cannot know what a state holds. What changes is the generated
    `README.md` wording for a unit whose entries are bound, which states that a block applies on the run that writes
-   it and plans no change after its resource is in state. Piece 14C.3 lands this wording.
+   it and plans no change after its resource is in state. Piece 14C.3 landed this wording on 2026-12-02, and the pin
+   that holds it is `tests/test_import_blocks.py::test_the_readme_names_the_file_as_content_that_stays`, which reads
+   the wording as fixed text so the same bytes come from a run that declares a pair and from a run that declares
+   none.
 
 ## 3. What a bound unit can state offline
 

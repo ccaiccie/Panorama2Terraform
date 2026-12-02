@@ -1604,8 +1604,10 @@ class PanoramaParser:
                 interfaces.append(sub)
 
         # Virtual-wire interface units. PAN-OS keeps them in a separate
-        # container; the provider models them as panos_ethernet_interface
-        # with a virtual_wire block (there is no virtual-wire resource type).
+        # container; this run prints them as panos_ethernet_interface with a
+        # virtual_wire block, the shape the nested-block row declares
+        # (docs/COVERAGE_MATRIX.md). The pinned provider declares
+        # panos_virtual_wire; the emit choice is open in backlog.md.
         for iface in self.root.findall(".//network/interface/virtual-wire/units/entry"):
             name = iface.get("name")
             if not name:
@@ -6817,8 +6819,9 @@ Terraform configuration, one file per unit inside the unit directory the manifes
   seven profile rows, printed through the `PROFILE_SHAPE` row (F15.1, F16.1)
 - `security_profile_groups.tf` - Security profile groups
 - `vpn.tf` - IKE and IPsec crypto profiles, IKE gateways, IPsec tunnels
-- `imports.tf` - the import rows for a name this run references but did not read, written before
-  the blocks that reference the name
+- `imports.tf` - the import blocks for the entries this run emits inside a unit the declaration marks, written
+  before the blocks that reference the name. A block applies on the run that writes it, and after its resource is
+  in state the same configuration plans no change for it, so the file stays in the codebase
 - `actions.tf` - the commit and push actions, one block per action the provider schema declares for
   each unit the manifest names, written last
 - `site.auto.tfvars` - the printed form of this unit's row in `SITE_DATA.json`

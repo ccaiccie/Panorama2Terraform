@@ -13,7 +13,8 @@ decision and the read-through order at `docs/IMPORT_BINDING.md` §2, the tool-pi
 pattern measurement at its entry in `backlog.md`, the epic number at `docs/API_DOCUMENTATION_AND_MOCKS.md` §5, and the
 virtual-wire reading at `docs/COVERAGE_MATRIX.md` §Testing methodology. Six decisions are recorded, and with them the
 boundary choice for one fact, that the import-block answer is held at its owner document with no check added. The
-pieces those decisions unblock are 14C.3, 14B.3, and the Epic 17 pieces.
+pieces those decisions unblock are 14B.3 and the Epic 17 pieces; 14C.3, the piece the permanence decision unblocked,
+is landed and committed on 2026-12-02, so its record lives in the git history. The current piece is 14B.3.
 
 Decisions that need a choice rather than a measurement, and stay open: the `value` key printed under four names, the
 `description` key `parse_tags` does not fill, the order a merged site record needs, and whether a merged ownership
@@ -56,18 +57,19 @@ group 10, `tests/test_container_coverage.py` group 5, `tests/test_data_file_gate
 - **14B.3** — the read-through order for a bound unit, writable on decision 8, taken 2026-12-02: no name carries both
   shapes, and the emitted set wins, so the `data` block shape reaches only the names outside the run. The pins for the
   order and the generated `README.md` wording are the piece; the built-in name table stays the live condition for the
-  half that covers names outside the run, so the label for a declared read-through scope stays.
+  half that covers names outside the run, so the label for a declared read-through scope stays. Current piece, and the
+  acceptance criteria for it are in `acceptance.md`.
 
 ### Phase 14C, the plan side and permanence
 
 - **14C.2** — the completeness half for a bound unit, complete on main, 2026-11-28, and committed, so this piece's
   record lives in the git history. Decision 5 was taken 2026-11-28: the half is the round-trip cross-check read at the
   `import` kind for the units the record marks, and not a second rule.
-- **14C.3** — permanence, decided 2026-12-02 on the measurement at `docs/IMPORT_BINDING.md` fact 10: `imports.tf` is
+- **14C.3** — permanence, complete on main, 2026-12-02, and committed, so this piece's record lives in the git
+  history. Decision 9 was taken 2026-12-02 on the measurement at `docs/IMPORT_BINDING.md` fact 10: `imports.tf` is
   permanent codebase content, so the report rule that a run names the units it built is unchanged and only the
-  generated `README.md` wording for a bound unit changes. The piece is the owner statement, the wording, and the pin
-  that holds the wording at the generated template, in the shape of the pins that read the other generated templates.
-  Current piece.
+  generated `README.md` wording for a bound unit changed. The owner statement, the wording, and the pin that holds the
+  wording at the generated template are landed.
 - **14D, the documents piece the recording pass left open** — whether the run should emit `panos_virtual_wire` for a
   virtual-wire unit. The stale claim that the provider has no virtual-wire resource type is corrected 2026-12-02 at
   the fixture header, the test module docstring, and the two code comments; the choice itself moves the `nested-block`

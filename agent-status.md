@@ -1,6 +1,56 @@
 # Agent Status
 
-## Current position (main, the seventh security profile container read through the table, 2026-12-02)
+## Current position (main, the planning pass recorded and piece 14C.3 landed, 2026-12-02)
+
+Piece 14C.3, Epic 14, is complete and committed, so its record lives in the git history. It landed on the answers the
+owner confirmed on 2026-12-02, and those answers are recorded at their owners.
+
+- The six recorded decisions, and where each is recorded: the permanence of `imports.tf` at
+  `docs/IMPORT_BINDING.md` §2 decision 9; the read-through order at decision 8, in the narrow form the owner accepted,
+  that no name carries both shapes and the emitted set wins; the stale virtual-wire claim at
+  `docs/COVERAGE_MATRIX.md` §Testing methodology, with the emit choice left open in `backlog.md`; the pattern
+  measurement in `tests/conftest.py` closed as an accepted measurement with no pin; the lint pin move at
+  `docs/GATE_AND_CI.md` §The tool pins and their owners; and the mocking record's epic number at
+  `docs/API_DOCUMENTATION_AND_MOCKS.md` §5, which becomes Epic 17 and is named in `PLAN.md`.
+- The boundary choice the owner took for fact 10: the import-block answer is held at its owner document as a
+  measurement, with no check added, because a check that runs a binary needs a flag. The condition that held there
+  before, that no pin could read it because a plan needs a device, is replaced: `terraform_data` answers the same
+  behaviour with no device.
+- The measurement, read on this machine on 2026-12-02 with Terraform 1.16.2 and no device, in
+  `/tmp/opencode/importcore` and `/tmp/opencode/importcore2`, and no measurement file is committed: the first plan
+  reports the resource as an import and names the block's `id` as the source; after the resource is in state the same
+  configuration with the same block plans no change and prints only the refresh line, with no import count, no warning
+  and no conflict. Measured on `terraform_data` and on `random_id`, so the answer is Terraform core and not a provider
+  quirk. The panos provider cannot be measured this way here, because its local inspection mode refuses the file the
+  run wrote and then panics on a read.
+- What piece 14C.3 changed in the code: the generated `README.md` file-inventory line for `imports.tf` now names the
+  blocks as the entries the run emits inside a unit the declaration marks, and states that a block applies on the run
+  that writes it and plans no change after its resource is in state, so the file stays. The report rule that a run
+  names the units it built is unchanged, and the rule at `docs/REPORTING_AND_ROUNDS.md` was not moved or restated. The
+  wording is fixed text, so the pin reads it as data:
+  `tests/test_import_blocks.py::test_the_readme_names_the_file_as_content_that_stays`, with the segment reader
+  `tests/test_import_blocks.py::_wording`, which states no rule. One pin is added, so the set reads 1,989 pins in 56
+  test modules.
+- The lint pin moved with the finding it reported, in this commit: `requirements.txt` now pins `ruff==0.17.6`, and the
+  one SIM102 finding that version reported, the nested `if` inside the `elif` in the mapping scan, is combined into
+  one condition at `tests/test_state_coverage.py`. Measured 2026-12-02, both versions report nothing on the tree
+  afterwards; the 0.17.6 reading was taken with that binary from outside the repository, because the binary on this
+  machine answers 0.16.10. The test pin stays at 9.1.1.
+- Gate, measured 2026-12-02 single-threaded on the tree that holds this work: `ruff check .` clean at `py310` with the
+  120-character line length, `ruff format --check .` clean on 116 files, `python3 tools/check_documents.py` reports no
+  finding, and `python3 -m pytest` exits 0 with 1,985 passed and the same 4 `tflint` skips, in 293.71 s. The recording
+  pass measured the same four commands in 283.30 s before the piece pin was added, and run times on this machine move
+  between runs, so each figure here is one measurement. `tests/golden` holds no data file and 87 `.tf` files, and no
+  golden byte moved, because no golden holds a `README.md`.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md`, `docs/README.md`, `docs/IMPORT_BINDING.md`, `docs/COVERAGE_MATRIX.md`,
+  `docs/GATE_AND_CI.md`, `docs/REPORTING_AND_ROUNDS.md`, `docs/WRITING_RULES.md`, `docs/CODEBASE_ASSEMBLY.md`,
+  `docs/API_DOCUMENTATION_AND_MOCKS.md`, `tools/check_documents.py`, `pyproject.toml`, `requirements.txt`,
+  `tests/conftest.py`, `tests/test_import_blocks.py`, `tests/test_state_coverage.py`,
+  `tests/fixtures/interfaces_ethernet.xml`, the Terraform import-block pages, and the panos provider source at
+  `/home/ryan/external/terraform-provider-panos`.
+
+## Previous position (main, the seventh security profile container read through the table, 2026-12-02)
 
 Piece F16.1, Epic 16, is complete and committed, so the piece record lives in the git history and `to-do.md` holds no
 Epic 16 piece list. The two facts that cannot be held through the measured reading are in `backlog.md`. The owner

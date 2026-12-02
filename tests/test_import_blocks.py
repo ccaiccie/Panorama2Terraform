@@ -16,7 +16,9 @@ Nine groups, one per rule set here:
 7. The file shape, the reader, and the declaration (`docs/IMPORT_BINDING.md` §2 decision 3, taken 2026-11-26): `to`
    then `id`, one `.tf` file for each unit the declaration marks, `CHECK_ORDER` names `import_blocks`, and the pair
    is read through the owners: the value set through this module and the scope shape through `container_coverage`. A
-   run that declares no pair writes no block.
+   run that declares no pair writes no block. The generated `README.md` line for `imports.tf` is what decision 9
+   (`docs/IMPORT_BINDING.md` §2, taken 2026-12-02) holds, as fixed text, so the same bytes come from a run that
+   declares nothing.
 8. The mode as data, at the unit (`docs/IMPORT_BINDING.md` §2 decision 1, taken 2026-11-25): the two values and
    the level read as data through the owner, the fact that no row shape names a field for the mode, and the fact
    that the owner states no unit rule, no level rule and no mode reader of its own.
@@ -89,6 +91,12 @@ def _files(out_dir: Path) -> dict:
 def _bytes(out_dir: Path) -> dict:
     """The `.tf` bytes the run wrote, keyed by the same path the text reader keys by (F6.10.3, §14)."""
     return {key: text.encode("utf-8") for key, text in _files(out_dir).items()}
+
+
+def _wording(readme: str) -> str:
+    """The `README.md` inventory line for `imports.tf`, the segment decision 9 holds. A test helper, so it states
+    no rule: it reads the line between the `imports.tf` entry and the next file entry."""
+    return readme[readme.index("- `imports.tf`") : readme.index("- `actions.tf`")]
 
 
 def _declared(source: Path, out_dir: Path, value: str = MODE_VALUES[0]) -> tuple:
@@ -441,6 +449,35 @@ def test_the_declaration_appears_in_help_and_a_run_that_declares_nothing_writes_
     assert not parts(tf_files(tmp_path), IMPORTS)
     for row in record_rows(tmp_path)[unit_manifest]:
         assert row["mode"] == unit_manifest.EMPTY_ANSWER, row
+
+
+def test_the_readme_names_the_file_as_content_that_stays(tmp_path):
+    """Decision 9 (`docs/IMPORT_BINDING.md` §2, taken 2026-12-02): `imports.tf` is permanent codebase content,
+    because a run cannot know what a state holds, so the generated `README.md` names the file as content that stays
+    and states that a plan reports no change for a block whose resource is already in state, the reading measured at
+    `docs/IMPORT_BINDING.md` fact 10. The wording is fixed text, so two runs on the same bytes write the same bytes,
+    and a run that declares no pair writes the same inventory as a run that declares one, because the permanence is
+    a property of the file and not of the run that wrote it.
+
+    Measured 2026-12-02 on `SAMPLE_CONFIG`, with the pairs built through `conftest.declaration_pairs` and the record
+    read through `conftest.record_rows`, so this pin states no row shape and no place-to-fact mapping of its own.
+    """
+    out = tmp_path / "declared"
+    result, pairs = _declared(SAMPLE_CONFIG, out)
+    assert result.returncode == 0, pairs
+    readme = (out / "README.md").read_text(encoding="utf-8")
+    segment = _wording(readme)
+    assert "entries this run emits inside a unit the declaration marks" in segment, segment
+    assert "plans no change" in segment and "stays in the codebase" in segment, segment
+    assert "read_through.tf" not in segment, "the read-through half names its own file"
+    plain = tmp_path / "plain"
+    assert _run(SAMPLE_CONFIG, plain).returncode == 0
+    assert _wording((plain / "README.md").read_text(encoding="utf-8")) == segment, (
+        "the wording is fixed text, so the run that declared nothing writes it too"
+    )
+    again = tmp_path / "again"
+    assert _declared(SAMPLE_CONFIG, again)[0].returncode == 0
+    assert _wording((again / "README.md").read_text(encoding="utf-8")) == segment, "two runs write the same bytes"
 
 
 # --- 8. The mode as data at the unit, and the field decision 2 names (`docs/IMPORT_BINDING.md` §2) ---
