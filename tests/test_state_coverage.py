@@ -687,12 +687,16 @@ def test_no_module_holds_a_second_mapping_from_a_parse_key_to_an_attribute_name(
                             and entry_is_mapping(key.value, inner_key.value, inner_value.value)
                         ):
                             hits.append((path.name, target, key.value, inner_key.value, inner_value.value))
-                elif isinstance(key, ast.Constant) and isinstance(value, ast.Constant):
-                    if isinstance(key.value, str) and isinstance(value.value, str):
-                        for resource in rows:
-                            if entry_is_mapping(resource, key.value, value.value):
-                                hits.append((path.name, target, resource, key.value, value.value))
-                                break
+                elif (
+                    isinstance(key, ast.Constant)
+                    and isinstance(value, ast.Constant)
+                    and isinstance(key.value, str)
+                    and isinstance(value.value, str)
+                ):
+                    for resource in rows:
+                        if entry_is_mapping(resource, key.value, value.value):
+                            hits.append((path.name, target, resource, key.value, value.value))
+                            break
     assert hits, "the scan finds no mapping anywhere, so the pin is not measuring the table"
     assert all(hit[0] == "state_coverage.py" and hit[1] == "STATE_PROPERTY_NAMES" for hit in hits), hits
     table = sorted(

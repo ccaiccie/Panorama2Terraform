@@ -1488,8 +1488,10 @@ EMITTED_TYPES = frozenset(
         "panos_monitor_profile",
         "panos_ethernet_interface",
         "panos_ethernet_layer3_subinterface",
-        # F3.3: the other interface kinds. The provider has no virtual-wire or
-        # tap resource type; those are nested blocks on panos_ethernet_interface.
+        # F3.3: the other interface kinds. Virtual-wire and tap entries print as a nested
+        # block on panos_ethernet_interface, the shape the nested-block row declares; the
+        # pinned provider does declare panos_virtual_wire, and the emit choice is open in
+        # backlog.md.
         "panos_vlan_interface",
         "panos_loopback_interface",
         "panos_tunnel_interface",

@@ -129,14 +129,19 @@ Three further requirements follow from the mock decision itself:
 
 ## 5. Piece shape, if this is taken into scope
 
-Promoted to `PLAN.md` as Epic 12 only on decision. The pieces, in order:
+Taken 2026-12-02: promoted to `PLAN.md` as Epic 17, because Epic 12 names the build-and-gate epic whose pieces
+12A.2 and 12A.3 landed. The pieces, in order:
 
-- **12A, the builder**: the tool script, the documented envelope shape as data, and the rule that the
+- **17A, the builder**: the tool script, the documented envelope shape as data, and the rule that the
   builder writes no file and names each response by the request identity the record reads.
-- **12B, the edge responses**: the refusal shapes as committed files, the pins moved from test-side bytes
+- **17B, the edge responses**: the refusal shapes as committed files, the pins moved from test-side bytes
   strings to the committed set, and the pins that read the same bytes through the injected producer.
-- **12C, the doc-derived reads**: the `predefined` response, the rulebase-path response, and the pins that
+- **17C, the doc-derived reads**: the `predefined` response, the rulebase-path response, and the pins that
   read them through the harness, each pin reading only the shape and naming the live condition.
+
+Measured 2026-12-02, every piece is writable offline: none reads a network, none needs a package outside the
+standard library, and the identity rule 1 above already has pins. The §4 error-code choice stays open, so no piece
+here reads it.
 
 Each piece needs the acceptance criteria written in `acceptance.md` before code, following the project rule.
 

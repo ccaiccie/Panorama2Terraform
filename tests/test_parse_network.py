@@ -119,7 +119,7 @@ def test_parse_virtual_wire_units(make_parser):
     assert vw["comment"] == "Wire unit on ethernet1/4"
 
     # An ethernet entry that is itself in virtual-wire or tap mode keeps
-    # that mode; the provider has no separate resource type for them.
+    # that mode, and the run prints it as the interface type with the mode block.
     assert by_name["ethernet1/3"]["mode"] == "virtual-wire"
     assert by_name["ethernet1/5"]["mode"] == "tap"
 

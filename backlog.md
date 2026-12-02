@@ -145,9 +145,13 @@ here with that rule named.
 - A lint pin move is a gate change, not a version bump. Measured 2026-11-22 on the tree before Piece 11C.1, and
   again 2026-11-23 on the merged tree: the pinned ruff 0.16.10 reports nothing, ruff 0.17.6 reports one SIM102
   finding at `tests/test_state_coverage.py:669` (653 before Piece 11C.1 moved the file), a nested `if` inside an
-  `elif`, so the pin and that change move together or the pin stays. pytest 9.1.1 against pytest 9.2.0 is the same
-  run on the same tree: the same shape, the same four tflint skips at the same positions, so the pytest pin moves
-  with no code change. Neither is open until the tool pins are taken in.
+  `elif`, so the pin and that change move together or the pin stays. Measured 2026-12-02 on the current tree, where
+  the finding sits at `tests/test_state_coverage.py:690`: both versions report nothing after the nested `if` is
+  combined with the `elif`, and the format gate reads the files it reads already formatted, so the pin and the change
+  moved together in the same commit. The decision and the answer are recorded at their owner, `docs/GATE_AND_CI.md`
+  §The tool pins and their owners. pytest 9.1.1 against pytest 9.2.0 is the same run on the same tree, measured again
+  2026-12-02: the same shape, the same four tflint skips at the same positions, so no code change is needed for that
+  pin and no move is taken.
 
 - The tflint answer is a measurement on a binary, and nothing in the tree can re-measure it. `tests/tflint/probe.json`
   is the answer tflint v0.66.0 with the bundled ruleset v0.17.0 gave for `tests/tflint/probe.tf`, measured
@@ -297,11 +301,15 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   prose, which check 7 reads, so neither is recorded as a row. Owners: `src/split_device_groups.py`,
   `container_coverage.position_part`.
 - **The pattern measurement in `tests/conftest.py` names corpus output counts as prose, and no pin reads them.**
-  Measured 2026-11-19 for the two patterns: 87 golden `.tf` files, 584 `.tf` files from a corpus run, 387 matches, 42
-  types and 238 addresses. Measured 2026-11-24 on the corpus that holds the committed shape pair, through
-  `conftest.tf_files`: 606 `.tf` files over the accepted corpus, and the pair's two fixtures write 14 of them. The
-  comment holds the 2026-11-19 record, so a fixture that joins or leaves the corpus moves those numbers without a pin
-  failing. Owners: `tests/conftest.py` `RESOURCE_RE` and `RESOURCE_ADDRESS_RE`.
+  Closed 2026-12-02 as accepted, with no change: the numbers are a dated measurement recorded at its owner, which is
+  the pattern definition in `tests/conftest.py`, and check 5 reads documents for test counts and not for fixture
+  counts, so no pin can hold them. A pin that recomputed the same counts from the corpus would state no value to
+  hold against, so the entry has nothing to fix. Measured 2026-11-19 for the two patterns: 87 golden `.tf` files, 584
+  `.tf` files from a corpus run, 387 matches, 42 types and 238 addresses. Measured 2026-11-24 on the corpus that
+  holds the committed shape pair, through `conftest.tf_files`: 606 `.tf` files over the accepted corpus, and the
+  pair's two fixtures write 14 of them. The comment holds the 2026-11-19 record, so a fixture that joins or leaves
+  the corpus moves those numbers without a pin failing. Owners: `tests/conftest.py` `RESOURCE_RE` and
+  `RESOURCE_ADDRESS_RE`.
 - **The pair shows the Panorama shape, and no row states that shape.** Measured 2026-11-24 during Piece 13A.3: rule 7
   keeps each row's content as the smallest document that shows one shape, and the pair adds no row, so the Panorama
   half is read only by the pins that read the pair and by `docs/INPUT_SHAPES.md` §1 fact 3, while the firewall half
@@ -442,8 +450,11 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   definitions, not operator objects. `container_coverage.is_predefined` states
   the rule, and the fixture keeps a `predefined` entry to pin it.
 - `nested-block` is a destination kind: virtual-wire, TAP, `ip` and
-  `ipv6/address` write lines inside a parent resource block and have no resource
-  type of their own (provider v2.0.14, verified in F3.3).
+  `ipv6/address` write lines inside a parent resource block, so the run has no row for them. The reason a
+  virtual-wire entry has no row is stated at its owner, `docs/COVERAGE_MATRIX.md` §Testing methodology, which records
+  the 2026-12-02 measurement against the pinned provider; the earlier reading in this entry, which named the pinned
+  provider as lacking a virtual-wire type, is replaced. Open choice, recorded 2026-12-02: whether the run should emit
+  `panos_virtual_wire` for a virtual-wire unit, which would move this kind's row, the print, and the goldens.
 - The table parity test matches a row path by segment presence, not by full path
   order, because a method can reach a container through a helper (`parse_bgp`
   reads `protocol/bgp` through a path list, `parse_interfaces` reaches `layer3`
@@ -909,8 +920,12 @@ restated here; they are in the record and the git history. Only the open items a
      offline source states. `rule_data.RULE_ROW_FIELDS` states `key` as the position inside a chain, and a chain
      groups across rulebases, so it is not the position a live rulebase holds.
   4. Whether a plan reports an `import` block for a resource that is already in state, and whether apply reads
-     the live object through it a second time. This decides whether `imports.tf` is permanent codebase content or
-     a first-run file, and no pin can read it, because a plan needs a device.
+     the live object through it a second time. Measured 2026-12-02 with no device, so the answer is recorded at its
+     owner, `docs/IMPORT_BINDING.md` fact 10, and decision 9 is taken on that measurement. What stays here is the
+     boundary choice, recorded 2026-12-02: a pin could read the first half through Terraform's built-in
+     `terraform_data` with no device, so the condition that held here before is replaced, and the choice is that the
+     answer is recorded at its owner document with no pin, because a check that runs a binary needs a flag. Piece
+     14C.3 is writable on this.
   5. Whether a bound unit and a read-through scope can name the same entry, which needs the built-in name table
      recorded in the coverage and gate section above.
 

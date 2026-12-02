@@ -149,7 +149,14 @@ only as the pin itself, or as the measurement it made.
    `pyproject.toml` and the workflow file already avoid. The file holds no tool pin, so no Terraform or provider
    entry is added to it: each of the four pins above has one owner, and an entry here would state a version outside
    its owner. `docs/COVERAGE_MATRIX.md` is the only document that states the two package values, and it names the
-   file it reads them through, which is the shape this section's rule allows.
+   file it reads them through, which is the shape this section's rule allows. A pin move is a gate change, so the
+   answer that moves with it names the binary that answered it. Taken 2026-12-02: the lint pin moves to 0.17.6, and
+   the one finding that version reported on this tree is fixed in the same commit, at
+   `tests/test_state_coverage.py:690`, the nested `if` inside the `elif` in the mapping scan. Measured on this tree
+   with the 0.17.6 binary run from outside the repository, because the binary on this machine answers 0.16.10: after
+   the fix both versions report nothing, and the format gate reports every file it reads already formatted. The test
+   pin stays at 9.1.1: measured 2026-11-23 and again 2026-12-02, 9.1.1 and 9.2.0 give the same run on the same tree,
+   so a move there changes no code and is not taken.
 5. `pre-commit` is pinned in no file, so a hook config has no version owner and cannot be project tooling. The
    tool-config files the layout states are `pyproject.toml` and `requirements.txt`, named by the root index and by
    `docs/ARCHITECTURE.md` §1.1, so a third tool-config file could not enter the layout without changing that rule.

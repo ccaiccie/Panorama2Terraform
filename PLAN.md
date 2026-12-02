@@ -78,13 +78,15 @@ troubleshooting rows link to.
 | 7 | A second conversion path that reads only Panorama and PAN-OS API responses | Path 2 reads no file. Its scope set comes from the membership responses it read, and every response is checked against the request that made it. CI runs it offline on committed responses with no server. It reads the same tables, naming rule, write path, and gate as path 1, and for content with no live-only fact it writes the same `.tf` bytes as path 1. |
 | 8 | The codebase is assembled by more than one run, and each run names what it covers | A targeted run reads one scope plus the membership facts its unit identity needs, and writes the same unit bytes as a full run writes for that unit, for content that names no read-through name. A run that writes into an existing codebase merges its rows through the shape rule each record module owns and keeps the rows for the units it did not build. The run names the units it built and the codebase units it did not read in the report. Every rule stays offline and deterministic, and a run that builds a whole codebase writes the committed golden bytes. |
 
-## Planning — the API documentation as a source for the response set
+## Planning — Epic 17, the API documentation as a source for the response set
 
-The planning record is `docs/API_DOCUMENTATION_AND_MOCKS.md`. It is not an epic yet: the decision it puts in
-front is whether documented response shapes can stand as committed response fixtures for the shape half of
-the Epic 8 §4 facts, with the value half still gated on a live target. The recommended shape is a
-documentation-derived response builder under `tools/`, read through the injected-producer seam, so Goal 1
-and the standard-library rule are unchanged. Promoted to an epic on decision.
+Taken 2026-12-02: this is an epic, numbered 17, because Epic 12 names the build-and-gate epic whose pieces landed.
+The planning record is `docs/API_DOCUMENTATION_AND_MOCKS.md`. The decision that was in front of it, whether
+documented response shapes can stand as committed response fixtures for the shape half of the Epic 8 §4 facts, is
+taken: the value half stays gated on a live target, and the shape half is read through a documentation-derived
+response builder under `tools/`, so Goal 1 and the standard-library rule are unchanged. Measured 2026-12-02, all
+three pieces are writable offline. The pieces are in `to-do.md`, and the facts that need a live target are in
+`backlog.md`.
 
 ## Planning — Epic 14, the blocks a run binds to the live config (feature id `F14.x`)
 
@@ -94,8 +96,8 @@ pieces are in `to-do.md`, the criteria are in `acceptance.md`, and the facts tha
 run to state which unit's entries are read through an `import` block and which are added, and that decision has
 to be a record field a later run can read back, because a report is per run.
 
-Decisions 1, 2, 3, 4 and 6 of `docs/IMPORT_BINDING.md` §2 are taken, so the pieces that read them are written or
-landed; the rest are untaken, so no piece can be written from them yet. The phases:
+Decisions 1, 2, 3, 4, 5, 6, 8 and 9 of `docs/IMPORT_BINDING.md` §2 are taken, so the pieces that read them are
+written or landed; decision 7 is untaken, so no piece can be written from it yet. The phases:
 
 - **14A, the mode as data**: complete on main, 2026-11-26. The two values, the level the mode sits at, the record
   field that holds it, the argument that declares it, and the report section that names the units a run marked and the

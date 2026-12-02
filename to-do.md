@@ -6,6 +6,19 @@ documents hold it. The items that need a fact a live target states are in `backl
 are in the git history and their open facts are in `backlog.md`. The acceptance criteria for the current piece are in
 `acceptance.md`, with pointers to the Epic 13 design record and the Epic 14 record.
 
+## Current task, the planning pass recorded 2026-12-02
+
+The answers that could be settled without a live target are recorded at their owners, 2026-12-02: the permanence
+decision and the read-through order at `docs/IMPORT_BINDING.md` §2, the tool-pin answer at `docs/GATE_AND_CI.md`, the
+pattern measurement at its entry in `backlog.md`, the epic number at `docs/API_DOCUMENTATION_AND_MOCKS.md` §5, and the
+virtual-wire reading at `docs/COVERAGE_MATRIX.md` §Testing methodology. Six decisions are recorded, and with them the
+boundary choice for one fact, that the import-block answer is held at its owner document with no check added. The
+pieces those decisions unblock are 14C.3, 14B.3, and the Epic 17 pieces.
+
+Decisions that need a choice rather than a measurement, and stay open: the `value` key printed under four names, the
+`description` key `parse_tags` does not fill, the order a merged site record needs, and whether a merged ownership
+set holds one row per entry identity or one per entry identity per source.
+
 ## Epic 14 — the blocks a run binds to the live config (design record `docs/IMPORT_BINDING.md`)
 
 Planned in the `import-pairing` worktree, 2026-11-23, and merged into main at `9fe33c7`, so the pieces run on
@@ -40,15 +53,25 @@ group 10, `tests/test_container_coverage.py` group 5, `tests/test_data_file_gate
 - **14B.2** — the rule types: the shape decision in §2 decision 7, then the instance half of
   `import_blocks.IMPORT_ROW_FIELDS` if the shape changes. Blocked on the F3.5 rulebase value and on a source
   that states the position a live rulebase holds, so it stays out of the pieces until both land.
-- **14B.3** — the read-through order for a bound unit, which needs decision 8 and the built-in name table.
+- **14B.3** — the read-through order for a bound unit, writable on decision 8, taken 2026-12-02: no name carries both
+  shapes, and the emitted set wins, so the `data` block shape reaches only the names outside the run. The pins for the
+  order and the generated `README.md` wording are the piece; the built-in name table stays the live condition for the
+  half that covers names outside the run, so the label for a declared read-through scope stays.
 
 ### Phase 14C, the plan side and permanence
 
 - **14C.2** — the completeness half for a bound unit, complete on main, 2026-11-28, and committed, so this piece's
   record lives in the git history. Decision 5 was taken 2026-11-28: the half is the round-trip cross-check read at the
   `import` kind for the units the record marks, and not a second rule.
-- **14C.3** — permanence: `imports.tf` as permanent codebase content or a first-run file, decided on the
-  Terraform measurement in fact 10.
+- **14C.3** — permanence, decided 2026-12-02 on the measurement at `docs/IMPORT_BINDING.md` fact 10: `imports.tf` is
+  permanent codebase content, so the report rule that a run names the units it built is unchanged and only the
+  generated `README.md` wording for a bound unit changes. The piece is the owner statement, the wording, and the pin
+  that holds the wording at the generated template, in the shape of the pins that read the other generated templates.
+  Current piece.
+- **14D, the documents piece the recording pass left open** — whether the run should emit `panos_virtual_wire` for a
+  virtual-wire unit. The stale claim that the provider has no virtual-wire resource type is corrected 2026-12-02 at
+  the fixture header, the test module docstring, and the two code comments; the choice itself moves the `nested-block`
+  container row, the print, and the goldens, so it stays in `backlog.md` and no code changed.
 
 ## Process debt, the rules with no owner document (the `backlog.md` entry "Permanent rules have no owner document")
 

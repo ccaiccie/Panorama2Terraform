@@ -1,9 +1,10 @@
 """F3.3: every interface kind emits its schema-verified resource type.
 
-The provider has no virtual-wire resource type: virtual-wire and tap entries
-are nested blocks on panos_ethernet_interface. Subinterface resources carry a
-parent reference to the physical interface or aggregate group declared in the
-same run.
+The run prints virtual-wire and tap entries as a nested block on `panos_ethernet_interface`,
+the shape the `nested-block` row declares (`docs/COVERAGE_MATRIX.md`), which records that the
+pinned provider does declare `panos_virtual_wire`; the choice to emit that type is open in
+`backlog.md`. Subinterface resources carry a parent reference to the physical interface or
+aggregate group declared in the same run.
 
 The last two pins read the parse object, not the print, so they run in process: `tag` is a field every
 interface row declares, and a list field has two export shapes (`docs/COVERAGE_MATRIX.md` §1).

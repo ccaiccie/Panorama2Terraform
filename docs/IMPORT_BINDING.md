@@ -64,7 +64,8 @@ id, and the facts an id needs for a codebase that manages a device instead of bu
    a run (`tests/test_property_coverage.py`), and `entry_coverage.py` prints the same fact as a captured field no
    output read. Decision 4 named the fact the pair answers for an entry whose two sets are the same set, held it as
    data in its owner, and put the answer on the report line, so a report can now name which entries of a marked unit
-   read as zero change. The plan half stays open, because a plan needs a device (§3).
+   read as zero change. The plan half stays open, because the plan that compares a block with a live object needs a
+   device (§3).
 
 7. **A bound codebase covers only what a matrix row emits.** The live objects outside the scan scope stay
    outside the state, so a plan names nothing for them, and the report is the only place that names them.
@@ -82,10 +83,17 @@ id, and the facts an id needs for a codebase that manages a device instead of bu
    codebase state. So the mode must be a record field read through its own `parse_rows`, and no report or
    gate rule may state a second unit set or a second mode rule.
 
-10. **An `import` block for a resource that is already in state is a Terraform behaviour the project has not
-    measured.** Whether a plan reports it again, and whether apply reads the live object through it a second
-    time, decides whether `imports.tf` is permanent codebase content or a first-run file. A pin cannot read
-    it, because a plan needs a device, so this stays a decision to take on measurement.
+10. **An `import` block for a resource that is already in state, measured 2026-12-02 on Terraform 1.16.2 with
+    no device.** The first plan reports the resource as an import and names the block's `id` as the import source.
+    After the resource is in state, the same configuration with the same block plans no change and prints only the
+    refresh line: no import count, no warning, no conflict. The answer is the same with no block at all, so the
+    block is inert once its resource is in state. Measured on `terraform_data` and on `random_id`, which is Terraform
+    core behaviour and not a provider quirk. The second half, what apply reads for a resource already in state: for a
+    bound unit every plan reads the live object through the ordinary refresh, import block or no block, so the block
+    causes no second read on a plan. A pin could read the first half without a device, through Terraform's built-in
+    `terraform_data`, so the condition that held here before is replaced: the gate boundary at `docs/GATE_AND_CI.md`
+    decides that no check is added, and the choice recorded on 2026-12-02 is to record this answer as a measurement at
+    this document. Decision 9 is taken on this measurement.
 
 11. **A mode field is a shape change, so the pins that state the row shape move with it.** `unit_manifest.render`
     prints every key of `FIELD_ORDER` for every row, so a field that names the mode is printed for a run that
@@ -101,8 +109,8 @@ id, and the facts an id needs for a codebase that manages a device instead of bu
 
 ## 2. The decisions to take
 
-Each decision names what it needs. Decisions 1, 2, 3, 4, 5 and 6 are taken, so the pieces that read them can be
-written; the rest are untaken, so no piece can be written from them yet.
+Each decision names what it needs. Decisions 1, 2, 3, 4, 5, 6, 8 and 9 are taken, so the pieces that read them can be
+written; decision 7 is untaken, so no piece can be written from it yet.
 
 1. **The mode values, and the level the mode sits at. Taken 2026-11-25: the mode stops at the unit.** Two
    values, and each names the plan outcome for one unit: the entries are imported, or the entries are added. The
@@ -237,8 +245,8 @@ written; the rest are untaken, so no piece can be written from them yet.
    section. The marked units and the value are read through the row owner, which
    `tests/test_unit_manifest.py::test_the_report_reads_the_marked_units_and_the_mode_through_the_row_owner` holds.
 
-   The plan half stays open, because a plan needs a device: the report names which entries read as zero change, and
-   only a live plan shows change. That fact stays in `backlog.md`, with the rest of the Epic 14 live facts.
+   The plan half stays open for the reason §1 rule 6 gives, and the report names which entries read as zero change.
+   That fact stays in `backlog.md`, with the rest of the Epic 14 live facts.
 
 5. **The completeness rule for a bound unit. Taken 2026-11-28: it is the same rule, read at the `import` kind for
    the units the record marks, and not a second rule.** Five answers, and the owner each answer needs.
@@ -353,24 +361,30 @@ written; the rest are untaken, so no piece can be written from them yet.
    state and the report names it, which is the decision F6.4 wrote. Both halves need the F3.5 rulebase value,
    and both need a source that states the position the live rulebase holds.
 
-8. **The read-through order.** Decision needed: a unit that binds its entries writes no `data` block for a
-   name it binds, so the two opt-ins cannot both claim the same name. The built-in name table is the condition
-   for the second half, so a run that declares a read-through scope stays labelled in the generated
-   `README.md` until that table lands (`backlog.md`).
+8. **The read-through order. Taken 2026-12-02: no name carries both shapes, and the emitted set wins.** A name the
+   run emits inside a bound unit writes the `resource` block and its `import` row, so the `data` block shape reaches
+   only the names outside the run, which is what fact 3 already states. For a unit that is both marked bound and
+   declared read-through, the emitted names take the resource-plus-import shape and the read-through half covers the
+   names the run does not emit, so no order rule is needed beyond that and no name can be reported in two shapes.
+   The built-in name table stays a live condition for that second half, so a run that declares a read-through scope
+   stays labelled in the generated `README.md` until that table lands (`backlog.md`). Piece 14B.3 lands the pins for
+   the order and the generated `README.md` wording; no code path can claim one name in both shapes.
 
-9. **Permanence.** Recorded as a decision to take on measurement (fact 10). If a plan reports an import for a
-   block whose resource is already in state, then `imports.tf` is permanent content and the report must name
-   the bound units on every run. If it does not, the file still stays, because a run that writes a codebase
-   cannot know what a state holds, and only the generated `README.md` wording changes. Either way the report
-   rule that a run names the units it built is unchanged.
+9. **Permanence. Taken 2026-12-02: `imports.tf` is permanent codebase content.** The measurement at fact 10 answers
+   the question: a plan does not report an import for a resource that is already in state, so the report rule that a
+   run names the units it built is unchanged, and no report rule moves. The file stays for the reason decision 9
+   already stated: a run that writes a codebase cannot know what a state holds. What changes is the generated
+   `README.md` wording for a unit whose entries are bound, which states that a block applies on the run that writes
+   it and plans no change after its resource is in state. Piece 14C.3 lands this wording.
 
 ## 3. What a bound unit can state offline
 
 The report rule already names the entries that cannot reach zero change, and the zero-change plan half of
 `CODEBASE_ASSEMBLY.md` §7 stays open. For a bound unit, that half needs one more fact: the plan expectation
 holds only for a whole block, so the report section names which entries of a bound unit can read as zero
-change and which cannot, per unit and per matrix row. No test can pin the plan itself, because a plan needs a
-device, so the offline reading is the property scan measured on a run, and the plan fact stays a live fact.
+change and which cannot, per unit and per matrix row. No test can pin that plan, because the plan that compares a
+block with a live object needs a device, so the offline reading is the property scan measured on a run, and the plan
+fact stays a live fact.
 
 The report half landed on 2026-11-26 through decision 4: `CONVERSION_REPORT.txt` prints one section, after the run's
 unit section, that names the units a run marked and one line per entry inside them that the property scan reads, with

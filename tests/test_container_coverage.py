@@ -207,8 +207,8 @@ def test_emitted_rows_name_a_provider_resource():
         if row.destination == "emitted":
             assert named and any(word in EMITTED_TYPES for word in named), row
         else:
-            # A nested block has no resource type of its own; it names the
-            # parent type or the table that picks the parent type.
+            # The nested-block row names the parent type or the table that picks the
+            # parent type, because the print writes lines inside its parent block.
             assert (named and any(word in EMITTED_TYPES for word in named)) or "INTERFACE_RESOURCE_TYPES" in row.note, (
                 row
             )

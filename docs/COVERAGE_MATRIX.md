@@ -255,6 +255,11 @@ Two levels sit beside the matrix:
 
   A `nested-block` container has no matrix row either, so the per-entry report line is the only output its entry
   reaches, and the line is honest only when it names the fields the print reads through the captured object.
+  Measured 2026-12-02 against the pinned provider, the reason a virtual-wire entry has no row is the run's shape
+  rule and not a missing provider type: the pinned schema declares `panos_virtual_wire` as a resource and as a data
+  source, and the run prints the `nested-block` shape instead. Whether the run should emit `panos_virtual_wire` for a
+  virtual-wire unit is open in [`../backlog.md`](../backlog.md); that choice would move this kind's row and the
+  goldens, so this document states no choice on it.
   `parent` is not one of those fields. Measured 2026-11-04 against the pinned provider, three resource types
   declare a `parent` attribute: `panos_ethernet_layer3_subinterface`, `panos_aggregate_layer3_subinterface`, and
   `panos_device_group_parent`. `panos_ethernet_interface`, the type the virtual-wire block prints, declares no
@@ -325,5 +330,5 @@ per-row pipeline test, row shape, and property grounding.
 - **Golden files.** `tests/golden/sample`, `tests/golden/kitchen_sink`, `tests/golden/single_unit` and
   `tests/golden/filter_containers` pin the converter output byte-for-byte for the four committed cases.
 - **Canonical commands.** `python3 -m pytest` runs the full suite
-  (requirements.txt pins `pytest==9.1.1`, `ruff==0.16.10`);
+  (requirements.txt pins `pytest==9.1.1`, `ruff==0.17.6`, the values the CI install step reads);
   `ruff check .` is the lint gate and `ruff format --check .` is the format gate.
