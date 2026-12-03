@@ -2,20 +2,22 @@
 
 The tracking markdown for the completed pieces is removed here; the git history and the owner
 documents hold it. The items that need a fact a live target states are in `backlog.md`. Epic 11 is complete as of
-2026-11-23, Epic 13 as of 2026-11-25, Epic 15 as of 2026-12-01, and Epic 16 as of 2026-12-02, so their piece lists
-are in the git history and their open facts are in `backlog.md`. The acceptance criteria for the current piece are in
-`acceptance.md`, with pointers to the Epic 13 design record and the Epic 14 record.
+2026-11-23, Epic 13 as of 2026-11-25, Epic 15 as of 2026-12-01, Epic 16 as of 2026-12-02, and Epic 17 as of
+2026-12-03, so their piece lists are in the git history and their open facts are in `backlog.md`. The acceptance
+criteria for the current piece are in `acceptance.md`, with pointers to the Epic 13 design record and the Epic 14
+record.
 
-## Current task, the planning pass recorded 2026-12-02
+## Current task, after Epic 17
 
-The answers that could be settled without a live target are recorded at their owners, 2026-12-02: the permanence
-decision and the read-through order at `docs/IMPORT_BINDING.md` §2, the tool-pin answer at `docs/GATE_AND_CI.md`, the
-pattern measurement at its entry in `backlog.md`, the epic number at `docs/API_DOCUMENTATION_AND_MOCKS.md` §5, and the
-virtual-wire reading at `docs/COVERAGE_MATRIX.md` §Testing methodology. Six decisions are recorded, and with them the
-boundary choice for one fact, that the import-block answer is held at its owner document with no check added. The
-pieces those decisions unblock are the Epic 17 pieces; 14C.3 and 14B.3, the two pieces the recorded decisions
-unblocked, are landed and committed, so their records live in the git history. 17A and 17B are landed and committed,
-so their records live in the git history. The current piece is 17C.
+Epic 17 is complete as of 2026-12-03, so its piece list is in the git history. The pieces read the documented shape
+as data and committed two doc-derived response files; what the epic left open is one decision, the error-code data
+table, which no piece read and which `backlog.md` keeps open, so a code value inside a committed response file stays
+one instance read from that file.
+
+The next open item is that decision, with the four decisions that need a choice rather than a measurement, listed
+below. Each of them needs a decision before a piece can be written, and the two pieces that need a decision are
+14B.2, blocked on the F3.5 rulebase value and on a source that states the position a live rulebase holds, and 14D, the
+virtual-wire choice.
 
 Decisions that need a choice rather than a measurement, and stay open: the `value` key printed under four names, the
 `description` key `parse_tags` does not fill, the order a merged site record needs, and whether a merged ownership
@@ -76,26 +78,6 @@ group 10, `tests/test_container_coverage.py` group 5, `tests/test_data_file_gate
   virtual-wire unit. The stale claim that the provider has no virtual-wire resource type is corrected 2026-12-02 at
   the fixture header, the test module docstring, and the two code comments; the choice itself moves the `nested-block`
   container row, the print, and the goldens, so it stays in `backlog.md` and no code changed.
-
-## Epic 17, the API documentation as a source for the response set (planning record `docs/API_DOCUMENTATION_AND_MOCKS.md` §5)
-
-Taken 2026-12-02 as an epic, and measured the same day: every piece is writable offline, so the four decisions that
-need a choice rather than a measurement, listed above, do not hold these pieces. The acceptance criteria for each
-piece are written in `acceptance.md` before code.
-
-- **17A** — the builder: the tool script, the documented envelope shape as data, and the rule that the builder writes
-  no file and names each response by the request identity the record reads. Landed and committed 2026-12-03, so this
-  piece's record lives in the git history.
-- **17B** — the edge responses: the refusal shapes as committed files, the pins moved from test-side byte strings to
-  the committed set, and the pins that read the same bytes through the injected producer. Complete on main,
-  2026-12-03, and committed, so this piece's record lives in the git history. The four files are each named by a
-  request that has no answered response, because one request identity holds one response; the refusal rows are stated
-  once as `tests/conftest.py::refusal_rows`, the pins read the bytes through the path that file builds, and the
-  response set is read as two parts with no count stated by a pin or a document. The code value inside a refusal file
-  is one doc-derived instance read by the pin from the file, because the error-code table stays the open choice in
-  `backlog.md`.
-- **17C** — the doc-derived reads: the `predefined` response, the rulebase-path response, and the pins that read them
-  through the harness, each pin reading only the shape and naming the live condition. Current piece.
 
 ## Process debt, the rules with no owner document (the `backlog.md` entry "Permanent rules have no owner document")
 

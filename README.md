@@ -762,9 +762,14 @@ The path 2 set and the splitter:
   membership lists as the container table rows, the scope set read from the membership responses, the sorted
   one-entry-per-scope order, the join checked against the request that made the response, and the offline
   harness: one committed response per request the pins read, each named by the request identity that produced it,
-  read through the injected producer, and read as data by the record. The set is read as two parts, the answered
-  files and the refusal files: `tests/test_api_requests.py::test_one_committed_response_per_request_shape_names_the_request_identity_that_produced_it`,
+  read through the injected producer, and read as data by the record. The set is read as data, in parts: the shape pair
+  this file states, the doc-derived files, and the refusal files:
+  `tests/test_api_requests.py::test_one_committed_response_per_request_shape_names_the_request_identity_that_produced_it`,
   `tests/test_api_requests.py::test_each_refusal_prolog_names_the_shape_it_shows_the_request_that_produced_it_and_its_content_source`,
+  `tests/test_api_requests.py::test_each_doc_derived_prolog_names_the_shape_it_shows_the_request_that_produced_it_and_its_content_source`,
+  `tests/test_api_requests.py::test_the_committed_predefined_read_shows_the_read_shape_and_names_no_live_fact`,
+  `tests/test_api_requests.py::test_the_committed_rulebase_read_shows_the_read_shape_and_names_the_live_condition`,
+  `tests/test_api_requests.py::test_the_committed_rulebase_read_holds_its_entries_in_the_order_the_file_lists_them`,
   and `tests/test_api_requests.py::test_each_refusal_response_is_refused_for_its_request_and_writes_no_cache_entry`
 - `tests/test_api_path.py` - the run over many sources: one response is one source with its own line map, the
   section-to-response join, the parse method running over the response that holds its container, the report
@@ -835,8 +840,9 @@ recorded in the git history and in `agent-status.md`.
 `tests/conftest.py` is the one shared helper file and the one place the path to each set is built. It is also the one
 place the absence-scan exceptions are stated, as the table `tests/conftest.py::SCAN_ROWS`, so a scan pin reads its own
 row instead of holding an exception list, and the one place the size of the printed fixture set is stated, as the
-table `tests/conftest.py::CORPUS_ROWS`, read as data by the pin that holds it, and the refusal response rows the two
-response pins read, as the table `tests/conftest.py::refusal_rows`. The rule is a content property of each
+table `tests/conftest.py::CORPUS_ROWS`, read as data by the pin that holds it, the refusal response rows the response
+pins read, as the table `tests/conftest.py::refusal_rows`, and the doc-derived response rows the response pins read,
+as the table `tests/conftest.py::doc_derived_rows`. The rule is a content property of each
 file: a file in `tests/responses/` is a response, so its root element is `response`, and a file in `tests/fixtures/`
 is a Panorama export, so its root element is not. A response is read through the
 injected producer for the request that produced it, so it is not corpus material: the scan and the fixture
@@ -852,7 +858,16 @@ The answered part of the set is the files the wrapper decision accepts:
 `tests/responses/4d5f78d78ee8898b238ff3b4b6b2bda6658590c49a27d7173372bfa429f4904e.xml`
 (the F5.4 child scope), and
 `tests/responses/18caa0bbc1b94e0377e658b82f67e90fe8a9a82658ee70e7646f3098ff72a074.xml`
-(the F5.4 parent scope). The refusal part of the set is the file each branch of the response rule shows, and each is
+(the F5.4 parent scope), and the doc-derived reads, whose content is the documented shape with doc-derived names
+rather than a fact a live target has stated, so the pins that read those two files read the shape and name the live
+condition: `tests/responses/521f6275e6288aea6cade597564895d1467414f0be36b01cf815e73ce80313a7.xml`
+(the read of the built-in place, which gives the built-in name table a home while its names stay on the live target)
+and `tests/responses/66a426ed75a948d0f3bf7003c2212b9e2d0a3f83c1b6b8809d9c42b5cf40c85a.xml`
+(the read of a rulebase path, which closes the shape half of the rulebase fact and keeps the value half gated). The
+prolog rule for those two files, which states the shape each shows, the request identity that names the file, the
+entry name it is held under, and its content source, is held by
+`tests/test_api_requests.py::test_each_doc_derived_prolog_names_the_shape_it_shows_the_request_that_produced_it_and_its_content_source`.
+The refusal part of the set is the file each branch of the response rule shows, and each is
 named by a request that has no answered file, because one request identity holds one response:
 `tests/responses/885a809168fba35a32321300453a752eb26f3359224e43f231e72f845e30960b.xml` (the failed response),
 `tests/responses/b1c71a455237033ff99fcc080c95980d9b8b6dd74fe35d1ffc7949f621987b0d.xml` (the response with no result

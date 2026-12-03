@@ -16,10 +16,13 @@ The fetch layer (F5.1 to F5.4, F8.1) and path 2 (F8.1 to F8.9) are landed. What 
 - The three accepted request shapes and one response shape each: the whole-config export, the per-scope
   read, the device fact (`SHAPE_PARAMS`). The response is checked against the request that made it, and the
   wrapper decision is the one place that names the element a shape reads.
-- The committed response set (`tests/responses/`, F8.4): five files, one file per committed request,
-  each named by its key-free identity hash and stating that identity in its prolog. One response is the
+- The committed response set (`tests/responses/`, F8.4): one file per committed request the pins read, each
+  named by its key-free identity hash and stating that identity in its prolog. One response is the
   per-scope membership read the scope index is built from; the device fact response shows the shape and
-  names no live fact.
+  names no live fact. The set is read as three parts through their owners: the shape pair
+  `tests/test_api_requests.py` states, the doc-derived rows `tests/conftest.py::doc_derived_rows`, and the refusal
+  rows `tests/conftest.py::refusal_rows`. The doc-derived part holds the built-in place read and a rulebase-path
+  read, so a pin reads each of those files for the shape it shows and reads no name or value inside it.
 - Path 2 reads those bytes offline, and the gate's request-set rule reads the join against the index.
 
 What is not built, and what the documentation question reaches:
@@ -30,7 +33,8 @@ What is not built, and what the documentation question reaches:
   the rulebase value string and the rule position (F3.5), the device serial and which element a command
   names, the per-device template variable override, and the built-in name table. The project's rule is
   that a piece cannot be written from a response the project does not hold, which is why these facts are
-  in `backlog.md` and not in `to-do.md`.
+  in `backlog.md` and not in `to-do.md`. The shape half of the rulebase rows and of the built-in name table row is
+  closed by a committed response, so each of those rows is blocked only on the value a live target states.
 
 ## 2. What the documentation can state, and what it cannot
 
@@ -78,9 +82,11 @@ hash the record reads, and each prolog names the request and the fixture the con
   committed fixture makes the same bytes readable from both sides: the pin reads them through the injected
   producer, and a person can reopen them.
 - the `predefined` read as a committed response, so the built-in name table has a home and the read that
-  needs it has input, which `backlog.md` records as the condition for that row of §4.
+  needs it has input, which `backlog.md` records as the condition for that row of §4. The names inside that
+  response are doc-derived, so the file gives the table a home without stating a built-in name.
 - a rulebase read as a committed response: the shape side closes, and the value half stays gated on the
-  live condition, stated as `<!-- doc-derived, pending live verification -->` in the prolog.
+  live condition, stated as `doc-derived, pending live verification` in the prolog. The response shows the
+  entries in document order, so the rule position fact has a shape to read while the value stays gated.
 
 **Option B — a canned server behind the same seam.** A dict from request identity to response bytes, read
 through the injected producer, that answers every request the scope index can make for one fixture. This is
@@ -107,11 +113,11 @@ mock work changes the condition for two of them, and leaves the rest on the live
 
 | §4 fact | What the mock work can close | What stays on the live target |
 |---|---|---|
-| rulebase per rule | the request shape and the response shape for a rulebase path, as a committed response | the accepted value string (F3.5) |
-| rule position | the response shape that holds entries in document order | the rulebase value, so the position fact stays gated |
+| rulebase per rule | closed by the committed response (`tests/conftest.py::doc_derived_rows`): the request shape and the response shape for a rulebase path | the accepted value string (F3.5) |
+| rule position | closed by the same committed response: the response shape that holds entries in document order, read through `entry_coverage.EntryLedger.entries()` | the rulebase value, so the position fact stays gated |
 | device serial | — the command-to-element table is a live fact, so the mock can only show the shape | the element a command names, and the serial |
 | per-device template variable override | — | how a device states it |
-| built-in name table | the `predefined` response shape, so the read and its pin can be written from a committed response | the names themselves |
+| built-in name table | closed by the committed response (`tests/conftest.py::doc_derived_rows`): the `predefined` place shape, so the read and its pin can be written from a committed response; the entry names inside it are doc-derived, so the file gives the table a home without naming a built-in name, which the shape rule cannot read for a container inside the place (`backlog.md`) | the names themselves |
 
 Three further requirements follow from the mock decision itself:
 
@@ -127,23 +133,14 @@ Three further requirements follow from the mock decision itself:
    response reads the fixture through the same rule the assembler keeps, and the response set stays its own
    set.
 
-## 5. Piece shape, if this is taken into scope
+## 5. The pieces this record planned
 
-Taken 2026-12-02: promoted to `PLAN.md` as Epic 17, because Epic 12 names the build-and-gate epic whose pieces
-12A.2 and 12A.3 landed. The pieces, in order:
+The pieces this record promoted to `PLAN.md` as Epic 17 are complete, so the piece list is in the git history. What
+the work left open is the one decision this document §3 names and no piece read: the documented error-code set as a
+data table for the response check, which stays in `backlog.md`. A code value inside a committed refusal file is one
+instance read from that file, not a table, so the decision stays open while the refusal files hold their codes.
 
-- **17A, the builder**: the tool script, the documented envelope shape as data, and the rule that the
-  builder writes no file and names each response by the request identity the record reads.
-- **17B, the edge responses**: the refusal shapes as committed files, the pins moved from test-side bytes
-  strings to the committed set, and the pins that read the same bytes through the injected producer.
-- **17C, the doc-derived reads**: the `predefined` response, the rulebase-path response, and the pins that
-  read them through the harness, each pin reading only the shape and naming the live condition.
-
-Measured 2026-12-02, every piece is writable offline: none reads a network, none needs a package outside the
-standard library, and the identity rule 1 above already has pins. The §4 error-code choice stays open, so no piece
-here reads it.
-
-Each piece needs the acceptance criteria written in `acceptance.md` before code, following the project rule.
+Each piece needed the acceptance criteria written in `acceptance.md` before code, following the project rule.
 
 ## 6. Source list
 

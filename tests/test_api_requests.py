@@ -20,10 +20,12 @@ that reads the committed response set:
    it, so the element it holds is the element that request names, and the entry name inside it agrees with
    the index. The shape rule is read through `source_fetch.py`, so this file states no shape rule of its own.
 7. The offline harness (F8.4): one committed response per request the pins read, each named by the request identity
-   that produced it, read through the injected producer, and read as data by the record. The set has two parts,
-   because the pins read both: the answered files, read through the wrapper decision, and the refusal files, read as a
-   refusal for the request that names each one. The response set is not corpus material, so the scan and the fixture
-   assembler never read it.
+   that produced it, read through the injected producer, and read as data by the record. The set has three parts,
+   because the pins read all three: the shape pair this file states, the doc-derived rows
+   `tests/conftest.py::doc_derived_rows`, and the refusal rows `tests/conftest.py::refusal_rows`. The answered part
+   holds the doc-derived reads, whose content is the documented shape with doc-derived names, so the pins that read
+   those files read the shape only and name the live condition. The response set is not corpus material, so the scan
+   and the fixture assembler never read it.
 8. The targeted read set (F11.2): the read set for a selection is the selected scope plus the membership facts a
    unit identity cannot state on its own, so no list is dropped, and the names narrow to the names inside the place
    the selection names or the names the tables hold for it. A name the selection excludes is not an index entry, so
@@ -42,10 +44,12 @@ import pytest
 
 import api_requests
 import container_coverage
+import entry_coverage
 import panorama_to_terraform
 import provenance
 import source_fetch
 import unit_manifest
+import xml_input
 from conftest import (
     FIXTURES_DIR,
     PREDEFINED_PLACE_BODY,
@@ -53,6 +57,7 @@ from conftest import (
     SRC_DIR,
     TESTS_DIR,
     corpus_fixtures,
+    doc_derived_rows,
     per_scope_response,
     refusal_rows,
 )
@@ -746,9 +751,20 @@ def test_the_join_states_no_second_shape_rule_or_wrapper_rule():
 # identity in its prolog comment. The identity is the words the request's shape states plus the part the
 # request declares, so the three requests below find three different entries.
 # The requests the pins read for a response the wrapper decision accepts, each naming the committed file it reads:
-# one per accepted shape the table states, plus the two per-scope requests the F5.4 pair answers. The requests the
-# pins read for a refusal are the rows `tests/conftest.py` states once (§1.1), because two modules read them, so this
-# file holds no refusal row of its own.
+# one per accepted shape the table states, plus the two per-scope requests the F5.4 pair answers, plus the doc-derived
+# rows. The requests the pins read for a refusal are the rows `tests/conftest.py` states once (§1.1), because two
+# modules read them, so this file holds no refusal row of its own.
+#
+# The two doc-derived reads (piece 17C) are the part of the answered set whose content is the documented shape with
+# doc-derived names, so a pin reads them for the shape only and never for a value a live target states
+# (`docs/API_DOCUMENTATION_AND_MOCKS.md` §2). Their rows are the ones `tests/conftest.py::doc_derived_rows` states
+# once (§1.1), because two modules read them, so this file holds no doc-derived row of its own: each row states the
+# shape the file shows and the request whose key-free identity names the file, and the identity on a harness row is
+# that request read through `request.canonical()`, the one definition. No pin here states a file name, a path, or a
+# name inside a file as a rule: the path inside the rulebase row is the one doc-derived instance the file labels as
+# pending live verification, and the names inside the predefined file are not a built-in name table. The rows are
+# appended, so the index the pins below use for the shape pair stays valid.
+
 HARNESS = (
     ("whole-config export", source_fetch.ApiRequest(host=HOST), "panorama.test?category=configuration&type=export"),
     (
@@ -771,7 +787,7 @@ HARNESS = (
         source_fetch.ApiRequest(host=HOST, path="shared"),
         "panorama.test?action=get&path=shared&type=config",
     ),
-)
+) + tuple((label, request, request.canonical()) for label, request in doc_derived_rows())
 
 
 def _committed(request) -> bytes:
@@ -785,21 +801,30 @@ def _read_committed(request, cache_dir):
     return source_fetch.fetch(request, cache_dir, producer=lambda r, d=data: d)
 
 
+def _doc_derived_request(shape: str):
+    """The request for one doc-derived read, read from the rows `tests/conftest.py` states once (§1.1) by the shape
+    its file shows, so a pin names the shape it measures and states no request, path or file name of its own."""
+    rows = [row for row in doc_derived_rows() if row[0] == shape]
+    assert len(rows) == 1, (shape, rows)
+    return rows[0][1]
+
+
 def test_one_committed_response_per_request_shape_names_the_request_identity_that_produced_it():
     """AC-2.1 to AC-2.3: the response set is the files the pins read, and each file is named by the identity that
     produced it, in the shape the record reads as `cache_entry`. The identity is key-free, so no file name can carry a
-    credential. The set is read as data in two parts, because the pins read both: the answered files named by the
-    requests this file states, and the refusal files named by the rows `tests/conftest.py` states once (§1.1). One
-    request identity holds one response, so the two parts name no request twice, and this pin states no size of the
-    set, because the set grows whenever a shape gains a file.
+    credential. The set is read as data in three parts, because the pins read all three: the shape pair this file
+    states, the doc-derived rows `tests/conftest.py` states once (§1.1), and the refusal rows there. One request
+    identity holds one response, so no part names a request twice, and this pin states no size of the set, because the
+    set grows whenever a shape gains a file.
 
-    The shape set is read through `source_fetch.SHAPE_PARAMS`, the table that states it, so no pin here measures
-    this file's own harness list: every accepted shape the table states is represented by an answered file, and the
-    params the table states for a shape are inside the identity that names that shape's committed response. The pin
-    changed what it asserted on 2026-11-18: it held one file per shape, which cannot hold once the pins read two more
-    requests, so the property is now read in both directions, and the strength is the same. It changed again on
-    2026-12-03, when the refusal shapes became committed files: the set is read as the two parts, so the refusal files
-    cannot pass as answered files and an answered file cannot pass as a refusal.
+    The shape set is read through `source_fetch.SHAPE_PARAMS`, the table that states it, so no pin here measures the
+    harness list of its own: every accepted shape the table states is represented by an answered file, and the params
+    the table states for a shape are inside the identity that names that shape's committed response. The pin changed
+    what it asserted on 2026-11-18: it held one file per shape, which cannot hold once the pins read two more requests,
+    so the property is now read in both directions, and the strength is the same. It changed again on 2026-12-03, when
+    the refusal shapes became committed files, and once more on 2026-12-03 when the doc-derived reads joined the
+    answered part: reading the set in parts through their owners keeps a refusal file from passing as an answered file
+    and an answered file from passing as a refusal.
     """
     answered = [request for _label, request, _identity in HARNESS]
     refusal = [request for _label, request in refusal_rows()]
@@ -1012,6 +1037,125 @@ def test_the_committed_op_response_shows_one_shape_and_names_no_live_fact(tmp_pa
             )
         ]
         assert not tables, (name, "no command-to-element table, so the shape the fixture shows cannot become a rule")
+
+
+def test_each_doc_derived_prolog_names_the_shape_it_shows_the_request_that_produced_it_and_its_content_source():
+    """F8.4: each committed doc-derived response states six things in its prolog: the shape it shows, the
+    request identity that names the file, the entry name the file is held under, the content source labelled
+    doc-derived and pending live verification rather than a measurement, the condition its content cannot close, and
+    itself as harness bytes and test material rather than corpus material. The rows are the ones `tests/conftest.py`
+    states once (§1.1), because two modules read them, so this pin holds no shape name, no file name and no path of
+    its own; it reads each name through `request.canonical()` and `request.cache_name()`, the one definitions, so the
+    two files join the same set rather than forming a second one.
+    """
+    for label, request in doc_derived_rows():
+        text = _committed(request).decode("utf-8")
+        lines = [line.strip() for line in text.splitlines()]
+        assert f"Shape shown: {label}" in lines, (label, lines[1])
+        assert f"Request identity: {request.canonical()}" in lines, (label, "the prolog names the identity")
+        assert f"Entry name: {request.cache_name()}" in lines, (label, "the prolog names the entry it is held under")
+        assert any(
+            line.startswith("Content source:")
+            and "doc-derived, pending live verification" in line
+            and "not a measurement" in line
+            for line in lines
+        ), (label, "the content is labelled doc-derived and pending live verification")
+        assert "live target" in text, (label, "the prolog names the condition its content cannot close")
+        assert "F8.4 offline harness" in text, (label, "the file names itself as harness bytes")
+        assert "key=" not in text, (label, "the identity the prolog states is key-free")
+        assert "not corpus material" in text, (label, "the file names itself as test material")
+
+
+def test_the_committed_predefined_read_shows_the_read_shape_and_names_no_live_fact(tmp_path):
+    """F8.4: the committed built-in place read gives the name table a home and closes the shape half only.
+
+    Read through the existing read path for the request that names the file: the envelope is the documented success
+    shape, `result` holds the one element the path names, the element is the built-in place, and `result` becomes the
+    root, read as the place. The request is read from the rows `tests/conftest.py` states once (§1.1), so this pin
+    states no shape rule, no path shape and no name of its own: the wrapper decision through
+    `source_fetch.names_element`, the place set through `container_coverage.is_scope_path` and
+    `container_coverage.PREDEFINED_PLACE`, and the definitions rule through `container_coverage.is_predefined`, whose
+    own pins are in `tests/test_container_coverage.py`.
+
+    The names inside stay the live condition. The pin reads the entry elements inside the place through the entry
+    rule and reads no name as a built-in fact: the file labels its names as illustration content in its prolog, and
+    `docs/API_CONVERSION_PATH.md` §4 keeps the name table blocked, which is a document claim that
+    `tools/check_documents.py` reads and this pin does not.
+    """
+    request = _doc_derived_request("the built-in place read, doc-derived")
+    source = _read_committed(request, tmp_path / "doc-derived place")
+    assert source.root.tag == "result", "the envelope, read through the wrapper decision"
+    held = list(source.root)
+    assert len(held) == 1, (held, "the shape holds the one element the path names")
+    assert source_fetch.names_element(held[0], request), "the one rule names the element the path names"
+    assert held[0].tag == container_coverage.PREDEFINED_PLACE, "the element is the place, read through its owner"
+    assert container_coverage.is_scope_path(request.path), "the path names a place the one definition validates"
+    assert container_coverage.is_predefined(held[0], container_coverage.parent_map(source.root), source), (
+        "the read is a definitions read, read through its owner"
+    )
+
+    # What the pin reads is the entry shape, not a name: the elements are the ones the entry rule names, each is
+    # named, so the shape can hold a name a live target has not stated.
+    entries = entry_coverage.EntryLedger(source).entries()
+    assert entries, "the shape holds entries, so an empty read is not a pass"
+    assert all(element.tag == xml_input.ENTRY_SEGMENT for element in entries), entries
+    assert all(element.get("name") for element in entries), "each entry carries a name"
+    text = _committed(request).decode("utf-8")
+    assert "not a built-in name table" in text, "the prolog states that its names are not a name table"
+
+
+def test_the_committed_rulebase_read_shows_the_read_shape_and_names_the_live_condition(tmp_path):
+    """F8.4: the committed rulebase response closes the shape half and names the live condition.
+
+    Read through the existing read path for the request that names the file: the envelope is the documented success
+    shape, `result` holds the one element the path names, and the element is the element the path names, so the shape
+    rule accepts this read. The request is read from the rows `tests/conftest.py` states once (§1.1), so the pin
+    states no path shape of its own. The same read answers two absences through their owners: the one scope path
+    definition validates no place for the path, so the join has no index entry to read the response against and no
+    path 2 run reads this file, and the definitions rule answers False, so the read is neither a scope read nor a
+    definitions read. The value half stays gated, and this pin states no value: the accepted rulebase string is
+    unverified (F3.5), the rule row shape declares no rulebase column while the parse records no rulebase fact, held
+    by `tests/test_rule_data.py::test_the_row_shape_is_the_declared_field_set`, and the prolog labels the path
+    segment as one doc-derived instance, which this pin reads from the file rather than states.
+    """
+    request = _doc_derived_request("the rulebase path read, doc-derived")
+    source = _read_committed(request, tmp_path / "doc-derived rulebase")
+    assert source.root.tag == "result", "the envelope, read through the wrapper decision"
+    held = list(source.root)
+    assert len(held) == 1, (held, "the shape holds the one element the path names")
+    assert source_fetch.names_element(held[0], request), "the one rule names the element the path names"
+    assert not container_coverage.is_scope_path(request.path), (
+        "the path names no place the one definition validates, so the join has no index entry for this read"
+    )
+    assert not container_coverage.is_predefined(held[0], container_coverage.parent_map(source.root), source), (
+        "the read is not a definitions read"
+    )
+    text = _committed(request).decode("utf-8")
+    assert "one doc-derived instance" in text, "the prolog labels the path segment as an instance, not the value"
+    assert "accepted value string" in text, "the prolog names the value half that stays on a live target"
+
+
+def test_the_committed_rulebase_read_holds_its_entries_in_the_order_the_file_lists_them(tmp_path):
+    """F8.4, the shape half of the rule position fact: the response holds entries in document order, so the
+    order is the order the file lists and not an order the names decide.
+
+    The order is read through `entry_coverage.EntryLedger.entries()`, the one definition that reads entries in
+    document order, and compared with the order the file's own bytes list them, read as positions in the text, so the
+    comparison is not the definition against itself. The file lists its entries in an order that is not the sorted
+    order, so the pin measures that the definition preserves the file order rather than producing a name order, and
+    the join's sorted name rule is a different rule that answers no position. Which rulebase an entry came from, and
+    the position a live rulebase holds, stay on a live target (`backlog.md`), so this pin asserts neither.
+    """
+    request = _doc_derived_request("the rulebase path read, doc-derived")
+    source = _read_committed(request, tmp_path / "doc-derived order")
+    entries = entry_coverage.EntryLedger(source).entries()
+    assert len(entries) > 1, (entries, "the shape holds more than one entry, so an empty order is not a pass")
+    assert all(element.tag == xml_input.ENTRY_SEGMENT for element in entries), entries
+    names = [element.get("name") for element in entries]
+    text = _committed(request).decode("utf-8")
+    byte_order = sorted((text.index(f'name="{name}"'), name) for name in names)
+    assert [name for _position, name in byte_order] == names, (names, "the definition reads the order the bytes list")
+    assert names != sorted(names), (names, "the order the file lists is not the order the names decide")
 
 
 # --- 8. the targeted read set (F11.2) -----------------------------------------

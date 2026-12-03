@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!-- F8.4 offline harness, piece 17C: one committed response, the read of the built-in place.
+     Shape shown: the built-in place read, doc-derived
+     Request identity: panorama.test?action=get&path=predefined&type=config
+     Entry name: 521f6275e6288aea6cade597564895d1467414f0be36b01cf815e73ce80313a7.xml
+     Content source: doc-derived, pending live verification, not a measurement. The envelope is the documented
+     success shape, and the names inside the place are the documented place and its entries as an illustration. No
+     live target has stated a built-in name, so these names are not a built-in name table: they are this file's own
+     content, and the pin that reads this file reads the shape and reads no name as a fact. The names themselves
+     stay on the live target, in `docs/API_CONVERSION_PATH.md` §4 and `backlog.md`.
+
+     The file name is the key-free identity hash, which is the cache entry the record reads as `cache_entry`. The
+     request that names this file is the place read, the path the one scope path definition validates for the built-in
+     place, so `result` holds the element the path names and `result` becomes the root, read as the place. A response
+     is not a Panorama export, so this file is not corpus material: the scan never runs over it and the fixture
+     assembler never merges it. -->
+<response type="success" code="0">
+<result>
+<predefined>
+  <url-list>
+    <entry name="doc-entry-1"><description>doc-derived content</description></entry>
+    <entry name="doc-entry-2"><description>doc-derived content</description></entry>
+  </url-list>
+</predefined>
+</result>
+</response>

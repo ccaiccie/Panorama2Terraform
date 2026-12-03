@@ -626,14 +626,17 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   because the pin reads the corpus rather than a name a person picked.
 
 - Epic 8 (path 2) reads the facts an export cannot carry, and each one stays blocked until a live target
-  states it. The committed response set (`tests/responses/`, F8.4) shows one shape per accepted request shape, plus
-  one doc-derived instance of each refusal shape the response rule states, and names no fact, so the harness cannot
-  close any of these. The shapes, what each one unlocks, and the condition per fact are in
-  `docs/API_CONVERSION_PATH.md` §4, so this document names no shape a second time.
-  The rule that keeps these items out of `to-do.md` is that a piece cannot be written from a response the
-  project does not hold. The conditions are: the F3.5 rulebase value verified against a live target; the device
-  serial, and which element a command names, against a live target; and a response that shows how a device
-  states a per-device template variable override. The planning record `docs/API_DOCUMENTATION_AND_MOCKS.md`
+  states it. The committed response set (`tests/responses/`, F8.4) shows one shape per accepted request shape, the
+  doc-derived instance of each refusal shape the response rule states, and the doc-derived reads of the built-in place
+  and of a rulebase path, so it names no fact and the harness cannot close the value half of any of these facts. The
+  shapes, what each one unlocks, and the condition per fact are in `docs/API_CONVERSION_PATH.md` §4, so this document
+  names no shape a second time. The shape half of the rulebase rows and of the built-in name table row is closed
+  by the committed doc-derived reads, so what stays here is the value half: the F3.5 rulebase value verified against a
+  live target, the names a live target states inside the built-in place, and the position a live rulebase holds for an
+  entry, which the committed read shows only as the order its own file lists. The rule that keeps these items out of
+  `to-do.md` is that a piece cannot be written from a response the project does not hold. The other conditions are
+  unchanged: the device serial, and which element a command names, against a live target; and a response that shows
+  how a device states a per-device template variable override. The planning record `docs/API_DOCUMENTATION_AND_MOCKS.md`
   states which half of each shape a documented response can hold (the shape half) and which half stays on the
   live target (the value half); it changes no condition here.
 - Open decision, from the mocking planning: the documented XML API and REST API error codes are a stable set,
@@ -652,10 +655,12 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   the rule, and `tests/test_api_path.py::test_a_predefined_entry_read_names_no_finding`,
   `tests/test_api_path.py::test_a_predefined_entry_read_names_no_row_and_the_header_counts_it`, and
   `tests/test_api_path.py::test_the_join_reports_nothing_for_a_definitions_read` hold the read. The rule reads the
-  place, so it needs no built-in name. Two parts stay here, because no committed response states them: the built-in
-  name table itself (`docs/API_CONVERSION_PATH.md` §4), which needs a committed response for a `predefined` path and
-  the names a live target states; and the path shape that names a container inside the place, which the shape rule
-  does not accept and which the read that needs the name table would use.
+  place, so it needs no built-in name. Two parts stay here. The committed doc-derived read of the place gives the
+  built-in name table a home (`tests/conftest.py::doc_derived_rows`), so what stays is the names a live target states
+  (`docs/API_CONVERSION_PATH.md` §4), which no pin reads from the committed file because they are doc-derived. The
+  other part is the path shape that names a container inside the place, which the shape rule does not accept and which
+  the read that needs the name table would use: the committed read is the place read only, so a read of a container
+  inside the place still has no shape the rule accepts and no committed response.
 - Finding, opened by F8.3: the join checks a response against the index entry whose request made it, so it
   reads only a response the index made a request for. The index makes only per-scope requests, and a device
   fact request names no scope path, so the one element-name rule (`source_fetch.names_element`) names no

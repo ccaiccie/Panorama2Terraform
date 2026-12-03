@@ -44,7 +44,16 @@ import pytest
 
 import container_coverage
 import xml_input
-from conftest import FIXTURES_DIR, RESPONSES_DIR, SRC_DIR, refusal_rows, run_main, run_pipeline, run_script
+from conftest import (
+    FIXTURES_DIR,
+    RESPONSES_DIR,
+    SRC_DIR,
+    doc_derived_rows,
+    refusal_rows,
+    run_main,
+    run_pipeline,
+    run_script,
+)
 
 # The committed responses the pins read through the injected producer, named by the key-free identity of the
 # request that produced them (`docs/ARCHITECTURE.md` §1.1), and the corpus file that holds the same entries as a
@@ -606,9 +615,9 @@ def test_the_element_name_rule_names_no_element_for_a_device_fact(fetch_module, 
 # request to read a shape against; a corpus file is a Panorama export, so its root is not `response`.
 def _harness_requests(fetch_module):
     """The requests the pins read for a response the wrapper decision accepts, each naming the committed file it
-    reads: one per accepted shape the table states, plus the two per-scope requests the F5.4 pair answers. The other
-    files in the response set are named by the refusal rows `tests/conftest.py` states once (§1.1), so this list
-    states no rule about the whole set.
+    reads: one per accepted shape the table states, plus the two per-scope requests the F5.4 pair answers, plus the
+    doc-derived rows `tests/conftest.py` states once (§1.1), because two modules read them. The refusal files are
+    named by the refusal rows there, so this list states no rule about the whole set.
     """
     return (
         fetch_module.ApiRequest(host="panorama.test"),
@@ -616,15 +625,17 @@ def _harness_requests(fetch_module):
         fetch_module.ApiRequest(host="panorama.test", command="show system info"),
         fetch_module.ApiRequest(host="panorama.test", path="device-group/entry/Production-DG"),
         fetch_module.ApiRequest(host="panorama.test", path="shared"),
-    )
+    ) + tuple(request for _shape, request in doc_derived_rows())
 
 
 def test_a_committed_response_is_read_through_the_injected_producer(fetch_module, tmp_path, monkeypatch):
     """F8.4 AC-3.1 and AC-3.2: no test calls a network for a committed response, the cache entry the run writes
     is the committed bytes, and each committed response the wrapper decision accepts is read against the request that
-    produced it through the one wrapper decision. The response set is read as two parts, because the pins read both:
-    the answered files named by the requests above, and the refusal files named by the rows `tests/conftest.py`
-    states once (§1.1). The pin compares the two name sets and states no count.
+    produced it through the one wrapper decision. The response set is read as data in three parts, because the pins
+    read all three: the answered files named by the requests above, the doc-derived files named by the rows
+    `tests/conftest.py` states once (§1.1), and the refusal files named by the refusal rows there. The pin compares
+    the name sets and states no count, and it reads the doc-derived part for the shape only, because the content
+    inside those files is not a fact a live target has stated.
     """
     monkeypatch.setattr(
         fetch_module,

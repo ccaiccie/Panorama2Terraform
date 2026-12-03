@@ -17,8 +17,8 @@ Checks:
 4. The wording rules the test set held before it stopped reading document prose: the console line shape stated
    once in §3.2, §3.1 pointing at the container table, §4 of `docs/API_CONVERSION_PATH.md` staying the blocked
    live facts, §1.1 stating that the test set is named by the root index, §1.1 naming the table that owns the scan
-   exceptions, the table that owns the size of the printed fixture set, and the §1 rule column naming each row
-   shape the module defines.
+   exceptions, the table that owns the size of the printed fixture set, the tables that own the refusal response
+   rows and the doc-derived response rows, and the §1 rule column naming each row shape the module defines.
 5. No document states a test count. `agent-status.md` and `acceptance.md` hold the measurement, so they are
    read for the claims and not for the count rule.
 6. `README.md` §Testing names each entry once, which is the rule that section states. A pin holds a name being
@@ -354,6 +354,10 @@ def check_wording() -> None:
     if "tests/conftest.py::refusal_rows" not in section_1_1:
         findings.append(
             "docs/ARCHITECTURE.md §1.1: the section must name the table that owns the refusal response rows"
+        )
+    if "tests/conftest.py::doc_derived_rows" not in section_1_1:
+        findings.append(
+            "docs/ARCHITECTURE.md §1.1: the section must name the table that owns the doc-derived response rows"
         )
     if "The console prints the gap lines only" in architecture or "The console prints no shadow line" in architecture:
         findings.append("docs/ARCHITECTURE.md §3.2: the document still states a shape the function contradicts")

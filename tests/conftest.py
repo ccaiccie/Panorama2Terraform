@@ -8,9 +8,10 @@ test module reads: the terraform binary, the two resource-line patterns, the rul
 read-back the Epic 11 pins read (the join key per record, and the four records read back through each module's
 `parse_rows`), and the two runs the partial-run pins read (one run writes a codebase, a second run writes into a
 copy of its output), the two mode values read through their owner, the shape-table row the pins read as data, the scan
-exception table the scan pins read as data, and the size of the printed fixture set as the table the pin that holds it
-reads as data. A test module does not define its own copy of any of them, and no test module imports another test
-module.
+exception table the scan pins read as data, the size of the printed fixture set as the table the pin that holds it
+reads as data, and the response rows the two response pins read as data, one table for the refusal shapes and one for
+the doc-derived shapes. A test module does not define its own copy of any of them, and no test module imports
+another test module.
 """
 
 import contextlib
@@ -194,8 +195,9 @@ def tf_bytes(output_dir) -> dict[str, bytes]:
 
 # The two shapes the one scope path definition validates for the built-in place: the place, and one built-in
 # entry inside it. Two test modules read the same content, so it is stated here (§1.1). It is harness content,
-# not a committed response: no committed response names a predefined path, so the pins read it through the
-# injected producer and the response set is unchanged.
+# not a committed response: the entry names here are pins' own names, while the committed response that names the
+# predefined place holds doc-derived names that no pin reads as a name table. The pins read this content through the
+# injected producer, so the response set is unchanged by these pins.
 PREDEFINED_PLACE_BODY = (
     "<predefined>\n<url-list>\n"
     '<entry name="url-list"><description>built-in</description></entry>\n'
@@ -796,6 +798,27 @@ def refusal_rows() -> tuple:
             "the element another path names",
             source_fetch.ApiRequest(host="panorama.test", path="device-group/entry/Datacenter-FW"),
         ),
+    )
+
+
+def doc_derived_rows() -> tuple:
+    """The committed doc-derived responses (piece 17C), one row per read whose content is the documented shape with
+    doc-derived names: the shape the file shows, and the request whose key-free identity names the file.
+
+    Both files are answered by the wrapper decision, so they are part of the answered set, not the refusal set. Each
+    row's request is outside the read set a path 2 run makes, because the run reads the membership lists and neither
+    path is one of them, so a run reads no doc-derived file and the path 2 pins read the same bytes as before. Two
+    test modules read these rows, so the rows are stated here once (§1.1): the pins in `tests/test_api_requests.py`
+    read the shape each file shows, and the response-set pins read the file names through these rows. The pins read
+    the shape and read no name or value inside a file, because the content is doc-derived and the value half of each
+    fact stays on a live target (`docs/API_CONVERSION_PATH.md` §4, `backlog.md`).
+    """
+    return (
+        (
+            "the built-in place read, doc-derived",
+            source_fetch.ApiRequest(host="panorama.test", path=container_coverage.PREDEFINED_PLACE),
+        ),
+        ("the rulebase path read, doc-derived", source_fetch.ApiRequest(host="panorama.test", path="pre-rulebase")),
     )
 
 

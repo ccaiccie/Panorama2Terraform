@@ -311,18 +311,18 @@ those pins is handed by an injected producer, and the `device-group` read is the
 ## 4. The facts only a live target states
 
 These are the facts an export cannot carry. Path 1 cannot state them, and path 2 cannot read them
-offline, so each one stays blocked until a committed response shows its shape, and until a live target
-states the fact itself. Each fact names the request shape that gives it, and each is recorded in
-`backlog.md` while it is blocked. The committed response for the device fact shape shows the shape
-(§5), so that row needs the live fact only.
+offline, so each one stays blocked until a live target states the fact itself. Each fact names the request shape that
+gives it, and each is recorded in `backlog.md` while it is blocked. A committed response shows the shape for the
+device fact row, the rulebase rows, and the built-in name table row (§5), so those rows need the live fact only;
+the names inside the built-in place response are doc-derived, so that row needs the names themselves.
 
 | Fact | Request shape | What it unlocks | Blocked on |
 |---|---|---|---|
 | rulebase per rule | per-scope read under a `pre-rulebase` or `post-rulebase` path | the four `*_policy_rules` types, and the import block for a rule entry | the accepted value string, verified against a live target (F3.5) |
 | rule position | the same request, read in document order | the import position for a rule entry | the rulebase value above |
-| device serial | the device fact shape | `target`, and `ngfw_device` as a value the run can print | a committed response for the accepted op shape (§2.1) |
+| device serial | the device fact shape | `target`, and `ngfw_device` as a value the run can print | the element a command names for a command, and the serial |
 | per-device template variable override | the device fact shape | the per-serial value `panos_template_variable` cannot carry | a response that shows how a device states it |
-| built-in name table | a `predefined` read | the read-through rule can skip a built-in name such as `any` | a committed response for a `predefined` path (§2.1 landed the definition decision) |
+| built-in name table | a `predefined` read | the read-through rule can skip a built-in name such as `any` | the names themselves; the shape half is the committed response, and the entry names inside it are doc-derived |
 
 For the rulebase, path 2 has one advantage path 1 does not: the request path names the rulebase,
 so the value is a request fact and not a guess. The rule is that the parse records the rulebase
@@ -346,6 +346,16 @@ only from the request that read the entry, and no parse method reads it off the 
   `test_the_committed_responses_are_not_corpus_material`,
   `test_the_join_reads_the_committed_per_scope_response_through_the_injected_producer`, and
   `test_the_committed_op_response_shows_one_shape_and_names_no_live_fact`.
+- The answered part holds the doc-derived reads, whose content is the documented shape with doc-derived names, so a
+  pin reads those files for the shape only and never for a value a live target states (`API_DOCUMENTATION_AND_MOCKS.md`
+  §2). The rows are stated once in `tests/conftest.py::doc_derived_rows`, because two modules read them, and each pin
+  reads the bytes through the path that file builds. The built-in place read names no live fact, the rulebase read
+  names the live condition its content cannot close, and the order the rulebase read holds is the order the file
+  lists its entries, read through `entry_coverage.EntryLedger.entries()`. Pinned by `tests/test_api_requests.py`:
+  `test_each_doc_derived_prolog_names_the_shape_it_shows_the_request_that_produced_it_and_its_content_source`,
+  `test_the_committed_predefined_read_shows_the_read_shape_and_names_no_live_fact`,
+  `test_the_committed_rulebase_read_shows_the_read_shape_and_names_the_live_condition`, and
+  `test_the_committed_rulebase_read_holds_its_entries_in_the_order_the_file_lists_them`.
 - The set has a second part: the response shapes the response rule refuses, one file per refusal shape the rule
   states. Each file is named by a request that has no answered file, because one request identity holds one response,
   so the file that shows a refusal shape cannot be the answered response of the same request. A test reads each
