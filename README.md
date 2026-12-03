@@ -554,7 +554,14 @@ Input and the read layer:
   instead
 - `tests/test_source_fetch.py` - the api producer: bytes handed to the shared door, the response wrapper, the
   key-free cache name, `--offline`, the https rules, and the key from the environment. No test calls the
-  network, and the committed response set is read through an injected producer
+  network, and the committed response set is read through an injected producer. The committed refusal responses are
+  read through the path `tests/conftest.py` builds once:
+  `tests/test_source_fetch.py::test_failed_response_is_refused_before_the_cache_entry_is_written`,
+  `tests/test_source_fetch.py::test_the_response_check_runs_for_both_shapes`,
+  `tests/test_source_fetch.py::test_the_response_check_runs_for_the_op_shape`,
+  `tests/test_source_fetch.py::test_a_response_with_no_result_element_is_refused_before_the_cache_entry_is_written`,
+  `tests/test_source_fetch.py::test_a_per_scope_response_that_does_not_match_its_path_is_refused`, and
+  `tests/test_source_fetch.py::test_a_committed_refusal_response_is_refused_for_the_request_that_names_it_and_writes_no_entry`
 - `tests/test_state_input.py` - the state producer: the two byte checks on the state bytes, the entry
   shape a scan can read, the document refusals, the record facts, the CLI argument rules, and the
   offline run that calls no producer
@@ -754,8 +761,11 @@ The path 2 set and the splitter:
 - `tests/test_api_requests.py` - the scope index and the response-to-request join (`api_requests.py`): the four
   membership lists as the container table rows, the scope set read from the membership responses, the sorted
   one-entry-per-scope order, the join checked against the request that made the response, and the offline
-  harness: one committed response per request shape, each named by the request identity that produced it, read
-  through the injected producer, and read as data by the record
+  harness: one committed response per request the pins read, each named by the request identity that produced it,
+  read through the injected producer, and read as data by the record. The set is read as two parts, the answered
+  files and the refusal files: `tests/test_api_requests.py::test_one_committed_response_per_request_shape_names_the_request_identity_that_produced_it`,
+  `tests/test_api_requests.py::test_each_refusal_prolog_names_the_shape_it_shows_the_request_that_produced_it_and_its_content_source`,
+  and `tests/test_api_requests.py::test_each_refusal_response_is_refused_for_its_request_and_writes_no_cache_entry`
 - `tests/test_api_path.py` - the run over many sources: one response is one source with its own line map, the
   section-to-response join, the parse method running over the response that holds its container, the report
   position as the line inside that response, the row naming the source that holds the entry, the predefined read
@@ -825,12 +835,15 @@ recorded in the git history and in `agent-status.md`.
 `tests/conftest.py` is the one shared helper file and the one place the path to each set is built. It is also the one
 place the absence-scan exceptions are stated, as the table `tests/conftest.py::SCAN_ROWS`, so a scan pin reads its own
 row instead of holding an exception list, and the one place the size of the printed fixture set is stated, as the
-table `tests/conftest.py::CORPUS_ROWS`, read as data by the pin that holds it. The rule is a content property of each
+table `tests/conftest.py::CORPUS_ROWS`, read as data by the pin that holds it, and the refusal response rows the two
+response pins read, as the table `tests/conftest.py::refusal_rows`. The rule is a content property of each
 file: a file in `tests/responses/` is a response, so its root element is `response`, and a file in `tests/fixtures/`
 is a Panorama export, so its root element is not. A response is read through the
 injected producer for the request that produced it, so it is not corpus material: the scan and the fixture
-assembler read the corpus only. The five files the response set holds, each named by the key-free request
-identity that produced it, are
+assembler read the corpus only. Each file the response set holds is named by the key-free request identity that
+produced it, and the pin that reads it reads the same identity, so a reader can see which request produced each file.
+
+The answered part of the set is the files the wrapper decision accepts:
 `tests/responses/241cbc8980537850768efb4f106eaf6665bbc113a5ecd7c9fbd42449f200d34f.xml`
 (the whole-config export), `tests/responses/181d42732d20ea918cb4ea333000da9280a02de1e818ee6d26300cf4b98d759c.xml`
 (the per-scope read),
@@ -839,7 +852,15 @@ identity that produced it, are
 `tests/responses/4d5f78d78ee8898b238ff3b4b6b2bda6658590c49a27d7173372bfa429f4904e.xml`
 (the F5.4 child scope), and
 `tests/responses/18caa0bbc1b94e0377e658b82f67e90fe8a9a82658ee70e7646f3098ff72a074.xml`
-(the F5.4 parent scope). The tflint set is test material for the gate's rule set, not corpus material: no tool
+(the F5.4 parent scope). The refusal part of the set is the file each branch of the response rule shows, and each is
+named by a request that has no answered file, because one request identity holds one response:
+`tests/responses/885a809168fba35a32321300453a752eb26f3359224e43f231e72f845e30960b.xml` (the failed response),
+`tests/responses/b1c71a455237033ff99fcc080c95980d9b8b6dd74fe35d1ffc7949f621987b0d.xml` (the response with no result
+element), `tests/responses/ead0e4440085de00c05260bfefca3a2ede6bcf2b2140cd7931676b43d30c84d0.xml` (the result that
+holds more than one element), and
+`tests/responses/90abf71207becdd933b933533cc0e3762eeb1a408cac20190f14cd9aa03686a6.xml` (the element another path
+names). Each refusal file states its shape, the request identity that names it, the entry name it is held under, and
+its content source, labelled doc-derived, not a measurement. The tflint set is test material for the gate's rule set, not corpus material: no tool
 rule reads it. `tests/tflint/probe.tf` is the content that violates each rule the gate states no rule for, and
 `tests/tflint/probe.json` is the answer tflint 0.66.0 with the bundled ruleset 0.17.0 gave for it, measured
 2026-11-18. `tests/test_sanity_gate.py` reads the pair through `tests/conftest.py`, and one pin compares the

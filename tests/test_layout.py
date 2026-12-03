@@ -50,16 +50,16 @@ def test_the_indexes_name_every_document_under_them():
         assert path.name in text, (index.name, path.name, "the index that owns the directory names the document")
 
     # AC-3: the root index names the test set, so `tests/` keeps no index of its own, and it names the two test
-    # material sets too, because neither is corpus material (§1.1). Names only: the response-set count is
-    # held by `tests/test_api_requests.py`, which reads the requests the files answer.
+    # material sets too, because neither is corpus material (§1.1). Names only: the response set is held by
+    # `tests/test_api_requests.py`, which reads the requests the files answer as data and states no count.
     modules = sorted(path.name for path in TESTS_DIR.glob("test_*.py"))
     assert len(modules) > 1, modules
     for name in modules:
         assert f"tests/{name}" in root_text, (name, "the root index names the test set")
     assert "tests/conftest.py" in root_text, "the root index names the shared harness"
-    # The harness holds two tables, so the root index names each by the name it has. A name, not a sentence about
+    # The harness holds three tables, so the root index names each by the name it has. A name, not a sentence about
     # it, so this is still a name check.
-    for table in ("SCAN_ROWS", "CORPUS_ROWS"):
+    for table in ("SCAN_ROWS", "CORPUS_ROWS", "refusal_rows"):
         assert f"tests/conftest.py::{table}" in root_text, (table, "the root index names the table the harness holds")
 
     for name in ("responses", "tflint"):

@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- F8.4 offline harness, piece 17B: one committed response, the bytes the response rule refuses.
+     Shape shown: the result that holds more than one element
+     Request identity: panorama.test?action=get&path=device-group/entry/Edge&type=config
+     Entry name: ead0e4440085de00c05260bfefca3a2ede6bcf2b2140cd7931676b43d30c84d0.xml
+     Content source: doc-derived, not a measurement: the documented envelope shape plus one element instance from
+     the documented container vocabulary.
+
+     The path names `device-group`, so one element would be the element the path names; this response holds two,
+     which is the instance the count branch reads. The count rule reads what `result` holds before any name rule, so
+     the same bytes answer the same branch for a command read.
+
+     The file name is the key-free identity hash, which is the cache entry the record reads as `cache_entry`. The
+     request that names this file is the `device-group/entry/Edge` read, because one request identity holds one
+     response and no answered response in the set shows this branch.
+
+     A response is not a Panorama export, so this file is not corpus material, and the names inside are the shape's,
+     not entries a device states. -->
+<response type="success" code="0">
+<result>
+<device-group name="Edge"><entry name="Edge" /></device-group>
+<address><entry name="Edge" /></address>
+</result>
+</response>

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- F8.4 offline harness, piece 17B: one committed response, the bytes the response rule refuses.
+     Shape shown: the element another path names
+     Request identity: panorama.test?action=get&path=device-group/entry/Datacenter-FW&type=config
+     Entry name: 90abf71207becdd933b933533cc0e3762eeb1a408cac20190f14cd9aa03686a6.xml
+     Content source: doc-derived, not a measurement: the entry names the scope index reads for the `templates`
+     list, which the join pins hold in `tests/test_api_requests.py`.
+
+     The shape rule passes on these bytes, because the response holds one element under `result`. The one
+     element-name rule reads the path the request states, and the element inside names a different entry, so the join
+     reads these bytes against the entry whose request made them and refuses. Read for the entry the names belong to,
+     the same bytes pass the rule, so the refusal is the name rule and not the shape rule.
+
+     The file name is the key-free identity hash, which is the cache entry the record reads as `cache_entry`. The
+     request that names this file is the `device-group/entry/Datacenter-FW` read, because one request identity holds
+     one response and no answered response in the set shows this branch.
+
+     A response is not a Panorama export, so this file is not corpus material. -->
+<response type="success" code="0">
+<result>
+<entry name="DC-Networks"><devices><entry name="fw-2.example.com" /></devices></entry>
+</result>
+</response>

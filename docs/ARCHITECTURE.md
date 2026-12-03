@@ -87,9 +87,15 @@ hold a name being present, and cannot hold how a document words it, so the docum
   the corpus, so a response enters neither the set the scan reports nor the assembler's merge set. Each
   response file is named by the key-free request identity that produced it, which is the cache entry
   `provenance.record_for` reads as `cache_entry`, and it is read through the injected producer and never
-  through the file producer, because the wrapper decision belongs to the request that produced it. The pins are
-  `tests/test_api_requests.py::test_the_committed_responses_are_not_corpus_material` and
-  `tests/test_build_kitchen_sink.py::test_the_assembler_reads_the_corpus_and_not_the_response_set`.
+  through the file producer, because the wrapper decision belongs to the request that produced it. The set has two
+  parts, because the pins read both: the files the wrapper decision accepts, and the files it refuses, one file per
+  refusal shape the response rule states, each named by a request that has no answered file, because one request
+  identity holds one response. The refusal rows the two response modules read are stated once there, as the table
+  `tests/conftest.py::refusal_rows`, so no module states a refusal row of its own. The pins are
+  `tests/test_api_requests.py::test_the_committed_responses_are_not_corpus_material`,
+  `tests/test_build_kitchen_sink.py::test_the_assembler_reads_the_corpus_and_not_the_response_set`,
+  `tests/test_source_fetch.py::test_a_committed_refusal_response_is_refused_for_the_request_that_names_it_and_writes_no_entry`,
+  and `tests/test_api_requests.py::test_each_refusal_response_is_refused_for_its_request_and_writes_no_cache_entry`.
 - The response builder (`tools/build_api_responses.py`) is a generator, not a pin, so it writes no file and no run
   can grow the response set above. It states the documented envelope shape as data, and it names each response by
   the key-free identity hash `src/source_fetch.py` computes for the request the response answers, because `tools/`

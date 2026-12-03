@@ -44,7 +44,7 @@ import pytest
 
 import container_coverage
 import xml_input
-from conftest import FIXTURES_DIR, RESPONSES_DIR, SRC_DIR, run_main, run_pipeline, run_script
+from conftest import FIXTURES_DIR, RESPONSES_DIR, SRC_DIR, refusal_rows, run_main, run_pipeline, run_script
 
 # The committed responses the pins read through the injected producer, named by the key-free identity of the
 # request that produced them (`docs/ARCHITECTURE.md` §1.1), and the corpus file that holds the same entries as a
@@ -79,6 +79,15 @@ def _request(fetch_module, host="panorama.test", path=""):
 def _producer(fetch_module, data):
     """The fixture-backed producer: hands bytes, never opens the network."""
     return lambda request: data
+
+
+def _refusal(label: str) -> tuple:
+    """One committed refusal response, as `tests/conftest.py` states its row, and its bytes read through the path
+    that file builds once (§1.1). The row names the request the file is named by, so this file states no shape name
+    and no file name of its own. The bytes are handed to the door through the injected producer, so the pin that
+    reads them stays offline, and a person can reopen the same bytes from the file."""
+    request = dict(refusal_rows())[label]
+    return request, (RESPONSES_DIR / request.cache_name()).read_bytes()
 
 
 # --- 1. The door ------------------------------------------------------------
@@ -176,16 +185,23 @@ def test_result_root_and_plain_config_root_are_accepted(fetch_module, tmp_path):
 
 
 def test_failed_response_is_refused_before_the_cache_entry_is_written(fetch_module, tmp_path):
-    """A response that is not success code 0 is refused, and the entry is not written."""
-    failed = (
-        b'<?xml version="1.0"?>\n<response type="error" code="14">\n'
-        b"<result><config><device-group/></config></result>\n</response>\n"
-    )
+    """A response that is not success code 0 is refused, and the entry is not written.
+
+    The bytes are the committed failed response, read through the path `tests/conftest.py` builds once (§1.1). The
+    pin reads the two fields from the file, so it states no status value and no code value: the code inside the file
+    is one doc-derived instance, because the code-to-name table stays an open decision in `backlog.md`. The check
+    runs before the shape rule, so the same bytes answer it for each request shape, which the pins below read for
+    their own requests.
+    """
+    row, failed = _refusal("the failed response")
     request = _request(fetch_module)
+    fields = xml_input.parse_bytes(failed, xml_input.SourceOrigin(kind="api", name=row.cache_name())).root
     with pytest.raises(fetch_module.SourceFetchError) as excinfo:
         fetch_module.fetch(request, tmp_path, producer=_producer(fetch_module, failed))
     message = str(excinfo.value)
-    assert "type 'error' code '14'" in message, "the refusal names the type and the code"
+    assert f"type '{fields.get('type')}' code '{fields.get('code')}'" in message, (
+        "the refusal names the type and the code the file carries"
+    )
     assert request.cache_name() in message
     assert not (tmp_path / request.cache_name()).exists(), "no cache entry for a refused response"
 
@@ -250,14 +266,30 @@ def test_a_per_scope_response_holds_the_element_the_path_names(fetch_module, tmp
 
 def test_a_per_scope_response_that_does_not_match_its_path_is_refused(fetch_module, tmp_path):
     """AC-1.6: `result` holds nothing, more than one element, or an element the path does
-    not name. Each is an input refusal, and no cache entry is written."""
+    not name. Each is an input refusal, and no cache entry is written.
+
+    Two of the four instances are committed files, read through the path `tests/conftest.py` builds once (§1.1) for
+    the request whose identity names each file: the count branch is the file named by the `device-group/entry/Edge`
+    request, and the name branch is the file named by the `device-group/entry/Datacenter-FW` request. The two
+    instances one file cannot show stay as bytes this pin builds, because the set holds one instance per shape:
+    `result` holding no element, and the name branch read on another container.
+    """
+    for label in ("the result that holds more than one element", "the element another path names"):
+        request, data = _refusal(label)
+        cache = tmp_path / label
+        with pytest.raises(fetch_module.SourceFetchError) as excinfo:
+            fetch_module.fetch(request, cache, producer=_producer(fetch_module, data))
+        message = str(excinfo.value)
+        assert "result holds" in message or "does not match the path" in message, (label, message)
+        assert request.path in message, (label, "the refusal names the path the request states")
+        assert not (cache / request.cache_name()).exists(), f"no cache entry for {label}"
+
     path = "device-group/entry/Edge"
     request = _request(fetch_module, path=path)
     shapes = {
+        # The instance the committed count file cannot show: one file shows one instance.
         "no element": b"<result></result>",
-        "two elements": b'<result><device-group name="Edge"><entry name="Edge"/></device-group>'
-        b'<address><entry name="Edge"/></address></result>',
-        "another name": b'<result><entry name="Other"/></result>',
+        # The name branch on another container: the shape rule passes, and the name rule refuses.
         "another container": b'<result><service-group><entry name="Edge"/></service-group></result>',
     }
     for label, body in shapes.items():
@@ -272,16 +304,36 @@ def test_a_per_scope_response_that_does_not_match_its_path_is_refused(fetch_modu
 
 def test_the_response_check_runs_for_both_shapes(fetch_module, tmp_path):
     """AC-1.5: type `success` code `0` is checked before the cache entry is written, for a
-    whole-config request and for a per-scope request."""
+    whole-config request and for a per-scope request.
+
+    Both reads use the committed failed response through the injected producer, so the pin keeps the no-network rule
+    and states no code value: the check runs before the shape rule, so the same bytes answer the check for a request
+    that declares a path.
+    """
+    row, failed = _refusal("the failed response")
+    fields = xml_input.parse_bytes(failed, xml_input.SourceOrigin(kind="api", name=row.cache_name())).root
     request = _request(fetch_module, path="shared")
-    failed = (
-        b'<?xml version="1.0"?>\n<response type="error" code="14">\n'
-        b'<result><shared><address><entry name="x"/></address></shared></result>\n</response>\n'
-    )
     with pytest.raises(fetch_module.SourceFetchError) as excinfo:
         fetch_module.fetch(request, tmp_path, producer=_producer(fetch_module, failed))
-    assert "type 'error' code '14'" in str(excinfo.value), str(excinfo.value)
+    assert f"type '{fields.get('type')}' code '{fields.get('code')}'" in str(excinfo.value), str(excinfo.value)
     assert not (tmp_path / request.cache_name()).exists(), "no cache entry for a refused response"
+
+
+def test_a_response_with_no_result_element_is_refused_before_the_cache_entry_is_written(fetch_module, tmp_path):
+    """The branch the response rule states for a response that holds no result element, measured on the committed
+    file for the request that names it: the response answers the check with the two fields the documented shape
+    states, and the wrapper decision then looks for the element a successful call's content goes in and finds none.
+    The refusal names the missing element and the entry the file is named by, and no cache entry is written. The
+    bytes are read through the path `tests/conftest.py` builds once (§1.1), so the pin stays offline.
+    """
+    request, data = _refusal("the response with no result element")
+    cache = tmp_path / "no result element"
+    with pytest.raises(fetch_module.SourceFetchError) as excinfo:
+        fetch_module.fetch(request, cache, producer=_producer(fetch_module, data))
+    message = str(excinfo.value)
+    assert "the response has no result element" in message, message
+    assert request.cache_name() in message, "the refusal names the entry the file is named by"
+    assert not (cache / request.cache_name()).exists(), "no cache entry for a refused response"
 
 
 def test_the_declared_path_is_part_of_the_request_identity(fetch_module):
@@ -434,15 +486,19 @@ def test_the_op_shape_checks_the_shape_and_the_join_checks_the_element_name(fetc
 
 def test_the_response_check_runs_for_the_op_shape(fetch_module, tmp_path):
     """AC-2.3: type `success` code `0` is checked before the cache entry is written, and before
-    the shape rule, so a failed response is refused as a failed response."""
+    the shape rule, so a failed response is refused as a failed response.
+
+    The bytes are the committed failed response read through the path `tests/conftest.py` builds once (§1.1), handed
+    for this pin's own request, because the check runs before the shape rule: the file is named by the `vsys` read,
+    and a failed response reads as a failed response for every shape. The pin states no code value; it reads the two
+    fields from the file.
+    """
+    row, failed = _refusal("the failed response")
     request = _fact_request(fetch_module)
-    failed = (
-        b'<?xml version="1.0"?>\n<response type="error" code="14">\n'
-        b"<result><show><system/></show><address/></result>\n</response>\n"
-    )
+    fields = xml_input.parse_bytes(failed, xml_input.SourceOrigin(kind="api", name=row.cache_name())).root
     with pytest.raises(fetch_module.SourceFetchError) as excinfo:
         fetch_module.fetch(request, tmp_path, producer=_producer(fetch_module, failed))
-    assert "type 'error' code '14'" in str(excinfo.value), str(excinfo.value)
+    assert f"type '{fields.get('type')}' code '{fields.get('code')}'" in str(excinfo.value), str(excinfo.value)
     assert not (tmp_path / request.cache_name()).exists(), "no cache entry for a refused response"
 
 
@@ -549,8 +605,11 @@ def test_the_element_name_rule_names_no_element_for_a_device_fact(fetch_module, 
 # response is read through the door with an `api` origin, never as a file source, because the file producer has no
 # request to read a shape against; a corpus file is a Panorama export, so its root is not `response`.
 def _harness_requests(fetch_module):
-    """The requests the pins read, each naming the committed file it reads: one per accepted shape the table
-    states, plus the two per-scope requests the F5.4 pair answers."""
+    """The requests the pins read for a response the wrapper decision accepts, each naming the committed file it
+    reads: one per accepted shape the table states, plus the two per-scope requests the F5.4 pair answers. The other
+    files in the response set are named by the refusal rows `tests/conftest.py` states once (§1.1), so this list
+    states no rule about the whole set.
+    """
     return (
         fetch_module.ApiRequest(host="panorama.test"),
         fetch_module.ApiRequest(host="panorama.test", path="device-group"),
@@ -562,21 +621,25 @@ def _harness_requests(fetch_module):
 
 def test_a_committed_response_is_read_through_the_injected_producer(fetch_module, tmp_path, monkeypatch):
     """F8.4 AC-3.1 and AC-3.2: no test calls a network for a committed response, the cache entry the run writes
-    is the committed bytes, and each committed response is read against the request that produced it through the
-    one wrapper decision."""
+    is the committed bytes, and each committed response the wrapper decision accepts is read against the request that
+    produced it through the one wrapper decision. The response set is read as two parts, because the pins read both:
+    the answered files named by the requests above, and the refusal files named by the rows `tests/conftest.py`
+    states once (§1.1). The pin compares the two name sets and states no count.
+    """
     monkeypatch.setattr(
         fetch_module,
         "network_producer",
         lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("a harness test called the network")),
     )
 
-    requests = _harness_requests(fetch_module)
+    answered = _harness_requests(fetch_module)
+    refusal = [request for _label, request in refusal_rows()]
     files = sorted(p.name for p in RESPONSES_DIR.glob("*.xml"))
-    assert files == sorted(request.cache_name() for request in requests), (
-        "each committed response is named by the identity that produced it"
-    )
+    assert files == sorted(request.cache_name() for request in answered) + sorted(
+        request.cache_name() for request in refusal
+    ), "the response set is the files the pins read, each named by the identity that produced it"
 
-    for request in requests:
+    for request in answered:
         committed = RESPONSES_DIR / request.cache_name()
         data = committed.read_bytes()
         cache = tmp_path / request.cache_name()[:8]
@@ -599,6 +662,31 @@ def test_a_committed_response_is_read_through_the_injected_producer(fetch_module
             assert source.root.tag == "result" and len(list(source.root)) == 1, (
                 "the device fact shape reads the one element under result"
             )
+
+
+def test_a_committed_refusal_response_is_refused_for_the_request_that_names_it_and_writes_no_entry(
+    fetch_module, tmp_path, monkeypatch
+):
+    """The four refusal files are read through the injected producer for the request whose identity names each one,
+    so the no-network rule holds for the whole response set and not only for the answered part of it. Each file is
+    refused for its own request, and no cache entry is written for it: the response check runs before the cache
+    write, so a refusal never reaches the cache. The rows are the ones `tests/conftest.py` states once (§1.1), so this
+    pin reads the set as data and states no row, no shape rule, and no count of its own; the branch each row shows is
+    pinned by the group 2 pins that read the same bytes.
+    """
+    monkeypatch.setattr(
+        fetch_module,
+        "network_producer",
+        lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("a harness test called the network")),
+    )
+
+    for label, request in refusal_rows():
+        committed = RESPONSES_DIR / request.cache_name()
+        data = committed.read_bytes()
+        cache = tmp_path / label
+        with pytest.raises(fetch_module.SourceFetchError):
+            fetch_module.fetch(request, cache, producer=_producer(fetch_module, data))
+        assert not (cache / request.cache_name()).exists(), (label, "no cache entry for a refused response")
 
 
 # --- 3. The cache ---------------------------------------------------------------

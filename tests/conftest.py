@@ -772,6 +772,33 @@ def per_scope_response(request, body: str) -> bytes:
     ).encode()
 
 
+def refusal_rows() -> tuple:
+    """The committed refusal responses (piece 17B), one row per refusal shape the response rule at
+    `src/source_fetch.py` states: the shape the file shows, and the request whose key-free identity names the file.
+
+    A refusal file cannot be named by a request that already has an answered response, because one request identity
+    holds one response, so each row names a request the pins read for its shape with no answered response. Each row's
+    request is outside the read set a path 2 run makes, so a run reads no refusal file and the path 2 pins read the
+    same bytes as before. Two test modules read these rows, so the rows are stated here once (§1.1); a module reads the
+    bytes through the path this file builds and states no shape rule and no name rule of its own.
+    """
+    return (
+        ("the failed response", source_fetch.ApiRequest(host="panorama.test", path="vsys")),
+        (
+            "the response with no result element",
+            source_fetch.ApiRequest(host="panorama.test", command="show interface summary"),
+        ),
+        (
+            "the result that holds more than one element",
+            source_fetch.ApiRequest(host="panorama.test", path="device-group/entry/Edge"),
+        ),
+        (
+            "the element another path names",
+            source_fetch.ApiRequest(host="panorama.test", path="device-group/entry/Datacenter-FW"),
+        ),
+    )
+
+
 def api_producer(request, key=None, insecure=False):
     """The committed response for one request, handed by the name `RESPONSES_DIR` holds it under (§1.1).
 

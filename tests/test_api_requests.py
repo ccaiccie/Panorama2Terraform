@@ -19,9 +19,11 @@ that reads the committed response set:
 6. The response-to-request join (F8.3): each response is read against the index entry whose request made
    it, so the element it holds is the element that request names, and the entry name inside it agrees with
    the index. The shape rule is read through `source_fetch.py`, so this file states no shape rule of its own.
-7. The offline harness (F8.4): one committed response per accepted request shape, each named by the request
-   identity that produced it, read through the injected producer, and read as data by the record. The
-   response set is not corpus material, so the scan and the fixture assembler never read it.
+7. The offline harness (F8.4): one committed response per request the pins read, each named by the request identity
+   that produced it, read through the injected producer, and read as data by the record. The set has two parts,
+   because the pins read both: the answered files, read through the wrapper decision, and the refusal files, read as a
+   refusal for the request that names each one. The response set is not corpus material, so the scan and the fixture
+   assembler never read it.
 8. The targeted read set (F11.2): the read set for a selection is the selected scope plus the membership facts a
    unit identity cannot state on its own, so no list is dropped, and the names narrow to the names inside the place
    the selection names or the names the tables hold for it. A name the selection excludes is not an index entry, so
@@ -52,6 +54,7 @@ from conftest import (
     TESTS_DIR,
     corpus_fixtures,
     per_scope_response,
+    refusal_rows,
 )
 
 HOST = "panorama.test"
@@ -584,14 +587,24 @@ def test_the_join_refuses_a_response_whose_element_is_not_the_element_its_reques
     """AC-1.2 and AC-1.3: the join runs the fetch layer's wrapper decision, so bytes that came from another
     entry's request are refused through the same rule and the same error type, and the refusal names the
     path the entry states.
+
+    The bytes are the committed refusal file named by the `device-group/entry/Datacenter-FW` request, read through the
+    path `tests/conftest.py` builds once (§1.1), so this pin states no file name and no shape rule of its own and keeps
+    the no-network rule. The entry inside those bytes names `DC-Networks`, so the same bytes pass the wrapper decision
+    for the request that names that entry, which is what makes the refusal the name rule and not the shape rule.
     """
     index = _index(api_requests.membership_lists(), tmp_path)
     entry = [e for e in index if e.level == api_requests.ENTRY_LEVEL and e.container == "templates"][0]
     other = [e for e in index if e.level == api_requests.ENTRY_LEVEL and e.container == "device-group"][0]
-    data = _join_response(entry.request, ENTRY_BODIES[entry.path])
+    assert entry.path == "templates/entry/DC-Networks" and other.path == "device-group/entry/Datacenter-FW", (
+        entry.path,
+        other.path,
+        "the two entries the committed file's names belong to",
+    )
+    data = _committed(other.request)
 
     with pytest.raises(source_fetch.SourceFetchError) as excinfo:
-        source_fetch.fetch(other.request, tmp_path / "wrong entry", producer=lambda r: data)
+        source_fetch.fetch(other.request, tmp_path / "wrong entry", producer=lambda r, d=data: d)
     message = str(excinfo.value)
     assert "does not match the path" in message and other.path in message, message
     assert not (tmp_path / "wrong entry" / other.request.cache_name()).exists(), (
@@ -600,7 +613,7 @@ def test_the_join_refuses_a_response_whose_element_is_not_the_element_its_reques
 
     # Read through the join, the refusal is the fetch layer's words, because the join states no rule of its
     # own for which element a request names.
-    accepted = source_fetch.fetch(entry.request, tmp_path / "right entry", producer=lambda r: data)
+    accepted = source_fetch.fetch(entry.request, tmp_path / "right entry", producer=lambda r, d=data: d)
     with pytest.raises(source_fetch.SourceFetchError) as excinfo:
         api_requests.join_response(accepted, other, index)
     assert "does not match the path" in str(excinfo.value) and other.path in str(excinfo.value), str(excinfo.value)
@@ -732,8 +745,10 @@ def test_the_join_states_no_second_shape_rule_or_wrapper_rule():
 # produced it, which is the cache entry the record reads as `cache_entry`, and each file states the same
 # identity in its prolog comment. The identity is the words the request's shape states plus the part the
 # request declares, so the three requests below find three different entries.
-# The requests the pins read, each naming the committed file it reads: one per accepted shape the table
-# states, plus the two per-scope requests the F5.4 pair answers.
+# The requests the pins read for a response the wrapper decision accepts, each naming the committed file it reads:
+# one per accepted shape the table states, plus the two per-scope requests the F5.4 pair answers. The requests the
+# pins read for a refusal are the rows `tests/conftest.py` states once (§1.1), because two modules read them, so this
+# file holds no refusal row of its own.
 HARNESS = (
     ("whole-config export", source_fetch.ApiRequest(host=HOST), "panorama.test?category=configuration&type=export"),
     (
@@ -771,29 +786,41 @@ def _read_committed(request, cache_dir):
 
 
 def test_one_committed_response_per_request_shape_names_the_request_identity_that_produced_it():
-    """AC-2.1 to AC-2.3: the response set is the files the pins read for the requests the pins name, and each
-    file is named by the identity that produced it, in the shape the record reads as `cache_entry`. The identity is
-    key-free, so no file name can carry a credential. Measured 2026-11-18: five files, one per request the pins
-    name, and the three accepted shapes are each represented.
+    """AC-2.1 to AC-2.3: the response set is the files the pins read, and each file is named by the identity that
+    produced it, in the shape the record reads as `cache_entry`. The identity is key-free, so no file name can carry a
+    credential. The set is read as data in two parts, because the pins read both: the answered files named by the
+    requests this file states, and the refusal files named by the rows `tests/conftest.py` states once (§1.1). One
+    request identity holds one response, so the two parts name no request twice, and this pin states no size of the
+    set, because the set grows whenever a shape gains a file.
 
     The shape set is read through `source_fetch.SHAPE_PARAMS`, the table that states it, so no pin here measures
-    this file's own harness list: every accepted shape the table states is represented, and the params the table
-    states for a shape are inside the identity that names that shape's committed response. The pin changed what it
-    asserted on 2026-11-18: it held one file per shape, which cannot hold once the pins read two more requests, so
-    the property is now read in both directions, and the strength is the same.
+    this file's own harness list: every accepted shape the table states is represented by an answered file, and the
+    params the table states for a shape are inside the identity that names that shape's committed response. The pin
+    changed what it asserted on 2026-11-18: it held one file per shape, which cannot hold once the pins read two more
+    requests, so the property is now read in both directions, and the strength is the same. It changed again on
+    2026-12-03, when the refusal shapes became committed files: the set is read as the two parts, so the refusal files
+    cannot pass as answered files and an answered file cannot pass as a refusal.
     """
+    answered = [request for _label, request, _identity in HARNESS]
+    refusal = [request for _label, request in refusal_rows()]
     files = sorted(path.name for path in RESPONSES_DIR.glob("*.xml"))
-    assert files == sorted(request.cache_name() for _label, request, _identity in HARNESS), files
-    assert len(files) == len(HARNESS), "one file per request the pins read"
+    assert files == sorted(request.cache_name() for request in answered) + sorted(
+        request.cache_name() for request in refusal
+    ), files
+    answered_names = {request.cache_name() for request in answered}
+    refusal_names = {request.cache_name() for request in refusal}
+    assert not (answered_names & refusal_names), (
+        "one request identity holds one response, so no request names two files"
+    )
 
     # The shape comes from what each request declares, so a file is read by the request whose shape named it, and
     # every accepted shape the table states is represented by a file the pins read.
-    shapes = {request.request_shape() for _label, request, _identity in HARNESS}
+    shapes = {request.request_shape() for request in answered}
     assert shapes == set(source_fetch.SHAPE_PARAMS), (sorted(shapes), sorted(source_fetch.SHAPE_PARAMS))
 
     for label, request, identity in HARNESS:
         shape = request.request_shape()
-        text = (RESPONSES_DIR / request.cache_name()).read_text(encoding="utf-8")
+        text = _committed(request).decode("utf-8")
         assert request.canonical() == identity, (label, request.canonical())
         assert identity in text, (label, "the fixture names the request identity that produced it")
         assert "key=" not in identity and "key=" not in text, (label, "the identity is the key-free shape")
@@ -804,11 +831,61 @@ def test_one_committed_response_per_request_shape_names_the_request_identity_tha
             assert f"{key}={value}" in identity, (label, key, value, identity)
 
 
+def test_each_refusal_prolog_names_the_shape_it_shows_the_request_that_produced_it_and_its_content_source():
+    """Each committed refusal response states five things in its prolog: the shape it shows, the request identity that
+    names the file, the entry name the file is held under, and that its content is doc-derived rather than a
+    measurement. The rows are the ones `tests/conftest.py` states once (§1.1), so this pin holds no shape name and no
+    file name of its own; it reads each shape as the row labels it and each name through `request.canonical()` and
+    `request.cache_name()`, the one definitions.
+
+    The prolog also names itself as harness bytes, which is what the pin above reads for every file in the set, so the
+    four new files join the same set rather than forming a second one.
+    """
+    for label, request in refusal_rows():
+        text = _committed(request).decode("utf-8")
+        lines = [line.strip() for line in text.splitlines()]
+        assert f"Shape shown: {label}" in lines, (label, lines[1])
+        assert f"Request identity: {request.canonical()}" in lines, (label, "the prolog names the identity")
+        assert f"Entry name: {request.cache_name()}" in lines, (label, "the prolog names the entry it is held under")
+        assert any(line.startswith("Content source:") and "doc-derived, not a measurement" in line for line in lines), (
+            label,
+            "the content is labelled doc-derived, not a measurement",
+        )
+        assert "F8.4 offline harness" in text, (label, "the file names itself as harness bytes")
+        assert "key=" not in text, (label, "the identity the prolog states is key-free")
+        # A response is not corpus material, so each file says so in its own prolog.
+        assert "not corpus material" in text, (label, "the file names itself as test material")
+
+
+def test_each_refusal_response_is_refused_for_its_request_and_writes_no_cache_entry(tmp_path, monkeypatch):
+    """A committed refusal file is read through the injected producer for the request whose identity names it, so the
+    no-network rule holds for the refusal part of the set as well as for the answered part, and the wrapper decision
+    refuses it before the cache entry is written. The rows are `tests/conftest.py`'s (§1.1), so this pin states no row
+    and no shape rule of its own; the branch each row shows is pinned through the fetch layer in
+    `tests/test_source_fetch.py` for the same request.
+    """
+    monkeypatch.setattr(
+        source_fetch,
+        "network_producer",
+        lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("the harness called the network")),
+    )
+
+    for label, request in refusal_rows():
+        data = _committed(request)
+        cache = tmp_path / label.replace(" ", "-")
+        with pytest.raises(source_fetch.SourceFetchError):
+            source_fetch.fetch(request, cache, producer=lambda r, d=data: d)
+        assert not (cache / request.cache_name()).exists(), (label, "no cache entry for a refused response")
+
+
 def test_a_committed_response_reads_through_the_injected_producer_and_the_record_names_the_same_bytes(
     tmp_path, monkeypatch
 ):
     """AC-3.1 to AC-3.3: `fetch()` reads a committed response through the door with an injected producer, so
-    no test calls a network, and the record names the same bytes the fixture holds."""
+    no test calls a network, and the record names the same bytes the fixture holds. The pin reads the answered part of
+    the set, because a response the wrapper decision refuses writes no cache entry and no record, which the pin below
+    holds for the refusal part.
+    """
     monkeypatch.setattr(
         source_fetch,
         "network_producer",

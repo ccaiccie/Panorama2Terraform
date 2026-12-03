@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- F8.4 offline harness, piece 17B: one committed response, the bytes the response rule refuses.
+     Shape shown: the failed response
+     Request identity: panorama.test?action=get&path=vsys&type=config
+     Entry name: 885a809168fba35a32321300453a752eb26f3359224e43f231e72f845e30960b.xml
+     Content source: doc-derived, not a measurement: the documented envelope shape.
+
+     The response element carries the two fields the shape states, which the document reads as `type` and `code`.
+     The code value inside this file is one instance, because the code-to-name table stays an open decision in
+     `backlog.md`, and no detail field is filled, because the documented rule is that the detail values can change
+     between releases.
+
+     The file name is the key-free identity hash, which is the cache entry the record reads as `cache_entry`. The
+     request that names this file is the `vsys` read, because one request identity holds one response and the
+     whole-config, `shared` and `show system info` requests already have an answered response. The response check
+     runs before the shape rule, so these bytes answer it for every request shape.
+
+     A response is not a Panorama export, so this file is not corpus material. -->
+<response type="error" code="14">
+</response>

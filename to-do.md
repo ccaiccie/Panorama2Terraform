@@ -14,8 +14,8 @@ pattern measurement at its entry in `backlog.md`, the epic number at `docs/API_D
 virtual-wire reading at `docs/COVERAGE_MATRIX.md` §Testing methodology. Six decisions are recorded, and with them the
 boundary choice for one fact, that the import-block answer is held at its owner document with no check added. The
 pieces those decisions unblock are the Epic 17 pieces; 14C.3 and 14B.3, the two pieces the recorded decisions
-unblocked, are landed and committed, so their records live in the git history. 17A is landed and committed, so its
-record lives in the git history. The current piece is 17B.
+unblocked, are landed and committed, so their records live in the git history. 17A and 17B are landed and committed,
+so their records live in the git history. The current piece is 17C.
 
 Decisions that need a choice rather than a measurement, and stay open: the `value` key printed under four names, the
 `description` key `parse_tags` does not fill, the order a merged site record needs, and whether a merged ownership
@@ -84,11 +84,18 @@ need a choice rather than a measurement, listed above, do not hold these pieces.
 piece are written in `acceptance.md` before code.
 
 - **17A** — the builder: the tool script, the documented envelope shape as data, and the rule that the builder writes
-  no file and names each response by the request identity the record reads. Current piece.
+  no file and names each response by the request identity the record reads. Landed and committed 2026-12-03, so this
+  piece's record lives in the git history.
 - **17B** — the edge responses: the refusal shapes as committed files, the pins moved from test-side byte strings to
-  the committed set, and the pins that read the same bytes through the injected producer.
+  the committed set, and the pins that read the same bytes through the injected producer. Complete on main,
+  2026-12-03, and committed, so this piece's record lives in the git history. The four files are each named by a
+  request that has no answered response, because one request identity holds one response; the refusal rows are stated
+  once as `tests/conftest.py::refusal_rows`, the pins read the bytes through the path that file builds, and the
+  response set is read as two parts with no count stated by a pin or a document. The code value inside a refusal file
+  is one doc-derived instance read by the pin from the file, because the error-code table stays the open choice in
+  `backlog.md`.
 - **17C** — the doc-derived reads: the `predefined` response, the rulebase-path response, and the pins that read them
-  through the harness, each pin reading only the shape and naming the live condition.
+  through the harness, each pin reading only the shape and naming the live condition. Current piece.
 
 ## Process debt, the rules with no owner document (the `backlog.md` entry "Permanent rules have no owner document")
 

@@ -626,9 +626,10 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   because the pin reads the corpus rather than a name a person picked.
 
 - Epic 8 (path 2) reads the facts an export cannot carry, and each one stays blocked until a live target
-  states it. The committed response set (`tests/responses/`, F8.4) shows one shape per accepted request shape
-  and names no fact, so the harness cannot close any of these. The shapes, what each one unlocks, and the
-  condition per fact are in `docs/API_CONVERSION_PATH.md` §4, so this document names no shape a second time.
+  states it. The committed response set (`tests/responses/`, F8.4) shows one shape per accepted request shape, plus
+  one doc-derived instance of each refusal shape the response rule states, and names no fact, so the harness cannot
+  close any of these. The shapes, what each one unlocks, and the condition per fact are in
+  `docs/API_CONVERSION_PATH.md` §4, so this document names no shape a second time.
   The rule that keeps these items out of `to-do.md` is that a piece cannot be written from a response the
   project does not hold. The conditions are: the F3.5 rulebase value verified against a live target; the device
   serial, and which element a command names, against a live target; and a response that shows how a device
@@ -638,6 +639,8 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
 - Open decision, from the mocking planning: the documented XML API and REST API error codes are a stable set,
   so the response check could read a data table for the codes it reports instead of accepting only success
   code 0. Not built; it is a scope decision on the fetch layer, and a documented code is not a measured value.
+  Piece 17B kept the decision open and read no table: the code value inside a committed refusal response is one
+  doc-derived instance, which the pin reads from the file rather than states.
 - Decision landed for the F8.1 finding, in `src/container_coverage.py`: `is_predefined` answers a definitions
   read through the place the declared path names, as well as through the parent walk, so a read inside the
   built-in place is answered in both shapes the shape rule accepts. An entry read inside the place names no

@@ -351,6 +351,10 @@ def check_wording() -> None:
         findings.append(
             "docs/ARCHITECTURE.md §1.1: the section must name the table that owns the size of the printed fixture set"
         )
+    if "tests/conftest.py::refusal_rows" not in section_1_1:
+        findings.append(
+            "docs/ARCHITECTURE.md §1.1: the section must name the table that owns the refusal response rows"
+        )
     if "The console prints the gap lines only" in architecture or "The console prints no shadow line" in architecture:
         findings.append("docs/ARCHITECTURE.md §3.2: the document still states a shape the function contradicts")
     section_3_1 = architecture.split("### 3.1")[1].split("### 3.2")[0]

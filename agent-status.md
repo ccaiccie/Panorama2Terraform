@@ -1,6 +1,79 @@
 # Agent Status
 
-## Current position (main, piece 17A landed, the documentation-derived response builder, 2026-12-03)
+## Current position (main, piece 17B landed, the refusal shapes as committed files, 2026-12-03)
+
+Piece 17B, Epic 17, is complete and committed, so its record lives in the git history. The piece is four committed
+response files in `tests/responses/`, the pins that measure the refusal shapes moved from the bytes they built inside
+the test to those files, and the index and document entries that name them. No `src/` rule moved, so no golden byte
+moved, and the response check keeps accepting success code 0 only.
+
+- The four files, each named by the key-free identity hash `source_fetch.ApiRequest.cache_name()` answers for the
+  request that would produce it, and each named by a request that has no answered file, because one request identity
+  holds one response:
+  - `885a809168fba35a32321300453a752eb26f3359224e43f231e72f845e30960b.xml`, the failed response, read for `path=vsys`.
+    The file holds the two fields the documented shape states and fills no detail field; the code value inside it is
+    one doc-derived instance, because the code-to-name table stays an open decision in `backlog.md`.
+  - `b1c71a455237033ff99fcc080c95980d9b8b6dd74fe35d1ffc7949f621987b0d.xml`, the success response with no `result`
+    element, read for `command=show interface summary`.
+  - `ead0e4440085de00c05260bfefca3a2ede6bcf2b2140cd7931676b43d30c84d0.xml`, `result` holding two elements, read for
+    `path=device-group/entry/Edge`.
+  - `90abf71207becdd933b933533cc0e3762eeb1a408cac20190f14cd9aa03686a6.xml`, `result` holding an entry another path
+    names (`DC-Networks`, the name the `templates` list read belongs to), read for
+    `path=device-group/entry/Datacenter-FW`.
+  Each prolog states the shape the file shows, the request identity, the entry name, and the content source as
+  doc-derived rather than a measurement, and each file names itself as harness bytes and as test material rather than
+  corpus material.
+- The refusal rows are stated once, as `tests/conftest.py::refusal_rows`, because two modules read them: each row is
+  the shape label and the request that names the file. Both modules read the bytes through the path `tests/conftest.py`
+  builds once and state no shape rule, file name or hash helper of their own, and no pin builds bytes for a shape the
+  set holds. The instances one file cannot show stay as bytes the pins build, because the set holds one instance per
+  shape: `result` holding no element, the name branch read on another container, the op-shape config element, and a
+  root that is not `result`.
+- Pins that now read the committed bytes: `tests/test_source_fetch.py::test_failed_response_is_refused_before_the_cache_entry_is_written`,
+  `tests/test_source_fetch.py::test_the_response_check_runs_for_both_shapes`,
+  `tests/test_source_fetch.py::test_the_response_check_runs_for_the_op_shape`,
+  `tests/test_source_fetch.py::test_a_per_scope_response_that_does_not_match_its_path_is_refused`, and
+  `tests/test_api_requests.py::test_the_join_refuses_a_response_whose_element_is_not_the_element_its_request_names`.
+  Pins added: `tests/test_source_fetch.py::test_a_response_with_no_result_element_is_refused_before_the_cache_entry_is_written`,
+  `tests/test_source_fetch.py::test_a_committed_refusal_response_is_refused_for_the_request_that_names_it_and_writes_no_entry`,
+  `tests/test_api_requests.py::test_each_refusal_prolog_names_the_shape_it_shows_the_request_that_produced_it_and_its_content_source`,
+  and `tests/test_api_requests.py::test_each_refusal_response_is_refused_for_its_request_and_writes_no_cache_entry`.
+  `tests/test_api_requests.py::test_one_committed_response_per_request_shape_names_the_request_identity_that_produced_it`
+  reads the set as two parts with no count, and the pin that reads a committed response through the producer reads the
+  answered part, because a refused response writes no cache entry and no record. Four pins are added, so the set moved
+  from 2,005 pins in 57 test modules to 2,009 pins in 57 test modules.
+- Documents that moved: `docs/ARCHITECTURE.md` §1.1 gained the two parts of the response set and names the table the
+  harness holds for the refusal rows; `docs/API_CONVERSION_PATH.md` §5 gained the refusal part with the pins it names;
+  `docs/WATCHED_RULES.md` §21 gained the row for that table; `README.md` names every response file in the root index
+  with no count and names the refusal pins in §Testing; `tools/check_documents.py` check 4 gained the rule that §1.1
+  names the refusal table; and `tests/test_layout.py` names the table as one the harness holds. No document states a
+  count for the set.
+- Gate, measured 2026-12-03 single-threaded on the tree that holds this work: `ruff check .` clean at `py310` with the
+  120-character line length, `ruff format --check .` clean on 118 files, `python3 tools/check_documents.py` reports no
+  finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with 2,005 passed and the same 4 `tflint` skips, so
+  2,009 pins in 57 test modules, in 270.61 s. The lint gate was read with the pinned 0.17.6 binary, the one
+  `requirements.txt` names, held outside the repository at `/tmp/opencode/ruff17venv`; the binary on this machine
+  answers 0.16.10. Run times on this machine move between runs, so each figure here is one measurement.
+  `tests/golden` holds no data file and 87 `.tf` files, and the sha256 over the committed contents read through
+  `git show` is `1fc6b7dedfd375a9d6573cf3dbb4839ca6c44939c66027d8a9ad5263930c2ca8`, equal to the digest of the working
+  set: no golden byte moved, because no `src/` rule changed. The gate measurements were recorded in `/tmp/opencode`; no
+  measurement file is committed.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing, `docs/README.md`, `docs/ARCHITECTURE.md` §1.1, `docs/API_CONVERSION_PATH.md` §5,
+  `docs/API_DOCUMENTATION_AND_MOCKS.md` §3, §4 and §5, `docs/WATCHED_RULES.md` §21, `docs/WRITING_RULES.md`,
+  `docs/GATE_AND_CI.md`, `pyproject.toml`, `requirements.txt`, `src/source_fetch.py`, `tests/conftest.py`,
+  `tests/test_api_requests.py`, `tests/test_source_fetch.py`, `tests/test_layout.py`,
+  `tests/test_build_api_responses.py`, `tests/test_build_kitchen_sink.py`, `tests/responses/`, and the run output in
+  `/tmp/opencode`; no measurement file is committed.
+- What stays open, each needing its own decision before a piece can be written: the error-code data table, which
+  `backlog.md` keeps open and no piece here reads, so a code value inside a committed refusal file stays one instance
+  read by a pin from the file; the four decisions that need a choice rather than a measurement, listed in `to-do.md`,
+  which do not hold the Epic 17 pieces; and the response-set facts that stay gated on a live target
+  (`backlog.md`, `docs/API_CONVERSION_PATH.md` §4), because each refusal file shows a shape only and labels its
+  content doc-derived. The next piece is 17C, the doc-derived reads. The commit is the one that carries this record,
+  on top of `8d2173c`, the previous piece; nothing was pushed.
+
+## Previous position (main, piece 17A landed, the documentation-derived response builder, 2026-12-03)
 
 Piece 17A, Epic 17, is complete and committed, so its record lives in the git history. The piece is the tool script
 `tools/build_api_responses.py`, the pins that hold its rules in `tests/test_build_api_responses.py`, and the index

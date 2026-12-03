@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- F8.4 offline harness, piece 17B: one committed response, the bytes the response rule refuses.
+     Shape shown: the response with no result element
+     Request identity: panorama.test?cmd=show interface summary&type=op
+     Entry name: b1c71a455237033ff99fcc080c95980d9b8b6dd74fe35d1ffc7949f621987b0d.xml
+     Content source: doc-derived, not a measurement: the documented envelope shape.
+
+     The response element answers the response check with the two fields the shape states, and the wrapper decision
+     then looks for the element the shape puts a successful call's content in and finds none. The response answers the
+     check here, so the refusal is the missing element and not the status.
+
+     The file name is the key-free identity hash, which is the cache entry the record reads as `cache_entry`. The
+     request that names this file is the `show interface summary` read, because one request identity holds one
+     response and `show system info` already has an answered response.
+
+     A response is not a Panorama export, so this file is not corpus material, and it names no fact a live target
+     states: a command names no element offline, so no element is shown here. -->
+<response type="success" code="0">
+</response>

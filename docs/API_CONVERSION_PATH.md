@@ -333,8 +333,8 @@ only from the request that read the entry, and no parse method reads it off the 
 - Path 2 reads no network in a test. The producer is injected, as `tests/test_source_fetch.py` does, so Goal 1
   holds for path 2, and it holds for the committed set:
   `tests/test_source_fetch.py::test_a_committed_response_is_read_through_the_injected_producer`.
-- The committed responses are one file per request shape, and each one names the request identity that produced
-  it. They live in the set `docs/ARCHITECTURE.md` §1.1 names for them (`tests/responses/`), because a response
+- The committed responses are one file per request the pins read, and each one names the request identity that
+  produced it. They live in the set `docs/ARCHITECTURE.md` §1.1 names for them (`tests/responses/`), because a response
   is not a Panorama export and is not corpus material: the scan never runs over it, and the fixture assembler
   never merges it. Each file name is the key-free identity hash the record reads as `cache_entry`, and the file
   states the same identity in its prolog comment, so a reader can see which request produced it. A test reads a
@@ -346,6 +346,22 @@ only from the request that read the entry, and no parse method reads it off the 
   `test_the_committed_responses_are_not_corpus_material`,
   `test_the_join_reads_the_committed_per_scope_response_through_the_injected_producer`, and
   `test_the_committed_op_response_shows_one_shape_and_names_no_live_fact`.
+- The set has a second part: the response shapes the response rule refuses, one file per refusal shape the rule
+  states. Each file is named by a request that has no answered file, because one request identity holds one response,
+  so the file that shows a refusal shape cannot be the answered response of the same request. A test reads each
+  refusal file through the injected producer for the request that names it, and `fetch()` refuses it before the cache
+  entry is written, so the no-network rule holds for the whole set. The rows are stated once in
+  `tests/conftest.py::refusal_rows`, because two modules read them, and the pins read the bytes through the path that
+  file builds. Pinned by `tests/test_source_fetch.py`:
+  `tests/test_source_fetch.py::test_a_response_with_no_result_element_is_refused_before_the_cache_entry_is_written`,
+  `tests/test_source_fetch.py::test_a_per_scope_response_that_does_not_match_its_path_is_refused`, and
+  `tests/test_source_fetch.py::test_a_committed_refusal_response_is_refused_for_the_request_that_names_it_and_writes_no_entry`,
+  and by `tests/test_api_requests.py`:
+  `tests/test_api_requests.py::test_each_refusal_prolog_names_the_shape_it_shows_the_request_that_produced_it_and_its_content_source`
+  and `tests/test_api_requests.py::test_each_refusal_response_is_refused_for_its_request_and_writes_no_cache_entry`.
+  Each refusal file labels its content doc-derived, not a measurement, so no part of the set holds a live fact, and §4
+  stays blocked. The code value inside a refusal file is one instance the pin reads from the file, because the
+  code-to-name table stays an open decision in `backlog.md`; no piece reads a code table.
 - The committed per-scope response is the membership read the scope index (§2.2) is built from, so the index and
   the join (§2.3) read the same committed bytes. The committed device fact response shows the shape one command
   gives and names no fact, so it does not unblock §4: the fetch layer states no command-to-element table, so the
