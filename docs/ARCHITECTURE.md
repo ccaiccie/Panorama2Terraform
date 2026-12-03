@@ -1717,6 +1717,12 @@ go in that unit's `read_through.tf` (§14), so a reader can separate what the ru
 the plan will read. The file is written only when it has blocks, in sorted (type, local name) order,
 so it is byte-identical between runs.
 
+For a unit that is both marked bound and declared read-through, the emitted set keeps the `resource`
+shape: a name the run emits inside such a unit writes its `resource` block and its `import` block, so
+the `data` shape reaches only the names outside the run, and no entry name carries both shapes. That is
+the order recorded at [`IMPORT_BINDING.md`](IMPORT_BINDING.md) §2 decision 8, and such a unit holds both
+files, one name in each shape.
+
 Two rules hold for a read-through run:
 
 - A read-through name is not an entry the parse read, so the entry report, the
@@ -1730,7 +1736,10 @@ Two rules hold for a read-through run:
   what a reader must check.
 
 The gate reads these blocks with the same reader (§4.6). Pinned by
-`tests/test_data_blocks.py`.
+`tests/test_data_blocks.py`, including `::test_a_bound_unit_can_hold_both_shapes_for_two_names`,
+`::test_a_reference_in_a_bound_unit_resolves_each_name_to_the_shape_that_holds_it`,
+`::test_no_entry_name_carries_both_shapes_across_the_corpus`, and the generated `README.md` wording pin
+`::test_the_readme_for_a_bound_and_read_through_run_names_the_two_sets`.
 
 ### 4.8 Import blocks (opt-in)
 

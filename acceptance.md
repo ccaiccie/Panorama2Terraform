@@ -1,51 +1,35 @@
-# Acceptance criteria — recording pass for the planning questions
+# Acceptance criteria — piece 14B.3, the read-through order for a bound unit
 
-Current task: record the decisions the owner confirmed on 2026-12-02 (six recorded
-decisions plus the boundary choice for one fact), then write the first piece the
-recorded decisions unblock, piece 14C.3 on the permanence of `imports.tf`.
+Current task: piece 14B.3, Epic 14, writable on decision 8 (`docs/IMPORT_BINDING.md` §2, taken 2026-12-02):
+no name carries both shapes and the emitted set wins, so the `data` block shape reaches only the names
+outside the run. The piece is pins and the generated `README.md` wording; no `src/` rule moves, because the
+order already holds at the reference rule.
 
-This file states only the criteria for this task and holds no rule, per
-`docs/WRITING_RULES.md` rule 3.
+This file states only the criteria for this task and holds no rule, per `docs/WRITING_RULES.md` rule 3.
 
-## Criteria for the recording pass
+## Criteria
 
-1. Each recorded decision is stated once at its owner document:
-   - the permanence of `imports.tf` at `docs/IMPORT_BINDING.md` decision 9;
-   - the read-through order at `docs/IMPORT_BINDING.md` decision 8, in the narrow form
-     the owner accepted (no name carries both shapes, the emitted set wins);
-   - the pattern measurement at its owner line in `backlog.md`, closed as accepted with
-   no pin;
-   - the mocking record's epic number at `docs/API_DOCUMENTATION_AND_MOCKS.md` §5, which
-   becomes Epic 17, and at the `PLAN.md` epic entry;
-   - the lint pin answer at `docs/GATE_AND_CI.md`, naming the binary that answered it.
-2. Fact 10 stays open and holds the offline measurement, naming Terraform 1.16.2, with no
-   pin, because the owner chose the measurement-at-the-owner boundary and no external-command
-   check is added. The condition "no pin can read it, because a plan needs a device" is
-   replaced by the reason the owner chose, so the file no longer states a false condition.
-3. The stale virtual-wire claim is corrected at the four places that state it, and the
-   documents that state it become accurate without moving any row or any golden.
-4. `tools/check_documents.py` reports no finding, including its rule that a fact carries a
-   provenance word, and the writing-rule set still has exactly one owner.
-5. `ruff` reports no finding on the tree with the pinned version, and the pin move and the
-   one finding are recorded in the same commit.
-6. No test calls a network, no test calls a binary, no pin holds a live fact, and no pin
-   reads `tools/`.
-7. The tracked markdown set matches the recorded decisions: `PLAN.md` shows Epic 17 with its
-   pieces and no closed Epic 14 phase remains; `to-do.md` holds the open pieces with the
-   blocked condition named; `backlog.md` holds the live facts and the closed process-debt
-   entries; `agent-status.md` states the position and the offline conditions.
-8. `pytest` passes on the tree with the pinned versions.
-9. The commit is a single commit in the conventional-commits style, and the root holds no
-   measurement file: the Terraform measurement workspace stays outside the repository.
-
-## Criteria for piece 14C.3, written after the recording pass
-
-1. `docs/IMPORT_BINDING.md` §6 states the permanence rule for generated content, and the
-   generated `README.md` template states the wording the run writes for an import block that
-   has already applied.
-2. The report rule stays unchanged, and the rule at `docs/REPORTING_AND_ROUNDS.md` that a run
-   names the units it built is not moved or restated.
-3. A pin holds the wording at the generated template, in the same shape as the pins that read
-   the other generated templates.
-4. `tools/check_documents.py` reports no finding, `ruff` reports no finding, and `pytest`
-   passes on the tree with the pinned versions.
+1. The order is measured on committed material, not asserted: a run that declares a read-through scope and
+   marks a unit as bound writes both files for that unit, and a reference inside that unit resolves an
+   emitted name to the resource block and a name outside the run to the `data` block.
+2. The absence is measured across the accepted corpus: for every fixture the read rule accepts, the entry
+   names in the `data` shape and the entry names in the resource shape share nothing, and the pin asserts the
+   corpus produced both shapes so the measurement is not an empty comparison.
+3. The entry name for each shape is read through its owner: the block reader in `sanity_checks`, the entry
+   name field for the two block shapes, and `import_blocks.decode_id` for the import shape. No pin builds a
+   second reader or states a row shape.
+4. The pair a pin declares is built through `tests/conftest.py` (`record_rows` and `declaration_pairs`), so no
+   pin states the pair shape or the argument shape.
+5. The generated `README.md` wording for a run that is both bound and read-through is held as fixed text at
+   the generated template: the file-inventory line for `imports.tf`, and the read-through label, with the
+   block count read as the blocks the run wrote. No pin reads a markdown document.
+6. The pins run offline: no network, no binary, no live fact, and no pin reads `tools/`.
+7. The documents that name the pins name pins that exist: the decision entry at `docs/IMPORT_BINDING.md` §2,
+   the read-through rule set at `docs/ARCHITECTURE.md` §4.7, and the `README.md` §Testing entry for the module.
+8. `tools/check_documents.py` reports no finding, `ruff check .` reports no finding, `ruff format --check .`
+   reports no finding, and `pytest` passes on the tree with the pinned versions, run single-threaded.
+9. No golden byte moves, because no golden holds a `README.md` and no rule in `src/` changed.
+10. The tracking markdown is updated: `agent-status.md` records the position and the gate measurement,
+    `to-do.md` closes the piece and names the next one, and `backlog.md` keeps the built-in name table as the
+    open condition for the half that covers names outside the run.
+11. The commit is one commit in the conventional-commits style, and the root holds no measurement file.

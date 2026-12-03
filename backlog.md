@@ -926,8 +926,9 @@ restated here; they are in the record and the git history. Only the open items a
      `terraform_data` with no device, so the condition that held here before is replaced, and the choice is that the
      answer is recorded at its owner document with no pin, because a check that runs a binary needs a flag. Piece
      14C.3 is writable on this.
-  5. Whether a bound unit and a read-through scope can name the same entry, which needs the built-in name table
-     recorded in the coverage and gate section above.
+  5. The built-in name table, the fact the read-through half needs: the offline order is recorded at
+     `docs/IMPORT_BINDING.md` §2 decision 8 and holds as pins, so what stays here is the table itself, which a live
+     target must verify before the emit path can skip a built-in name.
 
 ## Design Decisions (the codebase several runs write into, open items)
 

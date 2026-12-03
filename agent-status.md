@@ -1,6 +1,63 @@
 # Agent Status
 
-## Current position (main, the planning pass recorded and piece 14C.3 landed, 2026-12-02)
+## Current position (main, piece 14B.3 landed, the read-through order for a bound unit, 2026-12-02)
+
+Piece 14B.3, Epic 14, is complete and committed, so its record lives in the git history. The piece is pins and the
+generated `README.md` wording: decision 8 (`docs/IMPORT_BINDING.md` §2, taken 2026-12-02) states that no name carries
+both shapes and the emitted set wins, and the order already holds in the code, because `src/panorama_to_terraform.py`
+reads the declaration index before the read-through branch in `_resolve_reference`, so no `src/` rule moved and no
+golden byte moved.
+
+- What the pins hold, `tests/test_data_blocks.py` group 9, the shape order for a unit that is both marked bound and
+  declared read-through: `test_a_bound_unit_can_hold_both_shapes_for_two_names` (one unit holds both files, the import
+  block names the resource block the run wrote for the same entry, and the two shapes name two different entries);
+  `test_a_reference_in_a_bound_unit_resolves_each_name_to_the_shape_that_holds_it` (inside that unit one site reads an
+  emitted name through the `resource` shape and a name outside the run through the `data` shape, and no site reads one
+  name through both); `test_no_entry_name_carries_both_shapes_across_the_corpus` (the absence, read over the accepted
+  corpus, with the pin asserting each shape has content so an empty comparison is not a pass); and
+  `test_the_readme_for_a_bound_and_read_through_run_names_the_two_sets`, in the module's README group, which holds the
+  two generated segments as fixed text and reads the block count as the content the run wrote. The module docstring
+  gained rule 7 for the order.
+- What the measurement answered before the pins were written, on committed material: 112 `data` blocks in the
+  read-through scopes across the accepted corpus against 134 `resource` blocks in the same scopes, 30 unit directories
+  hold both files, and no entry name appears in both shapes. The sample run shows the case at one unit,
+  `production_dg_6ce3cc69`, which holds `imports.tf` and `read_through.tf` and has one reference to each shape;
+  `dependency_wiring.xml` shows both shapes inside one reference list.
+- How the pins read the facts, with no rule stated in the test set: the entry name for each shape through the one
+  block reader and `entry_coverage.name_field`, the import row through `import_blocks.decode_id` by way of the gate's
+  block reader, the declaration through `tests/conftest.py` (`record_rows`, `declaration_pairs`, `declaration_args`),
+  and the unit set through `parts`. Three module helpers state no rule: `_declared_read_through`, `_shape_names`,
+  `_units_with`. No pin calls a network or a binary, and no pin reads `tools/`.
+- Documents that moved: `docs/IMPORT_BINDING.md` §2 decision 8 now names the pins, `docs/ARCHITECTURE.md` §4.7 gained
+  the order for a bound unit and names the pins, and `README.md` §Testing gained the order rule for the module entry.
+  The generated `README.md` template is unchanged, because its two segments already state the two sets: the file line
+  names the entries the run emits inside a unit the declaration marks, and the label names blocks for names the run did
+  not read.
+- Gate, measured 2026-12-02 single-threaded on the tree that holds this work: `ruff check .` clean at `py310` with the
+  120-character line length, `ruff format --check .` clean on 116 files, `python3 tools/check_documents.py` reports no
+  finding in 11.55 s, and `python3 -m pytest -p no:cacheprovider` exits 0 with 1,989 passed and the same 4 `tflint`
+  skips, so 1,993 pins in 56 test modules, in 314.09 s. The lint gate was read with the pinned 0.17.6 binary, the one
+  `requirements.txt` names, held outside the repository at `/tmp/opencode/ruff17venv`; the binary on this machine
+  answers 0.16.10 and reports nothing on the tree. Four pins are added, so the set moved from 1,989 to 1,993. Run times
+  on this machine move between runs, so each figure here is one measurement. `tests/golden` holds no data file and 87
+  `.tf` files, and the sha256 over the committed contents read through `git show` is
+  `13fc804e52315760d7d93ac313ebab60b3b79b00558d2d3eb209be9d84c84409`, equal to the digest of the working set: no golden
+  byte moved, because no golden holds a `README.md`.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing, `docs/README.md`, `docs/ARCHITECTURE.md` §4.3 and §4.7, `docs/IMPORT_BINDING.md`
+  §2, `docs/GATE_AND_CI.md`, `docs/WATCHED_RULES.md`, `docs/WRITING_RULES.md`, `tools/check_documents.py`,
+  `pyproject.toml`, `requirements.txt`, `src/import_blocks.py`, `src/entry_coverage.py`, `src/sanity_checks.py`,
+  `src/resource_mapping.py`, `src/unit_manifest.py`, `src/panorama_to_terraform.py`, `tests/conftest.py`,
+  `tests/test_data_blocks.py`, `tests/test_import_blocks.py`, `tests/fixtures/`, `tests/golden/`, and the corpus run
+  output in `/tmp/opencode`; no measurement file is committed.
+- What stays open, each needing its own decision before a piece can be written: the four decisions that need a choice
+  rather than a measurement, listed in `to-do.md`; the built-in name table, which is the live condition for the
+  read-through half and keeps the label rule; the blocked live facts (`backlog.md`, `docs/IMPORT_BINDING.md` §2
+  decision 7); and 14B.2, blocked on the F3.5 rulebase value and the live rulebase position. The next piece is Epic 17
+  piece 17A, the response builder, which `docs/API_DOCUMENTATION_AND_MOCKS.md` §5 measured as writable offline.
+  The commit is the one on top of `39fe6fb`, the previous piece; nothing was pushed.
+
+## Previous position (main, the planning pass recorded and piece 14C.3 landed, 2026-12-02)
 
 Piece 14C.3, Epic 14, is complete and committed, so its record lives in the git history. It landed on the answers the
 owner confirmed on 2026-12-02, and those answers are recorded at their owners.

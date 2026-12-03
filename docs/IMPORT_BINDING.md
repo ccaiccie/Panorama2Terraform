@@ -367,8 +367,12 @@ written; decision 7 is untaken, so no piece can be written from it yet.
    declared read-through, the emitted names take the resource-plus-import shape and the read-through half covers the
    names the run does not emit, so no order rule is needed beyond that and no name can be reported in two shapes.
    The built-in name table stays a live condition for that second half, so a run that declares a read-through scope
-   stays labelled in the generated `README.md` until that table lands (`backlog.md`). Piece 14B.3 lands the pins for
-   the order and the generated `README.md` wording; no code path can claim one name in both shapes.
+   stays labelled in the generated `README.md` until that table lands (`backlog.md`). Piece 14B.3 holds the order and
+   the generated `README.md` wording as pins, and no code path claims one name in both shapes:
+   `tests/test_data_blocks.py::test_a_bound_unit_can_hold_both_shapes_for_two_names`,
+   `::test_a_reference_in_a_bound_unit_resolves_each_name_to_the_shape_that_holds_it`,
+   `::test_no_entry_name_carries_both_shapes_across_the_corpus`, and the wording pin
+   `::test_the_readme_for_a_bound_and_read_through_run_names_the_two_sets`.
 
 9. **Permanence. Taken 2026-12-02: `imports.tf` is permanent codebase content.** The measurement at fact 10 answers
    the question: a plan does not report an import for a resource that is already in state, so the report rule that a

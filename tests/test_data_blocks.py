@@ -17,6 +17,12 @@ one per group here:
 5. No coverage section names a read-through name; the record is the `.tf` file plus the
    `README.md` label.
 6. A read-through run is labelled, because a `data` block resolves at plan time.
+7. The shape order for a unit that is both marked bound and declared read-through
+   (`docs/IMPORT_BINDING.md` §2 decision 8, taken 2026-12-02): no name carries both shapes, and the
+   emitted set wins, so a name the run emits inside a marked unit writes the `resource` block and its
+   `import` row, and the `data` shape reaches only the names outside the run. The two sets are read as
+   blocks through the one block reader, and the pair a pin declares is built through `conftest`.
+8. Determinism and the exit code.
 
 The table itself is pinned against the live schema in tests/test_data_source_schema.py.
 """
@@ -27,16 +33,22 @@ from pathlib import Path
 
 import pytest
 
+import entry_coverage
+import import_blocks
 import resource_mapping
 import sanity_checks
 import unit_manifest
 from conftest import (
     FIXTURES_DIR,
     GOLDEN_DIR,
+    MODE_VALUES,
     SAMPLE_CONFIG,
     corpus_fixtures,
+    declaration_args,
+    declaration_pairs,
     file_text,
     parts,
+    record_rows,
     run_pipeline,
     run_script,
     tf_bytes,
@@ -46,6 +58,7 @@ from panorama_to_terraform import ADDR_SCOPES, REFERENCE_SCOPES, TerraformGenera
 
 CONVERTER = "panorama_to_terraform.py"
 READ_THROUGH = "read_through.tf"
+IMPORTS = import_blocks.IMPORT_FILE
 
 # The fixtures the corpus pins read: the read rule's accepted set, not a name rule. The refused set writes no
 # file, so the gate never sees it (tests/test_robustness.py pins that path).
@@ -71,6 +84,28 @@ def _run(source: Path, out_dir: Path, extra: tuple = ()) -> subprocess.Completed
 def _files(out_dir: Path) -> dict:
     """The `.tf` files the run wrote, as text."""
     return tf_files(out_dir)
+
+
+def _declared_read_through(source: Path, out_dir: Path, scopes: str) -> tuple:
+    """The run the shape order pins read, as the rule reads it: the first run writes the record, and the second run
+    declares one pair per unit that record shows plus the read-through scopes. The pairs are built through
+    `conftest.declaration_pairs`, so this helper states no pair shape, no argument shape and no rule, which makes it
+    a test helper. Returns (the second run's result, the pairs it declared).
+    """
+    _run(source, out_dir)
+    pairs = declaration_pairs(record_rows(out_dir)[unit_manifest], MODE_VALUES[0])
+    return _run(source, out_dir, declaration_args(pairs) + ("--data-blocks", scopes)), pairs
+
+
+def _shape_names(blocks: list) -> set:
+    """The entry name each block states, read through the one block reader's field reader and through
+    `entry_coverage.name_field`. A test helper, so it states no rule."""
+    return {(block.rtype, block.attribute(entry_coverage.name_field(block.rtype))) for block in blocks}
+
+
+def _units_with(files: dict, name: str) -> set:
+    """The unit directories the run wrote one file named `name` in, read through the unit-set rule (§14)."""
+    return {Path(key).parent for key in parts(files, name)}
 
 
 @pytest.fixture
@@ -469,6 +504,28 @@ def test_a_run_that_declares_no_read_through_scope_writes_the_same_readme(tmp_pa
     assert label.endswith(tail)
 
 
+def test_the_readme_for_a_bound_and_read_through_run_names_the_two_sets(tmp_path):
+    """Decision 8 at the generated template (`docs/IMPORT_BINDING.md` §2): the file-inventory line for `imports.tf`
+    names the entries the run emits inside a unit the declaration marks, and the read-through label names the blocks
+    for names the run did not read, so the two segments state two sets that hold nothing in common. Both are held as
+    fixed text at the template, and the block count is read as the content the run wrote."""
+    out = tmp_path / "readme"
+    result, pairs = _declared_read_through(SAMPLE_CONFIG, out, "panos_address")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert pairs, "the pins need a unit the record shows"
+    files = _files(out)
+    readme = (out / "README.md").read_text(encoding="utf-8")
+    inventory = readme[readme.index("- `imports.tf`") : readme.index("- `actions.tf`")]
+    label = readme[readme.index("## Read-through data blocks") : readme.index("## Important Notes")]
+    assert "the entries this run emits inside a unit the declaration marks" in inventory
+    assert "names this run did not read" in label
+    count = len(sanity_checks.data_blocks(files))
+    assert count > 0
+    assert f"with {count} data blocks" in label
+    # The two sets the segments state are the two sets the run wrote, so the wording cannot claim one name in both.
+    assert _shape_names(sanity_checks.data_blocks(files)) & _shape_names(sanity_checks.resource_blocks(files)) == set()
+
+
 # --- 8. determinism and the exit code ----------------------------------------
 
 
@@ -496,3 +553,80 @@ def test_a_data_block_that_breaks_the_table_fails_the_gate(tmp_path):
     report = sanity_checks.run_checks(out)
     assert report.failed, report.render()
     assert report.result_of("data_blocks") == "FAIL"
+
+
+# --- 9. the shape order for a unit that is both marked bound and declared read-through ----------
+# (`docs/IMPORT_BINDING.md` §2 decision 8, taken 2026-12-02)
+
+
+def test_a_bound_unit_can_hold_both_shapes_for_two_names(tmp_path):
+    """The unit that is both marked bound and declared read-through writes both files, and the two shapes name two
+    different entries: the emitted name writes its `resource` block and its `import` block, and the name outside the
+    run writes the `data` block."""
+    out = tmp_path / "both"
+    result, pairs = _declared_read_through(SAMPLE_CONFIG, out, "panos_address")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert pairs, "the pins need a unit the record shows"
+    files = _files(out)
+    units = _units_with(files, IMPORTS) & _units_with(files, READ_THROUGH)
+    assert units, "no unit holds both files, so the pins measure nothing"
+    for unit in units:
+        data = [block for block in sanity_checks.data_blocks(files) if Path(block.file).parent == unit]
+        resources = [block for block in sanity_checks.resource_blocks(files) if Path(block.file).parent == unit]
+        imported = [block for block in sanity_checks.blocks(files, ("import",)) if Path(block.file).parent == unit]
+        assert data and resources and imported, (unit, "both shapes need content to compare")
+        assert _shape_names(data) & _shape_names(resources) == set(), (unit, sorted(_shape_names(data)))
+        # The import row names the resource block the run wrote for the same entry, so the emitted half is one name
+        # in one shape plus its row, never the `data` shape.
+        addresses = {(block.rtype, block.local) for block in resources}
+        for block in imported:
+            assert (block.rtype, block.local) in addresses, block.render()
+        # Every reference in the unit resolves, so the two shapes agree at the sites that read them.
+        unit_files = {key: text for key, text in files.items() if Path(key).parent == unit}
+        assert sanity_checks.check_references(unit_files) == []
+
+
+def test_a_reference_in_a_bound_unit_resolves_each_name_to_the_shape_that_holds_it(tmp_path):
+    """The order read at the site that applies it: inside a unit that holds both files, a name the run emitted
+    resolves to its `resource` block and a name outside the run resolves to its `data` block, so no site reads one
+    name through both shapes."""
+    out = tmp_path / "site"
+    result, pairs = _declared_read_through(SAMPLE_CONFIG, out, "panos_address")
+    assert result.returncode == 0, result.stdout + result.stderr
+    files = _files(out)
+    unit = next(iter(_units_with(files, IMPORTS) & _units_with(files, READ_THROUGH)))
+    text = "\n".join(text for key, text in sorted(files.items()) if Path(key).parent == unit)
+    data_locals = {block.local for block in sanity_checks.data_blocks(files) if Path(block.file).parent == unit}
+    resource_locals = {block.local for block in sanity_checks.resource_blocks(files) if Path(block.file).parent == unit}
+    assert data_locals and resource_locals, (unit, "the pins need a name in each shape")
+    # The `data.` prefix is the shape the site reads, so the resource pattern must not read the same text through
+    # the other shape: the lookbehind keeps the two sets the two shapes.
+    site_data = {match.group(1) for match in re.finditer(r"data\.panos_address\.([0-9a-z_]+)\.name", text)}
+    site_resource = {match.group(1) for match in re.finditer(r"(?<!\.)panos_address\.([0-9a-z_]+)\.name", text)}
+    assert site_data and site_resource, (unit, "the pins need a reference in each shape")
+    # A block the run wrote for a name in a read-through scope is not always read by a site, so the pin compares the
+    # sites with the blocks and not for equality.
+    assert site_data <= data_locals, (unit, sorted(site_data - data_locals))
+    assert site_resource <= resource_locals, (unit, sorted(site_resource - resource_locals))
+    assert site_data & site_resource == set(), sorted(site_data & site_resource)
+
+
+def test_no_entry_name_carries_both_shapes_across_the_corpus(tmp_path):
+    """The absence decision 8 states, measured on the accepted corpus: a name the run emits inside a marked unit
+    keeps the `resource` shape, so the `data` shape answers only names outside the run. The pin asserts each shape
+    has content in the corpus, so an empty comparison is not a pass."""
+    data_blocks = 0
+    resource_blocks = 0
+    scopes = ",".join(SCOPES_WITH_NAME)
+    for fixture in FIXTURES:
+        out = tmp_path / fixture
+        result, pairs = _declared_read_through(FIXTURES_DIR / fixture, out, scopes)
+        assert result.returncode == 0, (fixture, result.stdout + result.stderr)
+        files = _files(out)
+        data = [block for block in sanity_checks.data_blocks(files) if block.rtype in SCOPES_WITH_NAME]
+        resources = [block for block in sanity_checks.resource_blocks(files) if block.rtype in SCOPES_WITH_NAME]
+        data_blocks += len(data)
+        resource_blocks += len(resources)
+        shared = _shape_names(data) & _shape_names(resources)
+        assert shared == set(), (fixture, sorted(shared))
+    assert data_blocks and resource_blocks, "the corpus wrote no block in one of the two shapes"

@@ -13,8 +13,8 @@ decision and the read-through order at `docs/IMPORT_BINDING.md` §2, the tool-pi
 pattern measurement at its entry in `backlog.md`, the epic number at `docs/API_DOCUMENTATION_AND_MOCKS.md` §5, and the
 virtual-wire reading at `docs/COVERAGE_MATRIX.md` §Testing methodology. Six decisions are recorded, and with them the
 boundary choice for one fact, that the import-block answer is held at its owner document with no check added. The
-pieces those decisions unblock are 14B.3 and the Epic 17 pieces; 14C.3, the piece the permanence decision unblocked,
-is landed and committed on 2026-12-02, so its record lives in the git history. The current piece is 14B.3.
+pieces those decisions unblock are the Epic 17 pieces; 14C.3 and 14B.3, the two pieces the recorded decisions
+unblocked, are landed and committed, so their records live in the git history. The current piece is 17A.
 
 Decisions that need a choice rather than a measurement, and stay open: the `value` key printed under four names, the
 `description` key `parse_tags` does not fill, the order a merged site record needs, and whether a merged ownership
@@ -54,11 +54,12 @@ group 10, `tests/test_container_coverage.py` group 5, `tests/test_data_file_gate
 - **14B.2** — the rule types: the shape decision in §2 decision 7, then the instance half of
   `import_blocks.IMPORT_ROW_FIELDS` if the shape changes. Blocked on the F3.5 rulebase value and on a source
   that states the position a live rulebase holds, so it stays out of the pieces until both land.
-- **14B.3** — the read-through order for a bound unit, writable on decision 8, taken 2026-12-02: no name carries both
-  shapes, and the emitted set wins, so the `data` block shape reaches only the names outside the run. The pins for the
-  order and the generated `README.md` wording are the piece; the built-in name table stays the live condition for the
-  half that covers names outside the run, so the label for a declared read-through scope stays. Current piece, and the
-  acceptance criteria for it are in `acceptance.md`.
+- **14B.3** — the read-through order for a bound unit, complete on main, 2026-12-02, and committed, so this piece's
+  record lives in the git history. Decision 8 was taken 2026-12-02: no name carries both shapes and the emitted set
+  wins, so the `data` block shape reaches only the names outside the run. The piece is pins and the generated
+  `README.md` wording: no `src/` rule moved, because the order already holds at the reference rule. The built-in name
+  table stays the live condition for the half that covers names outside the run, so the label for a declared
+  read-through scope stays.
 
 ### Phase 14C, the plan side and permanence
 
@@ -74,6 +75,19 @@ group 10, `tests/test_container_coverage.py` group 5, `tests/test_data_file_gate
   virtual-wire unit. The stale claim that the provider has no virtual-wire resource type is corrected 2026-12-02 at
   the fixture header, the test module docstring, and the two code comments; the choice itself moves the `nested-block`
   container row, the print, and the goldens, so it stays in `backlog.md` and no code changed.
+
+## Epic 17, the API documentation as a source for the response set (planning record `docs/API_DOCUMENTATION_AND_MOCKS.md` §5)
+
+Taken 2026-12-02 as an epic, and measured the same day: every piece is writable offline, so the four decisions that
+need a choice rather than a measurement, listed above, do not hold these pieces. The acceptance criteria for each
+piece are written in `acceptance.md` before code.
+
+- **17A** — the builder: the tool script, the documented envelope shape as data, and the rule that the builder writes
+  no file and names each response by the request identity the record reads. Current piece.
+- **17B** — the edge responses: the refusal shapes as committed files, the pins moved from test-side byte strings to
+  the committed set, and the pins that read the same bytes through the injected producer.
+- **17C** — the doc-derived reads: the `predefined` response, the rulebase-path response, and the pins that read them
+  through the harness, each pin reading only the shape and naming the live condition.
 
 ## Process debt, the rules with no owner document (the `backlog.md` entry "Permanent rules have no owner document")
 

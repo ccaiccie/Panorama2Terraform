@@ -602,7 +602,8 @@ The emit set and the naming rules:
 - `tests/test_data_blocks.py` - the read-through data blocks: the one block reader for every block kind,
   the gate rule for a `data` block, the kind rule for a reference, the opt-in emit path (a run that
   declares nothing writes the golden bytes), the CLI argument rules, the report rule, the generated
-  `README.md` label, and the byte rule between two runs
+  `README.md` label, the shape order for a unit that is both marked bound and declared read-through
+  (no entry name carries both shapes), and the byte rule between two runs
 - `tests/test_protocol_object.py` - the `protocol` object on `panos_virtual_router`: the shape table against
   the live provider schema, the print shape (`protocol = { ... }`, not a block), the one-of mapping, the body of
   a chosen level read from inside the chosen element, the peer inside its peer group, the interface inside its
