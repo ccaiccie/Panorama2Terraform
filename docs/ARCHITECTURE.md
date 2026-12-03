@@ -90,6 +90,18 @@ hold a name being present, and cannot hold how a document words it, so the docum
   through the file producer, because the wrapper decision belongs to the request that produced it. The pins are
   `tests/test_api_requests.py::test_the_committed_responses_are_not_corpus_material` and
   `tests/test_build_kitchen_sink.py::test_the_assembler_reads_the_corpus_and_not_the_response_set`.
+- The response builder (`tools/build_api_responses.py`) is a generator, not a pin, so it writes no file and no run
+  can grow the response set above. It states the documented envelope shape as data, and it names each response by
+  the key-free identity hash `src/source_fetch.py` computes for the request the response answers, because `tools/`
+  imports no tool module, so each rule the tool states as data is held against its owner by measurement:
+  `tests/test_build_api_responses.py::test_the_identity_name_is_the_key_free_identity_hash_the_record_reads` holds
+  the name against `ApiRequest.cache_name` for one request per accepted shape,
+  `tests/test_build_api_responses.py::test_the_envelope_data_agrees_with_the_response_check_through_the_door` holds
+  the envelope data against the response check, so the bytes the tool builds from its success values are bytes the
+  check accepts and the same content read under its error status value is refused, and
+  `tests/test_build_api_responses.py::test_the_tool_writes_no_file_so_the_response_set_stays_the_set_the_pins_read`
+  holds the generator rule on the committed set. The builder reads a fixture through the F3.8 read rule, so its
+  decision agrees with `xml_input` for every committed fixture.
 - The size of the printed fixture set is data in one table, `tests/conftest.py::CORPUS_ROWS`, read as data by the
   pin that holds it, so a fixture that joins or leaves the corpus moves that pin in the same commit. A row names the
   pin that reads it, the fact that pin measures, and the count the fact answers, and states no fixture name, because
@@ -112,12 +124,16 @@ deterministic, and there is no package build. A pin that reads a module's import
 because `tools/build_kitchen_sink.py`
 assembles the fixture corpus from committed files and imports no tool module: it is a developer tool, not an
 entry point, so it does not use `xml_input` and states the F3.8 checks itself, and the tool takes no
-command-line path. It is a generator, not a pin: `tests/fixtures/kitchen_sink.xml` is the record the golden set
+command-line path. `tools/build_api_responses.py` states the same checks, the documented envelope shape, and the
+identity rule as data for the same reason, and takes no command-line path and no credential argument, so the pins
+hold its statements against the owners in `src/` rather than reading a shared module. The builder is a generator,
+not a pin, so a run writes no file. It is a generator, not a pin: `tests/fixtures/kitchen_sink.xml` is the record the golden set
 and the corpus pins read, and the record is curated by hand, so the tool prints the tree it assembles and writes
 no file. Its read rule is the two F3.8 checks read on the committed bytes, so a fixture that declares a DTD, or
 that the parse cannot read, is skipped by rule and not by name, and the record is not an input. `tools/` is not
 on the test path, so `tests/test_build_kitchen_sink.py` reads the tool's functions through `importlib` on the
-path `tests/conftest.py` builds once. `tools/quick_start.sh` runs the sample input and is a demonstration, not
+path `tests/conftest.py` builds once, and `tests/test_build_api_responses.py` reads the response builder through
+the same path and the same table-read rule. `tools/quick_start.sh` runs the sample input and is a demonstration, not
 part of the converter.
 
 A pin that reads a module source reads it through the import rule (`Path(module.__file__)`) or through the

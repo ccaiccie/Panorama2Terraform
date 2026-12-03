@@ -14,7 +14,8 @@ pattern measurement at its entry in `backlog.md`, the epic number at `docs/API_D
 virtual-wire reading at `docs/COVERAGE_MATRIX.md` §Testing methodology. Six decisions are recorded, and with them the
 boundary choice for one fact, that the import-block answer is held at its owner document with no check added. The
 pieces those decisions unblock are the Epic 17 pieces; 14C.3 and 14B.3, the two pieces the recorded decisions
-unblocked, are landed and committed, so their records live in the git history. The current piece is 17A.
+unblocked, are landed and committed, so their records live in the git history. 17A is landed and committed, so its
+record lives in the git history. The current piece is 17B.
 
 Decisions that need a choice rather than a measurement, and stay open: the `value` key printed under four names, the
 `description` key `parse_tags` does not fill, the order a merged site record needs, and whether a merged ownership

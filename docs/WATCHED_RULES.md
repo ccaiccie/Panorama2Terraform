@@ -54,10 +54,11 @@ read is stated in the test module, so the test module is its owner.
 | A committed API response is not corpus material, so it sits in its own set | `docs/ARCHITECTURE.md` §1.1 | `tests/test_build_kitchen_sink.py::test_the_assembler_reads_the_corpus_and_not_the_response_set` |
 | The size of the printed fixture set is data in one table, read as data by the pin that holds it, so a fixture that joins or leaves the corpus moves that pin in the same commit | `tests/conftest.py` (`CORPUS_ROWS`), named by `docs/ARCHITECTURE.md` §1.1 | `tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record` |
 
-## 3. The fixture assembler (test-set fact)
+## 3. The tool generators (test-set fact)
 
-Owner: `docs/ARCHITECTURE.md` §1.1 and `tools/README.md` §The rule the fixture assembler keeps. The assembler is a
-test-set fact: no `src/` module owns it, so `tests/test_build_kitchen_sink.py` is its owner.
+Owner: `docs/ARCHITECTURE.md` §1.1, `tools/README.md` §The rule the fixture assembler keeps, and
+`tools/README.md` §The rule the response builder keeps. Both generators are test-set facts: no `src/` module owns
+them, so the test module that states their rules is their owner.
 
 | Rule | Owner | Pin |
 |---|---|---|
@@ -66,6 +67,13 @@ test-set fact: no `src/` module owns it, so `tests/test_build_kitchen_sink.py` i
 | The tool names no fixture in its source except its own record | `tests/test_build_kitchen_sink.py` | `tests/test_build_kitchen_sink.py::test_the_tool_names_no_fixture_in_its_source` |
 | `tools/` is not on the test path, so the module reads the tool through `importlib` on the path `tests/conftest.py` builds once | `docs/ARCHITECTURE.md` §1.1, `AGENTS.md` | no pin: the module body is the harness |
 | Two runs on the committed set answer the same bytes | `tools/README.md` | `tests/test_build_kitchen_sink.py::test_two_runs_on_the_committed_set_answer_the_same_bytes` |
+| The response builder is a generator, not a pin, so a run cannot grow the committed response set the pins read | `docs/ARCHITECTURE.md` §1.1, `tools/README.md` | `tests/test_build_api_responses.py::test_the_tool_writes_no_file_so_the_response_set_stays_the_set_the_pins_read` |
+| The response builder names each response by the key-free identity hash the fetch layer computes for the request it answers, so it cannot name one by an assembled path, and its identity carries no credential | `docs/API_DOCUMENTATION_AND_MOCKS.md` §4 requirement 1, `src/source_fetch.py`, stated as data in `tools/build_api_responses.py` | `tests/test_build_api_responses.py::test_the_identity_name_is_the_key_free_identity_hash_the_record_reads`, `tests/test_build_api_responses.py::test_the_identity_rule_carries_no_credential` |
+| The documented envelope shape is data, so the success bytes the builder assembles are bytes the response check accepts and the same content read under its error status value is refused, and the error half fills no name, no code value and no detail value | `docs/API_DOCUMENTATION_AND_MOCKS.md` §2, `src/source_fetch.py` | `tests/test_build_api_responses.py::test_the_envelope_data_agrees_with_the_response_check_through_the_door` |
+| Content read from a corpus fixture survives the envelope, so the tree the door holds for the response is the fixture's tree | `docs/API_DOCUMENTATION_AND_MOCKS.md` §4 requirement 3, `tools/README.md` | `tests/test_build_api_responses.py::test_the_content_survives_the_envelope_for_every_accepted_fixture` |
+| The builder's read rule is the input rule read on committed files, so a hostile fixture is skipped by rule and not by name | `docs/ARCHITECTURE.md` §1.1, `tools/README.md` | `tests/test_build_api_responses.py::test_the_read_rule_is_the_input_rule_read_on_committed_files` |
+| The builder reads the corpus and never the committed response set | `docs/ARCHITECTURE.md` §1.1 | `tests/test_build_api_responses.py::test_the_tool_reads_the_corpus_and_not_the_response_set` |
+| The run states what its read rule decided, so each block it prints names the request identity, the entry name, the fixture the content came from, and the doc-derived label | `tools/README.md` | `tests/test_build_api_responses.py::test_the_run_prints_one_block_per_accepted_fixture_and_one_line_per_fixture_it_skipped` |
 
 ## 4. The identity key
 

@@ -1,6 +1,77 @@
 # Agent Status
 
-## Current position (main, piece 14B.3 landed, the read-through order for a bound unit, 2026-12-02)
+## Current position (main, piece 17A landed, the documentation-derived response builder, 2026-12-03)
+
+Piece 17A, Epic 17, is complete and committed, so its record lives in the git history. The piece is the tool script
+`tools/build_api_responses.py`, the pins that hold its rules in `tests/test_build_api_responses.py`, and the index
+entries that name them. No `src/` rule moved, so no golden byte moved, and the committed response set
+(`tests/responses/`) is not grown by this piece: the builder prints the bytes it assembles and writes no file, which
+is Option A of `docs/API_DOCUMENTATION_AND_MOCKS.md` §3, and piece 17B is the piece that commits response files.
+
+- What the builder states as data, because `tools/` imports no tool module (`docs/ARCHITECTURE.md` §1.1): the
+  documented envelope shape as a field table (the response element, the status field, the code field, the result
+  element, the error field, the two status values, the success code value, and the detail value, which the shape names
+  and does not fill, because the documented rule is that the detail values can change between releases); the request
+  identity as data (the host and the sorted params, the declared part per shape, the SHA-256 hex, and the entry-name
+  suffix); and the F3.8 read rule, stated again for the same reason. The builder takes no command-line path and no
+  credential argument, so it reads only the committed corpus and cannot name an entry with a credential. The
+  code-to-name table stays an open decision in `backlog.md`, so the builder states no error name, no error code value
+  and no code table, and it can print a success response only. The success code value `0` is the value the response
+  check already reads, and the documented success codes are 19 and 20, so the value is the project's own pinned check
+  and not a documented code-table value.
+- What the run does: one block per accepted fixture, in the read order, each block the committed-file shape — the
+  declaration, then the prolog that states the label, the request identity, the entry name, and the fixture the
+  content came from, then the response bytes — and one stderr line per fixture its read rule skipped, so a run states
+  what it decided. It answers the whole-config export shape, because a corpus fixture is that shape's content as a
+  whole; the other two accepted shapes name content inside a response, so the tool computes the entry name for all
+  three and prints content for the export shape only. Measured on the committed corpus: 69 accepted fixtures printed,
+  3 skipped by rule.
+- What the pins hold, `tests/test_build_api_responses.py` (12 pins, six groups): the read rule agreeing with the door
+  for every committed fixture, through `tests/conftest.py::input_refusal`, so a hostile fixture is skipped by rule and
+  not by name, and no fixture name appears as a literal in the tool; the corpus-and-response-set boundary; the tables
+  as data with one row shape, read through `ast`, and the tool's import set as the standard library only; the entry
+  name held against `source_fetch.ApiRequest.cache_name` for one request per accepted shape, with every part of the
+  rule read through `source_fetch.py`, and the absence that says the name is not an assembled path; the identity rule
+  carrying no credential; the envelope data held against the response check by measurement, so the success bytes are
+  accepted through the door for the request the tool names and the same content read under the tool's error status
+  value is refused; content surviving the envelope for every accepted fixture, so the tree the door holds is the
+  fixture's tree; the tool writing no file and taking no command-line path; the run printing the blocks in the read
+  order with the skipped lines; and two runs answering the same bytes. Each pin reads the tool through `importlib` on
+  the path `tests/conftest.py` builds once, calls no network, and reads the response check through an injected
+  producer.
+- Documents that moved: `tools/README.md` gained the index entry for the script, the sentence that the script states
+  its rules as data for the import rule's reason, and the section "The rule the response builder keeps"; `README.md`
+  §Testing gained the module entry; `docs/ARCHITECTURE.md` §1.1 gained the builder's rule with the three pins it
+  names; `docs/WATCHED_RULES.md` §3 reads as the tool generators with the builder's rows; `docs/README.md` gained the
+  row that names the index entries for this area. `docs/API_DOCUMENTATION_AND_MOCKS.md` is unchanged, because it is
+  the planning record and states no rule.
+- Gate, measured 2026-12-03 single-threaded on the tree that holds this work: `ruff check .` clean at `py310` with the
+  120-character line length, `ruff format --check .` clean on 118 files, `python3 tools/check_documents.py` reports no
+  finding in 12.69 s, and `python3 -m pytest -p no:cacheprovider` exits 0 with 2,001 passed and the same 4 `tflint`
+  skips, so 2,005 pins in 57 test modules, in 315.25 s. The lint gate was read with the pinned 0.17.6 binary, the one
+  `requirements.txt` names, held outside the repository at `/tmp/opencode/ruff17venv`; the binary on this machine
+  answers 0.16.10. Twelve pins and one test module are added, so the set moved from 1,993 in 56 modules to 2,005 in
+  57. Run times on this machine move between runs, so each figure here is one measurement. `tests/golden` holds no
+  data file and 87 `.tf` files, and the sha256 over the committed contents read through `git show` is
+  `1fc6b7dedfd375a9d6573cf3dbb4839ca6c44939c66027d8a9ad5263930c2ca8`, equal to the digest of the working set: no golden
+  byte moved, because no `src/` rule changed. The gate measurements were recorded in `/tmp/opencode`; no measurement
+  file is committed.
+- Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing, `docs/README.md`, `docs/ARCHITECTURE.md` §1.1 and §3,
+  `docs/API_DOCUMENTATION_AND_MOCKS.md` §3, §4 and §5, `docs/API_CONVERSION_PATH.md` §2 and §5,
+  `docs/WATCHED_RULES.md` §2 and §3, `docs/WRITING_RULES.md`, `docs/GATE_AND_CI.md`, `docs/LICENSING.md`,
+  `tools/README.md`, `tools/check_documents.py`, `tools/build_kitchen_sink.py`, `pyproject.toml`,
+  `requirements.txt`, `src/source_fetch.py`, `tests/conftest.py`, `tests/test_build_kitchen_sink.py`,
+  `tests/test_layout.py`, `tests/test_api_requests.py` group 7, `tests/fixtures/`, `tests/responses/`, and the run
+  output in `/tmp/opencode`; no measurement file is committed.
+- What stays open, each needing its own decision before a piece can be written: the four decisions that need a choice
+  rather than a measurement, listed in `to-do.md`, which do not hold the Epic 17 pieces; the error-code data table,
+  which `backlog.md` keeps open and no piece here reads; the response-set facts that stay gated on a live target
+  (`backlog.md`, `docs/API_CONVERSION_PATH.md` §4); and the content a committed response file holds, which piece 17B
+  decides. The next piece is 17B, the edge responses. The commit is the one that carries this record, on top of
+  `fc060ff`, the previous piece; nothing was pushed.
+
+## Previous position (main, piece 14B.3 landed, the read-through order for a bound unit, 2026-12-02)
 
 Piece 14B.3, Epic 14, is complete and committed, so its record lives in the git history. The piece is pins and the
 generated `README.md` wording: decision 8 (`docs/IMPORT_BINDING.md` §2, taken 2026-12-02) states that no name carries

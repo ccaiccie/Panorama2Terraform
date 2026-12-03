@@ -804,6 +804,17 @@ The gate, the fixtures, and the corpus:
   that rule, so each half's shape comes from its bytes and not from its file name; and the size of the printed
   set, read as data from the table `tests/conftest.py` holds, so a fixture that joins or leaves the corpus moves
   this pin
+- `tests/test_build_api_responses.py` - the response builder (`tools/`): the read rule read on the committed bytes,
+  so a hostile fixture is skipped by rule and not by name and the tool's decision agrees with `xml_input` for every
+  committed fixture; the rule that the tool names no fixture in its source, reads the corpus and not the committed
+  response set, and is a generator rather than a pin on the response set, so a run cannot grow the set the pins read
+  or change the corpus; the tables the tool states as data with one row shape; the entry name the tool computes held
+  against the key-free identity hash `source_fetch.py` computes for the same request, on one request per accepted
+  shape, and the rule that the identity carries no credential; the envelope data held against the response check by
+  measurement, so the success bytes the tool assembles are bytes the door accepts for the request the tool names and
+  the same content read under the tool's error status value is refused; the content surviving the envelope through
+  the injected producer, so the tree the door holds is the fixture's tree; the run printing one block per accepted
+  fixture, in the read order, and one line per fixture its read rule skipped; and two runs answering the same bytes
 - `ruff check .` - lint
 - `ruff format --check .` - format
 

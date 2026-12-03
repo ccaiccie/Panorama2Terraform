@@ -1,35 +1,48 @@
-# Acceptance criteria — piece 14B.3, the read-through order for a bound unit
+# Acceptance criteria — piece 17A, the documentation-derived response builder
 
-Current task: piece 14B.3, Epic 14, writable on decision 8 (`docs/IMPORT_BINDING.md` §2, taken 2026-12-02):
-no name carries both shapes and the emitted set wins, so the `data` block shape reaches only the names
-outside the run. The piece is pins and the generated `README.md` wording; no `src/` rule moves, because the
-order already holds at the reference rule.
+Current task: piece 17A, Epic 17 (`docs/API_DOCUMENTATION_AND_MOCKS.md` §3 Option A, §4 requirement 1 and 3, §5).
+The piece is the tool script, the documented envelope shape stated as data, the pins that hold the builder's rules,
+the `tools/README.md` index entry, and the module entry in `README.md` §Testing. The response set
+(`tests/responses/`) is not grown here: piece 17B is the piece that commits response files, so no generated output
+is committed.
 
 This file states only the criteria for this task and holds no rule, per `docs/WRITING_RULES.md` rule 3.
 
 ## Criteria
 
-1. The order is measured on committed material, not asserted: a run that declares a read-through scope and
-   marks a unit as bound writes both files for that unit, and a reference inside that unit resolves an
-   emitted name to the resource block and a name outside the run to the `data` block.
-2. The absence is measured across the accepted corpus: for every fixture the read rule accepts, the entry
-   names in the `data` shape and the entry names in the resource shape share nothing, and the pin asserts the
-   corpus produced both shapes so the measurement is not an empty comparison.
-3. The entry name for each shape is read through its owner: the block reader in `sanity_checks`, the entry
-   name field for the two block shapes, and `import_blocks.decode_id` for the import shape. No pin builds a
-   second reader or states a row shape.
-4. The pair a pin declares is built through `tests/conftest.py` (`record_rows` and `declaration_pairs`), so no
-   pin states the pair shape or the argument shape.
-5. The generated `README.md` wording for a run that is both bound and read-through is held as fixed text at
-   the generated template: the file-inventory line for `imports.tf`, and the read-through label, with the
-   block count read as the blocks the run wrote. No pin reads a markdown document.
-6. The pins run offline: no network, no binary, no live fact, and no pin reads `tools/`.
-7. The documents that name the pins name pins that exist: the decision entry at `docs/IMPORT_BINDING.md` §2,
-   the read-through rule set at `docs/ARCHITECTURE.md` §4.7, and the `README.md` §Testing entry for the module.
-8. `tools/check_documents.py` reports no finding, `ruff check .` reports no finding, `ruff format --check .`
-   reports no finding, and `pytest` passes on the tree with the pinned versions, run single-threaded.
-9. No golden byte moves, because no golden holds a `README.md` and no rule in `src/` changed.
-10. The tracking markdown is updated: `agent-status.md` records the position and the gate measurement,
-    `to-do.md` closes the piece and names the next one, and `backlog.md` keeps the built-in name table as the
-    open condition for the half that covers names outside the run.
-11. The commit is one commit in the conventional-commits style, and the root holds no measurement file.
+1. The builder is a generator, not a pin: it imports no tool module (`tools/README.md`), it writes no file, and it
+   prints the response bytes it assembles. A run changes no file in `tests/responses/` and no file in
+   `tests/fixtures/`. It takes no command-line path, so it reads only the committed files.
+2. The documented envelope shape is stated as data in the builder: the response element, the status field, the code
+   field, the result element, the error field, the success values, and the rule that the detail values inside the
+   error field can change between releases, so the shape names the fields and fills no detail value. The
+   code-to-name table stays in `backlog.md`, so the builder states no error name and no error code value.
+3. The envelope data is held against the wrapper decision by measurement, not by wording: the bytes the builder
+   assembles from its success data are bytes the fetch layer accepts for the request the builder names, and the same
+   content read under the builder's error status value is refused by the response check.
+4. The builder names each response by the key-free identity hash `src/source_fetch.py` computes for the request the
+   response answers, not by an assembled path. The pin reads the
+   shape table, the declared parts, and the entry suffix through `source_fetch.py`, the owner, so the pin states no
+   identity rule of its own, and the pin holds the agreement for each accepted request shape. The identity carries no
+   credential: the builder takes no credential argument and prints no `key=`.
+5. The builder reads a fixture when the F3.8 input rule accepts it, states that rule itself because `tools/` imports
+   no tool module, and the pin holds its decision agrees with `xml_input` for every committed fixture, so a hostile
+   fixture is skipped by rule and not by name. The builder names no fixture in its source, and it reads the corpus
+   and not the committed response set.
+6. Content read from a fixture survives the envelope: for every accepted fixture, the response the builder prints
+   reads through the door with an injected producer, and the tree the door holds is the fixture's tree.
+7. The run is deterministic and states its read decisions: the run prints one response block per accepted fixture, in
+   the read order, each block carrying the prolog that names the request identity, the entry name, the fixture the
+   content came from, and the doc-derived label, and one line per fixture it skipped, in the read order. Two runs on
+   the committed set answer the same bytes.
+8. The pins read the tool through `importlib` on the path `tests/conftest.py` builds once, read the identity rule and
+   the response check through `source_fetch.py`, call no network, and read no binary. No pin states a count.
+9. The documents that name the pins name pins that exist: the `tools/README.md` index entry for the script, the
+   `README.md` §Testing entry for the module, and the `docs/ARCHITECTURE.md` §1.1 entry for the builder's rule.
+10. `tools/check_documents.py` reports no finding, `ruff check .` reports no finding with the pinned `ruff==0.17.6`,
+    `ruff format --check .` reports no finding, and `python3 -m pytest -p no:cacheprovider` passes, run
+    single-threaded. No golden byte moves, because no `src/` rule changed and no committed response file is added.
+11. The tracking markdown is updated: `agent-status.md` records the position and the gate measurement, `to-do.md`
+    closes the piece and names 17B as the next one, and `backlog.md` keeps the error-code data table as the open
+    choice that no piece reads.
+12. The commit is one commit in the conventional-commits style, and the root holds no measurement file.
