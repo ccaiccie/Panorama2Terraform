@@ -31,7 +31,7 @@ not wording. "Check n" below is a check in `tools/check_documents.py`.
 8. **A record is data, so a document describes its fields and never restates a record.** The example in
    `docs/USAGE_GUIDE.md` is an illustration with a shortened hash, and not a pin.
 9. **Completed epic, phase, feature and task detail is removed from the tracking markdown after the work is
-   committed.** `AGENTS.md` owns this rule, so this document links to it.
+   committed.** `DRAFT.md` owns this rule, so this document links to it.
 
 The index rule, that each index names every document under it, is owned by `docs/ARCHITECTURE.md` §1.1, so this
 document links to it: `docs/README.md` names this document, and the root index names this document.

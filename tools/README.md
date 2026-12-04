@@ -18,12 +18,13 @@ in `src/`.
 
 ## What the checks read
 
-Check 1, check 5, check 6 and check 7 read the fixed set `tools/check_documents.py` builds: the root `README.md` and
-`AGENTS.md`, the four index directories, the tracking markdown, and the two `.github/` templates. So a file the
-project ignores is not one of the documents those checks read, and check 3 reads the tracked files at the commit
-`docs/LICENSING.md` names. The pin that holds the index rule reads the markdown names across the whole tree, so an
-ignored markdown file enters the set that pin reads. Which set a pin sweep reads is stated at its owner,
-`docs/GATE_AND_CI.md` "The tool pins and their owners", so this index names the owner and states no rule of its own.
+Check 1, check 5, check 6 and check 7 read the fixed set `tools/check_documents.py` builds: the root `README.md`, the
+two instruction files (`DRAFT.md` and `REVIEW.md`), the four index directories, the tracking markdown, and the two
+`.github/` templates. So a file the project ignores is not one of the documents those checks read, and check 3 reads
+the tracked files at the commit `docs/LICENSING.md` names. The pin that holds the index rule reads the markdown names
+across the whole tree, so an ignored markdown file enters the set that pin reads. Which set a pin sweep reads is
+stated at its owner, `docs/GATE_AND_CI.md` "The tool pins and their owners", so this index names the owner and states
+no rule of its own.
 
 ## The rule the fixture assembler keeps
 

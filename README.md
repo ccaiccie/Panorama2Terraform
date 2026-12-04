@@ -929,11 +929,12 @@ The developer scripts are in [`tools/`](tools/), and its index is
 
 The layout rule is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §1.1, which is the owner document: each index
 names every markdown document under it, and a directory with no index of its own is named by the root index. The
-root holds `AGENTS.md`, the readme indexes (this file, [`docs/README.md`](docs/README.md),
-[`examples/README.md`](examples/README.md), and [`tools/README.md`](tools/README.md)), the
-tracking markdown ([`PLAN.md`](PLAN.md), [`backlog.md`](backlog.md), [`to-do.md`](to-do.md),
+root holds the instruction markdown ([`DRAFT.md`](DRAFT.md) for a drafting agent and
+[`REVIEW.md`](REVIEW.md) for a reviewing agent), the readme indexes (this file, [`docs/README.md`](docs/README.md),
+[`examples/README.md`](examples/README.md), and [`tools/README.md`](tools/README.md)), the tracking markdown
+([`PLAN.md`](PLAN.md), [`backlog.md`](backlog.md), [`to-do.md`](to-do.md),
 [`acceptance.md`](acceptance.md), [`agent-status.md`](agent-status.md)), the commit-message convention
-[`commit.md`](commit.md) that `AGENTS.md` points commit messages at, the two license files
+[`commit.md`](commit.md) that both instruction files point commit messages at, the two license files
 ([LICENSE-AGPL](LICENSE-AGPL) and [LICENSE-COMMERCIAL](LICENSE-COMMERCIAL)), and the two tool-config files
 ([`pyproject.toml`](pyproject.toml), which states the layout rules, and
 [`requirements.txt`](requirements.txt), the pinned development tools). `docs/` holds every other

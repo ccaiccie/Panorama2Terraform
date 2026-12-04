@@ -284,7 +284,7 @@ Three facts already hold, and they are the reason no new naming rule or identity
    the tool wrote before, which the tool does not hold, so the stale-file boundary stays in `backlog.md`.
 3. **The tool owns every file it writes**, and `terraform.tfvars` stays the operator's own file
    (`CODEBASE_ASSEMBLY.md` §11). The run reports the units it wrote (§7); the byte difference between two runs is
-   read through git, because the tool holds no record of what it wrote before, which is the rule `AGENTS.md`
+   read through git, because the tool holds no record of what it wrote before, which is the rule `DRAFT.md`
    states for a historical record. The owner is `write_path.py`, whose rule 5 states the ownership half and whose
    rule 7 states the no-record half. The pins are
    `tests/test_write_path.py::test_the_run_overwrites_the_files_it_owns_in_a_unit_directory_it_wrote_into`, which

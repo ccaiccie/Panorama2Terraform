@@ -89,9 +89,13 @@ measurement over the committed corpus rather than from a name; the tag half also
 
 ## Rules the layout keeps
 
-- `docs/ARCHITECTURE.md` §1.1 is the owner document for the layout. `AGENTS.md` names the tracking
-  markdown set, and each index names every document under it, so a file outside an index is a
-  finding.
+- `docs/ARCHITECTURE.md` §1.1 is the owner document for the layout. `DRAFT.md` names the tracking markdown set, and
+  each index names every document under it, so a file outside an index is a finding. `REVIEW.md` owns the rule that
+  drafting happens in a worktree and is reviewed before merging back.
+- The instruction markdown, complete 2026-12-04, so its record is in the git history: `AGENTS.md` is removed from the
+  tree, the instruction set is `DRAFT.md` for a drafting agent and `REVIEW.md` for a reviewing agent, the root index
+  names both, and the documents, the two pin docstrings and the two sets in `tools/check_documents.py` that named
+  `AGENTS.md` name the file that owns each rule.
 - Import rule: `docs/ARCHITECTURE.md` §1.1 is its owner. `src/` is one flat namespace, so a module
   may import any `src/` module without a cycle, and nothing under `tests/` may import another test
   module: a fact more than one test module reads is stated once in `tests/conftest.py` and read

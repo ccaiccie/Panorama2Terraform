@@ -38,7 +38,7 @@
    outside the two sets. Pinned by
    `tests/test_write_path.py::test_the_run_deletes_no_file_in_the_codebase_it_wrote_into` and
    `tests/test_write_path.py::test_the_write_path_states_no_delete_rule_and_the_only_file_removal_is_the_cache_prune`.
-7. **The write path holds no record of what it wrote**, which is the rule `AGENTS.md` states for a historical record.
+7. **The write path holds no record of what it wrote**, which is the rule `DRAFT.md` states for a historical record.
    A run writes the bytes it built and writes nothing about which run wrote them, so the difference between two runs
    is read through git, which is the rule `docs/MULTI_RUN_CODEBASE.md` §3 rule 6 states for the codebase. Pinned by
    `tests/test_write_path.py::test_the_write_path_holds_no_record_of_what_it_wrote`.

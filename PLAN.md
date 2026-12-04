@@ -59,8 +59,8 @@ in `docs/API_CONVERSION_PATH.md`.
 
 The repository layout is a rule with one owner document, `docs/ARCHITECTURE.md` §1.1: `src/` is one flat
 namespace, `tests/` is flat with `tests/conftest.py` as the one shared helper file, each index names every file
-under it, and a directory with no index of its own is named by the root index. `AGENTS.md` names the tracking
-markdown set.
+under it, and a directory with no index of its own is named by the root index. `DRAFT.md` names the tracking
+markdown set, and `REVIEW.md` owns the rule that drafting happens in a worktree and is reviewed before merging back.
 
 What bytes an input can be is recorded in `docs/INPUT_SHAPES.md`: the shape table is code in `src/input_shapes.py`,
 so a document that names a shape links to it, and the rule about which export a run needs has one owner,

@@ -1,6 +1,51 @@
 # Agent Status
 
-## Current position (main, piece 18B landed, the table as data, the read, the print, the fixture, the golden and the pins, 2026-12-04)
+## Current position (the `agents-instruction` worktree, the instruction markdown splits into two files, 2026-12-04)
+
+The piece is committed in the worktree on the branch `agents-instruction`, on top of `0cddb49`, and nothing was
+pushed or merged back, because the merge is part of the review (`REVIEW.md`). `AGENTS.md` is removed from the tree,
+so the deletion is recorded in this commit. The instruction set is `DRAFT.md` for a drafting agent and `REVIEW.md`
+for a reviewing agent; both files were already in the worktree as untracked files, so neither instruction file's
+wording changed, and this commit is the commit that names them.
+
+- What each instruction file owns, stated once: `DRAFT.md` owns the tracking markdown set (`PLAN.md`, `to-do.md`,
+  `backlog.md`, `acceptance.md`, `agent-status.md`) and the rule that completed epic, phase, feature and task detail
+  is removed from the tracking markdown after the work is committed, so `docs/WRITING_RULES.md` rule 9 links to
+  `DRAFT.md`. `REVIEW.md` owns the rule that drafting happens in a worktree and is reviewed separately before
+  merging back. `docs/README.md` gained one row for that rule, and the two rows that named `AGENTS.md` name the file
+  that owns each rule.
+- The pins this piece moves: `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, which reads the
+  name of every markdown file in the tree and is satisfied by the root index naming `DRAFT.md` and `REVIEW.md`. On
+  the tree before the piece that pin read `AGENTS.md` as a name and failed; on the tree that holds the piece it reads
+  the two instruction files and passes. No pin body changed, so no pin was added, renamed or removed: only the
+  docstring, the comment above `INDEXES`, the `tests/test_write_path.py` docstring, and the `MARKDOWN` and
+  `DOCUMENT_MARKDOWN` sets in `tools/check_documents.py` changed. The pin count is unchanged.
+- Two decisions a reviewer should check. First, `src/write_path.py` rule 7, the `tests/test_write_path.py` docstring
+  and `docs/MULTI_RUN_CODEBASE.md` §3 rule 6 name `DRAFT.md` for the rule that the tool holds no record of what it
+  wrote, because `DRAFT.md` is the instruction markdown that owns the tracking set and the removal rule; the writing
+  rule that states the historical-record rule is `docs/WRITING_RULES.md` rule 7, so those three claims could name
+  rule 7 instead. Second, `docs/WATCHED_RULES.md` §1 names `DRAFT.md` as the second owner of the test-path rule; the
+  rule itself is stated at `docs/ARCHITECTURE.md` §1.1, so `DRAFT.md` is named as the instruction file a drafting
+  agent follows rather than as a module owner.
+- The historical status entries below that name `AGENTS.md` are left as they were written: each records what an
+  earlier piece read, not the current owner of a rule. Only the current-state claims were corrected.
+- Files this piece read: `DRAFT.md`, `REVIEW.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`,
+  `acceptance.md`, `commit.md`, `README.md` §Repository layout and §Testing, `docs/README.md`,
+  `docs/WRITING_RULES.md`, `docs/GATE_AND_CI.md`, `docs/WATCHED_RULES.md` §1, `docs/MULTI_RUN_CODEBASE.md` §3,
+  `docs/ARCHITECTURE.md` §1.1, `tools/README.md`, `tools/check_documents.py`, `tests/test_layout.py`,
+  `tests/test_write_path.py`, and `src/write_path.py`.
+- Gate, measured 2026-12-04 single-threaded in the worktree on the tree that holds this work: `ruff check .` reports
+  no finding at `py310` with the 120-character line length in 0.069 s, read with the pinned 0.17.6 binary held
+  outside the repository at `/tmp/opencode/ruff17venv`, because the binary on this machine answers 0.16.10;
+  `ruff format --check .` reports no finding on 120 files in 0.019 s; `python3 tools/check_documents.py` reports no
+  finding in 19.173 s; and `python3 -m pytest -p no:cacheprovider` exits 0 with 2,033 passed and 4 skipped, so 2,037
+  pins in 58 test modules, in 385.77 s. `tflint` is absent on this machine, so its pins skip; no pin that runs an
+  external command is read by this piece. Run times on this machine move between runs, so each figure here is one
+  measurement, and no measurement file is committed.
+- What stays open for the next agent: the review agent merges `agents-instruction`; the `tflint` pins skip on this
+  machine; and Epic 18 pieces 18C and 18D are still open in `to-do.md`.
+
+## Previous position (main, piece 18B landed, the table as data, the read, the print, the fixture, the golden and the pins, 2026-12-04)
 
 Piece 18B of Epic 18 is committed, so its record lives in the git history. The decisions this piece read were
 recorded by piece 18A at `docs/ARCHITECTURE.md` §4.13, so piece 18B decided nothing: it landed

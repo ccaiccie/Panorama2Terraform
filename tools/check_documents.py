@@ -44,11 +44,11 @@ SRC = ROOT / "src"
 TOOLS = ROOT / "tools"
 EXAMPLES = ROOT / "examples"
 
-# The markdown the claim check reads: the four indexes, the documents, the tracking markdown, and the two
-# `.github/` contribution templates, which the root index names because `.github/` holds no index of its own
-# (`docs/ARCHITECTURE.md` §1.1).
+# The markdown the claim check reads: the four indexes, the two instruction files, the documents, the tracking
+# markdown, and the two `.github/` contribution templates, which the root index names because `.github/` holds no
+# index of its own (`docs/ARCHITECTURE.md` §1.1).
 MARKDOWN = (
-    [ROOT / "README.md", ROOT / "AGENTS.md"]
+    [ROOT / "README.md", ROOT / "DRAFT.md", ROOT / "REVIEW.md"]
     + sorted(DOCS.glob("*.md"))
     + sorted(EXAMPLES.glob("*.md"))
     + sorted(TOOLS.glob("*.md"))
@@ -57,10 +57,10 @@ MARKDOWN = (
 )
 
 # `agent-status.md`, `acceptance.md` and the tracking markdown hold the measurement, so they are read for the
-# claims and not for the rule that a document states no test count. The documents and the indexes are the set
-# the count rule reads.
+# claims and not for the rule that a document states no test count. The documents, the two instruction files and the
+# indexes are the set the count rule reads.
 DOCUMENT_MARKDOWN = (
-    [ROOT / "README.md", ROOT / "AGENTS.md"]
+    [ROOT / "README.md", ROOT / "DRAFT.md", ROOT / "REVIEW.md"]
     + sorted(DOCS.glob("*.md"))
     + sorted(EXAMPLES.glob("*.md"))
     + sorted(TOOLS.glob("*.md"))

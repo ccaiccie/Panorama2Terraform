@@ -8,16 +8,17 @@ a code failure, so the wording checks live in `tools/check_documents.py`, which 
 
 `tests/` has no index of its own: the root index names the test set, and §1.1 states that rule. So does
 `.github/`, which holds the two contribution templates, so the root index names them. The pin reads the name of
-every markdown file in the tree, so `backlog.md` and `AGENTS.md` are read for a name, not for wording. A count is
-not a name, so the response-set count is not read here; it is held by `tests/test_api_requests.py`, which reads
-the requests the files answer. The size of the printed fixture set is data read by the pin that holds it, so no
+every markdown file in the tree, so `backlog.md`, `DRAFT.md` and `REVIEW.md` are read for a name, not for wording.
+A count is not a name, so the response-set count is not read here; it is held by `tests/test_api_requests.py`, which
+reads the requests the files answer. The size of the printed fixture set is data read by the pin that holds it, so no
 number is read here either.
 """
 
 from conftest import REPO_ROOT, SRC_DIR, TESTS_DIR
 
-# The four readme indexes `AGENTS.md` states, each with the directory its index covers. The root index is the
-# index for the root set, which holds the tracking markdown and the test set.
+# The four readme indexes the layout rule names, each with the directory its index covers. The root index is the
+# index for the root set, which holds the tracking markdown `DRAFT.md` names, the instruction markdown, and the test
+# set.
 INDEXES = (
     (REPO_ROOT / "README.md", REPO_ROOT),
     (REPO_ROOT / "docs" / "README.md", REPO_ROOT / "docs"),
