@@ -95,7 +95,9 @@ measurement over the committed corpus rather than from a name; the tag half also
 - The instruction markdown, complete 2026-12-04, so its record is in the git history: `AGENTS.md` is removed from the
   tree, the instruction set is `DRAFT.md` for a drafting agent and `REVIEW.md` for a reviewing agent, the root index
   names both, and the documents, the two pin docstrings and the two sets in `tools/check_documents.py` that named
-  `AGENTS.md` name the file that owns each rule.
+  `AGENTS.md` name the file that owns each rule. Reviewed and merged 2026-12-04: `agents-instruction` fast-forwards
+  into main at `b016b8d`, and the review corrections land at `dd820cd`, where the three historical-record claims name
+  `docs/WRITING_RULES.md` rule 7 and the `tools/` test-path row names only `docs/ARCHITECTURE.md` §1.1.
 - Import rule: `docs/ARCHITECTURE.md` §1.1 is its owner. `src/` is one flat namespace, so a module
   may import any `src/` module without a cycle, and nothing under `tests/` may import another test
   module: a fact more than one test module reads is stated once in `tests/conftest.py` and read

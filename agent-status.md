@@ -1,6 +1,45 @@
 # Agent Status
 
-## Current position (the `agents-instruction` worktree, the instruction markdown splits into two files, 2026-12-04)
+## Current position (main, the instruction markdown piece reviewed and merged, 2026-12-04)
+
+The review of the `agents-instruction` piece passes, and the branch merges into main by fast-forward, so main holds
+the split instruction set at `b016b8d` and the review corrections at `dd820cd`. Nothing is pushed, and the worktree is
+left in place. The piece record the drafting agent wrote is kept below, unchanged.
+
+- The quality bar, read from `REVIEW.md`: the piece is functional and fit for purpose, its wording is plain and
+  literal, no code comment names a work id, the commit is in the conventional-commits style, and every claim that
+  contradicted the tree was corrected in the same commit, so the review passes rather than failing.
+- Gate, re-measured single-threaded on main after the review corrections, with the pinned 0.17.6 binary: `ruff check .`
+  reports no finding, `ruff format --check .` reports no finding on 120 files, `python3 tools/check_documents.py`
+  reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with 2,033 passed and 4 skipped, so 2,037
+  pins in 58 test modules, in 300.89 s. The `tflint` pins skip on this machine, and the local binary answers 0.16.10,
+  so the pinned binary was read from `/tmp/opencode/ruff17venv`. No measurement file is committed.
+- The count rule and the index rule hold: no document states a test count, and the root index names every markdown
+  file in the tree, `DRAFT.md` and `REVIEW.md` among them. `tools/check_documents.py` names both instruction files in
+  the `MARKDOWN` and `DOCUMENT_MARKDOWN` sets, so the instruction files are read by the claim check and by the count
+  rule.
+- First reviewer note, taken as a change: `DRAFT.md` states no historical-record rule, so `src/write_path.py` rule 7,
+  the `tests/test_write_path.py` docstring and `docs/MULTI_RUN_CODEBASE.md` §3 rule 6 name
+  `docs/WRITING_RULES.md` rule 7, the document that states it. Taken at `dd820cd`.
+- Second reviewer note, taken as a change: `docs/WATCHED_RULES.md` §1 names only `docs/ARCHITECTURE.md` §1.1 as the
+  owner of the `tools/` test-path rule, because `DRAFT.md` states no rule a pin reads. Taken at `dd820cd`.
+- Third reviewer note, the drafting agent's choice stands: the 13 `Files this piece read` lines and the one gate-size
+  line in `agent-status.md` name `AGENTS.md` because each records what an earlier piece read, so they stay as they
+  were written.
+- Fourth reviewer note, no finding: the tree at `b016b8d` holds no `AGENTS.md`, and the `AGENTS.md => DRAFT.md` line
+  `git show --stat` prints is that tool's similarity display for a pair it reads as 63% alike, not a claim about the
+  tree. The commit message agrees with the tree.
+- Two wording findings on the instruction files, recorded here and not changed, because those two files are the
+  instructions as the user wrote them: `REVIEW.md` states "seperately" and "an coding agent", and `DRAFT.md` states
+  "Please Use" inside a sentence and holds a trailing space after "epics and top-level features". A drafting pass
+  that edits either file should fix these in its own commit.
+- What the next drafting agent works on: `to-do.md` piece 18C, the gate rule that reads the printed log forwarding
+  blocks against `LOG_FORWARDING_SHAPE`, with one pin per finding, its `CHECK_ORDER` position after
+  `profile_blocks`, and its `docs/ARCHITECTURE.md` §4.6 entry, added in the same commit as its pin. Its criteria are
+  written over `acceptance.md` before the piece begins, the piece runs in a worktree, and it is reviewed before
+  merging back.
+
+## Piece record (the `agents-instruction` worktree, the instruction markdown splits into two files, 2026-12-04)
 
 The piece is committed in the worktree on the branch `agents-instruction`, on top of `0cddb49`, and nothing was
 pushed or merged back, because the merge is part of the review (`REVIEW.md`). `AGENTS.md` is removed from the tree,
