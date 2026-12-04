@@ -1016,10 +1016,10 @@ def test_the_write_path_states_no_delete_rule_and_the_only_file_removal_is_the_c
 
 def test_the_write_path_holds_no_record_of_what_it_wrote():
     """Rule 7: the write path holds no record of what it wrote, so the difference between two runs is read through
-    git (`docs/MULTI_RUN_CODEBASE.md` §3 rule 6), which is the rule `DRAFT.md` states for a historical record. The
-    pin reads the record modules' declared field sets and holds that none of them names a run, a writer, or a
-    timestamp, so a record row is the same shape for two runs on the same bytes. The git half is a document rule, so
-    no pin runs git.
+    git (`docs/MULTI_RUN_CODEBASE.md` §3 rule 6), which is the rule `docs/WRITING_RULES.md` rule 7 states for a
+    historical record. The pin reads the record modules' declared field sets and holds that none of them names a run,
+    a writer, or a timestamp, so a record row is the same shape for two runs on the same bytes. The git half is a
+    document rule, so no pin runs git.
 
     The write path is the half that can be pinned: it holds no record shape, because its definitions are the byte
     rule, the two builders and the one writer, and it names no file, so nothing in the module can say which run
