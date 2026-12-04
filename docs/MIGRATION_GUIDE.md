@@ -23,6 +23,8 @@ Real Terraform resources for:
 - IKE and IPsec crypto profiles, IKE gateways, IPsec tunnels
 - Routing-profile filter containers: access lists, as-path access lists, prefix lists, community lists, BGP
   route maps and redistribution route maps, one resource per entry in `filters.tf`
+- The seven security profile categories and the log forwarding container, one resource per entry read through the
+  shape table for each, in the file the matrix row names (F15.1, F16.1, Epic 18)
 
 Report-only, because the provider has no v2 resource or the body is not parsed:
 
@@ -35,7 +37,7 @@ Report-only, because the provider has no v2 resource or the body is not parsed:
   prints as the reference to the variable the entry names, because no generated file holds the value. The
   filter containers print as their own block ([ARCHITECTURE.md](ARCHITECTURE.md) §4.10), because the provider
   declares a resource for each one.
-- Security profile bodies, log forwarding profiles, schedules
+- Schedules
 - Address types with no `panos_address` attribute, and the second protocol leg of
   a dual-protocol service
 

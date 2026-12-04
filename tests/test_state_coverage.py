@@ -494,8 +494,10 @@ GROUP_ADDRESS = "panos_address_group.web_servers_group_c3c3c3c3"
 # the parse key holds, and 2 hold no report entry in the run, so nothing pairs with them. F15.1 added the six
 # profile rows, and each of the six reaches a pair through the `description` field the entry row declares; F16.1
 # added the seventh profile row, which reaches a pair through the same field, so the two counts read 48 and 33.
+# Epic 18 added the log forwarding row, which reaches a pair through the `name` and `description` fields the entry
+# row declares, measured 2026-12-04, so the pair count reads 34.
 MEASURED_ROWS = 48
-MEASURED_TYPES_WITH_PAIRS = 33
+MEASURED_TYPES_WITH_PAIRS = 34
 MEASURED_ROWS_REACHING_NO_FIELD = 16
 MEASURED_TYPES_WITH_DIFFERING_PAIRS = 2
 MEASURED_TABLE_ROWS = 4
@@ -736,10 +738,10 @@ def test_the_reference_source_is_read_as_data_through_the_readers_the_shape_owne
     so the read is the same data read the gate already makes and no container table, parent walk, expat line map or
     second key appears in it.
 
-    Measured 2026-12-01 on the committed pair through `tests/conftest.py`: the kitchen-sink run is the codebase and
-    `address_objects.xml` is the second run, so the read answers 11, 68, 9 and 3 rows through `parse_rows` and the
-    merge answers 11, 69, 9 and 3; F15.1 added the six ownership rows the six profile entries write and F16.1 added
-    the row the seventh profile entry writes. Read through
+    Measured 2026-12-04 on the committed pair through `tests/conftest.py`: the kitchen-sink run is the codebase and
+    `address_objects.xml` is the second run, so the read answers 11, 69, 9 and 3 rows through `parse_rows` and the
+    merge answers 11, 70, 9 and 3; F15.1 added the six ownership rows the six profile entries write, F16.1 added the
+    row the seventh profile entry writes, and Epic 18 added the row the log forwarding entry writes. Read through
     `ast`, `state_coverage.py` defines no reader, writer, path rule, row shape or unit rule of its own, so the entry
     point is the only reader and it reads through the owners.
     """
@@ -749,7 +751,7 @@ def test_the_reference_source_is_read_as_data_through_the_readers_the_shape_owne
     merged = {module: codebase_state.merge_rows(JOIN_RECORDS[module], held[module], built[module]) for module in held}
     assert {module.__name__: len(merged[module]) for module in merged} == {
         "unit_manifest": 11,
-        "ownership": 69,
+        "ownership": 70,
         "reference_edges": 9,
         "site_data": 3,
     }, merged

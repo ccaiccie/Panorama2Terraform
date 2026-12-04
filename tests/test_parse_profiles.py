@@ -5,9 +5,10 @@ policy-chain rule states, so the asserted list is the order the fixture names it
 profile by name, so it also states the uniqueness rule the name-keyed read depends on: it holds one row per name
 only when the fixture names each profile once.
 
-The keys the method answers are the entry rows of the shape table, so the pin reads them through
-`resource_mapping.PROFILE_PATHS` and states no path of its own; the read, the marks and the print are pinned by
-`tests/test_profile_blocks.py`.
+The keys the method answers are the entry rows of the shape tables, so the pin reads them through
+`resource_mapping.PROFILE_PATHS` and `resource_mapping.LOG_FORWARDING_PATHS` and states no path of its own; the read,
+the marks and the print are pinned by `tests/test_profile_blocks.py` and
+`tests/test_log_forwarding_blocks.py`.
 """
 
 import resource_mapping
@@ -71,12 +72,25 @@ def test_parse_profiles_reads_the_seventh_container_through_the_table(make_parse
     assert resource_mapping.PROFILE_TABLE.row(path)["fields"].get("description") == "string", path
 
 
-def test_parse_log_settings(make_parser):
+def test_parse_log_settings(make_parser, xml_input_module):
     p = _parser(make_parser, "log_settings.xml")
     profiles = p.parse_log_settings()
-    assert len(profiles) == 1
-    assert profiles[0]["name"] == "Log-To-SIEM"
-    assert profiles[0]["description"] == "Forward logs to SIEM"
+
+    # The one key is the entry row of the table, read through `LOG_FORWARDING_PATHS`, and it holds the entries that
+    # container names, so the method states no path of its own.
+    path = resource_mapping.LOG_FORWARDING_PATHS[0]
+    assert list(profiles) == [path], list(profiles)
+    source = xml_input_module.parse_xml(FIXTURES_DIR / "log_settings.xml")
+    names = [entry.get("name") for entry in source.root.findall(f".//{path}/entry")]
+    assert len(names) == len(set(names)), "the fixture names each profile once, so one name reads one row"
+    assert [entry["name"] for entry in profiles[path]] == names, (path, names)
+    entry = profiles[path][0]
+    assert entry["name"] == "Log-To-SIEM", entry
+    assert entry["description"] == "Forward logs to SIEM", entry
+    # The shape words are the table's, so the pin reads them through the row and not as names of its own.
+    row = resource_mapping.LOG_FORWARDING_TABLE.row(path)
+    assert row["fields"].get("description") == "string", (path, row["fields"])
+    assert row["fields"].get("match_list") == "string_list", (path, row["fields"])
 
 
 def test_parse_qos_profiles(make_parser):

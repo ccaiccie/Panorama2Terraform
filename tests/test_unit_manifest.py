@@ -983,12 +983,13 @@ def test_the_units_the_run_names_are_the_units_it_wrote_files_inside(converter_m
     so the directories it wrote inside are the directories its own set names, read through `directory_name` and the
     sanitize rule in `naming.py`, the one naming rule `write_path` uses for both sets.
 
-    Measured 2026-11-22 on the committed pair through `tests/conftest.py`: the kitchen-sink run is the codebase and
+    Measured 2026-12-04 on the committed pair through `tests/conftest.py`: the kitchen-sink run is the codebase and
     `address_objects.xml` is the second run. The run's own set names 1 unit, `shared_45ca31c3`, and the merged set
     names 11, so the difference is the 10 units the run read only through the record. Inside the 1 directory its own
-    set names the tree holds 12 files and 1 byte differs from the first run, `shared_45ca31c3/address_objects.tf`,
-    the file the run wrote. Inside the 10 directories only the merged set names, all 60 bytes are the bytes the first
-    run wrote and no file there is new.
+    set names the tree holds 13 files, the 12 the 2026-11-22 measurement held plus the file the log forwarding print
+    site wrote, and 1 byte differs from the first run, `shared_45ca31c3/address_objects.tf`, the file the run wrote.
+    Inside the 10 directories only the merged set names, all 60 bytes are the bytes the first run wrote and no file
+    there is new.
     """
     codebase_dir, partial_dir, second = partial_run(CODEBASE_FIXTURE, RUN_FIXTURE, tmp_path)
     codebase_rows = record_rows(codebase_dir)[unit_manifest]
@@ -1006,7 +1007,7 @@ def test_the_units_the_run_names_are_the_units_it_wrote_files_inside(converter_m
 
     before, after = written_bytes(codebase_dir), written_bytes(partial_dir)
     inside = sorted(key for key in after if Path(key).parent.name in run_dirs)
-    assert len(inside) == 12, inside
+    assert len(inside) == 13, inside
     assert [key for key in inside if after[key] != before.get(key)] == ["shared_45ca31c3/address_objects.tf"], (
         "the run wrote one file inside the directory its own set names",
     )
@@ -1175,11 +1176,11 @@ def test_a_declared_mode_that_disagrees_with_the_record_is_refused_and_writes_no
     same unit, so a run that declares the other value for a unit it read only through the record is refused before it
     writes, exits 1, and leaves the record as it read it.
 
-    Measured 2026-11-26 on the committed pair through `tests/conftest.py`: the first run declares the value that
-    writes blocks for `Dev-DG` and writes 84 files, 62 of them `.tf`, and its record row for `Dev-DG` states that
+    Measured 2026-12-04 on the committed pair through `tests/conftest.py`: the first run declares the value that
+    writes blocks for `Dev-DG` and writes 85 files, 63 of them `.tf`, and its record row for `Dev-DG` states that
     value. The copy is the codebase the second run writes into. `RUN_FIXTURE` shows 1 unit, `Shared`, so `Dev-DG`
     reaches the second run only through the record, and the second run declares the other value for it: exit 1, the
-    same 84 files with the same bytes, and the line names `Dev-DG`, the value the record states and the value the run
+    same 85 files with the same bytes, and the line names `Dev-DG`, the value the record states and the value the run
     declares.
     """
     codebase = tmp_path / "codebase"
@@ -1204,7 +1205,7 @@ def test_a_declared_mode_that_disagrees_with_the_record_is_refused_and_writes_no
         f"{MODE_VALUES[0]} and this run declares {MODE_VALUES[1]}"
     ), line
     before, after = written_bytes(codebase), written_bytes(partial)
-    assert len(before) == 84 and len(after) == 84, (len(before), len(after))
+    assert len(before) == 85 and len(after) == 85, (len(before), len(after))
     assert before == after, "the refusal wrote no file"
     with pytest.raises(xml_input.UnsafeInputError):
         unit_manifest.check_declared_modes((other,), record, own_rows)

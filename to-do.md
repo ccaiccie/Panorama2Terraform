@@ -13,20 +13,22 @@ F2.9 reason for the report row — the body is not parsed, and a partial profile
 can be closed by reading the body. A rule with a body reaches the codebase, and a policy rule can reference the
 profile by name, so this is a product piece and not a document piece.
 
-The pieces are written one at a time, each with its own commit, and each piece names the decision it needs. Piece
-18A states the decisions 18A records; no `src/` file changes in 18A.
+The pieces are written one at a time, each with its own commit, and each piece names the decision it needs. 18A
+recorded the decisions at their owner; 18B read them and put the table, the read and the print in `src/`; 18C writes
+the rule that reads the printed blocks against the table.
 
 - **18A** — complete 2026-12-04, so its record is in the git history: the measurements and the decisions it named are
   recorded at their owners, `docs/ARCHITECTURE.md` §4.13 for this table's rules, `docs/WATCHED_RULES.md` §13 as the
   index that links to it, `acceptance.md` for the criteria, `PLAN.md` for the epic record, and `agent-status.md` for
   the measurements. No `src/` file and no `tests/` file changed, so no golden byte moved, and `backlog.md` gained no
   row because the open finding the piece read is answered by the measurement.
-- **18B** — the shape table as data, the parse reading the body through it, the print, the fixture, and the goldens
-  that move with them.
-- **18C** — the gate rule that reads the printed blocks against the table, one pin per finding, and the pins that
-  read the container row, the matrix row, the property scan, and the report section.
-- **18D** — the index names, the document entries at their owners, the full gate measurement, and the tracking
-  markdown.
+- **18B** — complete 2026-12-04, so its record is in the git history: the table as data, the parse reading the
+  container through it, the print, the fixture extended in place, the golden the print writes, the pins, and the index
+  and document entries that name them. `backlog.md` gained no row, and `CHECK_ORDER` gained no position, because the
+  gate rule is 18C.
+- **18C** — the gate rule that reads the printed blocks against the table, one pin per finding, its `CHECK_ORDER`
+  position after `profile_blocks`, and its `docs/ARCHITECTURE.md` §4.6 entry, added in the same commit as its pin.
+- **18D** — the full gate measurement and the tracking markdown, with the index names that are still open.
 
 ## Decisions that need a choice rather than a measurement, and stay open
 

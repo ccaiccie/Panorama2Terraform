@@ -1875,6 +1875,10 @@ block's own level as well as at each level below.
    a `block` field prints `{}`, because the export states it by presence, and a `member_list` field prints as
    the values the element holds, because a member is a value and not an entry (rule 9). Field order is the table
    order and `hcl_value` is the only printer, so two runs on the same bytes write the same bytes.
+   `_protocol_print` is the rule for one field, and `_protocol_fields` hands every field of the row it reads to it.
+   The print rule hands back the level rule for a choice alternative a row does not state as a field, because that
+   alternative is a level the export states by presence, so the fields it stored empty drop. Pinned by
+   `tests/test_log_forwarding_blocks.py::test_the_print_rule_hands_one_field_to_the_shape_rule`.
 3. **One rule names a field.** The entry name inside a list element prints as the `name` field, the rule
    `entry_coverage.name_field` states (§3.2). The table states the provider spelling, the export spells it
    with `-`, and `PanoramaParser._protocol_xml_name` is the one rule that turns one into the other. The rule has
@@ -2175,40 +2179,50 @@ same words the other tables use. `LOG_FORWARDING_TYPES` is the lookup from the c
 read the other way by one lookup as `CERTIFICATE_TYPES` and `PROFILE_TYPES` are read, so the gate rule states no type
 of its own.
 
-The table is recorded as a decision before the code table lands, so the pins that read it are named only where a pin
-already exists; the rest are named at the piece that will write them. Five things the table states:
+The table is in `src/`, and `tests/test_log_forwarding_blocks.py` is where its pins are; the gate rule pins land
+with the piece that writes the rule, because no gate rule reads these rows today. Five things the table states:
 
 1. **The row set is the export element chain the pinned provider declares**, one row per level, and the entry row is
    the container element itself, so `LOG_FORWARDING_TABLE.root` names it. The levels under the entry row are the
    element names the provider's own `AncestorName()` chain states: `match-list`, `actions`, `type`, `integration`,
-   `tagging`, `registration` and `remote`.
+   `tagging`, `registration` and `remote`. Pinned by
+   `tests/test_log_forwarding_blocks.py::test_the_row_scope_is_the_decision_acceptance_states`.
 2. **The row scope stops at a level the pinned schema declares no attributes for.** `localhost` and `panorama` hold no
    attribute, so they are `block` fields of the `registration` row and no row stands under them, the same reading
-   §4.10 rule 3 has for a row that states leaf fields only.
+   §4.10 rule 3 has for a row that states leaf fields only. Pinned by
+   `tests/test_log_forwarding_blocks.py::test_the_row_scope_is_the_decision_acceptance_states`.
 3. **Two levels read as exactly one, and both answer the pair**, so both rows state `selects`: the `type` row answers
    more than one and none for `integration` and `tagging`, and the `registration` row answers the same pair for
    `localhost`, `panorama` and `remote`, measured 2026-12-04 with `terraform validate` on the pinned provider. No
    level under this container answered only the path fault, so no row states `selects` as an absence: the zone
    protection rows are the precedent for a level `terraform validate` cannot read (§4.12 rule 1, `backlog.md`). Each
    choice row states its alternatives as its own fields, so the choice is the whole value of the level and the same
-   rule (`_shape_choice_findings`) reads it.
+   rule (`_shape_choice_findings`) reads it. Pinned by
+   `tests/test_log_forwarding_blocks.py::test_the_choice_rows_are_the_levels_the_provider_reads_as_exactly_one`.
 4. **The field-name rule needs no exception map.** The `-` spelling rule reaches the element name for every field name
    the table states, including the `actions` field, whose element is `actions` and not a singular form, so
    `LOG_FORWARDING_TABLE` states no exception map, the way `PROFILE_TABLE` does, and no `backlog.md` entry is needed
    for this container. `sensitive` is empty for every row, because no field of this type is marked `sensitive` in the
    pinned schema for the resource or for the data source, so `VALUE_VARIABLES` gains no row. No row states a
-   `location` field, because the row shape declares no location column and location is the placement fact.
+   `location` field, because the row shape declares no location column and location is the placement fact. Pinned by
+   `tests/test_log_forwarding_blocks.py::test_the_field_names_reach_the_element_names_through_the_one_rule`.
 5. **The shape words are the words the tables already have**, so `SHAPE_WORDS`, `SHAPE_TO_SCHEMA`, `SHAPE_READS_AS`
    and `SHAPE_LEVELS` are unchanged: the two levels the export holds as entries read as `string_list`, the one level
    whose members are values reads as `member_list`, the two choice rows read as `one_of`, and every other field is a
-   leaf the reader reads as `string`, `bool` or `number`.
+   leaf the reader reads as `string`, `bool` or `number`. Pinned by
+   `tests/test_log_forwarding_blocks.py::test_the_log_forwarding_table_is_the_measured_provider_shape`.
 
-The blocks print one per entry in `log_forwarding_profiles.tf`, a new unit-set `.tf` file named only through the
-matrix row's `output_file` (`docs/CODEBASE_ASSEMBLY.md` §14), because `write_path.py` states no file shape of its own.
+The blocks print one per entry in `log_forwarding_profiles.tf`, the unit-set `.tf` file named through the matrix
+row's `output_file` (`docs/CODEBASE_ASSEMBLY.md` §14), because `write_path.py` states no file shape of its own.
 `log_settings.tf` stays in the set the report pin holds as no longer written, following the zone protection precedent:
 the comment file for a report-only area is not written, and the blocks print in the file the matrix row names. The
 entry name is a field of the entry row, so the gate rule reads it through the element-name rule and
-`entry_coverage.name_field` answers the same name for the type, the way it does for the seven profile types.
+`entry_coverage.name_field` answers the same name for the type, the way it does for the seven profile types. The
+print reads the row through the table and states no order rule of its own, and each choice level prints the one key
+`selects` names, so the shape the run wrote is the shape the table states. Pinned by
+`tests/test_log_forwarding_blocks.py::test_the_print_prints_the_fields_the_entry_row_declares`,
+`tests/test_log_forwarding_blocks.py::test_the_print_site_states_no_sort_rule`, and
+`tests/test_log_forwarding_blocks.py::test_the_choice_levels_print_the_one_key_selects_names`.
 
 The gate rule reads the printed blocks against the table as `log_forwarding_blocks`, and its `CHECK_ORDER` position is
 after `profile_blocks`, so the shape-table rules stay in one group. The `docs/ARCHITECTURE.md` §4.6 entry for the rule
@@ -2244,8 +2258,14 @@ states one alternative for each of the two choice levels, so no fixture joins or
 `tests/conftest.py` (`CORPUS_ROWS`) hold their counts as measured 2026-12-04. The pins that read the printed set move
 with the fixture and the print: `tests/test_golden_files.py::test_golden_file_set_matches`, which reads the `.tf` file
 set per case, and `tests/test_parse_profiles.py::test_parse_log_settings`, which reads the body once the parse reads
-it through the table. The pins that read the table as a shape owner, the gate rule pins, and the pin that reads the
-container row are written by the pieces that write the table and the rule.
+it through the table. The parse read, the marks, the print and the golden case for this container are pinned in
+`tests/test_log_forwarding_blocks.py`, whose pins read the read and the print through the table:
+`tests/test_log_forwarding_blocks.py::test_the_parse_reads_the_path_the_table_states`,
+`tests/test_log_forwarding_blocks.py::test_the_parse_marks_every_entry_it_reads`,
+`tests/test_log_forwarding_blocks.py::test_an_entry_inside_an_entry_list_the_table_cannot_state_prints_no_entry`,
+`tests/test_log_forwarding_blocks.py::test_the_container_row_names_the_provider_type`,
+`tests/test_log_forwarding_blocks.py::test_the_matrix_row_is_the_entry_row`, and
+`tests/test_log_forwarding_blocks.py::test_the_table_object_is_the_route_the_owners_read`.
 
 ## 5. Naming rules
 

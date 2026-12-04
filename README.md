@@ -633,6 +633,13 @@ The emit set and the naming rules:
   with `PROFILE_TYPES` as the one decision owner, the parse read and the print, the entry that states no key the
   choice selects and prints no block, the `-` spelling rule with no exception map, the placement for the type that
   declares no shared sub-block, and each violation type of the gate rule
+- `tests/test_log_forwarding_blocks.py` - the log forwarding container: `LOG_FORWARDING_SHAPE` against the live
+  provider schema, the two rows that state an exactly-one choice and the choice read as an element under the level,
+  the row scope that stops at the level the schema declares no attribute for, the `-` spelling rule with no exception
+  map, the `CONTAINER_TABLE`, `COVERAGE_MATRIX`, `EMITTED_TYPES` and `LOCATION_SCHEMA` entries with
+  `LOG_FORWARDING_TYPES` as the one decision owner, the four facts the table object states including the gate rule name
+  no gate rule reads yet, the parse read and the print, the entry inside an entry list that states no key the choice
+  selects and prints no entry, and the golden case. No gate pin: the rule lands with its pin
 - `tests/test_scope_objects.py` - the scope objects (`scope.tf`): one block per scope entry, the level
   order and the document order, the file written before the config inside it, the file written only when
   it has content, emission as the default with no flag, the name field for the parent record, the value

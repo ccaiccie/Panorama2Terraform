@@ -5,6 +5,34 @@
       <profiles>
         <entry name="Log-To-SIEM">
           <description>Forward logs to SIEM</description>
+          <disable-override>no</disable-override>
+          <enhanced-application-logging>yes</enhanced-application-logging>
+          <match-list>
+            <entry name="Match-Any">
+              <action-desc>Forward every log the filter matches</action-desc>
+              <filter>any</filter>
+              <log-type>any</log-type>
+              <actions>
+                <entry name="Log-Tag">
+                  <type>
+                    <tagging>
+                      <action>forward</action>
+                      <registration>
+                        <remote>
+                          <http-profile>Siem-Http-Profile</http-profile>
+                        </remote>
+                      </registration>
+                    </tagging>
+                  </type>
+                </entry>
+              </actions>
+              <quarantine>yes</quarantine>
+              <send-email>
+                <member>siem@example.com</member>
+              </send-email>
+              <send-to-panorama>yes</send-to-panorama>
+            </entry>
+          </match-list>
         </entry>
       </profiles>
     </log-settings>

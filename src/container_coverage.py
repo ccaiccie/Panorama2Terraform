@@ -307,7 +307,10 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
     # F16.1: the seventh container, read through the same table as the six. It is the entry row whose path is the
     # element itself, because the export holds this category outside the `profiles` group.
     ContainerRow("parse_security_profiles", "zone-protection-profile", "emitted", "panos_zone_protection_profile"),
-    ContainerRow("parse_log_settings", "log-settings/profiles", "report", "name and description only"),
+    # Epic 18: the log forwarding container, read through `LOG_FORWARDING_SHAPE` like the seven profile rows.
+    # The row moved from `report` to `emitted` in the same commit as the table, the matrix row and the print site,
+    # so the manual setup report prints nothing for it.
+    ContainerRow("parse_log_settings", "log-settings/profiles", "emitted", "panos_log_forwarding_profile"),
     ContainerRow("parse_qos_profiles", "qos/profile", "report", "no v2 resource"),
     ContainerRow(
         "parse_tunnel_monitor_profiles",

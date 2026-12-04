@@ -183,11 +183,13 @@ def test_the_table_is_the_only_shape_owner(converter_module):
     `PROTOCOL_FIELD`: those two are the names the rule has to state.
     F7.10 added the two methods the `protocol` row names for the redist profile lists and the path-only helper
     they read through, so those three are owners too. F7.14 added the certificate rule to the owners, and F15.1
-    added the profile table, its parse method, its emitter, and the profile rule, so the pin reads the four shape
-    tables and no rule states a profile field.
+    added the profile table, its parse method, its emitter, and the profile rule, so the pin reads the five shape
+    tables and no rule states a profile field. Epic 18 added the log forwarding table, its parse method and its
+    emitter, and the print helper the level rule now delegates each field to, so the pin reads the print helper as
+    part of the print rule and states no gate branch for a rule that does not exist yet.
     """
-    # The four shape tables are shape owners, so a field name written as a string constant in a reader, an
-    # emitter or a gate branch is a second owner for any of them (F7.8, F7.14, F15.1).
+    # The five shape tables are shape owners, so a field name written as a string constant in a reader, an
+    # emitter or a gate branch is a second owner for any of them (F7.8, F7.14, F15.1, Epic 18).
     fields = {
         field
         for table in (
@@ -195,6 +197,7 @@ def test_the_table_is_the_only_shape_owner(converter_module):
             resource_mapping.FILTER_TABLE,
             resource_mapping.CERTIFICATE_TABLE,
             resource_mapping.PROFILE_TABLE,
+            resource_mapping.LOG_FORWARDING_TABLE,
         )
         for row in table.rows.values()
         for field in row["fields"]
@@ -236,7 +239,14 @@ def test_the_table_is_the_only_shape_owner(converter_module):
     parser = converter_module.PanoramaParser
     owners += [
         getattr(generator, name)
-        for name in ("generate_virtual_routers", "generate_security_profiles", "_protocol_fields", "printed_value")
+        for name in (
+            "generate_virtual_routers",
+            "generate_security_profiles",
+            "generate_log_forwarding_profiles",
+            "_protocol_fields",
+            "_protocol_print",
+            "printed_value",
+        )
     ]
     owners += [
         getattr(parser, name)
@@ -249,6 +259,7 @@ def test_the_table_is_the_only_shape_owner(converter_module):
             "parse_redist_profile",
             "parse_redist_profile_ipv6",
             "parse_security_profiles",
+            "parse_log_settings",
             "_protocol_areas",
             "_protocol_level",
             "_protocol_field",

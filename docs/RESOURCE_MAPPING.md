@@ -15,11 +15,13 @@ through `tests/conftest.py::declared_provider`), whose schema is the same as the
 
 ## Status summary
 
-| Bucket | Count |
-|---|---|
-| Emitted as real v2 resources (`EMITTED_TYPES`) | 42 (40 before F7.14, plus the two certificate types) |
-| No v2 equivalent, report only (`REPORT_ONLY_TYPES`) | 4 |
-| v2 resource exists, intentionally not emitted (`NOT_EMITTED_TYPES`) | 3 |
+Three buckets, each read as data by a pin, so this document states no count for any of them:
+
+| Bucket | What it holds | The pin that reads it |
+|---|---|---|
+| Emitted as real v2 resources (`EMITTED_TYPES`) | the types a run prints a block for, one block per entry read through a shape table | `tests/test_resource_mapping.py::test_emitted_types_match_goldens` |
+| No v2 equivalent, report only (`REPORT_ONLY_TYPES`) | the areas the provider declares no type for | `tests/test_resource_mapping.py::test_report_only_is_genuinely_absent` |
+| v2 resource exists, intentionally not emitted (`NOT_EMITTED_TYPES`) | the areas the parse reads only part of, so the captured data stays in the report | `tests/test_resource_mapping.py::test_not_emitted_is_genuinely_present` |
 
 The old v1 names (`panos_address_object`, `panos_security_rule_group`,
 ...) no longer exist in the code base. The v1 -> v2 rename rationale is
@@ -180,11 +182,12 @@ stays in `MANUAL_SETUP_REPORT.txt` with the reason:
 
 | Type | Reason |
 |---|---|
-| `panos_log_forwarding_profile` | the `match_list` body is not captured |
 | `panos_schedule` | the parse reads the name, the description and the schedule type; the day and time ranges are not captured, and v2.0.14 has no monthly schedule support |
 
 The seven security profile categories print one resource per entry through
-`resource_mapping.PROFILE_SHAPE` ([ARCHITECTURE.md](ARCHITECTURE.md) §4.12).
+`resource_mapping.PROFILE_SHAPE` ([ARCHITECTURE.md](ARCHITECTURE.md) §4.12). The log forwarding container prints one
+resource per entry through `resource_mapping.LOG_FORWARDING_SHAPE`
+([ARCHITECTURE.md](ARCHITECTURE.md) §4.13), in the file its matrix row names.
 
 ## Other limits the converter states in the report
 

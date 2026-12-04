@@ -19,7 +19,8 @@ is not emitted:
 - schedules -> report (panos_schedule exists, but it declares no description
   and the day and time ranges are not parsed, and v2.0.14 has no monthly
   schedule support);
-- log forwarding profiles -> report (v2 resource exists, body not parsed);
+- log forwarding profiles -> panos_log_forwarding_profile, one block per entry read through
+  `LOG_FORWARDING_SHAPE` (Epic 18), pinned by `tests/test_log_forwarding_blocks.py`;
 - location-type address objects -> report (F3.4: panos_address has no
   attribute for country/region/continent/container content);
 - the dropped leg of a dual-protocol service -> report (F3.4: panos_service
@@ -204,11 +205,6 @@ def test_report_only_areas_go_to_manual_setup_report(tmp_path):
     assert "--- Schedules (v2 resource exists, not emitted) ---" in report
     assert "Business-Hours (Business hours): type=recurring, entries=Weekdays" in report
     assert "panos_schedule" in report
-
-    # Log forwarding: v2 resource exists, body not parsed
-    assert "--- Log Forwarding Profiles (v2 resource exists, not emitted) ---" in report
-    assert "Log-To-SIEM" in report
-    assert "panos_log_forwarding_profile" in report
 
     # F3.4: location-type address object, no v2 attribute exists for it
     assert "--- Address Objects With No v2 Attribute (v2 resource exists, not emitted) ---" in report

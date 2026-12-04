@@ -1,83 +1,57 @@
 # Agent Status
 
-## Current position (main, piece 18A landed, the measurements and the decisions recorded at their owners, 2026-12-04)
+## Current position (main, piece 18B landed, the table as data, the read, the print, the fixture, the golden and the pins, 2026-12-04)
 
-Piece 18A of Epic 18 is committed, so its record lives in the git history. No `src/` file and no `tests/` file
-changed, so no golden byte moved. The decisions pieces 18B to 18D read are recorded at their owners:
-`docs/ARCHITECTURE.md` §4.13 is the owner of this table's rules, `docs/WATCHED_RULES.md` §13 is the index that links
-to it and holds no rule of its own, `PLAN.md` names the epic, and `acceptance.md` holds the criteria for the whole
-epic. `backlog.md` gained no row, because the open finding this piece read is answered by the measurement. Every
-measurement below is offline, single-threaded and read in `/tmp/opencode`; no measurement file is committed.
+Piece 18B of Epic 18 is committed, so its record lives in the git history. The decisions this piece read were
+recorded by piece 18A at `docs/ARCHITECTURE.md` §4.13, so piece 18B decided nothing: it landed
+`resource_mapping.LOG_FORWARDING_SHAPE` as a code table, `PanoramaParser.parse_log_settings` reading the container
+through it, `TerraformGenerator.generate_log_forwarding_profiles` as the print site, the fixture extended in place,
+the one golden file the print site writes, the pins in `tests/test_log_forwarding_blocks.py`, and the index and
+document entries that name them. The gate rule `log_forwarding_blocks` is piece 18C, so `CHECK_ORDER` did not change,
+no gate branch reads these rows, and the table's `rule` field holds only the name 18C will write the function under.
+`backlog.md` gained no row. Every measurement below is offline, single-threaded and read in `/tmp/opencode`; no
+measurement file is committed.
 
-- The measurement workspace is `/tmp/opencode/p18a`, built from the provider block the committed golden `provider.tf`
-  states (`~> 2.0.15`, which `tests/conftest.py` (`declared_provider`) reads as 2.0.15), with the provider cache
-  copied from `/tmp/opencode/schemacheck`, because a workspace with no cache and no lock file answers "accepted" for
-  every call. Nothing was built in the repository root.
-- `terraform providers schema -json` answered offline in 0.302 s, answered by `/usr/bin/terraform` v1.16.2 reading
-  the cached provider binary `terraform-provider-panos_v2.0.15`. The schema is held at
-  `/tmp/opencode/p18a/schema_p18a.json`.
-
-The attribute set the pinned schema states for `panos_log_forwarding_profile`, one part per level, with the shape word
-each level reads as and the answer each level gives for the pair:
-
-| Row key | Shape word | What the row states | Answers the pair |
-|---|---|---|---|
-| `log-settings/profiles` | `object` | `name` string, `description` string, `disable_override` string, `enhanced_application_logging` bool, `match_list` string_list | no |
-| `log-settings/profiles/match-list` | `string_list` | `name` string, `action_desc` string, `filter` string, `log_type` string, `send_to_panorama` bool, `quarantine` bool, `send_snmptrap` `send_email` `send_syslog` `send_http` as list of string, `actions` string_list | no |
-| `.../actions` | `string_list` | `name` string, `type` one_of | no |
-| `.../actions/type` | `one_of` | `integration` and `tagging`, its alternatives as its own fields | yes: refuses more than one and refuses none |
-| `.../type/integration` | `object` | `action` string | no |
-| `.../type/tagging` | `object` | `action` string, `tags` list of string, `target` string, `timeout` number, `registration` one_of | no |
-| `.../tagging/registration` | `one_of` | `localhost`, `panorama`, which hold no attribute, and `remote` | yes: refuses more than one and refuses none |
-| `.../registration/remote` | `object` | `http_profile` string | no |
-
-- `terraform validate`, answered by `/usr/bin/terraform` v1.16.2 with the same cached provider binary, one call per
-  case: `.../actions/type` with two alternatives refused in 0.354 s, with none refused in 0.288 s, and one accepted in
-  0.286 s; `.../tagging/registration` with two of three refused in 0.295 s, with none refused in 0.294 s, and one
-  accepted in 0.319 s. The wording the binary answers is "2 attributes specified when one (and only one) of" and
-  "No attribute specified when one (and only one) of". No level under the container answered only the path fault,
-  `Invalid Path Expression for Schema`, so no row states `selects` as an absence.
-- The provider source at `/home/ryan/external/terraform-provider-panos/internal/provider/log_forwarding_profile.go`
-  states `objectvalidator.ExactlyOneOf` for the two levels, at resource lines 2138, 2179, 2275, 2309 and 2343, and at
-  data source lines 1363, 1404, 1500, 1535 and 1570, and the `ValidateConfig` chain at lines 1795 to 1910 states no
-  choice rule of its own. `AncestorName()` states the element names at data source lines 131 to 311 and resource
-  lines 2425 to 2603, which are the names the row keys hold, so the `-` spelling rule reaches every element name and
-  no exception map is needed.
-- `sensitive` is empty for every row: the pinned schema marks no field of this type sensitive, for the resource or
-  for the data source. The data source mirrors the type, and `DATA_SOURCE_SCHEMA` already holds a row for it that
-  agrees with the live schema, so that table is unchanged. `LOCATION_SCHEMA` holds no row for the type today, so the
-  row is gained in the commit that gains the `EMITTED_TYPES` membership, and it states `device_group` with `name` and
-  `panorama_device` and `shared` with nothing under it, which is what the pinned schema declares.
-- The printed set, measured 2026-12-04: `tests/golden` holds 87 `.tf` files and no data file, as filter_containers 9,
-  kitchen_sink 61, sample 14 and single_unit 3, and `git status` names no golden file, so no golden byte moved. The
-  fixture corpus holds 72 `.xml` files, and `tests/conftest.py` (`CORPUS_ROWS`) holds 69 accepted, 68 read and 3
-  refused, which a fixture extended in place does not move. The `.tf` file the new print site writes is written for a
-  fixture the kitchen_sink case reads, so that case moves from 61 to 62 and the pin that reads the printed set moves
-  with the print.
+- The golden set, measured 2026-12-04: 88 `.tf` files, as filter_containers 9, kitchen_sink 62, sample 14 and
+  single_unit 3, so the kitchen-sink case moved from 61 to 62 with the file the new print site writes, and no other
+  golden byte moved. The corpus holds 72 `.xml` files, and `tests/conftest.py` (`CORPUS_ROWS`) holds 69 accepted,
+  68 read and 3 refused, unchanged, because the fixture was extended in place and no fixture joined or left the set.
+- The counts the pins hold, re-measured 2026-12-04 on the tree that holds this work: the count scope read through
+  `entry_coverage.matrix_row_for` reads 49; the cross-check inside the run's own unit reads 16, and the planted-root
+  case reads 17; the partial-run gate counts read 62 `.tf` files, 8 data files and 72 blocks; the same run reads
+  41 FAIL and 17 WARN, and with the merged record 0 FAIL and 17 WARN; `OWNERSHIP.json` reads 69 rows and the merge
+  holds 70; the run that writes blocks writes 85 files, 63 of them `.tf`, and 13 inside the directory its own set
+  names, of which 10 stayed as the first run wrote them; the state coverage pair count reads 34 against 48 rows.
+  Each pin that holds one of these figures names the date 2026-12-04.
+- `terraform validate`, answered by `/usr/bin/terraform` v1.16.2 with the cached provider binary
+  `terraform-provider-panos_v2.0.15` in workspaces built in `/tmp/opencode`, never in the repository root: the
+  kitchen-sink golden as the bytes a run wrote answered Success in 0.579 s, and the unit directory the log forwarding
+  fixture run wrote, which is the block whose two choice levels each hold the one key `selects` names, answered
+  Success in 0.357 s.
 - Gate, measured 2026-12-04 single-threaded on the tree that holds this work: `ruff check .` reports no finding at
-  `py310` with the 120-character line length in 0.050 s, read with the pinned 0.17.6 binary held outside the
+  `py310` with the 120-character line length in 0.013 s, read with the pinned 0.17.6 binary held outside the
   repository at `/tmp/opencode/ruff17venv`, because the binary on this machine answers 0.16.10;
-  `ruff format --check .` reports no finding on 118 files in 0.017 s; `python3 tools/check_documents.py` reports no
-  finding in 26.033 s; and `python3 -m pytest -p no:cacheprovider` exits 0 with 2,009 passed and 4 skipped, so 2,013
-  pins in 57 test modules, in 361.17 s. No pin changed, so the set is the same as the piece 17C measurement. `tflint`
-  is absent on this machine, so its pins skip, and Terraform here is 1.16.2 while CI pins 1.16.7. Run times on this
-  machine move between runs, so each figure here is one measurement.
+  `ruff format --check .` reports no finding on 119 files in 0.015 s; `python3 tools/check_documents.py` reports no
+  finding in 11.282 s; and `python3 -m pytest -p no:cacheprovider` exits 0 with 2,033 passed and 4 skipped, so 2,037
+  pins in 58 test modules, in 298.38 s. `tflint` is absent on this machine, so its pins skip, and Terraform here is
+  1.16.2 while CI pins 1.16.7. Run times on this machine move between runs, so each figure here is one measurement.
 - Files this piece read: `AGENTS.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`, `acceptance.md`,
-  `commit.md`, `pyproject.toml`, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/GATE_AND_CI.md`,
-  `docs/WATCHED_RULES.md` §13, `docs/COVERAGE_MATRIX.md` §1, `docs/CODEBASE_ASSEMBLY.md` §14, `docs/ARCHITECTURE.md`
-  §4.5, §4.6, §4.12, `tools/README.md`, `tools/check_documents.py`, `src/container_coverage.py`,
-  `src/resource_mapping.py`, `src/input_shapes.py`, `src/sanity_checks.py`, `src/panorama_to_terraform.py`,
-  `src/write_path.py`, `src/entry_coverage.py`, `tests/conftest.py`, `tests/test_golden_files.py`,
-  `tests/test_real_or_report.py`, `tests/test_parse_profiles.py`, `tests/test_resource_mapping.py`,
-  `tests/test_data_source_schema.py`, `tests/test_container_coverage.py`, `tests/test_multi_vsys_location.py`,
-  `tests/fixtures/log_settings.xml`, `tests/fixtures/kitchen_sink.xml`, `tests/golden`, the provider source at
-  `/home/ryan/external/terraform-provider-panos`, and the measurement workspace in `/tmp/opencode`.
-- What stays open for the pieces that read these decisions: the code table, the parse reading the body through it, the
-  print and the goldens that move with them (18B), the gate rule with one pin per finding and the pins that read the
-  container row, the matrix row, the property scan and the report section (18C), and the index names with the full
-  gate measurement (18D). The `docs/ARCHITECTURE.md` §4.6 entry for `log_forwarding_blocks` and the pins named in
-  `docs/WATCHED_RULES.md` §13 as "no pin" are added when they exist. The commit is the one that carries this record,
-  on top of `3d4de06`, the previous piece; nothing was pushed.
+  `commit.md`, `README.md` §Testing, `docs/README.md`, `docs/WRITING_RULES.md`, `docs/GATE_AND_CI.md`,
+  `docs/WATCHED_RULES.md` §13, `docs/COVERAGE_MATRIX.md`, `docs/RESOURCE_MAPPING.md`, `docs/CODEBASE_ASSEMBLY.md`
+  §9 and §14, `docs/ARCHITECTURE.md` §4.5, §4.6, §4.9, §4.10, §4.12 and §4.13, `tools/check_documents.py`,
+  `src/resource_mapping.py`, `src/panorama_to_terraform.py`, `src/container_coverage.py`, `src/entry_coverage.py`,
+  `src/sanity_checks.py`, `src/write_path.py`, `src/codebase_state.py`, `tests/conftest.py`,
+  `tests/fixtures/log_settings.xml`, `tests/fixtures/kitchen_sink.xml`, `tests/golden`,
+  `tests/test_profile_blocks.py`, `tests/test_parse_profiles.py`, `tests/test_protocol_object.py`,
+  `tests/test_real_or_report.py`, `tests/test_coverage_matrix.py`, `tests/test_golden_files.py`,
+  `tests/test_layout.py`, `tests/test_write_path.py`, `tests/test_round_trip.py`, `tests/test_unit_manifest.py`,
+  `tests/test_sanity_gate.py`, `tests/test_codebase_state.py`, `tests/test_state_coverage.py`, and the provider
+  schema measured at `/tmp/opencode/p18b/schema.json`.
+- What stays open for the pieces that read this work: the gate rule that reads the printed blocks against the table,
+  its `CHECK_ORDER` position after `profile_blocks`, its `docs/ARCHITECTURE.md` §4.6 entry added in the same commit
+  as its pin, and the pins that read each finding of that rule (18C), and the full gate measurement with the tracking
+  markdown (18D). The commit is the one that carries this record, on top of `e4a3e2d`, the previous piece; nothing
+  was pushed.
 
 ## Previous position (main, piece 17C landed and Epic 17 complete, the doc-derived reads, 2026-12-03)
 

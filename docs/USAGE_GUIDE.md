@@ -706,10 +706,9 @@ The limits are recorded in [`../backlog.md`](../backlog.md) and in
   report-only areas: they print as the `protocol` object attribute on
   `panos_virtual_router` ([ARCHITECTURE.md](ARCHITECTURE.md) §4.9), and the report names the
   routing entries that object cannot express.
-- Log forwarding profiles are captured only as name and description, so they are
-  reported, not emitted. The seven security profile categories print one resource
-  per entry through the `PROFILE_SHAPE` row (F15.1, F16.1); schedules stay
-  report-only, because `panos_schedule` declares a time range as a list of strings
+- The seven security profile categories and the log forwarding container print one resource
+  per entry through the `PROFILE_SHAPE` row and the `LOG_FORWARDING_SHAPE` row (F15.1, F16.1, Epic 18);
+  schedules stay report-only, because `panos_schedule` declares a time range as a list of strings
   the export's shape cannot carry.
 - Address types with no `panos_address` attribute (country, region, continent,
   container, external) are reported.

@@ -1,44 +1,47 @@
-# Acceptance criteria — Epic 18, the log forwarding profile container emitted
+# Acceptance criteria — Epic 18 piece 18B, the log forwarding table read as data
 
-Current task: Epic 18, the decisions recorded at `docs/ARCHITECTURE.md` §4.13 and the measurements recorded in
-`agent-status.md`. Piece 18A changes no `src/` file and no `tests/` file, so no golden byte moves. The criteria below
-are the criteria for the whole epic, so each piece is measured against them as it lands. This file states only the
-criteria for this task and holds no rule, per `docs/WRITING_RULES.md` rule 3.
+Current task: piece 18B. The decisions it reads are already recorded at `docs/ARCHITECTURE.md` §4.13 by piece 18A
+(commit `e4a3e2d`), so this piece decides nothing; it lands the table as data, the parse that reads the container
+through it, the print, the fixture, the goldens that move, and the pins. The gate rule `log_forwarding_blocks` is
+piece 18C, so this piece writes no gate rule and changes no `CHECK_ORDER` row. This file states only the criteria for
+this task and holds no rule, per `docs/WRITING_RULES.md` rule 3.
 
 ## Criteria
 
-1. Every provider fact is read offline against the pinned provider through `tests/conftest.py` (`declared_provider`),
-   in a workspace built in `/tmp/opencode` with the provider cache copied in, never in the repository root, and
-   single-threaded. The provider source at `/home/ryan/external/terraform-provider-panos` is read for the validators
-   the schema JSON cannot state. Each measurement names the binary that answered it and its time, and no measurement
-   file is committed.
-2. The attribute set for `panos_log_forwarding_profile` is recorded as data, one part per level, through
-   `terraform providers schema -json`: the field names, the shape word each level reads as, and what the data source
-   answers for the same level.
-3. Each level the provider reads as exactly one answers the pair — more than one of its alternatives refused, and none
-   refused — and the answer is recorded as the `selects` data the row will state. A level that answers only the path
-   fault states no `selects`, so the record states an absence only where a level answered the fault, and every level
-   under this container answered the pair.
-4. The field-name rule for this container is the `-` spelling rule with no exception map, recorded as the decision
-   that the table states no exceptions, and the answer for the `actions` field is that its element is `actions`, so no
-   `backlog.md` entry stays open for this container.
-5. The row set, the row scope, the entry row against the rows under it, the block, the file the blocks print in, the
-   gate rule name and its `CHECK_ORDER` position, the container row destination, the matrix row, `EMITTED_TYPES`,
-   `LOCATION_SCHEMA`, and the report section that stops printing are recorded at their owners, each as the decision
-   the code will read, and each names its pin only where that pin already exists.
-6. The fixture that shows the shape is recorded as the fixture extended in place, with one entry that states one
-   alternative per choice level, and the printed-set pins the fixture-writing piece must move are recorded as
-   measurements. No document states a count for the golden set or the corpus set.
-7. Whether a data source mirrors the type is recorded through the `DATA_SOURCE_SCHEMA` pin and the `LOCATION_SCHEMA`
-   pin, so both tables are read as they are today.
-8. The pieces that read these decisions land the table as data, the parse reading the body through it, the print, the
-   goldens that move with them, the gate rule with one pin per finding, and the pins that read the container row, the
-   matrix row, the property scan and the report section. The documents name each new pin when it lands.
-9. Gate, measured single-threaded on the tree that holds this work: `ruff check .` reports no finding with the pinned
+1. `LOG_FORWARDING_SHAPE` is the table as §4.13 records it: the eight rows of the element chain, the entry row being
+   the container element, `localhost` and `panorama` as `block` fields of the `registration` row with no row under
+   them, `selects` on the two choice rows and nowhere else, no exception map, `sensitive` empty on every row, and no
+   `location` field. `LOG_FORWARDING_TABLE` is the object the parse and the print read it through, and its `rule`
+   names the rule piece 18C writes.
+2. `parse_log_settings` reads the path through the table and states no path of its own and no field name of its own,
+   reads each entry as the object one resource block prints, and marks each entry once. It returns
+   `{container path: the entries it holds}`, the same shape `parse_security_profiles` returns, so the summary line
+   sums the values through `SUMMED_KEYS`; an entry the choice rule cannot state is marked for the report and is not
+   put in the printed list.
+3. The print writes one block per entry in `log_forwarding_profiles.tf`, in the entry row's order, and states no
+   order rule of its own. A choice level prints the one key `selects` names, through the print rule that keeps a
+   field the export stated nothing for out of the block. `location` is written by the placement rule and not from a
+   row.
+4. The report stops printing for this container in the same commit as the table, the matrix row, `EMITTED_TYPES`,
+   `NOT_EMITTED_TYPES`, `LOCATION_SCHEMA` and the container row: the generator loses its `log_settings` argument, its
+   log-forwarding section, and the guard term that read it, and `log_settings` joins `SUMMED_KEYS`.
+5. `tests/fixtures/log_settings.xml` is extended in place with one entry that states one alternative for each choice
+   level and the field names the `-` rule reaches, so no fixture joins or leaves the corpus and `CORPUS_ROWS` holds
+   its counts. The goldens move only by the file the new print site writes, and no other golden byte moves.
+6. The pins land in `tests/test_log_forwarding_blocks.py`, named once in `README.md` §Testing in the same commit: the
+   table read as data through its owners, the row scope, the two choice rows, the spelling rule, the matrix row as
+   the entry row, the parse read, the print, and the golden run for the container. The pins that read a shape owner,
+   the matrix row, the report section and the fixture move in the same commit, and the document rows that said "no
+   pin" name these pins. No pin holds a gate rule, because the rule does not exist yet: one pin reads the table's `rule` field as the name piece 18C writes the function under and states that `CHECK_ORDER` holds no log forwarding rule today.
+7. Every count a pin holds is re-measured on the tree that holds this work and moved with it: the golden file set, the
+   corpus read set, the record row counts, the gate counts, and the state coverage pair count. No document states a
+   count.
+8. Gate, measured single-threaded on the tree that holds this work: `ruff check .` reports no finding with the pinned
    `ruff==0.17.6`, `ruff format --check .` reports no finding, `python3 tools/check_documents.py` reports no finding,
-   and `python3 -m pytest -p no:cacheprovider` passes. No golden byte moves, because no `src/` rule changed.
-10. The tracking markdown is updated: `agent-status.md` records the position and the measurements, `to-do.md` closes
-    18A and keeps the remaining pieces, and `backlog.md` gains no row, because the open finding this piece read is
-    answered by the measurement.
-11. The commit is one commit in the conventional-commits style, with the sub-feature completion history in the body,
-    and nothing is pushed.
+   `python3 -m pytest -p no:cacheprovider` passes, and `terraform validate` runs against the pinned provider in a
+   workspace built in `/tmp/opencode`, never in the repository root. Each measurement names the binary that answered
+   it and its time; no measurement file is committed, and the counts are recorded only in `agent-status.md`.
+9. The tracking markdown is updated: `agent-status.md` records the position and the measurements, `to-do.md` closes
+   18B and keeps 18C, and `backlog.md` gains no row.
+10. The commit is one commit in the conventional-commits style, with the sub-feature completion history in the body,
+   and nothing is pushed.

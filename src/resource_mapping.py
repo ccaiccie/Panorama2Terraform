@@ -178,6 +178,14 @@ LOCATION_SCHEMA = {
         "ngfw": ("ngfw_device",),
         "template": ("name", "ngfw_device", "panorama_device"),
     },
+    # Epic 18: the log forwarding container moved from `NOT_EMITTED_TYPES` to this table with its matrix row,
+    # because the type is now emitted. The row is the pair `DATA_SOURCE_SCHEMA` already states for the same type,
+    # which is the pin that reads the two tables together
+    # (`tests/test_data_source_schema.py::test_the_shared_types_mirror_the_resource_shape`).
+    "panos_log_forwarding_profile": {
+        "device_group": ("name", "panorama_device"),
+        "shared": (),
+    },
     "panos_loopback_interface": {
         "ngfw": ("ngfw_device",),
         "template": ("name", "ngfw_device", "panorama_device", "vsys"),
@@ -1477,6 +1485,9 @@ EMITTED_TYPES = frozenset(
         # F16.1: the seventh container, printed from the same table. The whole entry is readable there too, so the
         # report comment for the category goes.
         "panos_zone_protection_profile",
+        # Epic 18: the log forwarding container, printed from `LOG_FORWARDING_SHAPE`. It is the type that left
+        # `NOT_EMITTED_TYPES` in the same commit as its table, its matrix row and its emitter.
+        "panos_log_forwarding_profile",
         # F7.14: the two certificate types. `panos_certificate_import` is the first emitted type with no data
         # source, so the name rule reads its name fact through `RESOURCE_NAME_FIELDS`, and
         # `panos_certificate_profile` leaves `NOT_EMITTED_TYPES` because the whole entry is readable.
@@ -6908,6 +6919,89 @@ PROFILE_SHAPE: dict[str, dict] = {
     },
 }
 
+# Epic 18, `docs/ARCHITECTURE.md` §4.13: the log forwarding container. The entry row is the container element
+# itself, so the row set is the element chain the pinned provider states for the type. Each row states every
+# attribute the pinned schema declares for its level, in the order the schema names them with the entry name first,
+# which is the print order. The two `selects` rows are the two levels `terraform validate` reads as exactly one, and
+# each choice row states its alternatives as its own fields. `localhost` and `panorama` declare no attribute in the
+# pinned schema, so they are `block` fields of the `registration` row and no row stands under them. `sensitive` is
+# empty for every row, because no field of this type is marked sensitive in the pinned schema for the resource or
+# for the data source.
+LOG_FORWARDING_SHAPE: dict[str, dict] = {
+    "log-settings/profiles": {
+        "shape": "object",
+        "fields": {
+            "name": "string",
+            "description": "string",
+            "disable_override": "string",
+            "enhanced_application_logging": "bool",
+            "match_list": "string_list",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "log-settings/profiles/match_list": {
+        "shape": "string_list",
+        "fields": {
+            "name": "string",
+            "action_desc": "string",
+            "actions": "string_list",
+            "filter": "string",
+            "log_type": "string",
+            "quarantine": "bool",
+            "send_email": "member_list",
+            "send_http": "member_list",
+            "send_snmptrap": "member_list",
+            "send_syslog": "member_list",
+            "send_to_panorama": "bool",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "log-settings/profiles/match_list/actions": {
+        "shape": "string_list",
+        "fields": {"name": "string", "type": "one_of"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "log-settings/profiles/match_list/actions/type": {
+        "shape": "one_of",
+        "fields": {"integration": "object", "tagging": "object"},
+        "selects": {"integration": "integration", "tagging": "tagging"},
+        "sensitive": frozenset(),
+    },
+    "log-settings/profiles/match_list/actions/type/integration": {
+        "shape": "object",
+        "fields": {"action": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "log-settings/profiles/match_list/actions/type/tagging": {
+        "shape": "object",
+        "fields": {
+            "action": "string",
+            "registration": "one_of",
+            "tags": "member_list",
+            "target": "string",
+            "timeout": "number",
+        },
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+    "log-settings/profiles/match_list/actions/type/tagging/registration": {
+        "shape": "one_of",
+        "fields": {"localhost": "block", "panorama": "block", "remote": "object"},
+        "selects": {"localhost": "localhost", "panorama": "panorama", "remote": "remote"},
+        "sensitive": frozenset(),
+    },
+    "log-settings/profiles/match_list/actions/type/tagging/registration/remote": {
+        "shape": "object",
+        "fields": {"http_profile": "string"},
+        "selects": {},
+        "sensitive": frozenset(),
+    },
+}
+
 
 # The provider type each profile container row names, which the emitter and the gate both need. It is the
 # same fact `CONTAINER_TABLE` states in the row note, so tests/test_profile_blocks.py pins the two
@@ -6938,6 +7032,16 @@ def profile_path(resource: str) -> str | None:
         if name == resource:
             return path
     return None
+
+
+# Epic 18: the log forwarding container. The lookup is the same fact `CONTAINER_TABLE` states in its row note, so
+# `tests/test_log_forwarding_blocks.py` pins the two against each other instead of letting this be a second
+# decision. The one entry row is the container, so the lookup holds one pair.
+LOG_FORWARDING_TYPES = {"log-settings/profiles": "panos_log_forwarding_profile"}
+
+# The entry rows of `LOG_FORWARDING_SHAPE`, which are the keys of `LOG_FORWARDING_TYPES` and the path
+# `CONTAINER_TABLE` names.
+LOG_FORWARDING_PATHS = tuple(sorted(LOG_FORWARDING_TYPES))
 
 
 class ShapeTable:
@@ -7004,6 +7108,17 @@ CERTIFICATE_TABLE = ShapeTable(
 # group for the six and the entry itself for the seventh. The profile table states no spelling exception, because
 # every profile field name reaches the input element name through `xml_name`.
 PROFILE_TABLE = ShapeTable("PROFILE_SHAPE", PROFILE_SHAPE, word="profile", rule="profile_blocks", root="profiles")
+# Epic 18: the fifth shape table. `root` names the container element the entry row is, so the walk names no
+# container of its own. The table states no spelling exception, because every field name it states reaches the input
+# element name through `xml_name` (`docs/ARCHITECTURE.md` §4.13 rule 4). `rule` names the gate rule that reads these
+# rows, which is the name piece 18C writes the function under.
+LOG_FORWARDING_TABLE = ShapeTable(
+    "LOG_FORWARDING_SHAPE",
+    LOG_FORWARDING_SHAPE,
+    word="log forwarding",
+    rule="log_forwarding_blocks",
+    root="profiles",
+)
 
 
 def protocol_row(path: str) -> dict | None:
@@ -7045,10 +7160,6 @@ REPORT_ONLY_TYPES = frozenset(
 # tests/test_resource_mapping.py) - the inverse of the report-only absence
 # test.
 NOT_EMITTED_TYPES = {
-    "panos_log_forwarding_profile": (
-        "only name/description are parsed; the match_list body is not "
-        "captured, and an empty profile would be a misconfigured object"
-    ),
     "panos_schedule": (
         "the parse reads the entry name, the description and the schedule "
         "type; the day/time ranges are not captured, and v2.0.14 has no "
@@ -8029,6 +8140,25 @@ COVERAGE_MATRIX = (
             "suppress_icmp_needfrag",
             "suppress_icmp_timeexceeded",
             "tcp_reject_non_syn",
+        ),
+    },
+    # Epic 18: the log forwarding container, read through `LOG_FORWARDING_SHAPE`. The row is the entry row's fields
+    # without the entry name, which is what the property scan measures for the entry the row covers. The levels
+    # inside the entry are read through the table but hold entries of their own, so no row of this table covers an
+    # entry inside `match-list`, and the scan measures nothing for it.
+    {
+        "resource": "panos_log_forwarding_profile",
+        "xml_element": "log-settings/profiles/entry",
+        "xml_name": "Log-To-SIEM",
+        "emitted_name": "Log-To-SIEM",
+        "fixture": "log_settings.xml",
+        "output_file": "log_forwarding_profiles.tf",
+        "emitter": ("generate_log_forwarding_profiles",),
+        "properties": (
+            "description",
+            "disable_override",
+            "enhanced_application_logging",
+            "match_list",
         ),
     },
 )

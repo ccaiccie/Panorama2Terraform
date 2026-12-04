@@ -1976,25 +1976,41 @@ class PanoramaParser:
 
         return groups
 
-    def parse_log_settings(self) -> list[dict]:
-        """Parse log forwarding profiles.
+    def parse_log_settings(self) -> dict[str, list[dict]]:
+        """Read the log forwarding container (Epic 18).
 
-        F3.1: one object per XML entry, keyed by
-        (device group, vsys, type, name); single pass, no name dedup.
+        The one path is the entry row of `LOG_FORWARDING_SHAPE`, read through `LOG_FORWARDING_PATHS`, so the method
+        states no path of its own (F7.1 rule). Each entry is the object one resource block prints, so it carries the
+        five scope facts and is marked here (F4.3 rule 1), and the levels inside the entry are read through the
+        table, so the method states no field name either.
+
+        A choice inside an entry is read by the choice rule, which states the reason the mapping cannot name the
+        value when the export names an alternative the row does not select; an entry with that reason is marked for
+        the report and is not put in the printed list, the same rule as `parse_security_profiles`.
+
+        The return is `{container path: the entries it holds}`, the same shape as `parse_security_profiles`, so the
+        run's summary line sums the values through `SUMMED_KEYS` instead of counting the keys.
         """
-        profiles = []
+        table = resource_mapping.LOG_FORWARDING_TABLE
+        profiles = {}
 
-        for prof in self.root.findall(".//log-settings/profiles/entry"):
-            name = prof.get("name")
-            if not name:
-                self.mark_skipped(prof, "entry has no name attribute")
-                continue
-
-            profiles.append(
-                self.mark(
-                    prof, {"name": name, **self.identity_of(prof), "description": self._get_text(prof, "description")}
-                )
-            )
+        # The path is read through the table, so the method states no path of its own (F7.1).
+        for path in resource_mapping.LOG_FORWARDING_PATHS:
+            entries = []
+            for container in self.root.findall(f".//{path}"):
+                for entry in container.findall("./entry"):
+                    if not entry.get("name"):
+                        # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                        self.mark_skipped(entry, "entry has no name attribute")
+                        continue
+                    captured = self._protocol_level(entry, path, True, table)
+                    detail = self._protocol_body(path, entry, captured, table)
+                    marked = self.mark(entry, captured, detail, destination="report" if detail else None)
+                    # The print reads the list this method returns, so an entry the choice rule refused prints no
+                    # block, the same rule `parse_security_profiles` states.
+                    if not detail:
+                        entries.append(marked)
+            profiles[path] = entries
 
         return profiles
 
@@ -4144,41 +4160,59 @@ class TerraformGenerator:
             return level
         name = level.get("name") or entry_name or ""
         printed = {}
-        for field, shape in row["fields"].items():
+        for field in row["fields"]:
             value = level.get(field)
             if value in entry_coverage.EMPTY_FIELD_VALUES:
                 continue
-            if shape == "member_list":
-                # The value is the members themselves, so there is no element to print as an object and no
-                # level row to walk (F7.6).
-                out = value
-            elif shape == "string_list":
-                out = [self._protocol_fields(f"{path}/{field}", element, router, name, table) for element in value]
-            elif shape == "one_of":
-                # The mapping lives on the one_of row for this field, not on the level that holds it.
-                sub = table.row(f"{path}/{field}")
-                report_value = next(iter(value), "")
-                key = sub["selects"].get(report_value, "")
-                if not key:
-                    out = {}
-                elif key in sub["fields"]:
-                    # F7.6: the alternative is a value the row states, so the reader's value is the print.
-                    out = {key: value[report_value]}
-                else:
-                    out = {
-                        key: self._protocol_fields(f"{path}/{field}/{key}", value[report_value], router, name, table)
-                    }
-            elif shape == "object":
-                out = self._protocol_fields(f"{path}/{field}", value, router, name, table)
-            elif resource_mapping.VALUE_VARIABLES.get(field) == resource_mapping.REFERENCE_ONLY:
-                out = HclRef(self.printed_value(field, name, unit_manifest.facts_of(router)))
-            else:
-                out = value
+            out = self._protocol_print(path, field, value, router, name, table)
             # A level that printed nothing prints nothing, so the block states no empty field.
             if out in entry_coverage.EMPTY_FIELD_VALUES:
                 continue
             printed[field] = out
         return printed
+
+    def _protocol_print(self, path: str, field: str, value, router: dict, entry_name: str, table) -> Any:
+        """One field of the level `path`, printed as the shape word the row states for it (F7.1).
+
+        `field` is a name the row states, or the alternative a choice row selects, because the print rule is the
+        one place that drops a value the export stated nothing for: the parse keeps a value for every field a
+        level row states, so a choice whose alternative is a level would otherwise print the fields it stored
+        empty. An alternative the row does not state as a field is a level the export states by presence, so the
+        level rule prints it.
+        """
+        word = table.row(path)["fields"].get(field)
+        if word is None:
+            return self._protocol_fields(f"{path}/{field}", value, router, entry_name, table)
+        if word == "member_list":
+            # The value is the members themselves, so there is no element to print as an object and no
+            # level row to walk (F7.6).
+            out = value
+        elif word == "string_list":
+            out = [self._protocol_fields(f"{path}/{field}", element, router, entry_name, table) for element in value]
+        elif word == "one_of":
+            # The mapping lives on the one_of row for this field, not on the level that holds it.
+            sub = table.row(f"{path}/{field}")
+            report_value = next(iter(value), "")
+            key = sub["selects"].get(report_value, "")
+            if not key:
+                out = {}
+            else:
+                out = {
+                    key: self._protocol_print(f"{path}/{field}", key, value[report_value], router, entry_name, table)
+                }
+        elif word == "object":
+            # An alternative the entry named without stating an element for it is the empty object the choice
+            # rule reads, which is already the print, so there is no level to walk.
+            out = (
+                value
+                if isinstance(value, HclRef)
+                else self._protocol_fields(f"{path}/{field}", value, router, entry_name, table)
+            )
+        elif resource_mapping.VALUE_VARIABLES.get(field) == resource_mapping.REFERENCE_ONLY:
+            out = HclRef(self.printed_value(field, entry_name, unit_manifest.facts_of(router)))
+        else:
+            out = value
+        return out
 
     def generate_filter_containers(self, containers: dict) -> None:
         """Generate the six filter containers (F7.8): one `filters.tf` block per entry.
@@ -5729,6 +5763,36 @@ class TerraformGenerator:
         if wrote:
             out.write()
 
+    def generate_log_forwarding_profiles(self, profiles: dict[str, list[dict]]):
+        """Generate the log forwarding container (Epic 18): one `log_forwarding_profiles.tf` block per entry.
+
+        `LOG_FORWARDING_SHAPE` states the fields and the shapes, so the block prints exactly what the entry row
+        declares, in the table's order, and the gate rule `log_forwarding_blocks` reads the same names. The resource
+        type is the one `CONTAINER_TABLE` names in the row note, reached through `LOG_FORWARDING_TYPES`. The file is
+        the one the matrix row names through `output_file`, so no writer states a file shape of its own
+        (`docs/CODEBASE_ASSEMBLY.md` §14). `location` is the placement fact, so it is written by the placement rule
+        and not from a row.
+        """
+        out = UnitText(self, "log_forwarding_profiles.tf", "# Log forwarding profiles\n\n")
+        wrote = False
+        for path in resource_mapping.LOG_FORWARDING_PATHS:
+            for entry in profiles.get(path) or []:
+                resource = resource_mapping.LOG_FORWARDING_TYPES[path]
+                name = entry["name"]
+                block_name = self.declare_resource_name(
+                    name, resource, entry, context=self.scope_context(entry), vsys=entry.get("vsys") or ""
+                )
+                out.add(entry, f'resource "{resource}" "{block_name}" {{\n')
+                out.add(entry, self.location_block(resource, entry, block_name))
+                printed = self._protocol_fields(path, entry, entry, name, resource_mapping.LOG_FORWARDING_TABLE)
+                # The row order is the print order (F7.1, §4.9), so no field is sorted here.
+                for field in printed:
+                    out.add(entry, f"  {field} = {self.hcl_value(printed[field])}\n")
+                out.add(entry, "}\n\n")
+                wrote = True
+        if wrote:
+            out.write()
+
     def generate_security_profile_groups(self, groups: list[dict]):
         """Generate security profile group Terraform configuration (v2: panos_security_profile_group)
 
@@ -5815,7 +5879,6 @@ class TerraformGenerator:
         qos_profiles: list[dict] | None = None,
         tunnel_monitor_profiles: list[dict] | None = None,
         schedules: list[dict] | None = None,
-        log_settings: list[dict] | None = None,
         report_only_addresses: list[dict] | None = None,
         dual_protocol_services: list[dict] | None = None,
         entry_report: str = "",
@@ -5827,10 +5890,11 @@ class TerraformGenerator:
           reaches (F7.1), the application filter, the manual-key IPsec tunnel, the application
           override rule, the QoS profile;
         - a v2 resource exists but the converter intentionally does not emit
-          it, because only the name and description were parsed and an empty
-          object would be a misconfiguration (log forwarding profiles). Zone
-          protection left this bucket with F16.1, because the table now states
-          its body and the block is the record for the entry.
+          it, because only part of the body was parsed and an empty object
+          would be a misconfiguration (schedules). Zone protection left this
+          bucket with F16.1 and the log forwarding container left it with Epic 18,
+          because the shape table now states each body and the block is the record
+          for the entry.
 
         The parsed data is preserved here instead of being emitted as .tf
         resources, so nothing is silently dropped (see resource_mapping.py).
@@ -5846,7 +5910,6 @@ class TerraformGenerator:
             or qos_profiles
             or tunnel_monitor_profiles
             or schedules
-            or log_settings
             or report_only_addresses
             or report_only_addresses
             or dual_protocol_services
@@ -5976,17 +6039,6 @@ class TerraformGenerator:
             lines.append("  type only (day and time ranges are not captured), and")
             lines.append("  v2.0.14 does not model monthly schedules. Configure via")
             lines.append("  the Panorama GUI or CLI.")
-            lines.append("")
-
-        if log_settings:
-            lines.append("--- Log Forwarding Profiles (v2 resource exists, not emitted) ---")
-            for prof in log_settings:
-                lines.append(f"  {prof.get('name')}" + (f" ({prof['description']})" if prof.get("description") else ""))
-            lines.append("  v2 resource: panos_log_forwarding_profile")
-            lines.append("  Reason: only the name and description are parsed. The")
-            lines.append("  match_list body is not captured, and an empty profile")
-            lines.append("  would be a misconfigured object. Configure the profile")
-            lines.append("  manually (GUI or CLI).")
             lines.append("")
 
         if report_only_addresses:
@@ -6951,12 +7003,12 @@ PARSE_ORDER = (
 )
 
 # The summary block, in the order the run prints it. This is not the parse order: `filter_containers` prints
-# no count, the router block prints at the interfaces position, the security profile line sums the dict
-# values, and the two certificate lines print only when they have entries. The two block markers are the
-# places the run prints a block instead of one count line.
+# no count, the router block prints at the interfaces position, the two keys whose parse answer is a dict of lists
+# sum the values instead of counting the keys, and the two certificate lines print only when they have entries. The
+# two block markers are the places the run prints a block instead of one count line.
 ROUTERS_BLOCK = "routers block"
 PROTOCOL_ROUTERS_BLOCK = "protocol routers block"
-SUMMED_KEYS = {"security_profiles"}
+SUMMED_KEYS = {"security_profiles", "log_settings"}
 CONDITIONAL_KEYS = {"certificates", "certificate_profiles"}
 COUNT_LINES = (
     ("device_groups", "device groups"),
@@ -7428,9 +7480,11 @@ def generate_run(
     tf_gen.generate_certificate_profiles(results["certificate_profiles"])
 
     # Security Profiles
-    # F2.9: zone protection, log forwarding, and IPsec tunnel monitor profiles go to the manual setup
-    # report (no v2 resource, or the v2 resource exists but the profile body is not parsed)
+    # F2.9: the application override rule, the QoS profile, the IPsec tunnel monitor profile and the schedule go
+    # to the manual setup report (no v2 resource, or the v2 resource exists but only part of the body is parsed).
+    # Epic 18: the log forwarding container left that report with its table, its matrix row and its print site.
     tf_gen.generate_security_profiles(results["security_profiles"])
+    tf_gen.generate_log_forwarding_profiles(results["log_settings"])
     tf_gen.generate_security_profile_groups(results["security_profile_groups"])
     # F2.9: PBF path monitoring profiles emit as real v2 resources
     tf_gen.generate_pbf_monitor_profiles(results["pbf_monitor_profiles"])
@@ -7470,7 +7524,6 @@ def generate_run(
         qos_profiles=results["qos_profiles"],
         tunnel_monitor_profiles=results["tunnel_monitor_profiles"],
         schedules=results["schedules"],
-        log_settings=results["log_settings"],
         report_only_addresses=[a for a in results["addresses"] if a.get("report_only")],
         dual_protocol_services=[
             s

@@ -878,11 +878,12 @@ def test_the_run_overwrites_the_files_it_owns_in_a_unit_directory_it_wrote_into(
     bytes an earlier run wrote for it, inside the unit directory its own set names. A shape it has no content for
     is not written, so the bytes an earlier run wrote for it stay.
 
-    Measured 2026-11-23 on the committed pair: the kitchen-sink run builds the codebase and `address_objects.xml`
-    is the second run, whose own set names one unit, `shared_45ca31c3`. The first run wrote 12 files inside that
-    directory; the second run has content for 3 shapes, so it wrote 3 and left the other 9 as the first run wrote
-    them. A solo run of the same fixture writes exactly those 3 shapes inside the same directory, because the
-    directory name depends on the unit alone (`unit_manifest.py` rule 2), so the solo bytes are the bytes this run
+    Measured 2026-12-04 on the committed pair: the kitchen-sink run builds the codebase and `address_objects.xml`
+    is the second run, whose own set names one unit, `shared_45ca31c3`. The first run wrote 13 files inside that
+    directory, the 12 the 2026-11-23 measurement held plus the file the log forwarding print site wrote; the second
+    run has content for 3 shapes, so it wrote 3 and left the other 10 as the first run wrote them. A solo run of the
+    same fixture writes exactly those 3 shapes inside the same directory, because the directory name depends on the
+    unit alone (`unit_manifest.py` rule 2), so the solo bytes are the bytes this run
     built. Two of the three shapes hold the same content in both runs, so the pin compares all three and holds they
     agree; `address_objects.tf` is the shape where the two runs build different content.
     """
@@ -896,7 +897,7 @@ def test_the_run_overwrites_the_files_it_owns_in_a_unit_directory_it_wrote_into(
     assert len(run_dirs) == 1, run_dirs
     own = next(iter(run_dirs))
     inside = sorted(name for name in after if Path(name).parent.name == own)
-    assert len(inside) == 12, inside
+    assert len(inside) == 13, inside
 
     # The shapes this run has content for are the shapes a solo run of the same fixture writes.
     solo_out = tmp_path / "solo"
@@ -909,7 +910,7 @@ def test_the_run_overwrites_the_files_it_owns_in_a_unit_directory_it_wrote_into(
     for name in shapes:
         assert after[name] == solo[name], (name, "the run wrote the bytes it built, over the earlier bytes")
     stayed = sorted(name for name in inside if name not in shapes)
-    assert len(stayed) == 9, stayed
+    assert len(stayed) == 10, stayed
     assert all(after[name] == before[name] for name in stayed), (
         "a shape this run has no content for is not written, so the earlier bytes stay",
     )

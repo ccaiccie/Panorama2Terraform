@@ -256,8 +256,8 @@ def _shape_table_grounding(row: dict) -> set:
     per-field branch: each prints the fields the shape table declares for the level it reads, and the two
     certificate emitters print the fields `CERTIFICATE_SHAPE` states in the row's order. So a field the table
     states is grounded by the table, and `tests/test_protocol_object.py`, `tests/test_filter_containers.py`,
-    `tests/test_profile_blocks.py` and `tests/test_data_source_schema.py` are what keep the four tables against
-    the live provider schema.
+    `tests/test_profile_blocks.py`, `tests/test_log_forwarding_blocks.py` and `tests/test_data_source_schema.py`
+    are what keep the five tables against the live provider schema.
     """
     if "generate_virtual_routers" in row["emitter"]:
         return {field for shape_row in resource_mapping.PROTOCOL_SHAPE.values() for field in shape_row["fields"]}
@@ -266,6 +266,9 @@ def _shape_table_grounding(row: dict) -> set:
     # F15.1: the profile emitter prints the fields `PROFILE_SHAPE` states, so the table grounds them.
     if "generate_security_profiles" in row["emitter"]:
         return {field for shape_row in resource_mapping.PROFILE_SHAPE.values() for field in shape_row["fields"]}
+    # Epic 18: the log forwarding emitter prints the fields `LOG_FORWARDING_SHAPE` states, so the table grounds them.
+    if "generate_log_forwarding_profiles" in row["emitter"]:
+        return {field for shape_row in resource_mapping.LOG_FORWARDING_SHAPE.values() for field in shape_row["fields"]}
     # F7.14: the two certificate emitters print the fields `CERTIFICATE_SHAPE` states, so the table grounds
     # them. `tests/test_data_source_schema.py` is what keeps that table against the live provider schema.
     if "generate_certificates" in row["emitter"] or "generate_certificate_profiles" in row["emitter"]:
