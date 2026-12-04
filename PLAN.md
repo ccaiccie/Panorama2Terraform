@@ -27,12 +27,14 @@ A value the parse cannot carry has one shape: the block prints the variable refe
 (`backlog.md`, the value the parse cannot carry). A choice the provider reads as exactly one is stated as a
 `selects` key, the one place a row states it (`docs/ARCHITECTURE.md` §4.9 and §4.10).
 
-The four shape tables each have one owner and one gate rule that reads them: `PROTOCOL_SHAPE` and
+The four shape tables in `src/` each have one owner and one gate rule that reads them: `PROTOCOL_SHAPE` and
 `protocol_object`, `FILTER_SHAPE` and `filter_blocks`, `CERTIFICATE_SHAPE` and `certificate_blocks`,
 `PROFILE_SHAPE` and `profile_blocks`. Each rule reads the block through the same block reader and the same
 field reader, so a printed block and a hand-written block are read the same way. The choice a row states as
 `selects` is read by one rule for all four tables, and for the profile table the choice is the whole value of
-the level, because a profile choice row states its alternatives as its own fields and no other field.
+the level, because a profile choice row states its alternatives as its own fields and no other field. The fifth
+shape table, for the log forwarding container, is recorded as a decision at `docs/ARCHITECTURE.md` §4.13 with its
+gate rule named `log_forwarding_blocks`, so its rules have an owner before the code table lands.
 
 Rules as data: the row shape `rule_data.RULE_ROW_FIELDS`, the three forms of one row set, the iterated
 block that reads the printed map, and the key order as the apply order are in `docs/ARCHITECTURE.md` §4.4
@@ -114,6 +116,18 @@ written or landed; decision 7 is untaken, so no piece can be written from it yet
 Definition of done: every rule in `docs/IMPORT_BINDING.md` names its owner, each pending decision is recorded as
 a decision before the code that reads it lands, and the pins that hold each rule run offline on committed
 material.
+
+## Planning — Epic 18, the log forwarding profile container emitted
+
+Taken 2026-12-03, recorded 2026-12-04. The container is the one report-only area whose provider type declares the
+whole body, so the reason for its report row can be closed by reading the body, and a policy rule can reference the
+profile by name, so this is a product piece and not a document piece. The decisions the later pieces read are recorded
+at their owner, `docs/ARCHITECTURE.md` §4.13: the row set as the export element chain the pinned provider declares,
+the levels that read as exactly one, the field-name rule with no exception map, the file the blocks print in, the gate
+rule name and its `CHECK_ORDER` position, the container row moving from `report` to `emitted`, the matrix row, the
+fixture that shows the shape, and whether a data source mirrors the type. No `src/` file changed, so no golden byte
+moved. The pieces are in `to-do.md`, the criteria are in `acceptance.md`, and the measurements are in
+`agent-status.md`.
 
 ## Out of Scope (tracked in backlog.md)
 

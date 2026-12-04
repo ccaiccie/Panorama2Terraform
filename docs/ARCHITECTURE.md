@@ -2162,6 +2162,91 @@ run on `tests/fixtures/kitchen_sink.xml`; the table is read as a shape owner by
 `operator` are the levels `terraform validate` cannot read inside an entry, so those rows state no choice; the levels
 and the four fields that carry the `mask` and `prefix` string validator are recorded in `backlog.md`.
 
+### 4.13 The log forwarding profile container (Epic 18)
+
+The log forwarding container is the report-only area whose provider type declares the whole body, so reading the body
+closes the F2.9 reason for its report row and the entries print as resource blocks.
+`resource_mapping.LOG_FORWARDING_SHAPE` is the one table that states its shape, with the same row shape the four
+tables in `src/` use: `shape`, `fields`, `selects`, `sensitive`. `LOG_FORWARDING_TABLE` is the object the parse method
+(`PanoramaParser.parse_log_settings`), the emitter (`TerraformGenerator.generate_log_forwarding_profiles`) and the gate
+rule (`sanity_checks.check_log_forwarding_blocks`) read it through, so no second table names a log forwarding shape,
+and `SHAPE_TO_SCHEMA` is the one mapping between a table word and the schema word, which reaches this table with the
+same words the other tables use. `LOG_FORWARDING_TYPES` is the lookup from the container path to the provider type,
+read the other way by one lookup as `CERTIFICATE_TYPES` and `PROFILE_TYPES` are read, so the gate rule states no type
+of its own.
+
+The table is recorded as a decision before the code table lands, so the pins that read it are named only where a pin
+already exists; the rest are named at the piece that will write them. Five things the table states:
+
+1. **The row set is the export element chain the pinned provider declares**, one row per level, and the entry row is
+   the container element itself, so `LOG_FORWARDING_TABLE.root` names it. The levels under the entry row are the
+   element names the provider's own `AncestorName()` chain states: `match-list`, `actions`, `type`, `integration`,
+   `tagging`, `registration` and `remote`.
+2. **The row scope stops at a level the pinned schema declares no attributes for.** `localhost` and `panorama` hold no
+   attribute, so they are `block` fields of the `registration` row and no row stands under them, the same reading
+   §4.10 rule 3 has for a row that states leaf fields only.
+3. **Two levels read as exactly one, and both answer the pair**, so both rows state `selects`: the `type` row answers
+   more than one and none for `integration` and `tagging`, and the `registration` row answers the same pair for
+   `localhost`, `panorama` and `remote`, measured 2026-12-04 with `terraform validate` on the pinned provider. No
+   level under this container answered only the path fault, so no row states `selects` as an absence: the zone
+   protection rows are the precedent for a level `terraform validate` cannot read (§4.12 rule 1, `backlog.md`). Each
+   choice row states its alternatives as its own fields, so the choice is the whole value of the level and the same
+   rule (`_shape_choice_findings`) reads it.
+4. **The field-name rule needs no exception map.** The `-` spelling rule reaches the element name for every field name
+   the table states, including the `actions` field, whose element is `actions` and not a singular form, so
+   `LOG_FORWARDING_TABLE` states no exception map, the way `PROFILE_TABLE` does, and no `backlog.md` entry is needed
+   for this container. `sensitive` is empty for every row, because no field of this type is marked `sensitive` in the
+   pinned schema for the resource or for the data source, so `VALUE_VARIABLES` gains no row. No row states a
+   `location` field, because the row shape declares no location column and location is the placement fact.
+5. **The shape words are the words the tables already have**, so `SHAPE_WORDS`, `SHAPE_TO_SCHEMA`, `SHAPE_READS_AS`
+   and `SHAPE_LEVELS` are unchanged: the two levels the export holds as entries read as `string_list`, the one level
+   whose members are values reads as `member_list`, the two choice rows read as `one_of`, and every other field is a
+   leaf the reader reads as `string`, `bool` or `number`.
+
+The blocks print one per entry in `log_forwarding_profiles.tf`, a new unit-set `.tf` file named only through the
+matrix row's `output_file` (`docs/CODEBASE_ASSEMBLY.md` §14), because `write_path.py` states no file shape of its own.
+`log_settings.tf` stays in the set the report pin holds as no longer written, following the zone protection precedent:
+the comment file for a report-only area is not written, and the blocks print in the file the matrix row names. The
+entry name is a field of the entry row, so the gate rule reads it through the element-name rule and
+`entry_coverage.name_field` answers the same name for the type, the way it does for the seven profile types.
+
+The gate rule reads the printed blocks against the table as `log_forwarding_blocks`, and its `CHECK_ORDER` position is
+after `profile_blocks`, so the shape-table rules stay in one group. The `docs/ARCHITECTURE.md` §4.6 entry for the rule
+is added in the same commit as its pin, so no document names a pin that does not exist yet
+(`docs/WRITING_RULES.md` rule 3).
+
+Three sets move in the commit that writes the table and the print:
+
+- `container_coverage.CONTAINER_TABLE` moves the row for `log-settings/profiles` from `report` to `emitted` with the
+  note naming `panos_log_forwarding_profile`, and the report section that prints the log forwarding block stops
+  printing, because the manual report prints only the rows the ledger marks `report` (§4.5). The pin that holds both
+  facts today is `tests/test_real_or_report.py::test_report_only_areas_go_to_manual_setup_report`, which loses its
+  log-forwarding part in that commit. `NOT_EMITTED_TYPES` loses the row with it, and `docs/RESOURCE_MAPPING.md`'s
+  report-only row moves with them.
+- `EMITTED_TYPES` gains the type in the same commit as the code table and the matrix row, because the pins read both
+  sets together: `tests/test_resource_mapping.py::test_emitted_types_match_goldens` and
+  `tests/test_resource_mapping.py::test_not_emitted_is_genuinely_present`. The matrix row gains the entry row's fields
+  without the entry name, so the property scan measures the entry against the four fields the entry row declares
+  beside its name, read through `tests/test_property_coverage.py::test_scan_scope_is_the_entries_a_matrix_row_covers`
+  and `tests/test_property_coverage.py::test_measured_reads_equal_the_declared_properties`. The row for the type in
+  `LOCATION_SCHEMA` is gained in that commit, because the pin that reads every emitted type against that table is
+  `tests/test_multi_vsys_location.py::test_schema_table_covers_every_emitted_type`; the row states `device_group` with
+  `name` and `panorama_device` and `shared` with nothing under it, which is what the pinned schema declares.
+  `docs/COVERAGE_MATRIX.md` gains the row only in the same commit as the code table, because check 2 reads the
+  document row for row against it, and the document states no count for the set.
+- The table states no data row of its own, because a data source mirrors the type: the pinned provider declares one,
+  `DATA_SOURCE_SCHEMA` already holds a row that agrees with the live schema, and the pin that reads the pair for the
+  types that exist in both sets is
+  `tests/test_data_source_schema.py::test_the_shared_types_mirror_the_resource_shape`, so that table is unchanged.
+
+The fixture that shows the shape is `tests/fixtures/log_settings.xml`, extended in place with one match-list entry that
+states one alternative for each of the two choice levels, so no fixture joins or leaves the corpus and the rows in
+`tests/conftest.py` (`CORPUS_ROWS`) hold their counts as measured 2026-12-04. The pins that read the printed set move
+with the fixture and the print: `tests/test_golden_files.py::test_golden_file_set_matches`, which reads the `.tf` file
+set per case, and `tests/test_parse_profiles.py::test_parse_log_settings`, which reads the body once the parse reads
+it through the table. The pins that read the table as a shape owner, the gate rule pins, and the pin that reads the
+container row are written by the pieces that write the table and the rule.
+
 ## 5. Naming rules
 
 The local name of a block is **the sanitized PAN-OS name plus an 8-hex digest of

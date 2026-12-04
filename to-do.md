@@ -4,24 +4,39 @@ The tracking markdown for the completed pieces is removed here; the git history 
 documents hold it. The items that need a fact a live target states are in `backlog.md`. Epic 11 is complete as of
 2026-11-23, Epic 13 as of 2026-11-25, Epic 15 as of 2026-12-01, Epic 16 as of 2026-12-02, and Epic 17 as of
 2026-12-03, so their piece lists are in the git history and their open facts are in `backlog.md`. The acceptance
-criteria for the current piece are in `acceptance.md`, with pointers to the Epic 13 design record and the Epic 14
-record.
+criteria for the current epic are in `acceptance.md`.
 
-## Current task, after Epic 17
+## Current feature, Epic 18, the log forwarding profile container emitted
 
-Epic 17 is complete as of 2026-12-03, so its piece list is in the git history. The pieces read the documented shape
-as data and committed two doc-derived response files; what the epic left open is one decision, the error-code data
-table, which no piece read and which `backlog.md` keeps open, so a code value inside a committed response file stays
-one instance read from that file.
+Taken 2026-12-03. The container is the one report-only area whose provider type declares the whole body, so the
+F2.9 reason for the report row — the body is not parsed, and a partial profile would be a misconfigured object —
+can be closed by reading the body. A rule with a body reaches the codebase, and a policy rule can reference the
+profile by name, so this is a product piece and not a document piece.
 
-The next open item is that decision, with the four decisions that need a choice rather than a measurement, listed
-below. Each of them needs a decision before a piece can be written, and the two pieces that need a decision are
-14B.2, blocked on the F3.5 rulebase value and on a source that states the position a live rulebase holds, and 14D, the
-virtual-wire choice.
+The pieces are written one at a time, each with its own commit, and each piece names the decision it needs. Piece
+18A states the decisions 18A records; no `src/` file changes in 18A.
 
-Decisions that need a choice rather than a measurement, and stay open: the `value` key printed under four names, the
-`description` key `parse_tags` does not fill, the order a merged site record needs, and whether a merged ownership
-set holds one row per entry identity or one per entry identity per source.
+- **18A** — complete 2026-12-04, so its record is in the git history: the measurements and the decisions it named are
+  recorded at their owners, `docs/ARCHITECTURE.md` §4.13 for this table's rules, `docs/WATCHED_RULES.md` §13 as the
+  index that links to it, `acceptance.md` for the criteria, `PLAN.md` for the epic record, and `agent-status.md` for
+  the measurements. No `src/` file and no `tests/` file changed, so no golden byte moved, and `backlog.md` gained no
+  row because the open finding the piece read is answered by the measurement.
+- **18B** — the shape table as data, the parse reading the body through it, the print, the fixture, and the goldens
+  that move with them.
+- **18C** — the gate rule that reads the printed blocks against the table, one pin per finding, and the pins that
+  read the container row, the matrix row, the property scan, and the report section.
+- **18D** — the index names, the document entries at their owners, the full gate measurement, and the tracking
+  markdown.
+
+## Decisions that need a choice rather than a measurement, and stay open
+
+The error-code data table, which no piece read and which `backlog.md` keeps open, so a code value inside a
+committed response file stays one instance read from that file. The four decisions that need a choice rather than a
+measurement: the `value` key printed under four names, the `description` key `parse_tags` does not fill, the order
+a merged site record needs, and whether a merged ownership set holds one row per entry identity or one per entry
+identity per source. Each of them needs a decision before a piece can be written, and the two pieces that need a
+decision are 14B.2, blocked on the F3.5 rulebase value and on a source that states the position a live rulebase
+holds, and 14D, the virtual-wire choice.
 
 ## Epic 14 — the blocks a run binds to the live config (design record `docs/IMPORT_BINDING.md`)
 
@@ -31,49 +46,9 @@ are in `backlog.md`. No `src/` file is touched until a piece lands, and the shar
 hand against main when a branch still holds work. No piece can be written from an untaken decision, so each piece
 names the decision it needs.
 
-### Phase 14A, the mode as data — complete on main, 2026-11-26
-
-The four pieces are complete and committed, so their records live in the git history and the measurements are in
-`agent-status.md`. Decision 1 is taken: the two values, and the level the mode sits at. Decision 2 is taken: the field,
-the owner that states it, and the answer for a unit the run did not mark. Decision 3 is taken, 2026-11-26: the
-declaration names units through `scope=mode` pairs sorted by place, the argument is `--import-mode` held by the CLI, a
-declaration that disagrees with a record row is refused before the first write, and `--import-blocks` is removed.
-Decision 4 is taken, 2026-11-26: the name is `whole_block`, the owner is the property scan through
-`entry_coverage.py`, the severity is WARN, and the fact prints in the report only, so the report gains one section that
-names the units a run marked and the entries inside them the scan reads as zero change, grouped by the F3.9 rule, and
-prints nothing for a run that marked no unit. The pair and the level are data in `src/import_blocks.py`, the field and
-the declaration rule are data and rules in `src/unit_manifest.py`, the pair between a place and the fact it names is
-rule 4 of `src/container_coverage.py`, the fact name and the pair answer are rule 4 of `src/entry_coverage.py`, and the
-pins that read them as data are in `tests/test_import_blocks.py` group 8 and group 9, `tests/test_unit_manifest.py`
-group 10, `tests/test_container_coverage.py` group 5, `tests/test_data_file_gate.py`, `tests/test_codebase_state.py`,
-`tests/test_property_coverage.py` and `tests/test_reports.py`, with the pair and the declaration shape read through
-`tests/conftest.py`. No committed golden byte moved, because `tests/golden` holds no data file.
-
-### Phase 14B, the facts an id needs
-
-- **14B.1** — the device serial fact for a bound unit, complete on main, 2026-11-27, and committed, so this piece's
-  record lives in the git history. Decision 6 was taken 2026-11-26, so the piece read the state document as the
-  source, and the live-target half stays in `backlog.md`.
 - **14B.2** — the rule types: the shape decision in §2 decision 7, then the instance half of
   `import_blocks.IMPORT_ROW_FIELDS` if the shape changes. Blocked on the F3.5 rulebase value and on a source
   that states the position a live rulebase holds, so it stays out of the pieces until both land.
-- **14B.3** — the read-through order for a bound unit, complete on main, 2026-12-02, and committed, so this piece's
-  record lives in the git history. Decision 8 was taken 2026-12-02: no name carries both shapes and the emitted set
-  wins, so the `data` block shape reaches only the names outside the run. The piece is pins and the generated
-  `README.md` wording: no `src/` rule moved, because the order already holds at the reference rule. The built-in name
-  table stays the live condition for the half that covers names outside the run, so the label for a declared
-  read-through scope stays.
-
-### Phase 14C, the plan side and permanence
-
-- **14C.2** — the completeness half for a bound unit, complete on main, 2026-11-28, and committed, so this piece's
-  record lives in the git history. Decision 5 was taken 2026-11-28: the half is the round-trip cross-check read at the
-  `import` kind for the units the record marks, and not a second rule.
-- **14C.3** — permanence, complete on main, 2026-12-02, and committed, so this piece's record lives in the git
-  history. Decision 9 was taken 2026-12-02 on the measurement at `docs/IMPORT_BINDING.md` fact 10: `imports.tf` is
-  permanent codebase content, so the report rule that a run names the units it built is unchanged and only the
-  generated `README.md` wording for a bound unit changed. The owner statement, the wording, and the pin that holds the
-  wording at the generated template are landed.
 - **14D, the documents piece the recording pass left open** — whether the run should emit `panos_virtual_wire` for a
   virtual-wire unit. The stale claim that the provider has no virtual-wire resource type is corrected 2026-12-02 at
   the fixture header, the test module docstring, and the two code comments; the choice itself moves the `nested-block`
@@ -83,19 +58,19 @@ group 10, `tests/test_container_coverage.py` group 5, `tests/test_data_file_gate
 
 Closed 2026-11-27, so the piece records are in the git history. Each rule set has an owner document named by
 `docs/README.md`: `docs/WRITING_RULES.md` for the writing rules, `docs/GATE_AND_CI.md` for the gate and CI rules, and
-`docs/WATCHED_RULES.md` for the shape-table rules and the write-path rules. The pin a documents-only piece can move is
-`tests/test_layout.py::test_the_indexes_name_every_document_under_them`, the pin that holds the index rule, and it reads
-each document through the index that owns the directory the document sits in. No pin body changed.
+`docs/WATCHED_RULES.md` for the shape-table rules and the write-path rules. The pin a documents-only piece can move
+is `tests/test_layout.py::test_the_indexes_name_every_document_under_them`, the pin that holds the index rule, and it
+reads each document through the index that owns the directory the document sits in. No pin body changed.
 
 Four items closed, so their records are in the git history: the console-line pairing tie, the scan exceptions, the
 size of the printed fixture set, and the fixture names the three test modules hold for their own facts.
 
 Closed 2026-11-29, so this piece's record lives in the git history, and no rule wording stays open in `backlog.md`.
-The last item, the pending shape row that names the piece that will give its rule an owner, is decided: the rule has an
-owner, `docs/INPUT_SHAPES.md` §3 rule 3, which states it, so it is an index entry in `docs/WATCHED_RULES.md` §1 with
-the pin that reads the pending half as an absence, and `docs/WATCHED_RULES.md` §23 holds nothing. The pending
-vocabulary is not removed, because `pending_on` is a field every row carries and the pins read it as data, so the piece
-is documents only: no pin was added, renamed or changed.
+The last item, the pending shape row that names the piece that will give its rule an owner, is decided: the rule has
+an owner, `docs/INPUT_SHAPES.md` §3 rule 3, which states it, so it is an index entry in `docs/WATCHED_RULES.md` §1
+with the pin that reads the pending half as an absence, and `docs/WATCHED_RULES.md` §23 holds nothing. The pending
+vocabulary is not removed, because `pending_on` is a field every row carries and the pins read it as data, so the
+piece is documents only: no pin was added, renamed or changed.
 
 ## Feature-sized items that stay blocked
 
@@ -124,8 +99,8 @@ measurement over the committed corpus rather than from a name; the tag half also
   `importlib` on the path `tests/conftest.py` builds once.
 - Path 2 adds two modules, `api_requests.py` and `api_to_terraform.py`, and both must be named in
   the `docs/ARCHITECTURE.md` §1 table. `rule_data.py` is a tool module named in the same table, and the
-  iterated block and the rule data files add no second naming rule, no second writer, no second console
-  line, and no environment name, so the pins that scan the `src/` set read it with the other modules.
+  iterated block and the rule data files add no second naming rule, no second console line, and no environment name,
+  so the pins that scan the `src/` set read it with the other modules.
   `codebase_state.py` is a data module named in the same table, so the same pins read it: it holds no
   writer, names no file, and states no key or shape rule of its own.
 - The corpus is the directory the scan runs over. A hostile fixture in it changes the set the scan reports for the
