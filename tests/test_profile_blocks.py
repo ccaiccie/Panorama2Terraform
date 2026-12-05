@@ -5,7 +5,7 @@ container sits under `profiles` and outside the `protocol` object, and the seven
 `profiles` group. The parse method (`PanoramaParser.parse_security_profiles`), the emitter
 (`TerraformGenerator.generate_security_profiles`), the gate rule (`sanity_checks.check_profile_blocks`) and these
 tests all read the same table through `resource_mapping.PROFILE_TABLE`, so no second table names a shape.
-`tests/test_protocol_object.py` is where the one-shape-owner rule is pinned for the four shape tables.
+`tests/test_protocol_object.py` is where the one-shape-owner rule is pinned for the five shape tables.
 
 Pins:
 
@@ -984,7 +984,7 @@ def test_the_gate_reads_the_choice_at_the_level_the_walk_enters():
     """Rule 2 for the profile table: the choice a row states as `selects` is read at the level it states (F15.2).
 
     For a profile block the block's own level is the entry row, which states no choice, so the choice finding can
-    only come from a level the walk enters below it. One helper (`_shape_choice_findings`) serves all four tables,
+    only come from a level the walk enters below it. One helper (`_shape_choice_findings`) serves all five tables,
     so the finding wording is the wording F7.12 states, read through the table object. Every measured row is read
     for the number the provider refuses: more than one alternative, and none. A level that states one alternative
     is not a finding, and a key the row does not select is the other wording the same helper states. The keys the

@@ -637,9 +637,11 @@ The emit set and the naming rules:
   provider schema, the two rows that state an exactly-one choice and the choice read as an element under the level,
   the row scope that stops at the level the schema declares no attribute for, the `-` spelling rule with no exception
   map, the `CONTAINER_TABLE`, `COVERAGE_MATRIX`, `EMITTED_TYPES` and `LOCATION_SCHEMA` entries with
-  `LOG_FORWARDING_TYPES` as the one decision owner, the four facts the table object states including the gate rule name
-  no gate rule reads yet, the parse read and the print, the entry inside an entry list that states no key the choice
-  selects and prints no entry, and the golden case. No gate pin: the rule lands with its pin
+  `LOG_FORWARDING_TYPES` as the one decision owner, the four facts the table object states including the gate rule name,
+  the parse read and the print, the entry inside an entry list that states no key the choice selects and prints no
+  entry, the golden case, and the gate rule: the two readers it shares with the other shape rules, the resource type
+  read through the lookup, the entry name as the field the entry row declares, each finding it reports, the two this
+  table cannot reach, and the `CHECK_ORDER` position after `profile_blocks`
 - `tests/test_scope_objects.py` - the scope objects (`scope.tf`): one block per scope entry, the level
   order and the document order, the file written before the config inside it, the file written only when
   it has content, emission as the default with no flag, the name field for the parent record, the value

@@ -1372,6 +1372,7 @@ The provider fact itself is recorded in `backlog.md`, as a fact the tool cannot 
 | `filter_blocks` | every filter container block matches its `FILTER_SHAPE` row (§4.10) | FAIL |
 | `certificate_blocks` | every certificate block matches its `CERTIFICATE_SHAPE` row (§4.11) | FAIL |
 | `profile_blocks` | every security profile block matches its `PROFILE_SHAPE` row (§4.12) | FAIL |
+| `log_forwarding_blocks` | every log forwarding block matches its `LOG_FORWARDING_SHAPE` row (§4.13) | FAIL |
 | `rule_blocks` | every iterated rule block matches the `LOCATION_SCHEMA` row for its type and the map entries against the row set `rule_data.parse_rows` reads (Epic 9, Phase 9D) | FAIL |
 | `references` | every `.name` reference resolves to a block declared in the same run, by kind | FAIL |
 | `variables` | a declared variable has a `var.` consumer, and a `var.` consumer names a variable this run declares (F6.6) | FAIL |
@@ -1545,7 +1546,7 @@ name. `location` is the placement fact, so the rule reads the fields at the bloc
 sub-block. The name is read first, because the block states it before its content, which is the print order the
 emitter uses. The choice is read before the field rule, as in `_shape_level_findings`, so a selected key is not
 read twice. The level finding cannot fire for a certificate block, because every field the walk enters has a row
-under it. `CHECK_ORDER` puts the rule after `filter_blocks`, so the four shape-table rules are grouped. Pinned
+under it. `CHECK_ORDER` puts the rule after `filter_blocks`, so the five shape-table rules are grouped. Pinned
 by `tests/test_certificate_blocks.py`, one test per finding, the two-reader pin, the lookup pin, and
 `::test_the_gate_reads_the_run_and_reports_nothing` for the gate order; the rule is read as a shape owner by
 `tests/test_protocol_object.py::test_the_table_is_the_only_shape_owner`, and the report order is pinned by
@@ -1563,6 +1564,27 @@ The table states no `sensitive` field, so the sensitive rule cannot fire for a p
 before the field rule, as in `_shape_level_findings`, so a selected key is not read twice. `CHECK_ORDER` puts the
 rule after `certificate_blocks`. Pinned by `tests/test_profile_blocks.py`, one test per finding, and
 `::test_the_gate_reads_the_run_and_reports_nothing` for the gate order.
+
+`log_forwarding_blocks` reads a log forwarding block against `resource_mapping.LOG_FORWARDING_SHAPE` (§4.13), through
+the same block reader and the same field reader the other four shape rules use, and it reads the block's resource
+type through `resource_mapping.log_forwarding_path`, so it states no resource type of its own. Four findings, each a
+FAIL, read from the file text: a level, a field, or a value must be the shape the row states, and the level half
+cannot fire for this table, because every level the walk enters has a row under it; a row that states `selects` names
+the attributes the provider reads as exactly one, read at the level the row states, which for this table is the whole
+value of the level, because each choice row states its alternatives as its own fields and no other field, and both
+choice rows are levels under the entry row, which states no choice; an element inside a `[` container states the name
+the row reads for the entry name, which is a field of the entry row and of each entry-list row, so the rule reads it
+through the element-name rule and states no field name of its own; and a field the row marks `sensitive` prints as
+the variable reference, which cannot fire here, because `sensitive` is empty for every row of this table. `location`
+is the placement fact, so the rule reads the fields at the block's own level and not the sub-block, and a block that
+states no name reports nothing, because the field rule reads only the fields the block states. The choice is read
+before the field rule, as in `_shape_level_findings`, so a selected key is not read twice. `CHECK_ORDER` puts the rule
+after `profile_blocks`, so the five shape-table rules stay in one group. Pinned by
+`tests/test_log_forwarding_blocks.py`, one test per finding, the two-reader pin, the lookup pin, the entry-name pin,
+the pin that holds the two findings this table cannot reach, and
+`::test_the_gate_reads_the_run_and_reports_nothing` for the gate order; the rule is read as a shape owner by
+`tests/test_protocol_object.py::test_the_table_is_the_only_shape_owner`, and the report order is pinned by
+`tests/test_data_file_gate.py::test_check_order_puts_the_data_rule_after_the_block_rules`.
 
 `rule_blocks` (Epic 9, Phase 9D) reads an iterated rule block against `resource_mapping.LOCATION_SCHEMA` (§4.8)
 and against the row set the block prints, through the same block reader and the same field reader the other block
@@ -2022,7 +2044,7 @@ The six routing-profile filter containers sit outside the `protocol` object, so 
 block. `resource_mapping.FILTER_SHAPE` is the one table that states their shape, with the same row shape an
 existing config container uses: `shape`, `fields`, `selects`, `sensitive`. `resource_mapping.FILTER_TABLE` is
 the reader both the parse method and the gate rule use, so no second table names a filter shape, and
-`SHAPE_TO_SCHEMA` is the one mapping between a table word and the schema word for all four shape tables.
+`SHAPE_TO_SCHEMA` is the one mapping between a table word and the schema word for all five shape tables.
 
 `resource_mapping.FILTER_TYPES` is the lookup from a container path to the provider type, and
 `container_coverage.CONTAINER_TABLE` holds one `emitted` row per container whose note names the same type, so
@@ -2042,7 +2064,7 @@ Three things the filter table states:
    choice is the identity, because the export spells the provider key at a filter choice level, so
    `FILTER_XML_NAME_EXCEPTIONS` gained no row. `redist-entry` is the filter case where the choice is part of the
    value, because the row also states `name` and `description`; the other 13 state only their alternatives. The
-   choice is data in the row, so one rule (`_shape_choice_findings`) reads all four shape tables and one wording
+   choice is data in the row, so one rule (`_shape_choice_findings`) reads all five shape tables and one wording
    covers them, and the gate reads it at the block's own level when the entry row states a choice, as the filter
    table's `redist-entry` row does, as well as at each level below (§4.6). The fixture
    answers each choice level it covers with one element, so the run prints one alternative and reports nothing.
@@ -2114,7 +2136,7 @@ states no path of its own, and `container_coverage.CONTAINER_TABLE` holds the ro
 other three tables use: `shape`, `fields`, `selects`, `sensitive`. `resource_mapping.PROFILE_TABLE` is the object the
 parse method (`PanoramaParser.parse_security_profiles`), the emitter (`TerraformGenerator.generate_security_profiles`)
 and the gate rule (`sanity_checks.check_profile_blocks`) read it through, so no second table names a profile shape,
-and `SHAPE_TO_SCHEMA` is the one mapping between a table word and the schema word for all four tables.
+and `SHAPE_TO_SCHEMA` is the one mapping between a table word and the schema word for all five tables.
 
 `resource_mapping.PROFILE_TYPES` is the lookup from a container path to the provider type, and
 `container_coverage.CONTAINER_TABLE` holds one `emitted` row per container whose note names the same type, so the
@@ -2181,8 +2203,8 @@ same words the other tables use. `LOG_FORWARDING_TYPES` is the lookup from the c
 read the other way by one lookup as `CERTIFICATE_TYPES` and `PROFILE_TYPES` are read, so the gate rule states no type
 of its own.
 
-The table is in `src/`, and `tests/test_log_forwarding_blocks.py` is where its pins are; the gate rule pins land
-with the piece that writes the rule, because no gate rule reads these rows today. Five things the table states:
+The table is in `src/`, and `tests/test_log_forwarding_blocks.py` is where its pins are, both the pins for the
+table and the pins for the gate rule that reads the printed blocks. Five things the table states:
 
 1. **The row set is the export element chain the pinned provider declares**, one row per level, and the entry row is
    the container element itself, so `LOG_FORWARDING_TABLE.root` names it. The levels under the entry row are the
@@ -2226,10 +2248,9 @@ print reads the row through the table and states no order rule of its own, and e
 `tests/test_log_forwarding_blocks.py::test_the_print_site_states_no_sort_rule`, and
 `tests/test_log_forwarding_blocks.py::test_the_choice_levels_print_the_one_key_selects_names`.
 
-The gate rule reads the printed blocks against the table as `log_forwarding_blocks`, and its `CHECK_ORDER` position is
-after `profile_blocks`, so the shape-table rules stay in one group. The `docs/ARCHITECTURE.md` §4.6 entry for the rule
-is added in the same commit as its pin, so no document names a pin that does not exist yet
-(`docs/WRITING_RULES.md` rule 3).
+The gate rule reads the printed blocks against the table as `log_forwarding_blocks`, read after `profile_blocks` in
+`CHECK_ORDER`, so the shape-table rules stay in one group. Its findings, the two findings this table cannot reach, and
+its position are stated in §4.6, and the pins that hold each are named there and in this section's pin list.
 
 Three sets move in the commit that writes the table and the print:
 

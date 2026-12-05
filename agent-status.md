@@ -1,6 +1,68 @@
 # Agent Status
 
-## Current position (main, the instruction markdown piece reviewed and merged, 2026-12-04)
+## Current position (the `log-forwarding-gate` worktree, piece 18C, the gate rule that reads the printed log forwarding blocks, 2026-12-04)
+
+Piece 18C of Epic 18 is committed in the worktree on the branch `log-forwarding-gate`, on top of `06dd82c`. Nothing
+was pushed and nothing was merged back, because the merge is part of the review (`REVIEW.md`). The piece is the gate
+rule, its pins, its `CHECK_ORDER` position, and the document entries that name them; it decides nothing that
+`docs/ARCHITECTURE.md` §4.13 already recorded.
+
+- What landed: `sanity_checks.check_log_forwarding_blocks`, `log_forwarding_blocks` in `CHECK_ORDER` after
+  `profile_blocks`, one `CheckResult` for it at the same position in `run_checks`, the header table row for it, and
+  `resource_mapping.log_forwarding_path`, the lookup that reads `LOG_FORWARDING_TYPES` the other way, so the rule
+  states no resource type of its own. The rule states no field name the table declares, reads the block through the
+  one block reader and the one field reader, and reads `selects` through `_shape_choice_findings`, the helper that
+  serves the five shape tables. No print rule changed, so no golden byte moved: `git status` reads `tests/golden`
+  clean in the worktree.
+- The pins, all ten in `tests/test_log_forwarding_blocks.py`, the module that owns this table's pins:
+  `::test_the_rule_reads_the_block_through_the_gate_readers` (the two shared readers, and the rule writes no reader
+  or helper of its own), `::test_the_type_row_lookup_is_the_table_read_the_other_way` (the lookup),
+  `::test_the_gate_does_not_read_the_location_sub_block` (the placement excluded),
+  `::test_the_entry_name_is_the_field_the_entry_row_declares` (the entry name read through the element rule, and the
+  rule states no field name the table declares), and one pin per finding it can report:
+  `::test_the_gate_refuses_a_field_the_row_does_not_declare`,
+  `::test_the_gate_refuses_a_value_read_as_another_shape`,
+  `::test_the_gate_reads_the_choice_at_the_level_the_walk_enters` (both directions of the choice),
+  `::test_the_gate_refuses_an_element_that_states_no_name`. The two findings this table cannot reach are held as
+  absences at the table by `::test_the_table_states_a_row_for_every_level_the_walk_enters`, and the position with the
+  report order is held by `::test_the_gate_reads_the_run_and_reports_nothing`, which reads the report a real run
+  wrote on the committed fixture. The pins are offline on committed material: the table, `tests/fixtures/log_settings.xml`,
+  and the block text the pins hand to the rule.
+- Claims corrected in this commit, because the piece contradicted them: the module docstring and
+  `::test_the_table_object_is_the_route_the_owners_read`, which read `CHECK_ORDER` for the absence of this rule;
+  `tests/test_protocol_object.py::test_the_table_is_the_only_shape_owner`, which stated no gate branch for a rule
+  that now exists and held the owners without this rule; the `CHECK_ORDER` tuple and the four-shape-table wording in
+  `tests/test_data_file_gate.py::test_check_order_puts_the_data_rule_after_the_block_rules`; the four-shape-table
+  wording in `tests/test_profile_blocks.py`; the §4.6 gate row and entry, the §4.13 claims, the §13 index rows and
+  the helper-group row in `docs/WATCHED_RULES.md` that said the group serves four tables; and the README §Testing
+  entry for this module, which stated no gate pin. `docs/COVERAGE_MATRIX.md` and `src/container_coverage.py` did not
+  move, because the `log-settings/profiles` row already reads `emitted`.
+- Gate, measured 2026-12-04 single-threaded in the worktree with the pinned 0.17.6 binary, read from
+  `/tmp/opencode/ruffdl/extracted/ruff-0.17.6.data/scripts/ruff` because the binary on this machine answers 0.16.10:
+  `ruff check .` reports no finding in 0.14 s, `ruff format --check .` reports no finding on 120 files in 0.01 s,
+  `python3 tools/check_documents.py` reports no finding in 23.58 s, and `python3 -m pytest -p no:cacheprovider`
+  exits 0 with 2,043 passed and 4 skipped, so 2,047 pins in 58 test modules, in 374.84 s. The `tflint` pins skip on
+  this machine. Ten pins are added, all in one module, so the module count is unchanged. Run times on this machine
+  move between runs, so each figure here is one measurement, and no measurement file is committed.
+- Decisions a reviewer should check. First, the work-id scope: no work id is in any text this piece wrote, and the
+  work ids already in comments on lines this piece did not write are left for a separate cleanup pass, which is what
+  `acceptance.md` criterion 8 now states. Second, the pins are placed in `tests/test_log_forwarding_blocks.py`,
+  because `docs/WATCHED_RULES.md` §13 names that module as the owner of this table's pins, and the two pins that read
+  the gate order there are the pins that name the position as well as the findings. Third, the two findings the rule
+  cannot report are pinned as absences at the table rather than as findings, because no block the pins hand to the
+  rule can reach them. Fourth, a block that states no name reports nothing, because `name` is a field the entry row
+  declares and the field rule reads only the fields the block states; the entry-name pin holds that as the reading,
+  not as a finding.
+- Files this piece read: `DRAFT.md`, `REVIEW.md`, `PLAN.md`, `to-do.md`, `agent-status.md`, `acceptance.md`,
+  `commit.md`, `README.md` §Testing, `docs/ARCHITECTURE.md` §4.6, §4.9, §4.10, §4.12 and §4.13,
+  `docs/WATCHED_RULES.md` §13, `docs/WRITING_RULES.md`, `tools/check_documents.py`, `src/sanity_checks.py`,
+  `src/resource_mapping.py`, `src/import_blocks.py`, `tests/conftest.py`, `tests/fixtures/log_settings.xml`,
+  `tests/test_log_forwarding_blocks.py`, `tests/test_profile_blocks.py`, `tests/test_certificate_blocks.py`,
+  `tests/test_data_file_gate.py` and `tests/test_protocol_object.py`.
+- What stays open for the next piece: 18D, the full gate measurement and the tracking markdown, with the index names
+  that are still open.
+
+## Previous position (main, the instruction markdown piece reviewed and merged, 2026-12-04)
 
 The review of the `agents-instruction` piece passes, and the branch merges into main by fast-forward, so main holds
 the split instruction set at `b016b8d` and the review corrections at `dd820cd`. Nothing is pushed, and the worktree is

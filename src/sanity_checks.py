@@ -55,6 +55,7 @@ Checks, in report order:
 | `filter_blocks` | a filter container block matches its `FILTER_SHAPE` row | FAIL |
 | `certificate_blocks` | a certificate block matches its `CERTIFICATE_SHAPE` row | FAIL |
 | `profile_blocks` | a security profile block matches its `PROFILE_SHAPE` row (F15.1) | FAIL |
+| `log_forwarding_blocks` | a log forwarding block matches its `LOG_FORWARDING_SHAPE` row | FAIL |
 | `rule_blocks` | an iterated rule block matches the row set the map it reads prints (Epic 9) | FAIL |
 | `references` | every `.name` reference resolves to a block declared in the same run, by kind | FAIL |
 | `variables` | a declared variable has a `var.` consumer, and a `var.` consumer names a declared variable | FAIL |
@@ -126,6 +127,7 @@ CHECK_ORDER = (
     "filter_blocks",
     "certificate_blocks",
     "profile_blocks",
+    "log_forwarding_blocks",
     "rule_blocks",
     "references",
     "variables",
@@ -1343,6 +1345,50 @@ def entry_is_the_row(entry, field, shape, expected) -> bool:
     return import_blocks.block_value(entry, field) == expected
 
 
+def check_log_forwarding_blocks(files: dict[str, str]) -> list[Finding]:
+    """Every log forwarding block must match its `LOG_FORWARDING_SHAPE` row.
+
+    Four findings, each a FAIL, read through the same block reader and the same field reader the other four
+    shape-table rules use:
+
+    1. A level the table states no row for, a field the row does not declare, or a value whose shape the
+       reader reads differently from the shape the row states. The level half cannot fire for a log forwarding
+       block, because every level the walk enters has a row under it: the two entry-list rows, the two choice
+       rows, and the three object rows that hang under them.
+    2. The exactly-one choice a row states as `selects`, read at the level the row states. For this table the
+       choice is the whole value of the level, because each choice row states its alternatives as its own fields
+       and no other field, and both choice rows are levels under the entry row, which states no choice.
+    3. An element inside a `[` container states the name the row reads for the entry name, which is a field of the
+       entry row and of each entry-list row, so the rule reads it through the element-name rule and states no
+       field name of its own.
+    4. A field the row marks `sensitive` prints as the variable reference. This finding cannot fire for a log
+       forwarding block, because `sensitive` is empty for every row of this table.
+
+    The resource type the block names is read through `log_forwarding_path`, so the rule states no type of its
+    own, the way the other shape rules read their lookups. `location` is the placement fact, so the rule reads
+    the fields at the block's own level and not the sub-block: `location_present` is the rule that asks for it.
+    The choice is read before the field rule, as in `_shape_level_findings`, so a selected key is not read twice.
+    A block that states no name reports nothing here, because the field rule reads only the fields the block
+    states and `name` is a field the entry row declares; `entry_coverage.name_field` answers the same `name` for
+    this type, the way it does for the seven profile types.
+
+    The rule reads no data file: the block text and the table are the whole input.
+    """
+    findings = []
+    table = resource_mapping.LOG_FORWARDING_TABLE
+    for block in sorted(blocks(files, ("resource",)), key=lambda b: (b.file, b.line)):
+        path = resource_mapping.log_forwarding_path(block.rtype)
+        if path is None:
+            continue
+        # `location` is the placement sub-block, not a field the entry row declares.
+        fields = {key: value for key, value in import_blocks.fields_at(block.body).items() if key != "location"}
+        # The entry row is the level the walk enters for a log forwarding block, so the choice is read here too,
+        # and answers nothing at that level because the entry row states no choice.
+        if not _shape_choice_findings(block, path, fields, findings, table):
+            _shape_field_findings(block, path, fields, findings, table)
+    return findings
+
+
 def check_rule_blocks(files: dict[str, str], output_dir: Path) -> list[Finding]:
     """The iterated rule block must match the row set the map it reads prints (Epic 9, Phase 9D).
 
@@ -2549,6 +2595,7 @@ def run_checks(
         CheckResult("filter_blocks", tuple(check_filter_blocks(files))),
         CheckResult("certificate_blocks", tuple(check_certificate_blocks(files))),
         CheckResult("profile_blocks", tuple(check_profile_blocks(files))),
+        CheckResult("log_forwarding_blocks", tuple(check_log_forwarding_blocks(files))),
         CheckResult("rule_blocks", tuple(check_rule_blocks(files, Path(output_dir)))),
         CheckResult("references", tuple(check_references(files))),
         CheckResult("variables", tuple(check_variables(files))),

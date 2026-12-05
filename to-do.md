@@ -26,8 +26,11 @@ the rule that reads the printed blocks against the table.
   container through it, the print, the fixture extended in place, the golden the print writes, the pins, and the index
   and document entries that name them. `backlog.md` gained no row, and `CHECK_ORDER` gained no position, because the
   gate rule is 18C.
-- **18C** — the gate rule that reads the printed blocks against the table, one pin per finding, its `CHECK_ORDER`
-  position after `profile_blocks`, and its `docs/ARCHITECTURE.md` §4.6 entry, added in the same commit as its pin.
+- **18C** — complete 2026-12-04, so its record is in the git history: the gate rule `log_forwarding_blocks`, read
+  after `profile_blocks` in `CHECK_ORDER`, the pins in `tests/test_log_forwarding_blocks.py` (one per finding it can
+  report, plus the pins that hold the two findings this table cannot reach, the two readers, the type lookup, the
+  entry name, and the position), the `docs/ARCHITECTURE.md` §4.6 entry and the `docs/WATCHED_RULES.md` §13 index
+  entry that links to it, and the claims about four shape tables that the fifth one contradicts.
 - **18D** — the full gate measurement and the tracking markdown, with the index names that are still open.
 
 ## Decisions that need a choice rather than a measurement, and stay open

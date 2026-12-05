@@ -184,9 +184,9 @@ def test_the_table_is_the_only_shape_owner(converter_module):
     F7.10 added the two methods the `protocol` row names for the redist profile lists and the path-only helper
     they read through, so those three are owners too. F7.14 added the certificate rule to the owners, and F15.1
     added the profile table, its parse method, its emitter, and the profile rule, so the pin reads the five shape
-    tables and no rule states a profile field. Epic 18 added the log forwarding table, its parse method and its
-    emitter, and the print helper the level rule now delegates each field to, so the pin reads the print helper as
-    part of the print rule and states no gate branch for a rule that does not exist yet.
+    tables and no rule states a profile field. The log forwarding table added its parse method, its emitter, and the
+    print helper the level rule now delegates each field to, so the pin reads the print helper as part of the print
+    rule, and the gate rule that reads these rows is an owner with the other four.
     """
     # The five shape tables are shape owners, so a field name written as a string constant in a reader, an
     # emitter or a gate branch is a second owner for any of them (F7.8, F7.14, F15.1, Epic 18).
@@ -229,6 +229,7 @@ def test_the_table_is_the_only_shape_owner(converter_module):
             "check_filter_blocks",
             "check_certificate_blocks",
             "check_profile_blocks",
+            "check_log_forwarding_blocks",
             "_shape_level_findings",
             "_shape_field_findings",
             "_shape_choice_findings",

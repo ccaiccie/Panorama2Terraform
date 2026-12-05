@@ -1,13 +1,11 @@
-"""Epic 18: the log forwarding container as output.
+"""The log forwarding container as output.
 
 `resource_mapping.LOG_FORWARDING_SHAPE` is the one table that states the shape of the log forwarding container: the
 fifth shape table, in `src/`, with the same row shape the other four use. The parse method
 (`PanoramaParser.parse_log_settings`), the print (`TerraformGenerator.generate_log_forwarding_profiles`, which reads
-the row through `_protocol_fields` and `_protocol_print`) and these tests read the same table through
-`resource_mapping.LOG_FORWARDING_TABLE`, so no second table names a log forwarding shape. The one-shape-owner rule for
-the five tables is pinned in `tests/test_protocol_object.py`. The gate rule `log_forwarding_blocks` is written by
-piece 18C, so this module holds no gate pin and reads the table's `rule` only as the name that piece will write the
-function under.
+the row through `_protocol_fields` and `_protocol_print`), the gate rule (`sanity_checks.check_log_forwarding_blocks`)
+and these tests read the same table through `resource_mapping.LOG_FORWARDING_TABLE`, so no second table names a log
+forwarding shape. The one-shape-owner rule for the five tables is pinned in `tests/test_protocol_object.py`.
 
 Pins:
 
@@ -30,7 +28,10 @@ Pins:
 - the print: one block per entry in the file the matrix row names, in the entry row's order, each choice level
   printing the one key `selects` names, and an entry inside an entry list that states no key the choice selects
   printing no entry;
-- the golden case for the container.
+- the golden case for the container;
+- the gate rule: the two readers it shares with the other shape rules, the resource type read through the lookup,
+  the entry name as the field the entry row declares, the placement sub-block it does not read, each finding it can
+  report, the two findings this table cannot reach, and the `CHECK_ORDER` position after `profile_blocks`.
 """
 
 import ast
@@ -50,6 +51,7 @@ from conftest import FIXTURES_DIR, GOLDEN_DIR, run_script, tf_files
 CONVERTER = "panorama_to_terraform.py"
 FIXTURE = "log_settings.xml"
 OUTPUT_FILE = "log_forwarding_profiles.tf"
+LOCAL = "log_forwarding_00000000"
 
 # The one entry row, read through the table rather than written here. Every deeper row hangs under it.
 ENTRY_PATH = resource_mapping.LOG_FORWARDING_PATHS[0]
@@ -67,6 +69,10 @@ CHOICE_ROWS = {
     f"{ACTION_PATH}/type": ("integration", "tagging"),
     f"{ACTION_PATH}/type/tagging/registration": ("localhost", "panorama", "remote"),
 }
+
+# The two choice rows, named so a gate pin can state the level the walk enters.
+TYPE_PATH = f"{ACTION_PATH}/type"
+REGISTRATION_PATH = f"{ACTION_PATH}/type/tagging/registration"
 
 
 def _row(path: str) -> dict:
@@ -211,6 +217,30 @@ def _printed_blocks(tf: dict) -> dict:
 def _block_fields(block) -> dict:
     """The fields at the block's own level, without the placement sub-block."""
     return {key: value for key, value in import_blocks.fields_at(block.body).items() if key != "location"}
+
+
+def _findings(body: str) -> list:
+    """One log forwarding block written by hand, read by the gate rule.
+
+    The rule reads the file text, so a pin that holds a finding states the block the gate reads: the fields at the
+    block's own level, and the closing brace at column 0.
+    """
+    return sanity_checks.check_log_forwarding_blocks(
+        {OUTPUT_FILE: f'resource "{resource_mapping.LOG_FORWARDING_TYPES[ENTRY_PATH]}" "{LOCAL}" {{\n{body}}}\n'}
+    )
+
+
+def _detail(level: str, text: str) -> str:
+    """A finding as the rule states it: the block address, then the level, then the field.
+
+    The address names the type through `LOG_FORWARDING_TYPES`, so the pin states no resource type of its own.
+    """
+    return f"log forwarding {resource_mapping.LOG_FORWARDING_TYPES[ENTRY_PATH]}.{LOCAL} {level} {text}"
+
+
+def _rule_source() -> str:
+    """The rule's own source, so a pin can read what it states."""
+    return textwrap.dedent(inspect.getsource(sanity_checks.check_log_forwarding_blocks))
 
 
 def _report_lines(report: str) -> list:
@@ -459,17 +489,18 @@ def test_the_table_object_is_the_route_the_owners_read():
     """The four facts the table object states are the facts the owners take, and the object holds no row of its own.
 
     `name` is the name a finding uses for the table, `word` is the word a finding uses for its levels, `rule` is the
-    gate rule that will read these rows, and `root` names the container element the entry row is, so a walk that reads
-    the table names no container of its own. `rule` names the function piece 18C writes, so this pin states the name
-    and not a rule the gate has: `CHECK_ORDER` holds no log forwarding rule today. The parse and the print take the
-    table as an argument, so the readers state no table name of their own, and the object's rows are the table's rows.
+    gate rule that reads these rows, and `root` names the container element the entry row is, so a walk that reads
+    the table names no container of its own. `rule` names the function the gate reads these rows through, so the pin
+    holds the name and the position together. The parse, the print and the rule take the table as an argument, so the
+    readers state no table name of their own, and the object's rows are the table's rows.
     """
     table = resource_mapping.LOG_FORWARDING_TABLE
     assert table.name == "LOG_FORWARDING_SHAPE", table.name
     assert table.word == "log forwarding", table.word
     assert table.rule == "log_forwarding_blocks", table.rule
     assert table.root == ENTRY_PATH.rsplit("/", 1)[-1], (table.root, ENTRY_PATH)
-    assert table.rule not in sanity_checks.CHECK_ORDER, sanity_checks.CHECK_ORDER
+    assert table.rule in sanity_checks.CHECK_ORDER, sanity_checks.CHECK_ORDER
+    assert hasattr(sanity_checks, f"check_{table.rule}"), table.rule
     for path in sorted(table.rows):
         assert table.row(path) is resource_mapping.LOG_FORWARDING_SHAPE[path], path
     # The path the readers take is the lookup's key, so no reader states a path of its own.
@@ -797,3 +828,231 @@ def test_the_golden_case_holds_a_real_run_for_the_container():
     assert _block_fields(block) == {"name": f'"{ENTRY}"', "description": '"Forward logs to SIEM"'}, block.body
     row = entry_coverage.matrix_row_for(ENTRY_PATH)
     assert Path(golden[0]).name == row["output_file"], (golden[0], row["output_file"])
+
+
+# --- 6. the gate rule, the findings it can report, and its position -----------
+
+# One entry written as the table states it, so the change a pin makes is the only finding the rule can read. Each
+# entry inside a `[` container states the name the row reads for it, and each choice row states one key.
+GOOD_ENTRY = '  name = "Log-To-SIEM"\n  match_list = [\n    {\n      name = "Match-Any"\n    }\n  ]\n'
+GOOD_MATCH = (
+    '  name = "Log-To-SIEM"\n  match_list = [\n    {\n      name = "Match-Any"\n'
+    '      send_email = [ "ops@example.com" ]\n    }\n  ]\n'
+)
+GOOD_REG = (
+    '  name = "Log-To-SIEM"\n  match_list = [\n    {\n      name = "Match-Any"\n      actions = [\n'
+    '        {\n          name = "Log-Tag"\n          type = {\n            tagging = {\n'
+    '              action = "log"\n              registration = {\n                remote = {\n'
+    '                  http_profile = "siem-profile"\n                }\n              }\n            }\n          }\n'
+    "        }\n      ]\n    }\n  ]\n"
+)
+
+# The block body the rule reads at each choice row, written as the table states the levels above it, with `@keys@`
+# the keys the pin writes at the choice row. The choice is the whole value of the level, so the keys are what the
+# rule reads there.
+CHOICE_BODY = {
+    TYPE_PATH: (
+        '  name = "Log-To-SIEM"\n  match_list = [\n    {\n      name = "Match-Any"\n      actions = [\n'
+        '        {\n          name = "Log-Tag"\n          type = {\n@keys@\n          }\n        }\n      ]\n'
+        "    }\n  ]\n"
+    ),
+    REGISTRATION_PATH: (
+        '  name = "Log-To-SIEM"\n  match_list = [\n    {\n      name = "Match-Any"\n      actions = [\n'
+        '        {\n          name = "Log-Tag"\n          type = {\n            tagging = {\n'
+        '              action = "log"\n              registration = {\n@keys@\n              }\n            }\n'
+        "          }\n        }\n      ]\n    }\n  ]\n"
+    ),
+}
+KEY_INDENT = {TYPE_PATH: 12, REGISTRATION_PATH: 16}
+
+
+def _choice_body(path: str, keys) -> str:
+    """The block body that reaches the choice row `path` and states `keys` there."""
+    keys_text = "".join(" " * KEY_INDENT[path] + f"{key} = {{}}\n" for key in keys)
+    return CHOICE_BODY[path].replace("@keys@", keys_text)
+
+
+def test_the_rule_reads_the_block_through_the_gate_readers():
+    """The rule takes the file text, so a hand-written block is an input the gate reads, and the block it reads is
+    the same object the reader gives every other block rule. The rule calls the shared shape rules, so it states no
+    reader and no helper of its own.
+    """
+    block = (
+        f'resource "{resource_mapping.LOG_FORWARDING_TYPES[ENTRY_PATH]}" "{LOCAL}" {{\n'
+        "  location = { shared = {} }\n"
+        f'  name = "{ENTRY}"\n}}\n'
+    )
+    read = sanity_checks.blocks({OUTPUT_FILE: block}, ("resource",))
+    assert [b.address for b in read] == [f"{resource_mapping.LOG_FORWARDING_TYPES[ENTRY_PATH]}.{LOCAL}"], read
+    assert _block_fields(read[0])["name"] == f'"{ENTRY}"', block
+    body = _rule_source().split("\n", 1)[1]
+    assert "blocks(files, " in body and "import_blocks.fields_at(" in body, body
+    assert "_shape_choice_findings(" in body and "_shape_field_findings(" in body, body
+    assert "def " not in body and "re.search" not in body and "re.compile" not in body, (
+        "the rule states no reader and no helper of its own"
+    )
+
+
+def test_the_type_row_lookup_is_the_table_read_the_other_way():
+    """The rule reads `LOG_FORWARDING_TYPES` through `log_forwarding_path`, so it states no resource type."""
+    for path, resource in sorted(resource_mapping.LOG_FORWARDING_TYPES.items()):
+        assert resource_mapping.log_forwarding_path(resource) == path, (path, resource)
+    assert resource_mapping.log_forwarding_path("panos_zone") is None
+    rule = _rule_source()
+    assert not any(name in rule for name in resource_mapping.LOG_FORWARDING_TYPES.values()), (
+        "the rule states no type of its own"
+    )
+
+
+def test_the_gate_does_not_read_the_location_sub_block():
+    """The placement is the `location_present` rule, so the shape rule reads the block's own fields only."""
+    block = (
+        f'resource "{resource_mapping.LOG_FORWARDING_TYPES[ENTRY_PATH]}" "{LOCAL}" {{\n'
+        '  location = {\n    template = {\n      name = "FW-Template"\n    }\n  }\n'
+        f'  name = "{ENTRY}"\n}}\n'
+    )
+    read = sanity_checks.blocks({OUTPUT_FILE: block}, ("resource",))
+    assert "location" in import_blocks.fields_at(read[0].body), block
+    assert "location" not in _row(ENTRY_PATH)["fields"], _row(ENTRY_PATH)["fields"]
+    assert sanity_checks.check_log_forwarding_blocks({OUTPUT_FILE: block}) == [], block
+
+
+def test_the_entry_name_is_the_field_the_entry_row_declares():
+    """The entry name is a field the entry row declares, so the rule reads it through the element rule and not
+    through the naming rule: the two agree on `name` for this type, the way they do for the seven profile types, and
+    the rule states no field name the table declares. The only name the rule states is `location`, the sub-block
+    `location_present` owns. A block that states no name reports nothing, because the field rule reads only the
+    fields the block states.
+    """
+    resource = resource_mapping.LOG_FORWARDING_TYPES[ENTRY_PATH]
+    assert entry_coverage.name_field(resource) == "name", resource
+    assert _row(ENTRY_PATH)["fields"].get("name") == "string", ENTRY_PATH
+    rule = _rule_source()
+    fields = {field for row in resource_mapping.LOG_FORWARDING_TABLE.rows.values() for field in row["fields"]}
+    stated = _constants(rule)
+    assert stated & fields == set(), stated & fields
+    assert "location" in stated, "the rule names the sub-block it excludes"
+    assert _findings('  description = "Forward logs to SIEM"\n') == []
+
+
+def test_the_table_states_a_row_for_every_level_the_walk_enters():
+    """The level half of the first finding cannot fire for a log forwarding block, and the sensitive half cannot
+    fire, so the pin holds both as absences at the table.
+
+    Every field the walk enters has a row under it, so the level finding has no level to name. The two `block`
+    fields of the `registration` row read as object values and are not levels, so the walk stops at them, which is
+    the reading §4.13 rule 2 states. `sensitive` is empty for every row, the fact the schema pin reads, so the
+    sensitive rule has no field to read.
+    """
+    table = resource_mapping.LOG_FORWARDING_TABLE
+    for path, row in sorted(table.rows.items()):
+        for field, shape in row["fields"].items():
+            if shape in sanity_checks.SHAPE_LEVELS:
+                assert table.row(f"{path}/{field}") is not None, (path, field)
+            else:
+                assert table.row(f"{path}/{field}") is None, (path, field)
+        assert row["sensitive"] == frozenset(), (path, row["sensitive"])
+    registration = f"{ACTION_PATH}/type/tagging/registration"
+    for key in ("localhost", "panorama"):
+        assert _row(registration)["fields"][key] == "block", (registration, key)
+        assert key not in sanity_checks.SHAPE_LEVELS, key
+
+
+def test_the_gate_refuses_a_field_the_row_does_not_declare():
+    """Finding 1, first half: a field the row does not declare, at the block's own level and inside an entry."""
+    assert _findings(GOOD_ENTRY) == [], GOOD_ENTRY
+    findings = _findings(GOOD_ENTRY + '  made_up = "x"\n')
+    assert [f.detail for f in findings] == [
+        _detail(ENTRY_PATH, "made_up is not a field LOG_FORWARDING_SHAPE declares")
+    ], findings
+    assert [f.check for f in findings] == ["log_forwarding_blocks"], findings
+    assert findings[0].severity == sanity_checks.FAIL, findings[0]
+    findings = _findings(
+        GOOD_MATCH.replace('      name = "Match-Any"\n', '      name = "Match-Any"\n      made_up = "x"\n')
+    )
+    assert [f.detail for f in findings] == [
+        _detail(MATCH_PATH, "made_up is not a field LOG_FORWARDING_SHAPE declares")
+    ], findings
+
+
+def test_the_gate_refuses_a_value_read_as_another_shape():
+    """Finding 1, second half: a value the reader reads differently from the shape the row states."""
+    assert _findings(GOOD_ENTRY) == [], GOOD_ENTRY
+    findings = _findings(GOOD_ENTRY.replace("match_list = [", 'match_list = "Match-Any"'))
+    assert [f.detail for f in findings] == [_detail(ENTRY_PATH, "match_list is not a string_list value")], findings
+    assert _findings(GOOD_MATCH) == [], GOOD_MATCH
+    # A `member_list` field reads as a `[` value whose members are values, so its shape word is the family word.
+    findings = _findings(GOOD_MATCH.replace('send_email = [ "ops@example.com" ]', 'send_email = "ops@example.com"'))
+    assert [f.detail for f in findings] == [_detail(MATCH_PATH, "send_email is not a member_list value")], findings
+    assert _findings(GOOD_REG) == [], GOOD_REG
+    findings = _findings(GOOD_REG.replace('http_profile = "siem-profile"', "http_profile = {}"))
+    assert [f.detail for f in findings] == [
+        _detail(f"{REGISTRATION_PATH}/remote", "http_profile is not a string value")
+    ], findings
+
+
+def test_the_gate_reads_the_choice_at_the_level_the_walk_enters():
+    """Finding 2: each row that states `selects` is read for the one key it selects, at the level the row states.
+
+    For this table the choice is the whole value of the level, and both choice rows are levels under the entry row,
+    which states no choice, so the choice finding can only come from a level the walk enters. One helper
+    (`_shape_choice_findings`) serves all five tables, so the wording is the wording the choice rule states, read
+    through the table object. Both directions are read: more than one alternative, and none. One alternative is not
+    a finding, and a key the row states no `selects` entry for is the other wording the same helper states.
+    """
+    for path in sorted(CHOICE_ROWS):
+        alternatives = sorted(_row(path)["selects"].values())
+        findings = _findings(_choice_body(path, alternatives))
+        assert [f.detail for f in findings] == [
+            _detail(path, f"states {len(alternatives)} keys, which is not the one key LOG_FORWARDING_SHAPE selects")
+        ], (path, findings)
+        assert [f.check for f in findings] == ["log_forwarding_blocks"], findings
+        findings = _findings(_choice_body(path, ()))
+        assert [f.detail for f in findings] == [
+            _detail(path, "states 0 keys, which is not the one key LOG_FORWARDING_SHAPE selects")
+        ], (path, findings)
+        for key in alternatives:
+            assert _findings(_choice_body(path, (key,))) == [], (path, key)
+    findings = _findings(_choice_body(TYPE_PATH, ("made_up",)))
+    assert [f.detail for f in findings] == [
+        _detail(TYPE_PATH, "key made_up is not a key LOG_FORWARDING_SHAPE selects")
+    ], findings
+    # The entry row states no choice, so the field rule still reads the block's own fields.
+    assert _findings('  name = "Log-To-SIEM"\n  description = "Forward logs to SIEM"\n') == []
+    findings = _findings('  name = "Log-To-SIEM"\n  made_up = {}\n')
+    assert [f.detail for f in findings] == [
+        _detail(ENTRY_PATH, "made_up is not a field LOG_FORWARDING_SHAPE declares")
+    ], findings
+
+
+def test_the_gate_refuses_an_element_that_states_no_name():
+    """Finding 3: an element inside a `[` container is an entry, so it carries the name the row reads for it."""
+    assert _findings(GOOD_MATCH) == [], GOOD_MATCH
+    findings = _findings(GOOD_MATCH.replace('      name = "Match-Any"\n', ""))
+    assert [f.detail for f in findings] == [_detail(MATCH_PATH, "element states no name")], findings
+    assert _findings(GOOD_REG) == [], GOOD_REG
+    findings = _findings(GOOD_REG.replace('          name = "Log-Tag"\n', ""))
+    assert [f.detail for f in findings] == [_detail(ACTION_PATH, "element states no name")], findings
+
+
+def test_the_gate_reads_the_run_and_reports_nothing(tmp_path):
+    """The block the run wrote for the fixture entry reports no finding, and the report states the check.
+
+    The run's summary is the whole gate, so the pin reads the report the run wrote, not a hand-built row. The
+    position is `CHECK_ORDER`'s own statement of gate order: `log_forwarding_blocks` is read after
+    `profile_blocks`, which keeps the five shape-table rules in one group, and the report names every check in that
+    order.
+    """
+    files = _run(FIXTURE, tmp_path)
+    assert sanity_checks.check_log_forwarding_blocks(tf_files(tmp_path)) == [], tf_files(tmp_path)
+    report = files["SANITY_REPORT.txt"]
+    line = next(line for line in report.split("\n") if line.startswith("log_forwarding_blocks"))
+    assert "PASS" in line, report
+    assert next(line for line in report.split("\n") if line.startswith("Result:")) == "Result: PASS (0 FAIL, 0 WARN)", (
+        report
+    )
+    assert sanity_checks.CHECK_ORDER.index("log_forwarding_blocks") == (
+        sanity_checks.CHECK_ORDER.index("profile_blocks") + 1
+    ), sanity_checks.CHECK_ORDER
+    named = [line.split()[0] for line in report.split("\n") if line.split(" ")[0] in sanity_checks.CHECK_ORDER]
+    assert named == list(sanity_checks.CHECK_ORDER), named

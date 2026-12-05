@@ -7044,6 +7044,18 @@ LOG_FORWARDING_TYPES = {"log-settings/profiles": "panos_log_forwarding_profile"}
 LOG_FORWARDING_PATHS = tuple(sorted(LOG_FORWARDING_TYPES))
 
 
+def log_forwarding_path(resource: str) -> str | None:
+    """The entry row a log forwarding resource type belongs to (`LOG_FORWARDING_TYPES`, read the other way).
+
+    The gate rule reads a block through this lookup, so it states no resource type of its own, the same way
+    `filter_path`, `certificate_path` and `profile_path` read their lookups.
+    """
+    for path, name in LOG_FORWARDING_TYPES.items():
+        if name == resource:
+            return path
+    return None
+
+
 class ShapeTable:
     """One shape table: its rows, and the input spellings the field-name rule cannot produce.
 
