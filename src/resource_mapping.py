@@ -7123,7 +7123,7 @@ PROFILE_TABLE = ShapeTable("PROFILE_SHAPE", PROFILE_SHAPE, word="profile", rule=
 # Epic 18: the fifth shape table. `root` names the container element the entry row is, so the walk names no
 # container of its own. The table states no spelling exception, because every field name it states reaches the input
 # element name through `xml_name` (`docs/ARCHITECTURE.md` §4.13 rule 4). `rule` names the gate rule that reads these
-# rows, which is the name piece 18C writes the function under.
+# rows, and the function that reads them is `sanity_checks.check_log_forwarding_blocks`.
 LOG_FORWARDING_TABLE = ShapeTable(
     "LOG_FORWARDING_SHAPE",
     LOG_FORWARDING_SHAPE,

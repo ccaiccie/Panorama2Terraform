@@ -2192,8 +2192,8 @@ and the four fields that carry the `mask` and `prefix` string validator are reco
 
 ### 4.13 The log forwarding profile container (Epic 18)
 
-The log forwarding container is the report-only area whose provider type declares the whole body, so reading the body
-closes the F2.9 reason for its report row and the entries print as resource blocks.
+The log forwarding container's provider type declares the whole body, so its `CONTAINER_TABLE` row reads `emitted`,
+the F2.9 reason for its report row is closed, and the entries print as resource blocks.
 `resource_mapping.LOG_FORWARDING_SHAPE` is the one table that states its shape, with the same row shape the four
 tables in `src/` use: `shape`, `fields`, `selects`, `sensitive`. `LOG_FORWARDING_TABLE` is the object the parse method
 (`PanoramaParser.parse_log_settings`), the emitter (`TerraformGenerator.generate_log_forwarding_profiles`) and the gate
@@ -2229,7 +2229,10 @@ table and the pins for the gate rule that reads the printed blocks. Five things 
    for this container. `sensitive` is empty for every row, because no field of this type is marked `sensitive` in the
    pinned schema for the resource or for the data source, so `VALUE_VARIABLES` gains no row. No row states a
    `location` field, because the row shape declares no location column and location is the placement fact. Pinned by
-   `tests/test_log_forwarding_blocks.py::test_the_field_names_reach_the_element_names_through_the_one_rule`.
+   `tests/test_log_forwarding_blocks.py::test_the_field_names_reach_the_element_names_through_the_one_rule` for the
+   spelling rule, and by
+   `tests/test_log_forwarding_blocks.py::test_the_table_states_a_row_for_every_level_the_walk_enters` for the empty
+   `sensitive`.
 5. **The shape words are the words the tables already have**, so `SHAPE_WORDS`, `SHAPE_TO_SCHEMA`, `SHAPE_READS_AS`
    and `SHAPE_LEVELS` are unchanged: the two levels the export holds as entries read as `string_list`, the one level
    whose members are values reads as `member_list`, the two choice rows read as `one_of`, and every other field is a

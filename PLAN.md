@@ -27,14 +27,14 @@ A value the parse cannot carry has one shape: the block prints the variable refe
 (`backlog.md`, the value the parse cannot carry). A choice the provider reads as exactly one is stated as a
 `selects` key, the one place a row states it (`docs/ARCHITECTURE.md` §4.9 and §4.10).
 
-The five shape tables in `src/` each have one owner. Four have a gate rule that reads them: `PROTOCOL_SHAPE` and
-`protocol_object`, `FILTER_SHAPE` and `filter_blocks`, `CERTIFICATE_SHAPE` and `certificate_blocks`, and
-`PROFILE_SHAPE` and `profile_blocks`. `LOG_FORWARDING_SHAPE` states the name its gate rule will read under,
-`log_forwarding_blocks`, so the rule and its pin land in the same commit. Each rule reads the block through the same
-block reader and the same field reader, so a printed block and a hand-written block are read the same way. The choice
-a row states as `selects` is read by one rule for all five tables, and for the profile table and the log forwarding
-table the choice is the whole value of the level, because a choice row states its alternatives as its own fields and
-no other field.
+The five shape tables in `src/` each have one owner, and each has a gate rule that reads it:
+`PROTOCOL_SHAPE` and `protocol_object`, `FILTER_SHAPE` and `filter_blocks`, `CERTIFICATE_SHAPE` and
+`certificate_blocks`, `PROFILE_SHAPE` and `profile_blocks`, and `LOG_FORWARDING_SHAPE` and
+`log_forwarding_blocks`. Each rule reads the block through the same block reader and the same field
+reader, so a printed block and a hand-written block are read the same way. The choice a row states as
+`selects` is read by one rule for all five tables, and for the profile table and the log forwarding
+table the choice is the whole value of the level, because a choice row states its alternatives as its
+own fields and no other field.
 
 Rules as data: the row shape `rule_data.RULE_ROW_FIELDS`, the three forms of one row set, the iterated
 block that reads the printed map, and the key order as the apply order are in `docs/ARCHITECTURE.md` §4.4
@@ -119,15 +119,15 @@ material.
 
 ## Planning — Epic 18, the log forwarding profile container emitted
 
-Taken 2026-12-03, recorded 2026-12-04. The container is the one report-only area whose provider type declares the
-whole body, so the reason for its report row can be closed by reading the body, and a policy rule can reference the
-profile by name, so this is a product piece and not a document piece. The decisions the later pieces read are recorded
-at their owner, `docs/ARCHITECTURE.md` §4.13: the row set as the export element chain the pinned provider declares,
-the levels that read as exactly one, the field-name rule with no exception map, the file the blocks print in, the gate
-rule name and its `CHECK_ORDER` position, the container row moving from `report` to `emitted`, the matrix row, the
-fixture that shows the shape, and whether a data source mirrors the type. The table, the read, the print, the fixture
-and the pins are landed; the gate rule and the pins that read its findings are the pieces that remain. The pieces are
-in `to-do.md`, the criteria are in `acceptance.md`, and the measurements are in `agent-status.md`.
+Taken 2026-12-03, recorded 2026-12-04. The container is the area whose provider type declares the whole body, so its
+`CONTAINER_TABLE` row reads `emitted` and a policy rule can reference the profile by name, so this is a product piece
+and not a document piece. The decisions the pieces read are recorded at their owner, `docs/ARCHITECTURE.md` §4.13: the
+row set as the export element chain the pinned provider declares, the levels that read as exactly one, the field-name
+rule with no exception map, the file the blocks print in, the gate rule name and its `CHECK_ORDER` position, the
+container row moving from `report` to `emitted`, the matrix row, the fixture that shows the shape, and whether a data
+source mirrors the type. The table, the read, the print, the fixture, the pins, the gate rule and the pins that read
+its findings are landed, so the piece that remains is 18D, the full gate measurement and the tracking markdown. The
+pieces are in `to-do.md`, the criteria are in `acceptance.md`, and the measurements are in `agent-status.md`.
 
 ## Out of Scope (tracked in backlog.md)
 
