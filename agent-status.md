@@ -1,6 +1,66 @@
 # Agent Status
 
-## Current position (the `log-forwarding-gate` worktree, piece 18C, the gate rule that reads the printed log forwarding blocks, 2026-12-04)
+## Current position (main, the log forwarding gate piece reviewed and merged, 2026-12-04)
+
+The review of the `log-forwarding-gate` piece passes, and the branch merges into main by fast-forward, so main holds
+the piece at `876c15c` and the review corrections at `6ddcc65`. Nothing is pushed, and the worktree is left in place.
+The piece record the drafting agent wrote is kept below, unchanged.
+
+- The quality bar, read from `REVIEW.md`: the rule is functional and fit for purpose. It reads the block through the
+  one block reader and the one field reader, excludes the `location` sub-block, reads `selects` through the one choice
+  helper, states no resource type and no field name the table declares, and produces one `CheckResult` at its
+  `CHECK_ORDER` position, so it is the same shape as `check_filter_blocks` and `check_profile_blocks`. Its wording is
+  plain and literal, the commit is in the conventional-commits style, and every claim that contradicted the tree is
+  corrected, in the piece or at `6ddcc65`, so the review passes with four documentation corrections rather than
+  failing.
+- First note, the drafting agent's decision stands with one line corrected: the rule reaches the text a piece writes,
+  and this piece wrote no work id outside the planning files and the commit message, so the lines that already carry
+  work ids in comments are a separate pass. Measured on the tree that holds the piece: 25 `src/` modules and 56 test
+  modules carry a work id in a comment or a docstring, over 1,821 lines, so no product piece can satisfy the rule.
+  That pass is recorded in `backlog.md`, which is where tech debt lives, because `acceptance.md` holds one piece's
+  criteria and no rule. One line could not stay: the `src/resource_mapping.py` comment on `LOG_FORWARDING_TABLE`
+  stated that the table's `rule` field names the function piece 18C will write, which the tree contradicts, so the
+  comment names `sanity_checks.check_log_forwarding_blocks`; the work id on the first line of that comment is left
+  for the pass.
+- Second note, no finding: the ten pins are all in `tests/test_log_forwarding_blocks.py`, which
+  `docs/WATCHED_RULES.md` §13 names as the owner of this table's pins, and no two pins in the module hold the same
+  fact, except the empty `sensitive`, which the schema pin measures against the pinned schema and the absence pin
+  measures as the condition the rule needs. The whole-order pin in `tests/test_data_file_gate.py` holds a different
+  rule, so that pair agrees. The §13 row that claimed the empty `sensitive` named the pin that reads the exception
+  map, and that pin does not read it, so the row is split at `6ddcc65` and names
+  `tests/test_log_forwarding_blocks.py::test_the_table_states_a_row_for_every_level_the_walk_enters`, and
+  `docs/ARCHITECTURE.md` §4.13 rule 4 names both pins.
+- Third note, the absence pin is a real test of the rule and not a restatement of the table: it reads the table
+  through `sanity_checks.SHAPE_LEVELS`, the set the walk enters, so it holds the condition that makes the finding
+  unreachable, and no block text can be written that reaches a level with no row under it. The entry-name pin hands
+  the rule a block that states no name and reads the empty answer, so that reading is held through the rule.
+- Fourth note, the precedent exists in the code: `check_profile_blocks` states no name check and reads only the
+  fields the block states, so a profile block that states no name reports nothing, measured on a hand-written block.
+  The documents state the entry-name rule for both tables, `docs/ARCHITECTURE.md` §4.12 and §4.13, and the reading
+  that a block with no name reports nothing is stated where a pin holds it, at §4.6 for this table; no claim is added
+  to §4.12, because no profile pin reads it.
+- Fifth note, no finding: `log_forwarding_path` is `filter_path`, `certificate_path` and `profile_path` read the
+  other way, and the rule is the same shape as the two rules that mirror them. The lookup pin is not circular: it
+  reads the round trip from the table, answers `None` for a type the table does not state, and reads the rule's own
+  string constants, so a rule that wrote `panos_log_forwarding_profile` as a constant fails it.
+- Sixth note, taken as a change: `git show --stat` on `876c15c` holds no file under `tests/golden`, and the golden pin
+  passes on the reviewed tree, so no golden byte moved, and `docs/COVERAGE_MATRIX.md` and `src/container_coverage.py`
+  did not move, because the `log-settings/profiles` row reads `emitted`. Two documents still called the container
+  report-only, `PLAN.md` §Epic 18 and `docs/ARCHITECTURE.md` §4.13, and both are corrected at `6ddcc65`. `README.md`
+  §Post-run sanity gate and `docs/USAGE_GUIDE.md` §Post-run sanity gate hold gate tables that stop at
+  `certificate_blocks`, so they name neither `profile_blocks` nor `log_forwarding_blocks`; that is recorded in
+  `backlog.md`, because those tables restate the owner table and no pin reads their completeness.
+- Gate, measured single-threaded on main after the corrections with the pinned `ruff` 0.17.6 read from
+  `/tmp/opencode/ruff17venv`, because the binary on this machine answers 0.16.10: `ruff check .` reports no finding,
+  `ruff format --check .` reports no finding on 120 files, `python3 tools/check_documents.py` reports no finding, and
+  `python3 -m pytest -p no:cacheprovider` exits 0 with 2,043 passed and 4 skipped, so 2,047 pins in 58 test modules.
+  The `tflint` pins skip on this machine. The ten pins exist in `tests/test_log_forwarding_blocks.py` and pass. No
+  measurement file is committed.
+- What the next drafting agent works on: `to-do.md` piece 18D, the full gate measurement and the tracking markdown,
+  with the index names that are still open, and the two `backlog.md` items this review recorded, the work-id pass and
+  the two gate-check tables.
+
+## Piece record (the `log-forwarding-gate` worktree, piece 18C, the gate rule that reads the printed log forwarding blocks, 2026-12-04)
 
 Piece 18C of Epic 18 is committed in the worktree on the branch `log-forwarding-gate`, on top of `06dd82c`. Nothing
 was pushed and nothing was merged back, because the merge is part of the review (`REVIEW.md`). The piece is the gate

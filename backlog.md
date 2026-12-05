@@ -317,6 +317,20 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   gains no row until a shape difference between the two halves needs one. Owners: `src/input_shapes.py` rule 7,
   `tests/test_build_kitchen_sink.py`.
 
+- **The work-id rule needs a repo-wide pass, not a piece change.** `DRAFT.md` rule 13 keeps a work id in the planning
+  files and the commit message, and out of a code comment, help text, and anything the binary prints. Measured
+  2026-12-04 on the tree that holds piece 18C: 25 `src/` modules and 56 test modules carry a work id in a comment or a
+  docstring, over 1,821 lines, so the rule cannot be satisfied inside a product piece. Piece 18C wrote no work id in
+  the text it wrote and left those lines for the pass, which rewrites each line to name the owner document that states
+  the rule instead, for example the `rule_blocks` row in the `src/sanity_checks.py` header table, which states
+  `(Epic 9)` for a rule `docs/ARCHITECTURE.md` §4.6 states. No pin reads a work id, so the pass moves no pin. Owners:
+  `DRAFT.md` rule 13, and `docs/WRITING_RULES.md` rule 5 for a feature id written as a name.
+- **The gate-check tables in `README.md` and `docs/USAGE_GUIDE.md` hold no row for two block rules.** Both tables sit
+  under §Post-run sanity gate and restate the checks for the reader, and both stop at `certificate_blocks`, so
+  `profile_blocks` and `log_forwarding_blocks` have no row there, and a reader cannot see the two shape rules from the
+  README. Check 1 reads a named test and not a table's completeness, so no pin holds this. Owners:
+  `docs/ARCHITECTURE.md` §4.6, which holds the gate table, and `src/sanity_checks.py` (`CHECK_ORDER`).
+
 ## Out of Scope
 
 - The orchestrator is not this tool's job. The tool writes data an orchestrator reads: the unit

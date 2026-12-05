@@ -30,7 +30,13 @@ the rule that reads the printed blocks against the table.
   after `profile_blocks` in `CHECK_ORDER`, the pins in `tests/test_log_forwarding_blocks.py` (one per finding it can
   report, plus the pins that hold the two findings this table cannot reach, the two readers, the type lookup, the
   entry name, and the position), the `docs/ARCHITECTURE.md` §4.6 entry and the `docs/WATCHED_RULES.md` §13 index
-  entry that links to it, and the claims about four shape tables that the fifth one contradicts.
+  entry that links to it, and the claims about four shape tables that the fifth one contradicts. Reviewed and merged
+  2026-12-04: `log-forwarding-gate` fast-forwards into main at `876c15c`, and the review corrections land at
+  `6ddcc65`, where `PLAN.md` and `docs/ARCHITECTURE.md` §4.13 stop calling the container report-only, the §13 index
+  row that claims the empty `sensitive` names the pin that reads it, and the `src/resource_mapping.py` comment names
+  the rule that reads the table's rows. Two items the review found and did not change are recorded in `backlog.md`:
+  the work-id pass over the comment lines no piece wrote, and the two gate-check tables that hold no row for
+  `profile_blocks` or `log_forwarding_blocks`.
 - **18D** — the full gate measurement and the tracking markdown, with the index names that are still open.
 
 ## Decisions that need a choice rather than a measurement, and stay open
