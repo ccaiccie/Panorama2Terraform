@@ -5,40 +5,38 @@ This file tracks epics and top-level features. Detailed design documents live in
 
 ## Current State
 
-The tool converts a Panorama XML export to provider v2 Terraform, reports what the
-provider cannot model, and runs a post-run gate on the output it wrote. Every test
-runs offline against fixtures and the live provider schema. CI runs `ruff check .`,
-`ruff format --check .` and `pytest`, plus a job that runs `terraform init` and `terraform validate`.
+The tool converts a Panorama XML export to provider v2 Terraform, reports what the provider cannot model, and runs a
+post-run gate on the output it wrote. Every test runs offline against fixtures and the live provider schema. CI runs
+`ruff check .`, `ruff format --check .` and `pytest`, plus a job that runs `terraform init` and
+`terraform validate`.
 
-The output is a codebase, not one directory: the run writes one directory per unit the manifest names,
-and the codebase records name the unit, the owner, the reference edge, the order, the import block,
-the scope objects, the site values, and the commit and push action per unit. The rules are in
-`docs/CODEBASE_ASSEMBLY.md` §3 to §14, and `docs/ARCHITECTURE.md` §3.4 to §3.7, §4.1, §4.2, §4.5,
-§4.6, §4.8, and §5.
+The output is a codebase, not one directory: the run writes one directory per unit the manifest names, and the
+codebase records name the unit, the owner, the reference edge, the order, the import block, the scope objects, the
+site values, and the commit and push action per unit. The rules are in `docs/CODEBASE_ASSEMBLY.md` §3 to §14, and
+`docs/ARCHITECTURE.md` §3.4 to §3.7, §4.1, §4.2, §4.5, §4.6, §4.8, and §5.
 
 The template and stack unit is recorded in `docs/TEMPLATE_STACK_DEPLOYMENT.md` §2 to §4: which membership name
 enters the edge set, the scope a template or a stack entry is declared inside, and what the tool states for a
-template entry the export declares and no device names. The facts only a live target states — the device the
-operator adds, and the device serial a push target names — are in `backlog.md`.
+template entry the export declares and no device names. The facts only a live target states — the device the operator
+adds, and the device serial a push target names — are in `backlog.md`.
 
-Routing is reachable through an object attribute, so the BGP, OSPF and OSPFv3 levels are an emitter shape
-and not a provider gap, and the tool prints the levels the shape table states (`docs/ARCHITECTURE.md` §4.9).
-A value the parse cannot carry has one shape: the block prints the variable reference, never the value
-(`backlog.md`, the value the parse cannot carry). A choice the provider reads as exactly one is stated as a
-`selects` key, the one place a row states it (`docs/ARCHITECTURE.md` §4.9 and §4.10).
+Routing is reachable through an object attribute, so the BGP, OSPF and OSPFv3 levels are an emitter shape and not a
+provider gap, and the tool prints the levels the shape table states (`docs/ARCHITECTURE.md` §4.9). A value the parse
+cannot carry has one shape: the block prints the variable reference, never the value (`backlog.md`, the value the
+parse cannot carry). A choice the provider reads as exactly one is stated as a `selects` key, the one place a row
+states it (`docs/ARCHITECTURE.md` §4.9 and §4.10).
 
-The five shape tables in `src/` each have one owner, and each has a gate rule that reads it:
-`PROTOCOL_SHAPE` and `protocol_object`, `FILTER_SHAPE` and `filter_blocks`, `CERTIFICATE_SHAPE` and
-`certificate_blocks`, `PROFILE_SHAPE` and `profile_blocks`, and `LOG_FORWARDING_SHAPE` and
-`log_forwarding_blocks`. Each rule reads the block through the same block reader and the same field
-reader, so a printed block and a hand-written block are read the same way. The choice a row states as
-`selects` is read by one rule for all five tables, and for the profile table and the log forwarding
-table the choice is the whole value of the level, because a choice row states its alternatives as its
-own fields and no other field.
+The five shape tables in `src/` each have one owner, and each has a gate rule that reads it: `PROTOCOL_SHAPE` and
+`protocol_object`, `FILTER_SHAPE` and `filter_blocks`, `CERTIFICATE_SHAPE` and `certificate_blocks`, `PROFILE_SHAPE`
+and `profile_blocks`, and `LOG_FORWARDING_SHAPE` and `log_forwarding_blocks`. Each rule reads the block through the
+same block reader and the same field reader, so a printed block and a hand-written block are read the same way. The
+choice a row states as `selects` is read by one rule for all five tables, and for the profile table and the log
+forwarding table the choice is the whole value of the level, because a choice row states its alternatives as its own
+fields and no other field.
 
-Rules as data: the row shape `rule_data.RULE_ROW_FIELDS`, the three forms of one row set, the iterated
-block that reads the printed map, and the key order as the apply order are in `docs/ARCHITECTURE.md` §4.4
-and §4.6, and `docs/CODEBASE_ASSEMBLY.md` §14. The conditions held on the rule types are in `backlog.md`.
+Rules as data: the row shape `rule_data.RULE_ROW_FIELDS`, the three forms of one row set, the iterated block that
+reads the printed map, and the key order as the apply order are in `docs/ARCHITECTURE.md` §4.4 and §4.6, and
+`docs/CODEBASE_ASSEMBLY.md` §14. The conditions held on the rule types are in `backlog.md`.
 
 The gate keeps one boundary rule, stated in `docs/ARCHITECTURE.md` §4.6: the gate that runs on every conversion
 reads only data it can read offline, so a value the provider constrains in its code, not in the schema JSON, stays
@@ -50,17 +48,19 @@ directory the same way, and Goal 2 holds for every fixture because the pin reads
 The cross-check rule (`sanity_checks.check_round_trip`, `tests/test_round_trip.py`) is the one exception to that
 boundary, because its fact compares two sets: the `.tf` block set it read, at the `resource` kind for every unit the
 run read rows for and at the `import` kind for a unit the record marks, and the entry set the run's ledger read, per
-unit, per coverage matrix row and per kind. A disagreeing count names no broken output, so the finding is a WARN and the
-exit code stays with the rules that read the files (`docs/ARCHITECTURE.md` §4.6). The cross-check counts the entry
-side through one destination rule, `entry_coverage.EntryLedger.destination`, stated in `docs/ARCHITECTURE.md` §3.2.
+unit, per coverage matrix row and per kind. A disagreeing count names no broken output, so the finding is a WARN and
+the exit code stays with the rules that read the files (`docs/ARCHITECTURE.md` §4.6). The cross-check counts the
+entry side through one destination rule, `entry_coverage.EntryLedger.destination`, stated in `docs/ARCHITECTURE.md`
+§3.2.
 
-The second conversion path reads only API responses, one per scope, and writes the same codebase. Its rules are
-in `docs/API_CONVERSION_PATH.md`.
+The second conversion path reads only API responses, one per scope, and writes the same codebase. Its rules are in
+`docs/API_CONVERSION_PATH.md`. Its response set is built from the documented shapes under `tools/`, so the shape half
+of the path facts is read offline on committed responses and the value half stays on a live target.
 
-The repository layout is a rule with one owner document, `docs/ARCHITECTURE.md` §1.1: `src/` is one flat
-namespace, `tests/` is flat with `tests/conftest.py` as the one shared helper file, each index names every file
-under it, and a directory with no index of its own is named by the root index. `DRAFT.md` names the tracking
-markdown set, and `REVIEW.md` owns the rule that drafting happens in a worktree and is reviewed before merging back.
+The repository layout is a rule with one owner document, `docs/ARCHITECTURE.md` §1.1: `src/` is one flat namespace,
+`tests/` is flat with `tests/conftest.py` as the one shared helper file, each index names every file under it, and a
+directory with no index of its own is named by the root index. `DRAFT.md` names the tracking markdown set, and
+`REVIEW.md` owns the rule that drafting happens in a worktree and is reviewed before merging back.
 
 What bytes an input can be is recorded in `docs/INPUT_SHAPES.md`: the shape table is code in `src/input_shapes.py`,
 so a document that names a shape links to it, and the rule about which export a run needs has one owner,
@@ -80,54 +80,25 @@ troubleshooting rows link to.
 | 7 | A second conversion path that reads only Panorama and PAN-OS API responses | Path 2 reads no file. Its scope set comes from the membership responses it read, and every response is checked against the request that made it. CI runs it offline on committed responses with no server. It reads the same tables, naming rule, write path, and gate as path 1, and for content with no live-only fact it writes the same `.tf` bytes as path 1. |
 | 8 | The codebase is assembled by more than one run, and each run names what it covers | A targeted run reads one scope plus the membership facts its unit identity needs, and writes the same unit bytes as a full run writes for that unit, for content that names no read-through name. A run that writes into an existing codebase merges its rows through the shape rule each record module owns and keeps the rows for the units it did not build. The run names the units it built and the codebase units it did not read in the report. Every rule stays offline and deterministic, and a run that builds a whole codebase writes the committed golden bytes. |
 
-## Planning — Epic 17, the API documentation as a source for the response set
-
-Taken 2026-12-02: this is an epic, numbered 17, because Epic 12 names the build-and-gate epic whose pieces landed.
-The planning record is `docs/API_DOCUMENTATION_AND_MOCKS.md`. The decision that was in front of it, whether
-documented response shapes can stand as committed response fixtures for the shape half of the Epic 8 §4 facts, is
-taken: the value half stays gated on a live target, and the shape half is read through a documentation-derived
-response builder under `tools/`, so Goal 1 and the standard-library rule are unchanged. Measured 2026-12-02, all
-three pieces are writable offline. The pieces are in `to-do.md`, and the facts that need a live target are in
-`backlog.md`.
-
 ## Planning — Epic 14, the blocks a run binds to the live config (feature id `F14.x`)
 
-The planning record is `docs/IMPORT_BINDING.md`, written in the `import-pairing` worktree 2026-11-23. The
-pieces are in `to-do.md`, the criteria are in `acceptance.md`, and the facts that need a live target are in
-`backlog.md`. The epic extends Goal 6: a codebase that manages hardware the live config already has needs the
-run to state which unit's entries are read through an `import` block and which are added, and that decision has
-to be a record field a later run can read back, because a report is per run.
+The planning record is `docs/IMPORT_BINDING.md`, written in the `import-pairing` worktree 2026-11-23. The open pieces
+are in `to-do.md`, the criteria are in `acceptance.md`, and the facts that need a live target are in `backlog.md`.
+The epic extends Goal 6: a codebase that manages hardware the live config already has needs the run to state which
+unit's entries are read through an `import` block and which are added, and that decision has to be a record field a
+later run can read back, because a report is per run.
 
 Decisions 1, 2, 3, 4, 5, 6, 8 and 9 of `docs/IMPORT_BINDING.md` §2 are taken, so the pieces that read them are
-written or landed; decision 7 is untaken, so no piece can be written from it yet. The phases:
+written or landed; decision 7 is untaken, so no piece can be written from it yet. What stays open in the epic:
 
-- **14A, the mode as data**: complete on main, 2026-11-26. The two values, the level the mode sits at, the record
-  field that holds it, the argument that declares it, and the report section that names the units a run marked and the
-  entries inside them the property scan reads as zero change.
-- **14B, the facts an id needs that the tool cannot read offline**: the device serial fact for a bound unit landed on
-  2026-11-27, read through a state document as a reference source; the rulebase value and the position a live rulebase
-  holds, the instance half of the import row shape, and the built-in name table stay open, with the live half recorded
-  in `backlog.md`.
-- **14C, the plan side and permanence**: the whole-block fact landed on 2026-11-26, through decision 4 and its report
-  section, and the completeness half for a bound unit landed on 2026-11-28, through decision 5, as the cross-check read
-  at the `import` kind for the units the record marks; whether `imports.tf` is permanent codebase content or a
-  first-run file stays open, with the plan half recorded in `backlog.md` because a plan needs a device.
+- The rulebase value, the position a live rulebase holds, the instance half of the import row shape, and the built-in
+  name table (14B.2, blocked on decision 7 and on a live target).
+- Whether `imports.tf` is permanent codebase content or a first-run file, held at `docs/IMPORT_BINDING.md` §2
+  decision 9 as a measurement, with no check added because a check that runs a binary needs a flag.
+- The three populations the cross-check cannot join, recorded at `docs/IMPORT_BINDING.md` §2.
 
-Definition of done: every rule in `docs/IMPORT_BINDING.md` names its owner, each pending decision is recorded as
-a decision before the code that reads it lands, and the pins that hold each rule run offline on committed
-material.
-
-## Planning — Epic 18, the log forwarding profile container emitted
-
-Taken 2026-12-03, recorded 2026-12-04. The container is the area whose provider type declares the whole body, so its
-`CONTAINER_TABLE` row reads `emitted` and a policy rule can reference the profile by name, so this is a product piece
-and not a document piece. The decisions the pieces read are recorded at their owner, `docs/ARCHITECTURE.md` §4.13: the
-row set as the export element chain the pinned provider declares, the levels that read as exactly one, the field-name
-rule with no exception map, the file the blocks print in, the gate rule name and its `CHECK_ORDER` position, the
-container row moving from `report` to `emitted`, the matrix row, the fixture that shows the shape, and whether a data
-source mirrors the type. The table, the read, the print, the fixture, the pins, the gate rule and the pins that read
-its findings are landed, so the piece that remains is 18D, the full gate measurement and the tracking markdown. The
-pieces are in `to-do.md`, the criteria are in `acceptance.md`, and the measurements are in `agent-status.md`.
+Definition of done: every rule in `docs/IMPORT_BINDING.md` names its owner, each pending decision is recorded as a
+decision before the code that reads it lands, and the pins that hold each rule run offline on committed material.
 
 ## Out of Scope (tracked in backlog.md)
 

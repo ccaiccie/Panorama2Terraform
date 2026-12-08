@@ -192,16 +192,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   clause of the head comment in `src/panorama_to_terraform.py`). The provider version is still stated as a literal
   at the print site in `src/panorama_to_terraform.py`, because its owner is `tests/conftest.py::declared_provider`
   and `src/` reads nothing under `tests/`, so the one-owner rule for the provider holds in the test set only.
-- **Permanent rules have no owner document.** Closed 2026-11-27. Each rule set has an owner document named by
-  `docs/README.md`, which owns the rule that each rule lives in one document, and by the root index: the writing rules
-  in `docs/WRITING_RULES.md`, the gate and CI rules in `docs/GATE_AND_CI.md`, and the shape-table rules and the
-  write-path rules in `docs/WATCHED_RULES.md`. `agent-status.md` keeps the status, the links and the recorded
-  measurements and states no rule, so a rewrite between sessions cannot lose one. A rule that cannot move without
-  restating another owner stays here as an open finding, and the index names the owner that should state it. The one
-  finding this entry held, the pending shape row that names the piece that will give its rule an owner, is closed
-  2026-11-29, because its owner states it at `docs/INPUT_SHAPES.md` §3 rule 3, which names the pin that reads the
-  pending half as an absence, so the rule is an index entry in `docs/WATCHED_RULES.md` §1, and no rule wording stays
-  open here.
 - **The CI-line gate rule needs a binary this machine does not have.** `agent-status.md` states the gate is measured
   on the CI line, and the CI job pins Terraform 1.16.7 while this machine has 1.16.2, so a gate number on the CI line
   needs a downloaded binary held outside the repository. Measured 2026-11-23 with a 1.16.7 binary in
@@ -257,13 +247,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   reading above: the document said 24 modules and the check measured 25, so a module that carries no notice still moves
   a count the document says was read at a pinned commit. Both are intended rules; the note is that the index rule is a
   pin and the count rule is not, so the two are enforced in different places and cannot be checked by the same run.
-- **Negative pins read names, not behaviour.** Closed 2026-11-29: the five scans read one table of exceptions,
-  `tests/conftest.py::SCAN_ROWS`, so no scan pin holds an exception of its own, and `tests/conftest.py` sits outside
-  the set the scans read because it is the test harness. Measured 2026-11-23: 105 test functions state an absence in
-  their name, and 20 test modules plus `tests/conftest.py` read `src/` module sources to hold them (the writer scan,
-  the environment-name scan, the console-line scan, the second-naming-rule scan, the no-flag scan). A word list stays
-  with the pin, because a word list is what a pin measures, so the table holds the exception facts and no word list,
-  and this entry holds no open finding. `docs/WATCHED_RULES.md` §21 states the scan rule this entry reads.
 - **Documentation edits are coupled to test names.** Measured over the whole history: 101 of the 136 commits that
   changed a test file also changed a markdown document, and 140 of the 289 commits (48%) changed markdown. The cause
   is the rule that each rule names the test that pins it, so a test rename is a markdown edit, and the rule that every
@@ -300,16 +283,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   part for a finding with no line is `container_coverage.position_part`. A document that states either wording is
   prose, which check 7 reads, so neither is recorded as a row. Owners: `src/split_device_groups.py`,
   `container_coverage.position_part`.
-- **The pattern measurement in `tests/conftest.py` names corpus output counts as prose, and no pin reads them.**
-  Closed 2026-12-02 as accepted, with no change: the numbers are a dated measurement recorded at its owner, which is
-  the pattern definition in `tests/conftest.py`, and check 5 reads documents for test counts and not for fixture
-  counts, so no pin can hold them. A pin that recomputed the same counts from the corpus would state no value to
-  hold against, so the entry has nothing to fix. Measured 2026-11-19 for the two patterns: 87 golden `.tf` files, 584
-  `.tf` files from a corpus run, 387 matches, 42 types and 238 addresses. Measured 2026-11-24 on the corpus that
-  holds the committed shape pair, through `conftest.tf_files`: 606 `.tf` files over the accepted corpus, and the
-  pair's two fixtures write 14 of them. The comment holds the 2026-11-19 record, so a fixture that joins or leaves
-  the corpus moves those numbers without a pin failing. Owners: `tests/conftest.py` `RESOURCE_RE` and
-  `RESOURCE_ADDRESS_RE`.
 - **The pair shows the Panorama shape, and no row states that shape.** Measured 2026-11-24 during Piece 13A.3: rule 7
   keeps each row's content as the smallest document that shows one shape, and the pair adds no row, so the Panorama
   half is read only by the pins that read the pair and by `docs/INPUT_SHAPES.md` §1 fact 3, while the firewall half
@@ -325,11 +298,6 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   the rule instead, for example the `rule_blocks` row in the `src/sanity_checks.py` header table, which states
   `(Epic 9)` for a rule `docs/ARCHITECTURE.md` §4.6 states. No pin reads a work id, so the pass moves no pin. Owners:
   `DRAFT.md` rule 13, and `docs/WRITING_RULES.md` rule 5 for a feature id written as a name.
-- **The gate-check tables in `README.md` and `docs/USAGE_GUIDE.md` hold no row for two block rules.** Both tables sit
-  under §Post-run sanity gate and restate the checks for the reader, and both stop at `certificate_blocks`, so
-  `profile_blocks` and `log_forwarding_blocks` have no row there, and a reader cannot see the two shape rules from the
-  README. Check 1 reads a named test and not a table's completeness, so no pin holds this. Owners:
-  `docs/ARCHITECTURE.md` §4.6, which holds the gate table, and `src/sanity_checks.py` (`CHECK_ORDER`).
 
 ## Out of Scope
 
@@ -425,11 +393,7 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   - The facts that stay open, each stated in its own entry in this document: the four `*_policy_rules` types,
     which wait for the F3.5 rulebase decision and a live target; a config entry inside a stack, which needs a
     provider location shape; the EDL `certificate_profile` field, which records no reference edge because the
-    EDL site resolves no names; and the profile-name report column, which no certificate type declares. The
-    certificate `sensitive` `REFERENCE_ONLY` fact is
-    closed: `resource_mapping.VALUE_VARIABLES` holds the `private_key` and `passphrase` rows, and the pins that
-    hold it are `tests/test_variables.py` and
-    `tests/test_robustness.py::test_a_parsed_secret_never_reaches_a_generated_file`.
+    EDL site resolves no names; and the profile-name report column, which no certificate type declares.
 - The gate `location` check is presence only, for both block kinds. The resource sub-block and field
   shape stays pinned by `tests/test_multi_vsys_location.py`, because `terraform validate` accepts an
   unknown sub-block and drops it silently. The `data` shape is checked by the gate, because
@@ -1027,7 +991,4 @@ holds them, so this document holds only what a piece cannot be written from.
   `tests/test_api_path.py::test_the_printed_form_of_the_unit_agrees_between_the_two_runs` holds the absence and names
   no value rule; the condition that would measure the half as content is a committed response that states a device
   value for one unit.
-
-The codebase audits measured 2026-11-11 and 2026-11-12 are closed. The git history holds the findings, the
-decisions, and the measurements. Nothing from those audits stays open.
 

@@ -1,56 +1,48 @@
-# Acceptance criteria — the gate rule that reads the log forwarding blocks
+# Acceptance — the tracking markdown is cleared of completed work and the documents are brought up to date
 
-Current task: piece 18C, the only piece for this commit, run in the `log-forwarding-gate` worktree. The piece writes
-the gate rule that reads the printed log forwarding blocks against `resource_mapping.LOG_FORWARDING_SHAPE`, the pins
-that hold each finding it can report, its `CHECK_ORDER` position, and its `docs/ARCHITECTURE.md` §4.6 entry with the
-`docs/WATCHED_RULES.md` §13 index entry that links to it. This file states only the criteria for this task and holds
-no rule, per `docs/WRITING_RULES.md` rule 3.
+Current task: a documents and claims pass, taken 2026-12-04, in the `tracking-cleanup` worktree. It changes no rule
+and no test behaviour: the only files it writes are the tracking markdown, the documents, three wordings the tree
+contradicts (the `src/resource_mapping.py` header comment, the `src/sanity_checks.py` docstring for
+`check_profile_blocks`, the `src/panorama_to_terraform.py` report comment, and the `tests/test_certificate_blocks.py`
+module docstring), so no golden byte moves and no pin moves. The pass reads the tracking markdown
+(`PLAN.md`, `to-do.md`, `backlog.md`, `agent-status.md`) and the documents, and removes what the git history already
+holds. It also closes the two documentation findings the last review recorded in `backlog.md`.
 
-## Criteria
+The rules this pass works under, read from `DRAFT.md` and their owner documents:
 
-1. The rule is `sanity_checks.check_log_forwarding_blocks` and its check name is `log_forwarding_blocks`, the name
-   `LOG_FORWARDING_TABLE.rule` already states. It reads the blocks through `resource_mapping.log_forwarding_path`,
-   the lookup that reads `LOG_FORWARDING_TYPES` the other way, so the rule states no resource type of its own, and it
-   states no field name of its own, because the table is the shape owner.
-2. The rule reads the block through the one block reader (`sanity_checks.blocks`) and the one field reader
-   (`import_blocks.fields_at`), the same two readers the other four table-reading gate rules use, so a printed block
-   and a hand-written block are read the same way. The rule writes no reader and no helper of its own, and it reads
-   the fields at the block's own level and not the `location` sub-block, because placement is `location_present`'s.
-3. The `selects` choice is read by the one rule that reads it for all five tables, `_shape_choice_findings`, and the
-   field and level findings come from `_shape_field_findings` and `_shape_level_findings`. For this table the choice
-   is the whole value of the level, and both choice rows are levels under the entry row, because the entry row states
-   no choice.
-4. Findings, each a FAIL, one pin each in `tests/test_log_forwarding_blocks.py`, the module that owns this table's
-   pins: a field the row does not declare; a value the reader reads differently from the shape the row states; the
-   exactly-one choice a row states as `selects`, read at the level the walk enters, in both directions (more than one
-   key, and none); an element inside a `[` container that states no name. Two findings cannot fire for this table and
-   are stated as absences at their owner rather than pinned as findings: no row states a `selects` as an absence, so
-   a level the table states no row for cannot be reached by the walk, and `sensitive` is empty for every row, so the
-   sensitive rule cannot fire. The pins run offline on committed material: the table, the committed fixture, and the
-   block text the pins hand to the rule.
-5. `CHECK_ORDER` puts `log_forwarding_blocks` after `profile_blocks`, so the five shape-table rules stay in one
-   group, and `run_checks` produces one result for it in that position. The position is held by the pin that reads
-   the run, and `tests/test_data_file_gate.py::test_check_order_puts_the_data_rule_after_the_block_rules` reads the
-   whole order, so that pin names the new position in the same commit.
-6. Its `docs/ARCHITECTURE.md` §4.6 entry, and the `docs/WATCHED_RULES.md` §13 index entry that links to it, are
-   added in the same commit as its pins, so no document names a pin that does not exist yet.
-7. Claims that contradict the code are corrected in this commit: the pin that read `CHECK_ORDER` for the absence of
-   this rule, the two claims that say the table's gate rule has no pin, the claim that the helper group serves four
-   tables, the README §Testing entry for the module, and the pins that read the shape owners. The container row for
-   `log-settings/profiles` is already `emitted` in `src/container_coverage.py` and in `docs/COVERAGE_MATRIX.md`, read
-   by `tests/test_log_forwarding_blocks.py::test_the_container_row_names_the_provider_type`, so this piece moves
-   nothing there and states no second claim about it.
-8. No work id in a code comment, in help text, or in anything the binary prints, for the text this piece writes.
-   Work ids already in comments on lines this piece does not write are left for a separate cleanup pass and are not
-   changed here. The work id stays in the planning files and the commit message.
-   Wording is plain and literal, no metaphor (`docs/WRITING_RULES.md` rule 6), and no document states a test count
-   (rule 2).
-9. Gate, measured single-threaded in the worktree with the pinned `ruff` 0.17.6: `ruff check .` reports no finding,
-   `ruff format --check .` reports no finding, `python3 tools/check_documents.py` reports no finding, and
-   `python3 -m pytest -p no:cacheprovider` exits 0. Each measurement is recorded in `agent-status.md`, and no
-   measurement file is committed.
-10. The tracking markdown is updated: `to-do.md` keeps a short record that the piece is complete and leaves 18D for
-    the next piece, and `agent-status.md` records the position, the pins and the measurements.
-11. One commit in the conventional-commits style (`commit.md`), with a body naming the rule, its `CHECK_ORDER`
-    position, the pins added and the document entries. Nothing is pushed and nothing is merged back; the merge is
-    part of the review.
+- `DRAFT.md` rule 11: epic, phase, feature and task information is removed from the markdown after the epic or phase
+  is complete, so a completed piece record lives only in the git history.
+- `backlog.md` header: completed work is not recorded there; the git history and the owner document hold it.
+- `docs/ARCHITECTURE.md` §1.1: the layout rule, each index names every file under it.
+- `docs/WRITING_RULES.md` rule 5: a work id belongs in the planning files and the commit message, not in a code
+  comment. The pass writes no code comment, so it moves no work-id line.
+
+## Acceptance criteria
+
+1. `PLAN.md` holds no completed epic record. Epic 17 is complete, so its planning section is removed; the
+   `Current State` section keeps only what the tree holds today.
+2. `PLAN.md` holds no completed phase or piece record for an epic that is still open. Epic 14 and Epic 18 keep their
+   planning record and the open decisions; the landed phase and piece detail is removed.
+3. `to-do.md` holds no completed piece record. The Epic 18 pieces that landed, the closed process-debt items, and the
+   closed rule-record paragraphs are removed; the open pieces and the open decisions stay.
+4. `to-do.md` names this pass as the current feature, with the pieces it writes, and keeps the open Epic 14 pieces
+   and the feature-sized items that stay blocked.
+5. `agent-status.md` is blanked for the new task and then holds the status of this pass: what was removed, the
+   measurements the pass read, and what the next agent works on. No rule wording is stated there.
+6. `backlog.md` keeps no closed entry. Each entry that states a finding as closed is removed, because the git history
+   and the owner document hold it, and each entry that stays names its owner.
+7. The two gate-check tables — `README.md` §Post-run sanity gate and `docs/USAGE_GUIDE.md` §Post-run sanity gate —
+   name every gate rule `src/sanity_checks.py` (`CHECK_ORDER`) holds, in the order it holds them, so the two
+   `backlog.md` findings this pass closes are removed from `backlog.md`.
+8. Every claim the pass leaves or writes agrees with the tree: no document, header comment, code comment or test
+   docstring calls an emitted container report-only, no document or comment states a shape-table count the code
+   contradicts, no document names a test the test set does not define, and every per-unit `.tf` file the print site
+   writes is named by the file enumerations that list the unit set. The pass writes no work id; the work ids already
+   on lines it does not rewrite are left for the `backlog.md` pass.
+9. `check_documents.py` reads no document for a test count, so the pass states no test count in the documents; the
+   measurements stay in `agent-status.md`.
+10. Gate, measured single-threaded: `ruff check .` reports no finding, `ruff format --check .` reports no finding,
+    `python3 tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` exits 0 with
+    the same pin count as before the pass. `tests/golden` is unchanged.
+11. The commit is in the conventional-commits style, names the pieces, and the worktree is not merged: the merge is
+    part of the review (`REVIEW.md`).
