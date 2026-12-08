@@ -14,8 +14,9 @@ The rules this pass works under, read from `DRAFT.md` and their owner documents:
   is complete, so a completed piece record lives only in the git history.
 - `backlog.md` header: completed work is not recorded there; the git history and the owner document hold it.
 - `docs/ARCHITECTURE.md` §1.1: the layout rule, each index names every file under it.
-- `docs/WRITING_RULES.md` rule 5: a work id belongs in the planning files and the commit message, not in a code
-  comment. The pass writes no code comment, so it moves no work-id line.
+- `DRAFT.md` rule 13: a work id belongs in the planning files and the commit message, and not in a code comment, help
+  text, or anything the binary prints. The pass writes no work id, so it moves no work-id line; the lines that
+  already carry one are left to the `backlog.md` pass.
 
 ## Acceptance criteria
 

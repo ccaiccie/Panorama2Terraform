@@ -97,7 +97,7 @@ id, and the facts an id needs for a codebase that manages a device instead of bu
 
 11. **A mode field is a shape change, so the pins that state the row shape move with it.** `unit_manifest.render`
     prints every key of `FIELD_ORDER` for every row, so a field that names the mode is printed for a run that
-    declared no mode. Measured 2026-11-25 when decision 2 was taken: `tests/golden` holds no data file, only 87 `.tf`
+    declared no mode. Measured 2026-11-25 when decision 2 was taken: `tests/golden` holds no data file, only `.tf`
     files, so no committed golden byte moves. What moves is the pins that state the row shape as a list, in the same
     commit as the field: `tests/test_unit_manifest.py::test_the_row_fields_are_the_declared_shape_in_order`,
     `::test_the_row_states_placement_through_the_fact_keys_it_already_reads`, and

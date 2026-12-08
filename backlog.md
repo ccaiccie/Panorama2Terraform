@@ -169,12 +169,9 @@ here with that rule named.
 
 ## Process debt (the document rules and the pins that read them)
 
-Sanity check taken 2026-11-23 on the merged tree, single-threaded. The gate was green before these items were
-written: `ruff check .` clean, `ruff format --check .` clean on the 108 files it reads, `pytest` 1,789 passed and
-the same 4 `tflint` skips in 331.92 s, `python3 tools/check_documents.py` reports no finding in 8.4 s. The sizes
-the check measured: 24 `src/` modules and 22,881 lines, 54 test modules and 32,459 lines, 1,793 pins
-(1,144 test functions plus parametrization), 27 tracked markdown documents and about 8,800 lines, 130 numbered
-rules in the four owner documents, 719 `§` cross-references, 273 test-name claims (224 distinct names).
+Sanity check taken 2026-11-23 on the merged tree, single-threaded. The whole-set figures that entry read — the gate
+sizes, the module counts, the pin count, the rule count and the claim count — are a dated record, so they are not
+restated here; the current figures are in `agent-status.md`. The gate was green before the items were written.
 
 - **The two pin criteria cannot both hold for a document.** `acceptance.md` criterion 1 says one place states each
   pin; criterion 3 says every document that states a provider fact names the pinned provider. The provider pin is
@@ -292,12 +289,13 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
 
 - **The work-id rule needs a repo-wide pass, not a piece change.** `DRAFT.md` rule 13 keeps a work id in the planning
   files and the commit message, and out of a code comment, help text, and anything the binary prints. Measured
-  2026-12-04 on the tree that holds piece 18C: 25 `src/` modules and 56 test modules carry a work id in a comment or a
-  docstring, over 1,821 lines, so the rule cannot be satisfied inside a product piece. Piece 18C wrote no work id in
-  the text it wrote and left those lines for the pass, which rewrites each line to name the owner document that states
-  the rule instead, for example the `rule_blocks` row in the `src/sanity_checks.py` header table, which states
-  `(Epic 9)` for a rule `docs/ARCHITECTURE.md` §4.6 states. No pin reads a work id, so the pass moves no pin. Owners:
-  `DRAFT.md` rule 13, and `docs/WRITING_RULES.md` rule 5 for a feature id written as a name.
+  2026-12-04 on this tree, counting the comment and docstring lines that carry a work id: 25 `src/` modules and 56 of
+  the 58 test modules carry one, over 1,822 lines (1,033 in `src/`, 789 in `tests/`; 1,761 in `tests/` when
+  `tests/conftest.py` is not counted), so the rule cannot be satisfied inside a product piece. Piece 18C wrote no
+  work id in the text it wrote and left those lines for the pass, which rewrites each line to name the owner document
+  that states the rule instead, for example the `rule_blocks` row in the `src/sanity_checks.py` header table, which
+  states `(Epic 9)` for a rule `docs/ARCHITECTURE.md` §4.6 states. No pin reads a work id, so the pass moves no pin.
+  Owners: `DRAFT.md` rule 13, and `docs/WRITING_RULES.md` rule 5 for a feature id written as a name.
 
 ## Out of Scope
 
@@ -323,9 +321,9 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
 
 ## Design Decisions (multi-scope model)
 
-- Policy chains key on (device group, vsys) since F3.2. Each chain anchors
-  at `where = "last"`, so a vsys boundary restarts the chain; a rule never
-  pivots on, or depends on, a rule in another vsys.
+- Policy chains key on (device group, vsys) since F3.2, stated at `docs/ARCHITECTURE.md` §4.4. Each chain anchors
+  at `where = "last"`, so a vsys boundary restarts the chain; a rule never pivots on, or depends on, a rule in
+  another vsys.
 - `location` carries the source scope since F3.5 and F3.6: `vsys { name,
   ngfw_device }` for a declared vsys on a type that accepts it, `template {
   name }` (plus `vsys`, and `ngfw_device` when the export nests the entry
@@ -443,7 +441,8 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
 
 ## Design Decisions (per-entry report)
 
-- A destination kind is a container fact in the table, so two per-entry kinds were
+- A destination kind is a container fact in `container_coverage.CONTAINER_TABLE`, whose rules are owned by
+  `docs/ARCHITECTURE.md` §3.2 and `docs/COVERAGE_MATRIX.md` §1, so two per-entry kinds were
   added: `skipped` (a parse method visited the entry and did not model it) and
   `unaccounted` (no parse method read it, so no row covers its container). A
   `report` row is not a gap: the manual report is its output. The gap kinds are the
@@ -549,12 +548,10 @@ rules in the four owner documents, 719 `§` cross-references, 273 test-name clai
   through `FILTER_SHAPE` instead (§4.10).
 - Routing levels and fields `PROTOCOL_SHAPE` does not state are not read, so they reach no
   output and no report row. F7.10 closed the `ospfv3` fields, the `bgp` fields and the two
-  redistribution profile lists, and F7.11 closed the six entry rows that held the report
-  decision: `protocol/bgp/peer_group` (2 fields), `protocol/bgp/peer_group/peer` (9),
-  `protocol/bgp/redist_rules` (7), `protocol/ospf/area/interface` (8), `protocol/ospfv3/area`
-  (1), and `protocol/ospfv3/area/interface` (9). Every field the provider declares for those six
-  levels is read and printed, and none is marked sensitive, so no `VALUE_VARIABLES` row is
-  needed. The gaps that stay are the choice levels: `selects` is the one place a row states a choice the
+  redistribution profile lists are read today, so the six entry rows that held the earlier report decision are read
+  and printed, and no field of those levels is marked sensitive, so no `VALUE_VARIABLES` row is needed for them; the
+  row set is the table itself, read through `docs/ARCHITECTURE.md` §4.9 and `docs/COVERAGE_MATRIX.md` §1, so the
+  field counts are not restated here. The gaps that stay are the choice levels: `selects` is the one place a row states a choice the
   provider reads as exactly one (F7.12), so the two protocol rows that hold such a choice state it
   (`protocol/bgp/peer_group/peer/peer_address` and `protocol/ospfv3/auth_profile`), and the same rule serves the
   filter table (F7.13). Measured 2026-11-03 against provider 2.0.14. A level becomes printable when a parse

@@ -2241,8 +2241,10 @@ table and the pins for the gate rule that reads the printed blocks. Five things 
 
 The blocks print one per entry in `log_forwarding_profiles.tf`, the unit-set `.tf` file named through the matrix
 row's `output_file` (`docs/CODEBASE_ASSEMBLY.md` §14), because `write_path.py` states no file shape of its own.
-`log_settings.tf` stays in the set the report pin holds as no longer written, following the zone protection precedent:
-the comment file for a report-only area is not written, and the blocks print in the file the matrix row names. The
+`log_settings.tf` is one of the comment-only `.tf` files a run no longer writes, following the zone protection
+precedent, because a comment file is written only for a report-only area and this container reads `emitted`, so the
+report pin holds the file as an absence (`tests/test_real_or_report.py`) and the blocks print in the file the matrix
+row names. The
 entry name is a field of the entry row, so the gate rule reads it through the element-name rule and
 `entry_coverage.name_field` answers the same name for the type, the way it does for the seven profile types. The
 print reads the row through the table and states no order rule of its own, and each choice level prints the one key

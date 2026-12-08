@@ -93,8 +93,6 @@ written or landed; decision 7 is untaken, so no piece can be written from it yet
 
 - The rulebase value, the position a live rulebase holds, the instance half of the import row shape, and the built-in
   name table (14B.2, blocked on decision 7 and on a live target).
-- Whether `imports.tf` is permanent codebase content or a first-run file, held at `docs/IMPORT_BINDING.md` §2
-  decision 9 as a measurement, with no check added because a check that runs a binary needs a flag.
 - The three populations the cross-check cannot join, recorded at `docs/IMPORT_BINDING.md` §2.
 
 Definition of done: every rule in `docs/IMPORT_BINDING.md` names its owner, each pending decision is recorded as a

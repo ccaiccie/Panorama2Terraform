@@ -5,12 +5,15 @@ documents hold them. Rule wording lives at its owner document, named by `docs/RE
 of its own. Facts that need a live target are in `backlog.md`. The acceptance criteria for the current task are in
 `acceptance.md`.
 
-The pass taken 2026-12-04, in the `tracking-cleanup` worktree, is the piece that removed the completed records from
-this file and `PLAN.md`, cleared the closed entries from `backlog.md`, and brought the documents up to date; its
-record is in `agent-status.md`. It changes no `src/` file and no `tests/` file, so no golden byte moves and no pin
-moves. That pass closes Epic 18: the table, the read, the print, the fixture, the goldens, the gate rule and the pins
-that read its findings landed in the pieces before it, and the pieces that completed it are the gate measurement and
-the tracking markdown.
+## Current feature, the tracking markdown and the documents brought up to date
+
+The pass taken 2026-12-04, in the `tracking-cleanup` worktree, is this file's current feature. Its pieces were the
+completed records removed from this file and `PLAN.md`, the closed entries cleared from `backlog.md`, and the wordings
+the tree contradicted corrected in the documents, the `src/resource_mapping.py` header comment, two code comments and
+one test docstring. No rule and no test behaviour changed, so no golden byte moved and no pin moved. Its record is in
+`agent-status.md`. The pass closed Epic 18, whose product pieces landed before it: the table, the read, the print, the
+fixture, the goldens, the gate rule, and the pins that read its findings; the pieces that completed it were the gate
+measurement and the tracking markdown. Epic 18 holds no open piece, so the open work is what follows.
 
 ## Decisions that need a choice rather than a measurement, and stay open
 
