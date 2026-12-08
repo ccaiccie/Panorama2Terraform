@@ -200,7 +200,6 @@ The following have a v2 provider resource, but the converter cannot emit
 the whole object — emitting a partial one would create a misconfigured
 resource — so the missing part stays in the report:
 
-- Log forwarding profiles
 - Schedules
 - Address objects whose type has no `panos_address` attribute (location
   type: country, region, continent, container; external type). Every
@@ -320,6 +319,7 @@ manifest names, holding that unit's `.tf` files and the printed form of that uni
     tags.tf  custom_url_categories.tf  application_groups.tf  external_lists.tf
     zones.tf  interfaces.tf  virtual_routers.tf  filters.tf  monitor_profiles.tf
     security_profiles.tf  security_profile_groups.tf
+    log_forwarding_profiles.tf
     certificates.tf  certificate_profiles.tf
     vpn.tf
     security_rules.tf  nat_rules.tf  decryption_rules.tf  pbf_rules.tf
@@ -493,6 +493,8 @@ request-set rule is in [`docs/API_CONVERSION_PATH.md`](docs/API_CONVERSION_PATH.
 | `protocol_object` | every `protocol` object on a `panos_virtual_router` block matches the `PROTOCOL_SHAPE` row for its level, prints as a field, and states the one key a row selects | FAIL |
 | `filter_blocks` | every filter container block matches the `FILTER_SHAPE` row for its level, states the one key a row selects, and an element inside a `[` container states the name the row reads as the entry name | FAIL |
 | `certificate_blocks` | every certificate block matches the `CERTIFICATE_SHAPE` row for its level, states the entry name through the one naming rule, states the one key a row selects, prints a `sensitive` field as the variable reference, and an element inside a `[` container states the name the row reads as the entry name | FAIL |
+| `profile_blocks` | every security profile block matches the `PROFILE_SHAPE` row for its level, states the entry name through the one naming rule, and states the one key a row selects, read at the block's own level because the entry row is the level the emitter printed; `sensitive` is empty for every profile row, so no profile field is read as a value the block must not state | FAIL |
+| `log_forwarding_blocks` | every log forwarding block matches the `LOG_FORWARDING_SHAPE` row for its level, states the entry name through the one naming rule, and states the one key a row selects, read the same way as a profile block; `sensitive` is empty for every row and every level the walk enters has a row under it, so the two findings this rule states cannot fire for this table | FAIL |
 | `rule_blocks` | every iterated rule block matches the `LOCATION_SCHEMA` row for its type and the map entries against the row set `rule_data.parse_rows` reads; the block name and the `for_each` map name read through `rule_data.locals_name`, the name field through `entry_coverage.name_field`, and the entry content through the one field reader | FAIL |
 | `references` | every `.name` reference resolves to a block declared in the same run, by kind | FAIL |
 | `variables` | every declared variable has a `var.` consumer, and every `var.` consumer names a variable the run declares | FAIL |

@@ -251,4 +251,4 @@ state and the device disagreeing.
 | Rules land in the wrong order | The export mixed rulebases, or you edited the chain. Compare the plan with `CONVERSION_REPORT.txt`. |
 | Interface names do not match the target | Edit the `name` attributes, then the zone membership and the virtual router membership. |
 | Static route missing | The route is a next-VR route, which has no v2 attribute. Configure it on the target. |
-| Profile reference missing | Profile bodies are report-only. Create the profile, then the profile group. |
+| Profile reference missing | A profile group prints its member names as plain names, not as references, so the profile must exist on the target. The seven profile categories and the log forwarding container print one resource per entry, so a profile the export holds is in the output; a profile the export does not hold is not. Create the profile, then the profile group. |

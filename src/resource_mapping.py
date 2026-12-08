@@ -41,9 +41,15 @@ panos provider v2:
      CERTIFICATE_SHAPE  - one row per level of the two certificate containers (F7.14), read by the two
                           certificate emitters and pinned against the live schema by
                           tests/test_data_source_schema.py, and read by the gate rule `certificate_blocks`.
-     PROFILE_SHAPE      - one row per level of the six security profile containers (F15.1), read by the
+     PROFILE_SHAPE      - one row per level of the seven security profile containers (F15.1), read by the
                            profile parse and the profile emitter, pinned against the live schema by
                            tests/test_profile_blocks.py, and read by the gate rule `profile_blocks`.
+     FILTER_SHAPE       - one row per level of the filter containers inside `network/routing-profile/filters`, read
+                           by the filter parse and the filter emitter, pinned against the live schema by
+                           tests/test_filter_containers.py, and read by the gate rule `filter_blocks`.
+     LOG_FORWARDING_SHAPE - one row per level of the log forwarding container, read by the log forwarding parse and
+                           the print site, pinned against the live schema by tests/test_log_forwarding_blocks.py,
+                           and read by the gate rule `log_forwarding_blocks`.
      RESOURCE_NAME_FIELDS - the field that carries the entry name for a type `DATA_SOURCE_SCHEMA` has no
                           row for (F6.5 decision 4), read by `entry_coverage.name_field`.
 
@@ -7103,7 +7109,7 @@ class ShapeTable:
         return XML_NAME_EXCEPTIONS.get(field, field.replace("_", "-"))
 
 
-# The four shape tables as the reader, the printer and the gate rule see them.
+# The five shape tables as the reader, the printer and the gate rule see them.
 PROTOCOL_TABLE = ShapeTable(
     "PROTOCOL_SHAPE", PROTOCOL_SHAPE, word="protocol", rule="protocol_object", root="virtual-router"
 )

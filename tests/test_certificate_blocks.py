@@ -6,7 +6,7 @@ table names a certificate shape. The rule reads the block through the one block 
 and the one field reader (`import_blocks.fields_at`) that every block rule uses, so no second reader appears.
 It reads the type to row lookup through `resource_mapping.CERTIFICATE_TYPES`, and the entry name through
 `entry_coverage.name_field`, so the rule states no type and no field name of its own. The one-shape-owner rule
-for the three shape tables is pinned in `tests/test_protocol_object.py::test_the_table_is_the_only_shape_owner`.
+for the five shape tables is pinned in `tests/test_protocol_object.py::test_the_table_is_the_only_shape_owner`.
 
 Pins:
 

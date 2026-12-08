@@ -7508,8 +7508,9 @@ def generate_run(
         tf_gen.generate_vpn_report(results["ike_gateways"], results["ipsec_tunnels"])
 
     # Items that are not emitted (F2.9): the routing protocol entries no provider field reaches (F7.1),
-    # app filters, manual-key tunnels, app override, QoS, IPsec tunnel monitor, and log forwarding + zone
-    # protection + schedules (v2 resource exists, profile body not parsed). See resource_mapping.py.
+    # app filters, manual-key tunnels, app override, QoS, IPsec tunnel monitor, and schedules (a v2 resource
+    # exists, and the day/time ranges are not parsed). The seven security profile containers and the log
+    # forwarding container are emitted. See resource_mapping.py.
     manual_key_tunnels = [t for t in results["ipsec_tunnels"] if t.get("type") != "auto-key"]
     # F4.2: scan the parsed input for a section container the container table does not cover. The scan reads
     # one response, so it names one position, and the sections print in run order. A finding is an operator

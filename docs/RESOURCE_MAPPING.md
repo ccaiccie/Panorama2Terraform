@@ -73,7 +73,7 @@ not record which rulebase an entry came from. See
 
 | v2 type | Renamed from | v2 attribute notes |
 |---|---|---|
-| `panos_ethernet_interface` | identity | `layer3` / `layer2` are mode blocks (`layer3 { interface_management_profile, ... }`); no `static_ips`/`management_profile`. The untagged interface's IPv4 address goes on the `.0` subinterface's `ip` list. Virtual-wire and TAP are blocks inside this resource, not resource types |
+| `panos_ethernet_interface` | identity | `layer3` / `layer2` are mode blocks (`layer3 { interface_management_profile, ... }`); no `static_ips`/`management_profile`. The untagged interface's IPv4 address goes on the `.0` subinterface's `ip` list. Virtual-wire and TAP print as blocks inside this resource; the pinned provider declares `panos_virtual_wire` as a resource and as a data source, so the emit choice is open in [`backlog.md`](backlog.md) |
 | `panos_ethernet_layer3_subinterface` | `panos_layer2_subinterface` | PAN-OS VLAN subinterfaces (`ethernet1/1.5`) are v2 layer-3 subinterfaces; `parent`/`tag` derive from the `.unit` name |
 | `panos_aggregate_interface` | identity | physical aggregate (LAG) |
 | `panos_aggregate_layer3_subinterface` | identity | layer-3 subinterface of an aggregate |
@@ -87,7 +87,8 @@ not record which rulebase an entry came from. See
 
 `INTERFACE_RESOURCE_TYPES` in `resource_mapping.py` maps each parsed
 interface kind to the type above. Virtual-wire and TAP write lines inside a
-parent resource block, so they have no resource type of their own.
+parent resource block, so the run has no resource type for them, and the emit
+choice for a virtual-wire unit is open in [`backlog.md`](backlog.md).
 
 ### Routing profile filters (template scoped)
 

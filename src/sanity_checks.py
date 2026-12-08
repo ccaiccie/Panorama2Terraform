@@ -1261,7 +1261,7 @@ def check_certificate_blocks(files: dict[str, str]) -> list[Finding]:
 def check_profile_blocks(files: dict[str, str]) -> list[Finding]:
     """Every security profile block must match its `PROFILE_SHAPE` row (F15.1).
 
-    Three findings, each a FAIL, read through the same block reader and field reader the other three shape-table
+    Three findings, each a FAIL, read through the same block reader and field reader the other four shape-table
     rules use:
 
     1. A level the table states no row for, a field the row does not declare, or a value whose shape the

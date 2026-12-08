@@ -1553,7 +1553,7 @@ by `tests/test_certificate_blocks.py`, one test per finding, the two-reader pin,
 `tests/test_data_file_gate.py::test_check_order_puts_the_data_rule_after_the_block_rules`.
 
 `profile_blocks` (F15.1, F16.1) reads a security profile block against `resource_mapping.PROFILE_SHAPE` (§4.12), through
-the same block reader and the same field reader the other three shape rules use. Three findings, each a FAIL, read
+the same block reader and the same field reader the other four shape rules use. Three findings, each a FAIL, read
 from the file text: a level, a field, or a value must be the shape the row states; a row that states `selects` names
 the attributes the provider reads as exactly one, read at the level the walk enters, which for a profile block is a
 level below the block's own level, because the entry row states no choice; and an element inside a `[` container
@@ -2133,7 +2133,7 @@ while `PROFILE_TABLE.root` names the group that holds the other six. pango state
 states no path of its own, and `container_coverage.CONTAINER_TABLE` holds the row key.
 
 `resource_mapping.PROFILE_SHAPE` is the one table that states the shape for all seven, with the same row shape the
-other three tables use: `shape`, `fields`, `selects`, `sensitive`. `resource_mapping.PROFILE_TABLE` is the object the
+other four tables use: `shape`, `fields`, `selects`, `sensitive`. `resource_mapping.PROFILE_TABLE` is the object the
 parse method (`PanoramaParser.parse_security_profiles`), the emitter (`TerraformGenerator.generate_security_profiles`)
 and the gate rule (`sanity_checks.check_profile_blocks`) read it through, so no second table names a profile shape,
 and `SHAPE_TO_SCHEMA` is the one mapping between a table word and the schema word for all five tables.
@@ -2160,7 +2160,7 @@ Four things the table states:
    export states as an element under the level, because pango reads those alternatives as nested attributes. So the
    profile table gained no exception map and no shape word changed.
 3. **The choice read is the element's text when the element holds text and the child tag when it does not**, so one
-   rule reads the profile case and the case the other three tables have. A leaf alternative prints as the text itself,
+   rule reads the profile case and the case the other four tables have. A leaf alternative prints as the text itself,
    because the row states it as a `string` field, an alternative the row states as `block` prints as the empty object,
    and an alternative the row states as a level prints as the fields that element holds. An entry that states no key
    the row selects is an entry the table cannot state: it carries the reason the mapping cannot name a value for it,
@@ -2421,7 +2421,7 @@ test_a_split_file_is_the_text_the_single_writer_writes`.
   bytes (`tests/test_import_blocks.py::test_two_runs_write_the_same_bytes` and
   `::test_the_file_names_no_timestamp_and_no_path`). The goldens are the bytes of a run that declares no
   import block, so the default stays pinned
-  (`::test_a_run_that_declares_no_import_blocks_writes_the_golden_bytes`).
+  (`::test_a_run_that_declares_no_pair_writes_the_golden_bytes`).
 - The shadow scan sorts findings by line, then object type, then name, then the parent entry the finding
   names in the parent report order, so two runs on the same two sources write the same bytes. The parent
   index keys by identity, so one key holds one parent entry and no parent row is dropped
