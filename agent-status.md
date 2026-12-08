@@ -2,11 +2,11 @@
 
 ## Current position (the `tracking-cleanup` worktree, the tracking markdown cleared of completed work, 2026-12-04)
 
-The pass is committed on the branch `tracking-cleanup`, on top of `388268a`, in three commits: the wordings the tree
-contradicted, the tracking markdown, and the review findings. Nothing is pushed, and the merge is part of the review
-(`REVIEW.md`), so the branch is unmerged. The pass reads no rule and writes no rule wording: it changes the tracking
-markdown, the documents, and four wordings outside them, so no golden byte moves and no pin moves. Its criteria are in
-`acceptance.md`.
+The pass is merged into main at `bc85cc2`, a fast-forward from `388268a`, in three commits: the wordings the tree
+contradicted, the tracking markdown, and the review findings. The merge is the review's part, so the branch
+`tracking-cleanup` and main point at the same commits and the worktree holds no work main does not; nothing is
+pushed. The pass reads no rule and writes no rule wording: it changes the tracking markdown, the documents, and four
+wordings outside them, so no golden byte moves and no pin moves. Its criteria are in `acceptance.md`.
 
 What the pass removed, and where the removed record lives now:
 
@@ -85,11 +85,14 @@ Gate, measured 2026-12-04 single-threaded on the tree that holds this work: `ruf
 `python3 -m pytest -p no:cacheprovider` exits 0 with 2,043 passed and 4 skipped, so 2,047 pins in 58 test modules.
 The review re-ran the gate on the same tree and measured the same figures, in 386.51 s, then 301.39 s after the
 review fixes; run times on this machine move between runs, so each figure is one measurement and no measurement file
-is committed. The pinned 0.17.6 binary was read from `/tmp/opencode/ruff17venv`, because the binary on this machine
-answers 0.16.10; the venv had to be recreated, so the pinned binary is not held on this machine between sessions.
-`tflint` is absent, so its pins skip, and Terraform here is 1.16.2 while CI pins 1.16.7. No pin count, no test name,
-and no golden byte moved: `tests/golden` holds 88 `.tf` files and no data file, and the sha256 of every golden file
-agrees with `git show 388268a:<file>`, and `git diff 388268a..HEAD` touches no golden file.
+is committed. Measured on main after the merge, `ruff format --check .` reports no finding on 121 files, one more
+than the tracked tree reads, because the untracked `AGENTS.md` at the root is a file ruff reads and `gitignore` does
+not exclude it; the 120 figure is the tracked tree. The pinned 0.17.6 binary was read from `/tmp/opencode/ruff17venv`,
+because the binary on this machine answers 0.16.10; the venv had to be recreated, so the pinned binary is not held on
+this machine between sessions. `tflint` is absent, so its pins skip, and Terraform here is 1.16.2 while CI pins
+1.16.7. No pin count, no test name, and no golden byte moved: `tests/golden` holds 88 `.tf` files and no data file,
+and the sha256 of every golden file agrees with `git show 388268a:<file>`, and `git diff 388268a..HEAD` touches no
+golden file.
 
 Files this pass read: `DRAFT.md`, `REVIEW.md`, `PLAN.md`, `to-do.md`, `backlog.md`, `acceptance.md`, `commit.md`,
 `README.md`, `docs/README.md`, `docs/ARCHITECTURE.md` §4.6, §4.12, §4.13 and §10, `docs/WATCHED_RULES.md` §1 and
