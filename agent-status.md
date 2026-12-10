@@ -1,15 +1,17 @@
 # Agent Status
 
-## Current position (the `virtual-wire-emit` worktree, Epic 14 piece 14D, reviewed 2026-12-10, not merged)
+## Current position (Epic 14 piece 14D, merged into main at `12ccec7`, 2026-12-10)
 
-This worktree holds the 14D pass on top of main at `ae20ba5`. The main checkout at
-`/home/ryan/external/Panorama2Terraform` is untouched, main is still `ae20ba5`, and nothing here is merged
-(`REVIEW.md` owns the merge). The pass is seven commits: `2732358` (status blanked), `9ff6998` (the plan),
-`b9dc2bb` (14D.1), `fed33e5` (14D.2), `fefb03d` (14D.3), `a6368d2` (14D.4), `976be76` (14D.5). The review adds
-`ea560c1` and `f96ea39`, the status record this file holds, and the follow-up draft in `to-do.md`.
+The pass was drafted in the `virtual-wire-emit` worktree on top of main at `ae20ba5` and merged into main by
+fast-forward on 2026-12-10, so main and the branch `virtual-wire-emit` name the same commits. The pass is seven
+commits: `2732358` (status blanked), `9ff6998` (the plan), `b9dc2bb` (14D.1), `fed33e5` (14D.2), `fefb03d` (14D.3),
+`a6368d2` (14D.4), `976be76` (14D.5). The review adds `ea560c1` and `f96ea39` (the two wording corrections),
+`6eab282` (the status record this file holds), and `12ccec7` (the follow-up drafted in `to-do.md`). Nothing is
+pushed: `origin/main` still names `ae20ba5`.
 
-The worktree was detached HEAD when the review started; it now sits on the branch `virtual-wire-emit`, created at
-`976be76` and moved forward by the review commits.
+The worktree was detached HEAD when the review started; the review put it on the branch `virtual-wire-emit` at
+`976be76` and moved it forward, and the worktree is removed now that the branch is merged. The measurements below
+were taken on that tree, which is the tree `main` holds.
 The decision is unchanged and stands: the run keeps printing a virtual-wire unit as `panos_ethernet_interface`
 with a `virtual_wire` block and emits no `panos_virtual_wire` for it. `panos_virtual_wire` is the object the
 provider writes at `network/virtual-wire/entry/<name>`, a container this tool has no parse method for. The review
