@@ -1603,11 +1603,12 @@ class PanoramaParser:
                 )
                 interfaces.append(sub)
 
-        # Virtual-wire interface units. PAN-OS keeps them in a separate
-        # container; this run prints them as panos_ethernet_interface with a
-        # virtual_wire block, the shape the nested-block row declares
-        # (docs/COVERAGE_MATRIX.md). The pinned provider declares
-        # panos_virtual_wire; the emit choice is open in backlog.md.
+        # Virtual-wire interface units. PAN-OS keeps them in a separate container, and this
+        # run prints them as panos_ethernet_interface with a virtual_wire block, the shape the
+        # nested-block row declares. The provider writes panos_virtual_wire at
+        # network/virtual-wire/entry/<name>, which holds a pair of interfaces and declares no
+        # tag, comment or parent, so no block of that type carries what a unit states
+        # (docs/COVERAGE_MATRIX.md §Testing methodology).
         for iface in self.root.findall(".//network/interface/virtual-wire/units/entry"):
             name = iface.get("name")
             if not name:
@@ -5553,9 +5554,11 @@ class TerraformGenerator:
         if iface.get("comment"):
             out += f"  comment = {self.escape_string(iface['comment'])}\n"
 
-        # The v2 mode object signals the interface mode. F3.3: virtual-wire
-        # and tap are nested blocks on panos_ethernet_interface; the provider
-        # has no separate resource type for them.
+        # The v2 mode object signals the interface mode. virtual-wire and tap print as nested
+        # blocks on panos_ethernet_interface: the provider declares no type for a unit of either
+        # kind, and the type it declares for virtual wiring, panos_virtual_wire, names the pair
+        # of interfaces the provider writes at network/virtual-wire/entry
+        # (docs/COVERAGE_MATRIX.md §Testing methodology).
         if mode == "layer3":
             l3: dict = {}
             if iface.get("management_profile"):
