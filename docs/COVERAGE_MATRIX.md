@@ -259,20 +259,34 @@ Two levels sit beside the matrix:
   reaches, and the line is honest only when it names the fields the print reads through the captured object.
   Measured 2026-12-02 against the pinned provider, the reason a virtual-wire entry has no row is the run's shape
   rule and not a missing provider type: the pinned schema declares `panos_virtual_wire` as a resource and as a data
-  source, and the run prints the `nested-block` shape instead. Whether the run should emit `panos_virtual_wire` for a
-  virtual-wire unit is open in [`../backlog.md`](../backlog.md); that choice would move this kind's row and the
-  goldens, so this document states no choice on it.
-  `parent` is not one of those fields. Measured 2026-11-04 against the pinned provider, three resource types
+  source, and the run prints the `nested-block` shape instead. That choice is taken, and this document owns it.
+  Measured 2026-12-09 with `terraform providers schema -json` on Terraform v1.16.2 against
+  `PaloAltoNetworks/panos ~> 2.0.15`: `panos_virtual_wire` declares `name`, `location`, `interface1`, `interface2`,
+  `tag_allowed`, `link_state_pass_through { enable }` and `multicast_firewalling { enable }`, and the provider
+  writes it at `network/virtual-wire/entry/<name>`, a container this tool parses nowhere. That type names a pair of
+  interfaces, and it declares no `tag`, `comment`, `parent` or mode attribute, so a block of it could print neither
+  the comment the run prints for a unit nor the unit's tag value. The run prints a virtual-wire unit as
+  `panos_ethernet_interface` with a `virtual_wire` block and emits no `panos_virtual_wire` for it. The two unit
+  types that read declares are `panos_ethernet_layer3_subinterface` and `panos_aggregate_layer3_subinterface`, and
+  the provider writes those at `network/interface/ethernet/<parent>/layer3/units/<name>`, a level a virtual-wire
+  unit does not sit at, so printing the unit as either type would create a layer-3 subinterface the export does not
+  state.
+  `parent` is not one of the fields that entry's line names. Measured 2026-11-04 against the pinned provider, three
+  resource types
   declare a `parent` attribute: `panos_ethernet_layer3_subinterface`, `panos_aggregate_layer3_subinterface`, and
   `panos_device_group_parent`. `panos_ethernet_interface`, the type the virtual-wire block prints, declares no
   `parent`, so no line of that block can print a parent. `parent` is therefore a fact of the parent entry, not a
   property of the child, and the child's own name states the parent part (`ethernet1/4.1` is unit `1` of
   `ethernet1/4`), which the `name` line prints as the row identity. So `parse_interfaces` records no `parent`
-  value for a `nested-block` entry, and the line names the fields the print reads: `comment` (the printed line),
-  `mode` (the block key), and `type` (the type from `INTERFACE_RESOURCE_TYPES`). `parent` stays a captured
-  property for the kinds whose row declares it, where the emitter reads it through the child object and prints
+  value for a `nested-block` entry, and the line names the four captured fields the pin measures: `comment` (the
+  printed line), `mode` (the block key), `tag` (the field the emitter reads through the recorded object for every
+  interface kind) and `type` (the type from `INTERFACE_RESOURCE_TYPES`, which the block header prints). Two of them
+  reach a value line, `comment` and `mode`; `tag` reaches no printed line for this kind, because
+  `panos_ethernet_interface` declares no `tag` attribute and the print emits a `tag` line only for a layer-3
+  subinterface type. `parent` stays a captured property for the kinds whose row declares it, where the emitter
+  reads it through the child object and prints
   `parent = <parent entry>.name`. One pin holds this shape, on `tests/fixtures/interfaces_ethernet.xml`:
-  `::test_the_nested_block_line_names_only_the_fields_the_emitter_reads`.
+  `tests/test_property_coverage.py::test_the_nested_block_line_names_only_the_fields_the_emitter_reads`.
 
   A `bookkeeping` container has no matrix row and no captured object, because the fact its row records is
   a relation between an entry and the membership container that lists it. So its entry line names no field:

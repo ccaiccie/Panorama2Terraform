@@ -73,7 +73,7 @@ not record which rulebase an entry came from. See
 
 | v2 type | Renamed from | v2 attribute notes |
 |---|---|---|
-| `panos_ethernet_interface` | identity | `layer3` / `layer2` are mode blocks (`layer3 { interface_management_profile, ... }`); no `static_ips`/`management_profile`. The untagged interface's IPv4 address goes on the `.0` subinterface's `ip` list. Virtual-wire and TAP print as blocks inside this resource; the pinned provider declares `panos_virtual_wire` as a resource and as a data source, so the emit choice is open in [`backlog.md`](backlog.md) |
+| `panos_ethernet_interface` | identity | `layer3` / `layer2` are mode blocks (`layer3 { interface_management_profile, ... }`); no `static_ips`/`management_profile`. The untagged interface's IPv4 address goes on the `.0` subinterface's `ip` list. Virtual-wire and TAP print as blocks inside this resource, and a virtual-wire unit prints as this type: `panos_virtual_wire` names the pair of interfaces the provider writes at `network/virtual-wire/entry/<name>`, and it declares no `tag`, `comment` or `parent`. The measurement behind that decision is at [COVERAGE_MATRIX.md](COVERAGE_MATRIX.md) §Testing methodology |
 | `panos_ethernet_layer3_subinterface` | `panos_layer2_subinterface` | PAN-OS VLAN subinterfaces (`ethernet1/1.5`) are v2 layer-3 subinterfaces; `parent`/`tag` derive from the `.unit` name |
 | `panos_aggregate_interface` | identity | physical aggregate (LAG) |
 | `panos_aggregate_layer3_subinterface` | identity | layer-3 subinterface of an aggregate |
@@ -87,8 +87,12 @@ not record which rulebase an entry came from. See
 
 `INTERFACE_RESOURCE_TYPES` in `resource_mapping.py` maps each parsed
 interface kind to the type above. Virtual-wire and TAP write lines inside a
-parent resource block, so the run has no resource type for them, and the emit
-choice for a virtual-wire unit is open in [`backlog.md`](backlog.md).
+parent resource block, so the run has no resource type for them: a virtual-wire
+unit prints as `panos_ethernet_interface` with a `virtual_wire` block, and the run emits no
+`panos_virtual_wire`, because that type is the object at `network/virtual-wire/entry`, which the
+tool parses nowhere. The decision and its measurement are at
+[COVERAGE_MATRIX.md](COVERAGE_MATRIX.md) §Testing methodology, and the fixture a virtual-wire
+entry would need is named in [`../backlog.md`](../backlog.md).
 
 ### Routing profile filters (template scoped)
 
