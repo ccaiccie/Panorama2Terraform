@@ -16,6 +16,7 @@ import re
 import container_coverage
 import entry_coverage
 from conftest import FIXTURES_DIR, RESOURCE_RE, file_text, run_pipeline, run_script, tf_files
+from resource_mapping import INTERFACE_RESOURCE_TYPES
 
 
 def _generate(fixture: str, tmp_path) -> str:
@@ -118,6 +119,48 @@ def test_virtual_wire_and_tap_emit_as_blocks(tmp_path):
     assert "tap = {}" in blocks["ethernet1/5"]
     # F3.3 criterion 4: no manual-review note for a modeled mode.
     assert "requires manual review" not in text
+
+
+def test_the_virtual_wire_unit_prints_the_parent_interface_type(tmp_path):
+    """The entry under `network/interface/virtual-wire/units` prints as the interface type its kind names.
+
+    The run writes no `panos_virtual_wire` block for it, and the block for `ethernet1/4.1` carries the
+    type `INTERFACE_RESOURCE_TYPES` names for the ethernet kind. `panos_virtual_wire` is the object the
+    provider writes at `network/virtual-wire/entry`, which names two interfaces; this fixture states no
+    entry there, so a block of that type would name an object the export does not state.
+    """
+    proc = run_script(
+        "panorama_to_terraform.py", str(FIXTURES_DIR / "interfaces_ethernet.xml"), "--output-dir", str(tmp_path)
+    )
+    assert proc.returncode == 0, proc.stderr
+    files = tf_files(tmp_path)
+    interfaces = file_text(files, "interfaces.tf")
+    assert "panos_virtual_wire" not in "\n".join(files.values()), sorted(files)
+    types = _block_types(interfaces)
+    assert types["ethernet1/4.1"] == INTERFACE_RESOURCE_TYPES["ethernet"], types
+    # The unit keeps the value the export states for it.
+    assert 'comment = "Wire unit on ethernet1/4"' in _blocks(interfaces)["ethernet1/4.1"]
+
+
+def test_the_pinned_schema_names_no_type_for_a_virtual_wire_unit(provider_schema, provider_data_schemas):
+    """The pinned provider declares no type for a unit of a virtual-wire interface.
+
+    Read through the session fixture that runs `terraform providers schema -json` against the provider
+    version the golden `provider.tf` pins. Of the declared resource names and data source names, only
+    `panos_virtual_wire` holds `wire`, and that type states the pair-of-interfaces object, not a unit: it
+    declares no `tag`, `comment` or `parent` attribute, so no block of it could print the values a unit
+    states, and its `location` declares no `vsys` sub-block, so it carries no virtual system.
+    """
+    assert {name for name in provider_schema if "wire" in name.lower()} == {"panos_virtual_wire"}
+    assert {name for name in provider_data_schemas if "wire" in name.lower()} == {"panos_virtual_wire"}
+
+    attributes = provider_schema["panos_virtual_wire"]["block"]["attributes"]
+    for name in ("tag", "comment", "parent"):
+        assert name not in attributes, sorted(attributes)
+
+    location = attributes["location"]["nested_type"]["attributes"]
+    assert "vsys" not in location, sorted(location)
+    assert not [sub for sub, block in location.items() if "vsys" in block.get("nested_type", {}).get("attributes", {})]
 
 
 def test_ip_list_is_emitted_for_every_kind(tmp_path):
