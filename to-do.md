@@ -40,9 +40,19 @@ The open pieces:
   `import_blocks.IMPORT_ROW_FIELDS` if the shape changes. Blocked on the F3.5 rulebase value and on a source that
   states the position a live rulebase holds, so it stays out of the pieces until both land.
 
-The follow-up the virtual-wire decision names, and no piece yet: a run that emits `panos_virtual_wire` needs a
-committed fixture that states the `network/virtual-wire/entry` container, which the corpus does not hold
-(`backlog.md`).
+- **14E** — the virtual-wire object, drafted 2026-12-10 and not yet a piece: a run that emits
+  `panos_virtual_wire` for `devices/entry/vsys/entry/network/virtual-wire/entry`. Today no parse method reads that
+  container, so a wire entry lands in the ledger as `unaccounted`, is named by the console `Entry Coverage` section
+  and by `MANUAL_SETUP_REPORT.txt` §Entry Coverage: Containers The Parser Does Not Read, reaches no `.tf` file, data
+  file or import row, and is not counted by the sanity gate, because no check reads container coverage. The piece
+  takes the seven attributes the pinned schema declares — `name`, `location`, `interface1`, `interface2`,
+  `tag_allowed`, `link_state_pass_through { enable }` and `multicast_firewalling { enable }` — the container row at
+  `network/virtual-wire` in `src/container_coverage.py`, a parse method for the container, the `EMITTED_TYPES`,
+  `LOCATION_SCHEMA` and `COVERAGE_MATRIX.md` rows, the writer, the golden files and the pins. The fixture half is
+  measured: a scratch export that models one wire beside two virtual-wire-mode ethernet entries and one layer-3
+  parent runs exit 0 and names the wire twice in `CONVERSION_REPORT.txt` as `unaccounted`. Its criteria still need
+  writing in `acceptance.md`. The unit tag value and the level a live target writes for a unit stay open facts in
+  `backlog.md`, so the piece emits only what the pinned schema declares.
 
 ## Feature-sized items that stay blocked
 

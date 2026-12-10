@@ -4,12 +4,12 @@
 
 This worktree holds the 14D pass on top of main at `ae20ba5`. The main checkout at
 `/home/ryan/external/Panorama2Terraform` is untouched, main is still `ae20ba5`, and nothing here is merged
-(`REVIEW.md` owns the merge). The pass is seven commits; the review adds three, so the branch is ten commits long:
-`2732358` (status blanked), `9ff6998` (the plan), `b9dc2bb` (14D.1), `fed33e5` (14D.2), `fefb03d` (14D.3),
-`a6368d2` (14D.4), `976be76` (14D.5), then the review commits `ea560c1`, `f96ea39` and the status record this
-file is part of.
-The worktree was detached HEAD when the review started; it now sits on the branch `virtual-wire-emit`, which the
-review created at the tip and the earlier status record names.
+(`REVIEW.md` owns the merge). The pass is seven commits: `2732358` (status blanked), `9ff6998` (the plan),
+`b9dc2bb` (14D.1), `fed33e5` (14D.2), `fefb03d` (14D.3), `a6368d2` (14D.4), `976be76` (14D.5). The review adds
+`ea560c1` and `f96ea39`, the status record this file holds, and the follow-up draft in `to-do.md`.
+
+The worktree was detached HEAD when the review started; it now sits on the branch `virtual-wire-emit`, created at
+`976be76` and moved forward by the review commits.
 The decision is unchanged and stands: the run keeps printing a virtual-wire unit as `panos_ethernet_interface`
 with a `virtual_wire` block and emits no `panos_virtual_wire` for it. `panos_virtual_wire` is the object the
 provider writes at `network/virtual-wire/entry/<name>`, a container this tool has no parse method for. The review
@@ -56,8 +56,9 @@ re-measured every provider fact the decision reads, and each one holds (see the 
 The suite was measured again after the review commits: `python3 -m pytest -p no:cacheprovider --collect-only -q`
 sums to 58 modules and 2,049 pins on the tree as it now stands, and `python3 -m pytest -p no:cacheprovider
 tests/test_interfaces.py tests/test_coverage_matrix.py tests/test_resource_mapping.py tests/test_golden_files.py`
-prints `412 passed in 17.09s`. The two earlier review commits change no file a pin reads. `git diff --stat
-ae20ba5..HEAD` names 10 files, 655 insertions and 208 deletions: six markdown (`acceptance.md`, `agent-status.md`,
+prints `412 passed in 17.09s`. The full command run once more on the branch tip prints `2045 passed, 4 skipped in
+404.26s (0:06:44)`, exit 0, `time` 7 m 19.2 s. The review commits change no file a pin reads. `git diff --stat
+ae20ba5..HEAD` names 10 files, 675 insertions and 208 deletions: six markdown (`acceptance.md`, `agent-status.md`,
 `backlog.md`, `docs/COVERAGE_MATRIX.md`, `docs/RESOURCE_MAPPING.md`, `to-do.md`), the fixture header comment in
 `tests/fixtures/interfaces_ethernet.xml`, and the three Python files, where `src/panorama_to_terraform.py` and
 `src/resource_mapping.py` hold only comments and `tests/test_interfaces.py` holds the two new pins and the module
@@ -149,11 +150,13 @@ counts it. That is the fact a next piece builds on.
 
 ## Open for the next task
 
-- The follow-up named in `to-do.md` and `backlog.md`: a fixture that states `network/virtual-wire/entry` with
-  `interface1`, `interface2`, `tag-allowed`, `link-state-pass-through` and `multicast-firewalling`, then the
-  container row, the parse method, `EMITTED_TYPES`, `LOCATION_SCHEMA` and `COVERAGE_MATRIX` rows, the emitter,
-  the goldens and the pins. The scratch export above is a measured starting shape; it is not in the repository.
+- The follow-up, drafted in this review as **14E** in the `to-do.md` Epic 14 section and named in `backlog.md`:
+  a fixture that states `network/virtual-wire/entry` with `interface1`, `interface2`, `tag-allowed`,
+  `link-state-pass-through` and `multicast-firewalling`, then the container row, the parse method, `EMITTED_TYPES`,
+  `LOCATION_SCHEMA` and `COVERAGE_MATRIX` rows, the writer, the goldens and the pins. The scratch export above is a
+  measured starting shape; it is not in the repository. The criteria are not written yet, so 14E is a draft entry,
+  not a piece in progress.
 - The unit tag value and the unit nesting still reach no printed line (`backlog.md`). The pin named there holds
   the `wire` name facts only; the `tap` name scan is measured in `acceptance.md` and pinned nowhere.
 - The level a live Panorama export writes for a virtual-wire unit is still a live-target fact (`backlog.md`).
-- Epic 14 keeps no other open piece for this work; `14B.2` stays blocked on the F3.5 rulebase value.
+- `14B.2` stays blocked on the F3.5 rulebase value, and decision 7 of `docs/IMPORT_BINDING.md` §2 stays untaken.
