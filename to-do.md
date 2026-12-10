@@ -5,7 +5,7 @@ documents hold them. Rule wording lives at its owner document, named by `docs/RE
 of its own. Facts that need a live target are in `backlog.md`. The acceptance criteria for the current task are in
 `acceptance.md`.
 
-## Current feature, Epic 14 piece 14D, the virtual-wire emit choice
+## Current feature, Epic 14 piece 14D, the virtual-wire emit decision
 
 The feature planned 2026-12-09, in the `virtual-wire-emit` worktree, is this file's current feature. The decision
 is taken in `acceptance.md`: the run keeps printing a virtual-wire unit as `panos_ethernet_interface` with a
@@ -14,8 +14,7 @@ is taken in `acceptance.md`: the run keeps printing a virtual-wire unit as `pano
 and print comments and the fixture header; 14D.3, which pins it against the run's block set and the pinned
 provider schema; 14D.4, which closes the entry in `backlog.md` and this file and names what the decision leaves
 open; and 14D.5, the gate measurement and the status record. No piece changes a print, a container row, a golden
-byte or a corpus gap count. The open Epic 14 piece list below still names 14D until 14D.4 lands, and the criteria
-for every piece are in `acceptance.md`.
+byte or a corpus gap count. The criteria for every piece are in `acceptance.md`.
 
 ## Decisions that need a choice rather than a measurement, and stay open
 
@@ -23,9 +22,9 @@ The error-code data table, which no piece has read, so a code value inside a com
 instance read from that file (`docs/API_DOCUMENTATION_AND_MOCKS.md` §5, `backlog.md`). The four decisions that need a
 choice rather than a measurement: the `value` key printed under four names, the `description` key `parse_tags` does
 not fill, the order a merged site record needs, and whether a merged ownership set holds one row per entry identity
-or one per entry identity per source. Each of them needs a decision before a piece can be written, and the two pieces
-that need a decision are 14B.2, blocked on the F3.5 rulebase value and on a source that states the position a live
-rulebase holds, and 14D, the virtual-wire choice.
+or one per entry identity per source. Each of them needs a decision before a piece can be written, and the piece
+that needs one today is 14B.2, blocked on the F3.5 rulebase value and on a source that states the position a live
+rulebase holds.
 
 ## Epic 14 — the blocks a run binds to the live config (design record `docs/IMPORT_BINDING.md`)
 
@@ -40,8 +39,10 @@ The open pieces:
 - **14B.2** — the rule types: the shape decision in §2 decision 7, then the instance half of
   `import_blocks.IMPORT_ROW_FIELDS` if the shape changes. Blocked on the F3.5 rulebase value and on a source that
   states the position a live rulebase holds, so it stays out of the pieces until both land.
-- **14D** — whether the run should emit `panos_virtual_wire` for a virtual-wire unit. The choice moves the
-  `nested-block` container row, the print, and the goldens, so it stays in `backlog.md` and no code has changed.
+
+The follow-up the virtual-wire decision names, and no piece yet: a run that emits `panos_virtual_wire` needs a
+committed fixture that states the `network/virtual-wire/entry` container, which the corpus does not hold
+(`backlog.md`).
 
 ## Feature-sized items that stay blocked
 

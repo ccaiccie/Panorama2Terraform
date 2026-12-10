@@ -426,11 +426,26 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   definitions, not operator objects. `container_coverage.is_predefined` states
   the rule, and the fixture keeps a `predefined` entry to pin it.
 - `nested-block` is a destination kind: virtual-wire, TAP, `ip` and
-  `ipv6/address` write lines inside a parent resource block, so the run has no row for them. The reason a
-  virtual-wire entry has no row is stated at its owner, `docs/COVERAGE_MATRIX.md` §Testing methodology, which records
-  the 2026-12-02 measurement against the pinned provider; the earlier reading in this entry, which named the pinned
-  provider as lacking a virtual-wire type, is replaced. Open choice, recorded 2026-12-02: whether the run should emit
-  `panos_virtual_wire` for a virtual-wire unit, which would move this kind's row, the print, and the goldens.
+  `ipv6/address` write lines inside a parent resource block, so the run has no row for them. The decision for a
+  virtual-wire entry is taken: the run prints it as `panos_ethernet_interface` with a `virtual_wire` block and emits
+  no `panos_virtual_wire` for it. The measurement the decision rests on is at its owner
+  `docs/COVERAGE_MATRIX.md` §Testing methodology.
+- The tag value a virtual-wire or TAP entry states, and the nesting a unit has under its interface, reach no
+  printed line, because no declared type names them: `panos_ethernet_interface` declares no `tag` attribute, no
+  declared resource name holds `tap`, and the two declared unit types are written at `layer3/units`. The shape
+  rule and the measurement are at `docs/COVERAGE_MATRIX.md` §Testing methodology, and
+  `tests/test_interfaces.py::test_the_pinned_schema_names_no_type_for_a_virtual_wire_unit` holds the name facts
+  against the pinned schema.
+- The corpus holds no virtual wires entry at `network/virtual-wire/entry`, so the provider's virtual-wire object
+  has no container row, no parse method and no emitter. A piece that emits it needs a fixture that states that
+  container with `interface1`, `interface2`, `tag-allowed`, `link-state-pass-through` and `multicast-firewalling`.
+  The type decision is at `docs/RESOURCE_MAPPING.md`, and the follow-up is named once in `to-do.md`.
+- The exact level a live Panorama export writes for a virtual-wire unit is a fact the tool cannot read offline.
+  `parse_interfaces` reaches the ethernet unit level as a direct child of the entry, reaches the aggregate unit
+  level through `layer3`, and reaches the virtual-wire container through one absolute pattern; an export that
+  states the unit as a direct child of the ethernet entry reaches the layer-3 unit read instead. The container
+  paths and their rules are at `docs/ARCHITECTURE.md` §3.1, and the live level joins the live-target facts in
+  this document.
 - The table parity test matches a row path by segment presence, not by full path
   order, because a method can reach a container through a helper (`parse_bgp`
   reads `protocol/bgp` through a path list, `parse_interfaces` reaches `layer3`
