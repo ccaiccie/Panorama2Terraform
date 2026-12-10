@@ -1,43 +1,59 @@
 # Agent Status
 
-## Current position (the `virtual-wire-emit` worktree, Epic 14 piece 14D, planning done, 2026-12-09)
+## Current position (the `virtual-wire-emit` worktree, Epic 14 piece 14D, implementation done, 2026-12-09)
 
 The worktree `virtual-wire-emit` is branched from main at `ae20ba5`. The main checkout at
 `/home/ryan/external/Panorama2Terraform` is untouched, and nothing here is merged.
 
-The planning phase is done. The task is 14D in `to-do.md`: whether the run emits `panos_virtual_wire` for a
-virtual-wire unit. The choice is taken and is in `acceptance.md`, together with the readings it rests on, the
-pieces 14D.1 to 14D.5, and the criteria each piece must satisfy. The short answer: the run keeps the
-`nested-block` print and emits no `panos_virtual_wire`, so no print, container row, golden byte or corpus gap
-count moves.
+Pieces 14D.1 to 14D.5 are committed on this branch in four commits. The decision is the one the planning pass
+took and is recorded in `acceptance.md`: the run keeps printing a virtual-wire unit as `panos_ethernet_interface`
+with a `virtual_wire` block and emits no `panos_virtual_wire` for it. `panos_virtual_wire` maps to
+`network/virtual-wire/entry`, the container this tool parses nowhere.
 
-Baseline gate on this tree, measured 2026-12-09 before any change: `ruff check .` reports no finding, `ruff format
---check .` reports no finding on 120 files (ruff 0.17.6, read from a temporary environment at
-`/tmp/opencode/ruff17venv` because `requirements.txt` pins that version and the machine holds 0.16.10), `python3
-tools/check_documents.py` reports no finding, and `python3 -m pytest -p no:cacheprovider` passes over 58 test
-modules and 2,047 collected pins, 2,043 passed and 4 skipped, in 7 m 35 s. Terraform here is 1.16.2 at
-`/usr/bin/terraform`, `tflint` is absent, and `terraform init` against the pinned provider succeeds offline.
+- 14D.1 records the decision at `docs/COVERAGE_MATRIX.md` §Testing methodology, with the provider measurement, and
+  at the two places in `docs/RESOURCE_MAPPING.md` that called the choice open.
+- 14D.2 states it in the virtual-wire unit loop comment and the mode comment in `src/panorama_to_terraform.py`, the
+  `EMITTED_TYPES` network comment in `src/resource_mapping.py`, the module docstring of `tests/test_interfaces.py`,
+  and the header comment of `tests/fixtures/interfaces_ethernet.xml`. No behaviour line changed.
+- 14D.3 adds `test_the_virtual_wire_unit_prints_the_parent_interface_type` and
+  `test_the_pinned_schema_names_no_type_for_a_virtual_wire_unit` to `tests/test_interfaces.py`: the first reads the
+  run's block set, the second reads the pinned schema through the session fixtures in `tests/conftest.py`.
+- 14D.4 closes the `nested-block` entry in `backlog.md`, adds one entry for each of the three readings the decision
+  leaves open, and drops 14D from the open-piece list and the open-decisions paragraph in `to-do.md`.
+- 14D.5 is this record.
 
-Readings taken 2026-12-09, held here so the implementation phase does not re-read them:
+## Gate measurement on this tree (2026-12-09, single-threaded)
 
-- `terraform providers schema -json` against `PaloAltoNetworks/panos ~> 2.0.15` (128 resources, 128 data sources):
-  `panos_virtual_wire` states `name`, `location`, `interface1`, `interface2`, `link_state_pass_through { enable }`,
-  `multicast_firewalling { enable }` and `tag_allowed`, and states no `comment`, `tag`, `parent` or `ip`; its
-  `location` names `ngfw`, `shared`, `template` and `template_stack`, and none of them carries `vsys`. No resource
-  name holds `tap`, and the only unit types are `panos_ethernet_layer3_subinterface` and
-  `panos_aggregate_layer3_subinterface`. `panos_ethernet_interface` states the nested attributes `virtual_wire`
-  (`lacp`, `lldp`, `netflow_profile`) and `tap` (`netflow_profile`). Schema held at
-  `/tmp/opencode/schemaprobe/schema.json`.
-- The provider checkout at `/home/ryan/external/terraform-provider-panos` (`v2.0.15-1-g1151333`) and the pango
-  module its `go.mod` names, read from `/tmp/opencode/pango`: the virtual-wire type is written at
-  `network/virtual-wire/entry/<name>`, the ethernet entry reads `<virtual-wire>` and `<tap>` as blocks inside the
-  entry, and the module holds one subinterface package, `network/subinterface/ethernet/layer3`.
-- Three PAN-OS 11.2 pages: the virtual wires settings, the virtual wire interface settings, and the virtual wire
-  subinterface settings. The URLs are in `acceptance.md`.
-- A run on `tests/fixtures/interfaces_ethernet.xml` into `/tmp/opencode/vwprobe`: 5 `.tf` files, 2 data files, 7
-  resources, gate PASS with 0 FAIL and 2 WARN, the container entry
-  `network/interface/virtual-wire/units/entry name="ethernet1/4.1"` printed as a `panos_ethernet_interface` with
-  `comment` and `virtual_wire = {}`, and no file names `panos_virtual_wire`.
+Against the baseline the planning pass measured on this tree before the pieces:
 
-Phases left: implementation of 14D.1 to 14D.5, then review, repeating implementation and review until the review
-passes; the merge back to main is part of the review.
+- `/tmp/opencode/ruff17venv/bin/ruff check .` (ruff 0.17.6, the version `requirements.txt` pins; the binary on
+  `PATH` is 0.16.10) prints `All checks passed!`. Unchanged from the baseline.
+- `/tmp/opencode/ruff17venv/bin/ruff format --check .` prints `120 files already formatted`. Unchanged.
+- `python3 tools/check_documents.py` prints `Every document agrees with measurement.` Unchanged.
+- `python3 -m pytest -p no:cacheprovider` exits 0 over 58 test modules with 2,049 collected pins: 2,045 passed and
+  4 skipped. The baseline was 2,047 collected, 2,043 passed and 4 skipped, in 7 m 35 s. The two added pins are the
+  two 14D.3 writes. The 4 skips are the pins that run the `tflint` binary, which is absent on this machine. The run
+  took 8 m 18 s (497.95 s in the pytest report, 8 m 48 s of wall time for the command). Terraform here is 1.16.2 at
+  `/usr/bin/terraform`, and `terraform init` against the pinned provider succeeds offline.
+- `git diff --stat tests/golden` prints nothing, and the golden set is the same 88 `.tf` files under the four
+  cases. No golden regeneration command ran.
+
+## What the run on the interfaces fixture prints, measured after the pieces
+
+A run on `tests/fixtures/interfaces_ethernet.xml` into `/tmp/opencode/vwprobe-after` writes the same bytes as the
+run measured before the pieces into `/tmp/opencode/vwprobe-before`, except the two lines of `SOURCE.txt` that record
+the fixture's own size and sha256: 14D.2 lengthened the fixture header comment, and that record names the input
+bytes. 5 `.tf` files, 2 data files, 7 resources, `virtual_wire = {}` for `ethernet1/3` and for `ethernet1/4.1`,
+`tap = {}` for `ethernet1/5`, `comment = "Wire unit on ethernet1/4"` for the unit, the entry line
+`captured: comment, mode, tag, type  [vsys1]`, the property line `20` and `0`, gate `PASS (0 FAIL, 2 WARN)` with the
+same two round-trip facts, exit code 0, and `panos_virtual_wire` in no file the run writes. The container table
+still prints `110 8` for its row count and its `nested-block` count, and `panos_virtual_wire` is absent from
+`EMITTED_TYPES`, `LOCATION_SCHEMA`, `COVERAGE_MATRIX`, `NOT_EMITTED_TYPES` and `REPORT_ONLY_TYPES` (50, 50, 50, 1 and
+4 rows) and present in `DATA_SOURCE_SCHEMA`.
+
+## Phases left
+
+Review of this worktree, repeating implementation and review until the review passes; the merge back to main is
+part of the review (`REVIEW.md`). What the decision leaves open is recorded in `backlog.md`: the unit tag value and
+the unit nesting reach no output, the corpus holds no `network/virtual-wire/entry` entry, and the level a live
+Panorama export writes for a virtual-wire unit is a live-target fact.

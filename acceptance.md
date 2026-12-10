@@ -306,3 +306,49 @@ Tree paths this pass reads or the pieces change:
   procedure), `tests/conftest.py` (`provider_schemas`, the skip rule for the schema fixture).
 - `docs/COVERAGE_MATRIX.md`, `docs/RESOURCE_MAPPING.md`, `docs/WATCHED_RULES.md`, `docs/WRITING_RULES.md`,
   `backlog.md`, `to-do.md`, `agent-status.md`, `REVIEW.md`.
+
+## Implementation record
+
+Measured on this tree 2026-12-09, after the five pieces, in four commits.
+
+- **14D.1** replaced the open-choice sentences in `docs/COVERAGE_MATRIX.md` §Testing methodology with the decision
+  stated as a measurement: 2026-12-09, Terraform v1.16.2, provider `PaloAltoNetworks/panos ~> 2.0.15`, the seven
+  attributes `panos_virtual_wire` declares, and `network/virtual-wire/entry/<name>` as the path the provider writes
+  it at. The section names the four captured fields the nested-block pin measures (`comment`, `mode`, `tag`, `type`),
+  says `comment` and `mode` reach a value line, and says `tag` reaches no printed line for this kind. The same
+  section now names the two declared unit types and the `layer3/units` level they sit at. `docs/RESOURCE_MAPPING.md`
+  states the decision in the `panos_ethernet_interface` row and in the paragraph under `INTERFACE_RESOURCE_TYPES`, and
+  both name §Testing methodology as the owner. No URL was added to either document.
+- **14D.2** rewrote five comments and docstrings, and no behaviour line: the virtual-wire unit loop and the mode
+  branch in `src/panorama_to_terraform.py`, the `EMITTED_TYPES` network comment in `src/resource_mapping.py`, the
+  module docstring of `tests/test_interfaces.py`, and the header comment of `tests/fixtures/interfaces_ethernet.xml`.
+  The fixture keeps its 71 lines, so every source line number a report prints is unchanged.
+- **14D.3** added the two pins to `tests/test_interfaces.py`. `test_the_virtual_wire_unit_prints_the_parent_interface_type`
+  runs the pipeline on `tests/fixtures/interfaces_ethernet.xml`, reads every `.tf` file the run writes for the string
+  `panos_virtual_wire`, and compares the type of the block for `ethernet1/4.1` with `INTERFACE_RESOURCE_TYPES["ethernet"]`.
+  `test_the_pinned_schema_names_no_type_for_a_virtual_wire_unit` reads `provider_schema` and `provider_data_schemas`
+  from `tests/conftest.py` and holds the three schema facts this file states, each confirmed against the schema before
+  it was asserted.
+- **14D.4** kept the destination-kind rule in the `nested-block` entry in `backlog.md`, dropped the open-choice
+  sentence, and added one entry for each reading under What this decision does not settle. `to-do.md` drops 14D from
+  the Epic 14 open-piece list and from the open-decisions paragraph, keeps the current-feature section, and names the
+  follow-up once in the Epic 14 section.
+- **14D.5** measured the gate on this tree: `ruff check .` at ruff 0.17.6 prints `All checks passed!`;
+  `ruff format --check .` prints `120 files already formatted`; `python3 tools/check_documents.py` prints `Every
+  document agrees with measurement.`; `python3 -m pytest -p no:cacheprovider` exits 0 over 58 test modules with 2,049
+  collected pins, 2,045 passed and 4 skipped, in 8 m 18 s (497.95 s in the pytest report, 8 m 48 s of wall time). The
+  baseline was 2,047 collected, 2,043 passed and 4 skipped in 7 m 35 s, so the two new pins are the only movement in
+  the count. `git diff --stat tests/golden` prints nothing, and the golden set is the same 88 `.tf` files.
+
+### Corrections to this plan
+
+- Criterion 6 states the run "writes the same bytes". It holds for every file the run writes except the two lines of
+  `SOURCE.txt` that record the fixture's own size and sha256: 14D.2 lengthens the fixture header comment, and the
+  record names the input bytes, so `size` moves from 2683 to 2725 and the digest moves with it. The comparison
+  against the run taken before the edits, `/tmp/opencode/vwprobe-before` against `/tmp/opencode/vwprobe-after`,
+  prints that pair and nothing else.
+- The mode comment in `_emit_ethernet_interface` stated "the provider has no separate resource type for them", which
+  criterion 1 contradicts. It is corrected in the 14D.2 commit, as the rule that a claim the code contradicts is
+  corrected in the same commit.
+- Criterion 3 named 7 lines before the pieces and names no line now. The two sentences the command cannot pair on one
+  line, the 14D entry in `to-do.md` and the fixture header comment, were rewritten as the criterion states.
