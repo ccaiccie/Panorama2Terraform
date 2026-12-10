@@ -35,9 +35,13 @@ The readings the decision rests on, each measured 2026-12-09:
    `panos_ethernet_layer3_subinterface` and `panos_aggregate_layer3_subinterface`. The provider's mapping holds
    the virtual-wire mode as a block inside the ethernet entry: `virtualWireXml` reads `lacp`, `lldp` and
    `netflow-profile`, and `tapXml` reads `netflow-profile` (`network/interface/ethernet/entry.go:1349-1360`).
-   The module has one subinterface package, `network/subinterface/ethernet/layer3`, whose suffix is
-   `network/interface/ethernet/$parent/layer3/units/$name` (`entry.go:18`). Nothing in the pinned provider reads
-   a `virtual-wire/units` level.
+   The module writes those two types at `network/interface/ethernet/subinterface/layer3/entry.go:18`
+   (`network/interface/ethernet/$parent/layer3/units/$name`) and
+   `network/interface/aggregate/subinterface/layer3/entry.go:18`
+   (`network/interface/aggregate-ethernet/$parent/layer3/units/$name`), and those are the packages
+   `internal/provider/ethernet_layer3_subinterface.go` and `internal/provider/aggregate_layer3_subinterface.go`
+   import. `network/subinterface/ethernet/layer3` states the same ethernet suffix and no provider file imports it.
+   Nothing in the pinned provider reads a `virtual-wire/units` level.
 4. **The provider's own example splits the two shapes.** `docs/resources/virtual_wire.md` at `v2.0.15` shows two
    `panos_ethernet_interface` blocks with `virtual_wire = {}` and one `panos_virtual_wire` block that names them
    through `interface1` and `interface2`. The run's print is the interface half. No fixture under
@@ -67,7 +71,7 @@ and the three documents that state the choice, in the same commit.
 | `panos_virtual_wire` location sub-blocks | `ngfw`, `shared`, `template`, `template_stack`; none carries `vsys` | same schema read |
 | XML path the provider writes | `network/virtual-wire/entry/<name>` | pango `network/virtualwire/entry.go:18` |
 | ethernet mode blocks the provider reads | `<virtual-wire>` reads `lacp`, `lldp`, `netflow-profile`; `<tap>` reads `netflow-profile` | pango `network/interface/ethernet/entry.go:1349-1360` |
-| unit types the provider declares | `panos_ethernet_layer3_subinterface`, `panos_aggregate_layer3_subinterface` | same schema read; pango `network/subinterface/` holds one package, `ethernet/layer3` |
+| unit types the provider declares | `panos_ethernet_layer3_subinterface`, `panos_aggregate_layer3_subinterface` | same schema read; the provider imports pango `network/interface/ethernet/subinterface/layer3` and `network/interface/aggregate/subinterface/layer3`, whose suffixes are `network/interface/ethernet/$parent/layer3/units/$name` and `network/interface/aggregate-ethernet/$parent/layer3/units/$name` |
 
 ### The container rows
 
@@ -274,8 +278,11 @@ Provider and schema reads, taken 2026-12-09:
   `github.com/PaloAltoNetworks/pango v0.10.3-0.20261019143115-98917c80781c`.
 - The same pango module read from the module proxy at `/tmp/opencode/pango/src/github.com/PaloAltoNetworks/pango@v0.10.3-0.20261019143115-98917c80781c`:
   `network/virtualwire/entry.go:18`, `network/interface/ethernet/entry.go:1349-1360`,
-  `network/subinterface/ethernet/layer3/entry.go:18`, `network/interface/tap` (no such package:
+  `network/interface/ethernet/subinterface/layer3/entry.go:18`,
+  `network/interface/aggregate/subinterface/layer3/entry.go:18`, `network/interface/tap` (no such package:
   `network/interface/` holds `aggregate`, `ethernet`, `loopback`, `tunnel`, `vlan`).
+  `network/subinterface/ethernet/layer3/entry.go:18` states the same ethernet suffix; no file under
+  `internal/provider/` imports `network/subinterface`.
 - PAN-OS Python SDK `panos/network.py` (`develop` branch, `/tmp/opencode/pan_net_develop.py`): `VirtualWire`
   at line 743 with `tag` written to `tag-allowed` at line 773, and `Layer3Subinterface` reading `/layer3/units`
   at line 991.
@@ -352,3 +359,16 @@ Measured on this tree 2026-12-09, after the five pieces, in four commits.
   corrected in the same commit.
 - Criterion 3 named 7 lines before the pieces and names no line now. The two sentences the command cannot pair on one
   line, the 14D entry in `to-do.md` and the fixture header comment, were rewritten as the criterion states.
+- Reading 3 and the §Testing methodology sentence named `network/subinterface/ethernet/layer3` as the pango package
+  that writes the two unit types. Measured again 2026-12-10 against the provider at `v2.0.15` and the pango module
+  `go.mod` names: `panos_ethernet_layer3_subinterface` is written by
+  `network/interface/ethernet/subinterface/layer3/entry.go:18` at
+  `network/interface/ethernet/$parent/layer3/units/$name`, and `panos_aggregate_layer3_subinterface` by
+  `network/interface/aggregate/subinterface/layer3/entry.go:18` at
+  `network/interface/aggregate-ethernet/$parent/layer3/units/$name`. `network/subinterface/ethernet/layer3` states
+  the ethernet suffix and no file under `internal/provider/` imports it. The decision does not move: neither level
+  is a `virtual-wire/units` level.
+- The 14D.5 record pairs `8 m 18 s` with `497.95 s in the pytest report` and `8 m 48 s of wall time`. Measured
+  2026-12-10 on this tree: `python3 -m pytest -p no:cacheprovider` prints `2045 passed, 4 skipped in 459.23s` and
+  the command took 8 m 17.6 s. The same command on a copy of `ae20ba5` prints `2043 passed, 4 skipped in 403.03s`
+  and took 7 m 22.6 s. The two collected counts, 2,049 and 2,047, and the 4 skips agree with the record.

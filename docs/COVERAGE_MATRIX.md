@@ -268,9 +268,9 @@ Two levels sit beside the matrix:
   the comment the run prints for a unit nor the unit's tag value. The run prints a virtual-wire unit as
   `panos_ethernet_interface` with a `virtual_wire` block and emits no `panos_virtual_wire` for it. The two unit
   types that read declares are `panos_ethernet_layer3_subinterface` and `panos_aggregate_layer3_subinterface`, and
-  the provider writes those at `network/interface/ethernet/<parent>/layer3/units/<name>`, a level a virtual-wire
-  unit does not sit at, so printing the unit as either type would create a layer-3 subinterface the export does not
-  state.
+  the provider writes them at `network/interface/ethernet/<parent>/layer3/units/<name>` and
+  `network/interface/aggregate-ethernet/<parent>/layer3/units/<name>`, levels a virtual-wire unit does not sit at,
+  so printing the unit as either type would create a layer-3 subinterface the export does not state.
   `parent` is not one of the fields that entry's line names. Measured 2026-11-04 against the pinned provider, three
   resource types
   declare a `parent` attribute: `panos_ethernet_layer3_subinterface`, `panos_aggregate_layer3_subinterface`, and
