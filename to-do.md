@@ -5,15 +5,17 @@ documents hold them. Rule wording lives at its owner document, named by `docs/RE
 of its own. Facts that need a live target are in `backlog.md`. The acceptance criteria for the current task are in
 `acceptance.md`.
 
-## Current feature, the tracking markdown and the documents brought up to date
+## Current feature, Epic 14 piece 14D, the virtual-wire emit choice
 
-The pass taken 2026-12-04, in the `tracking-cleanup` worktree, is this file's current feature. Its pieces were the
-completed records removed from this file and `PLAN.md`, the closed entries cleared from `backlog.md`, and the wordings
-the tree contradicted corrected in the documents, the `src/resource_mapping.py` header comment, two code comments and
-one test docstring. No rule and no test behaviour changed, so no golden byte moved and no pin moved. Its record is in
-`agent-status.md`. The pass closed Epic 18, whose product pieces landed before it: the table, the read, the print, the
-fixture, the goldens, the gate rule, and the pins that read its findings; the pieces that completed it were the gate
-measurement and the tracking markdown. Epic 18 holds no open piece, so the open work is what follows.
+The feature planned 2026-12-09, in the `virtual-wire-emit` worktree, is this file's current feature. The decision
+is taken in `acceptance.md`: the run keeps printing a virtual-wire unit as `panos_ethernet_interface` with a
+`virtual_wire` block and emits no `panos_virtual_wire` for it. Its pieces are 14D.1, which records the decision at
+`docs/COVERAGE_MATRIX.md` §Testing methodology and `docs/RESOURCE_MAPPING.md`; 14D.2, which states it in the read
+and print comments and the fixture header; 14D.3, which pins it against the run's block set and the pinned
+provider schema; 14D.4, which closes the entry in `backlog.md` and this file and names what the decision leaves
+open; and 14D.5, the gate measurement and the status record. No piece changes a print, a container row, a golden
+byte or a corpus gap count. The open Epic 14 piece list below still names 14D until 14D.4 lands, and the criteria
+for every piece are in `acceptance.md`.
 
 ## Decisions that need a choice rather than a measurement, and stay open
 
