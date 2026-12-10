@@ -434,8 +434,8 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   printed line, because no declared type names them: `panos_ethernet_interface` declares no `tag` attribute, no
   declared resource name holds `tap`, and the two declared unit types are written at `layer3/units`. The shape
   rule and the measurement are at `docs/COVERAGE_MATRIX.md` §Testing methodology, and
-  `tests/test_interfaces.py::test_the_pinned_schema_names_no_type_for_a_virtual_wire_unit` holds the name facts
-  against the pinned schema.
+  `tests/test_interfaces.py::test_the_pinned_schema_names_no_type_for_a_virtual_wire_unit` holds the `wire` name
+  facts against the pinned schema.
 - The corpus holds no virtual wires entry at `network/virtual-wire/entry`, so the provider's virtual-wire object
   has no container row, no parse method and no emitter. A piece that emits it needs a fixture that states that
   container with `interface1`, `interface2`, `tag-allowed`, `link-state-pass-through` and `multicast-firewalling`.
