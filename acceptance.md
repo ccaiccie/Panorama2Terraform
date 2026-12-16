@@ -11,20 +11,18 @@ one `panos_virtual_wire` resource per entry, carrying the seven attributes the p
 tag value and the level a live export writes for a unit stay open facts in `backlog.md`, and this piece emits
 neither.
 
-Every fact below is measured on this tree (2026-12-16) with the change applied in a scratch copy — the
-converter, the full test suite, the ruff 0.17.6 gate — and the plan quotes the bytes those runs wrote.
+Every fact below is measured on this tree (2026-12-16) with the change applied; the plan quotes the
+bytes those runs wrote.
 
 ## The decisions this plan takes
 
 ### The fixture
 
-`tests/fixtures/virtual_wire.xml` — a dedicated fixture, snake_case per the convention the fixtures hold. The
-14D pin `tests/test_interfaces.py::test_the_virtual_wire_unit_prints_the_parent_interface_type` asserts that
-no file the run writes for `tests/fixtures/interfaces_ethernet.xml` contains `panos_virtual_wire`, so a new
-fixture is the only shape that measures the piece. It holds the two ethernet entries the wire names, in
-virtual-wire mode with the tag values the 14D print reads and prints no line for, and the wire entry beside
-them — so it also measures that the 14D print is unchanged. The scratch's layer-3 parent is dropped: the object
-names the pair directly, and a parent would print a resource none of the piece's pins reads.
+`tests/fixtures/virtual_wire.xml` — a dedicated fixture, snake_case per the convention the fixtures hold: the
+14D pin asserts that no file the run writes for `tests/fixtures/interfaces_ethernet.xml` contains
+`panos_virtual_wire`, so a new fixture is the only shape that measures the piece. It holds the two ethernet
+entries the wire names, in virtual-wire mode with the tag values the 14D print reads and prints no line
+for, and the wire entry beside them — so it also measures that the 14D print is unchanged.
 
 ```xml
 <?xml version="1.0"?>
@@ -81,8 +79,7 @@ names the pair directly, and a parent would print a resource none of the piece's
 
 The pinned provider declares `ngfw`, `shared` and `template` location sub-blocks for the type, and no `vsys`
 and no `device_group` (measured 2026-12-09, in the 14D pass). The `LOCATION_SCHEMA` row states exactly
-that: the `panos_vlan_interface` row verbatim — the other interface-family type with the same three
-sub-blocks — landing after the vlan row, with the comment the tree's rows carry:
+that, the `panos_vlan_interface` row verbatim, landing after the vlan row:
 
 ```text
     # The virtual-wire object places like the vlan interface: the pinned provider declares `ngfw`,
@@ -112,11 +109,9 @@ placeholder plus `vsys1`, no template, no device group):
 A device-level wire — no virtual system to drop — reaches only the placeholder line; the kitchen-sink
 record's wire is that shape, carrying the same template location (measured).
 
-The derivations hold with no separate edit, measured: `_TEMPLATE_SCOPED_TYPES` is derived from `LOCATION_SCHEMA`
-(a row with no `device_group` sub-block and not a scope type joins it), so the template-scoped pin holds; the
-containment rule reads the row against the `DATA_SOURCE_SCHEMA` row, which already declares all three
-sub-blocks the new row states, so it holds; and the mirror pin counts the types both provider sets declare,
-where this type already stands, so 126 does not move. The full suite is green with only the row added.
+The derivations hold with no separate edit, measured: `_TEMPLATE_SCOPED_TYPES` derives from
+`LOCATION_SCHEMA`, the containment rule reads the row against the `DATA_SOURCE_SCHEMA` row, and the
+mirror pin's 126 does not move. The full suite is green with only the row added.
 
 ### The seven attributes and the print shape
 
@@ -130,8 +125,7 @@ where this type already stands, so 126 does not move. The full suite is green wi
 - `tag_allowed` — the provider declares it a string, the allowed 802.1q VLAN tags, and its own test states
   `"100-200"`: a tag range, not a yes/no. The emitter prints the export's text as it stands; a wire that
   states no value prints no line (F4.3 rule 3).
-- `link_state_pass_through`, `multicast_firewalling` — Pango marks every wire field an optional pointer
-  (omitempty), so a block exists only when the export configures it. The capture keeps `None` when the export
+- `link_state_pass_through`, `multicast_firewalling` — the capture keeps `None` when the export
   holds no container for the block — which distinguishes absent from stated-`no` — and `True`/`False` when it
   does, from the `enable` child's `yes`/`no`; the emitter prints the block only when the value is not `None`.
   Measured: `yes` prints `enable = true`, `no` prints `enable = false`, and the record's wire prints neither.
@@ -162,23 +156,20 @@ resource "panos_virtual_wire" "vw_office_f8ee8002" {
 ```
 
 The local names carry the source-identity hash (F2.7), deterministic per fixture. The kitchen-sink record's
-bytes — the minimal body, the two references and nothing else — are the same shape with the record's identity
-hash, in `shared_a6577c11`.
+bytes — the minimal body — are the same shape with the record's identity hash, in `shared_a6577c11`.
 
-The parse method reads the five content keys through the readers the container's shape uses (`_get_text` for the
-two interface names and the tag value, the `enable` child for the two blocks), marks the entry with its name and
-the five scope facts, and guards the nameless entry with the same `mark_skipped` the other parse methods hold.
-Property parity holds by construction: the parse sets all five keys on every wire and the emitter reads all
-five, so the run reports no property finding. Measured:
+The parse method reads the five content keys through the readers the container's shape uses, marks the
+entry with its name and the five scope facts, and guards the nameless entry with the same `mark_skipped`
+the other parse methods hold. Property parity holds by construction: the parse sets all five keys on
+every wire and the emitter reads all five, so the run reports no property finding. Measured:
 `CONVERSION_REPORT.txt` names the wire
 `emitted panos_virtual_wire captured: interface1, interface2, link_state_pass_through, multicast_firewalling, tag_allowed`.
 
 ### The file, the dispatch and the order rule
 
 - `virtual_wires.tf` — the wire emitter gets its own file: `write_unit_file` writes whole-file content, so two
-  writers on one file name collide. The file is a per-unit part (F6.10.3), written through `UnitText` with the
-  header, `out.add(wire, text)` per entry, and `out.write()` — the shape `generate_interfaces` uses. Measured:
-  the file lands only in the units that hold a wire.
+  writers on one file name collide. The file is a per-unit part (F6.10.3), written through `UnitText`,
+  the shape `generate_interfaces` uses. Measured: the file lands only in the units that hold a wire.
 - The dispatch: `generate_run` calls `tf_gen.generate_virtual_wires(results["virtual_wires"])` immediately
   after `generate_interfaces` — the F2.6 order rule, interfaces first so the wire's references resolve to
   declared resources.
@@ -221,8 +212,7 @@ The container row lands after the `ipv6/address` row in `CONTAINER_TABLE`:
 ```
 
 The path does not suffix-match the 14D nested-block row at `network/interface/virtual-wire/units`, so the two
-rows coexist; the path segments appear in the parse method's findall pattern, so the container pin holds; and
-the row's note names the type the matrix row and `EMITTED_TYPES` carry in the same commit.
+rows coexist; the path segments appear in the parse method's findall pattern, so the container pin holds.
 
 ### What stays out
 
@@ -251,9 +241,6 @@ EMITTED_TYPES entry and the network comment rewrite, the LOCATION_SCHEMA row, th
 `tests/fixtures/kitchen_sink.xml` (the record wire); `tests/golden/kitchen_sink/shared_a6577c11/virtual_wires.tf`
 (new); `tests/conftest.py` (CORPUS_ROWS); `tests/test_golden_files.py` (the docstring count); and the pin moves
 in the list below. Pins written: none. Pins moved: the ten moves in the list below.
-
-No code comment or printed string names the piece: the comments state the object in plain words and the
-F-numbers the tree already uses.
 
 ### 14E.2 — the pins
 
@@ -382,20 +369,15 @@ For 14E.3:
 12. `agent-status.md` records the gate: `ruff check .` clean, `ruff format --check .` at 121 files, the suite
     exit 0 with the module and pin counts, and `python3 tools/check_documents.py` green.
 
-The commit is in the conventional-commits style, names the pieces, and the worktree is not merged: the merge is
-part of the review.
-
 ## Which document checks go green when
 
-- The planning commit: check 1 is red by design — this file cites the four pins `tests/test_virtual_wire.py`
-  writes, and 14E.2 has not landed, so each claim names a module the tree does not have yet. Checks 2-7 are
-  green on the planning tree: no code or document row moves yet, the `to-do.md` rewrite names no pin, and
-  check 5 does not read this file or the tracking markdown.
+- The planning commit: check 1 is red by design — this file cites the pins `tests/test_virtual_wire.py`
+  writes, and 14E.2 has not landed yet. Checks 2-7 are green on the planning tree.
 - After 14E.1: check 1 is still red (the module is not written); checks 2, 3, 4, 5, 6 and 7 are green — the
   document matrix row lands with the code row (check 2), no module exists yet (check 6), and no document the
   count rule reads states a test count (check 5).
-- After 14E.2: check 1 is green (the module exists and defines the four names) and check 6 is green (the index
-  names the module once). Every check is green.
+- After 14E.2: check 1 is green (the module exists and defines the names this plan claims) and check 6 is
+  green (the index names the module once). Every check is green.
 - After 14E.3: every check stays green; the document rewrites add no claim and no count.
 
 ## References
@@ -413,3 +395,19 @@ part of the review.
   the container row) fail `ruff format --check .` at ruff 0.17.6, which formats the code inside a `python`
   fence; the tree's documents carry no `python` fences. They are rewritten as `text` fences; the quoted code
   bytes are unchanged.
+## Rework note (2026-12-16, after the review)
+
+The review failed the pass on one significant problem and two minor items. The fix guards the two
+interface lines in the emitter the way the enable blocks are guarded: the pinned provider declares both
+interface attributes optional — only `name` and `location` are required — so a line prints only when the
+entry states the interface, and a half pair prints that one line and no other. The property-parity claim
+holds for the guarded shape — the guard reads the key either way — and the pair-missing probe's property
+scan reports no finding with the sanity gate PASS. The pair-missing wire lands at the container row's
+`emitted` destination, and `CONVERSION_REPORT.txt` names the keys the entry states (`captured:
+tag_allowed` for the no-pair probe). Two pins joined the module on wire entries written to a temporary
+file — the shapes the corpus does not hold, so `CORPUS_ROWS` and the goldens do not move —
+`tests/test_virtual_wire.py::test_an_entry_that_names_no_interface_still_emits_the_resource_it_states`
+and `tests/test_virtual_wire.py::test_an_entry_that_names_one_interface_emits_that_one_line`; the README
+§Testing entry names them in lockstep. The two minor items: the `docs/COVERAGE_MATRIX.md` paragraph is
+re-wrapped to the document's wrap width, and the README Generated-resources Network row names
+`panos_virtual_wire`.
