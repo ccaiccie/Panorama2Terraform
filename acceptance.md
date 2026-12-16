@@ -395,6 +395,7 @@ For 14E.3:
   the container row) fail `ruff format --check .` at ruff 0.17.6, which formats the code inside a `python`
   fence; the tree's documents carry no `python` fences. They are rewritten as `text` fences; the quoted code
   bytes are unchanged.
+
 ## Rework note (2026-12-16, after the review)
 
 The review failed the pass on one significant problem and two minor items. The fix guards the two
