@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!-- Virtual-wire object. The provider writes panos_virtual_wire at
+     network/virtual-wire/entry/<name>: one entry that names the pair of
+     interfaces the wire connects, the tag-allowed value, and the two enable
+     blocks. The two interfaces are ethernet entries in virtual-wire mode; the
+     run prints each of them as panos_ethernet_interface with a virtual_wire
+     block, and the wire entry itself prints as panos_virtual_wire. -->
+<config version="10.0.0" urldb="paloaltonetworks">
+  <devices>
+    <entry name="localhost.localdomain">
+      <vsys>
+        <entry name="vsys1">
+          <network>
+            <interface>
+              <ethernet>
+                <entry name="ethernet1/1">
+                  <mode>virtual-wire</mode>
+                  <virtual-wire>
+                    <tag>100</tag>
+                  </virtual-wire>
+                </entry>
+                <entry name="ethernet1/2">
+                  <mode>virtual-wire</mode>
+                  <virtual-wire>
+                    <tag>200</tag>
+                  </virtual-wire>
+                </entry>
+              </ethernet>
+            </interface>
+            <virtual-wire>
+              <entry name="vw-office">
+                <interface1>ethernet1/1</interface1>
+                <interface2>ethernet1/2</interface2>
+                <tag-allowed>100-200</tag-allowed>
+                <link-state-pass-through>
+                  <enable>yes</enable>
+                </link-state-pass-through>
+                <multicast-firewalling>
+                  <enable>no</enable>
+                </multicast-firewalling>
+              </entry>
+            </virtual-wire>
+          </network>
+        </entry>
+      </vsys>
+    </entry>
+  </devices>
+</config>

@@ -294,6 +294,14 @@ LOCATION_SCHEMA = {
         "shared": (),
         "template": ("name", "ngfw_device", "panorama_device"),
     },
+    # The virtual-wire object places like the vlan interface: the pinned provider declares `ngfw`,
+    # `shared` and `template` for it. `template_stack` is the sub-block the placement rule cannot
+    # reach for a config entry, so the row states none of it (F16.1).
+    "panos_virtual_wire": {
+        "ngfw": ("ngfw_device",),
+        "shared": (),
+        "template": ("name", "ngfw_device", "panorama_device"),
+    },
     # A virtual system is the scope itself, and the export can only place it inside a template
     # or a template stack, so this row has no `vsys` sub-block (F6.5).
     "panos_vsys": {
@@ -1508,13 +1516,14 @@ EMITTED_TYPES = frozenset(
         # The other interface kinds. Virtual-wire and tap entries print as a nested block on
         # panos_ethernet_interface, the shape the nested-block row declares. The type the
         # provider writes at network/virtual-wire/entry, panos_virtual_wire, names a pair of
-        # interfaces rather than a unit of one, so it is not emitted here
+        # interfaces rather than a unit of one, and the run emits it from that container
         # (docs/COVERAGE_MATRIX.md §Testing methodology).
         "panos_vlan_interface",
         "panos_loopback_interface",
         "panos_tunnel_interface",
         "panos_aggregate_interface",
         "panos_aggregate_layer3_subinterface",
+        "panos_virtual_wire",
         "panos_virtual_router",
         "panos_virtual_router_static_route_ipv4",
         "panos_zone",
@@ -7648,6 +7657,22 @@ COVERAGE_MATRIX = (
             "parent",
             "tag",
             "type",
+        ),
+    },
+    {
+        "resource": "panos_virtual_wire",
+        "xml_element": "virtual-wire/entry",
+        "xml_name": "vw-office",
+        "emitted_name": "vw-office",
+        "fixture": "virtual_wire.xml",
+        "output_file": "virtual_wires.tf",
+        "emitter": ("generate_virtual_wires",),
+        "properties": (
+            "interface1",
+            "interface2",
+            "link_state_pass_through",
+            "multicast_firewalling",
+            "tag_allowed",
         ),
     },
     {

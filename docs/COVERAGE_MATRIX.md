@@ -64,6 +64,7 @@ document.
 | `panos_tunnel_interface` | `tunnel/units/entry` | `1` | `tunnel.1` | `interfaces_other.xml` | `interfaces.tf` |
 | `panos_aggregate_interface` | `aggregate-ethernet/entry` | `ae1` | `ae1` | `interfaces_other.xml` | `interfaces.tf` |
 | `panos_aggregate_layer3_subinterface` | `aggregate-ethernet/entry/layer3/units/entry` | `ae1.101.20` | `ae1.101.20` | `interfaces_other.xml` | `interfaces.tf` |
+| `panos_virtual_wire` | `virtual-wire/entry` | `vw-office` | `vw-office` | `virtual_wire.xml` | `virtual_wires.tf` |
 | `panos_virtual_router` | `virtual-router/entry` | `default` | `default` | `virtual_routers.xml` | `virtual_routers.tf` |
 | `panos_virtual_router_static_route_ipv4` | `static-route/entry` | `default-gw` | `default-gw` | `virtual_routers.xml` | `virtual_routers.tf` |
 | `panos_zone` | `zone/entry` | `trust` | `trust` | `zones.xml` | `zones.tf` |

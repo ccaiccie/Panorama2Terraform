@@ -84,7 +84,7 @@ and no `device_group` (measured 2026-12-09, in the 14D pass). The `LOCATION_SCHE
 that: the `panos_vlan_interface` row verbatim — the other interface-family type with the same three
 sub-blocks — landing after the vlan row, with the comment the tree's rows carry:
 
-```python
+```text
     # The virtual-wire object places like the vlan interface: the pinned provider declares `ngfw`,
     # `shared` and `template` for it. `template_stack` is the sub-block the placement rule cannot
     # reach for a config entry, so the row states none of it (F16.1).
@@ -193,7 +193,7 @@ comment above the interface kinds is rewritten: the comment today says the type 
 false once the object lands. `NOT_EMITTED_TYPES` holds only `panos_schedule` and does not move. The
 `COVERAGE_MATRIX` row, eight fields, lands before the `panos_virtual_router` row:
 
-```python
+```text
     {
         "resource": "panos_virtual_wire",
         "xml_element": "virtual-wire/entry",
@@ -214,7 +214,7 @@ false once the object lands. `NOT_EMITTED_TYPES` holds only `panos_schedule` and
 
 The container row lands after the `ipv6/address` row in `CONTAINER_TABLE`:
 
-```python
+```text
     # The virtual-wire object: the pair of interfaces the provider writes panos_virtual_wire for,
     # at the container beside the interface kinds.
     ContainerRow("parse_virtual_wires", "network/virtual-wire", "emitted", "panos_virtual_wire"),
@@ -406,3 +406,10 @@ part of the review.
 - The 14D decision and its measurement: the previous `acceptance.md` in git history, and
   `docs/COVERAGE_MATRIX.md` §Testing methodology.
 - The open facts: `backlog.md`; the corpus and golden owners: `tests/conftest.py`, `tests/test_golden_files.py`.
+
+## Corrections to this plan
+
+- The three code blocks this plan quotes in `python` fences (the LOCATION_SCHEMA row, the COVERAGE_MATRIX row,
+  the container row) fail `ruff format --check .` at ruff 0.17.6, which formats the code inside a `python`
+  fence; the tree's documents carry no `python` fences. They are rewritten as `text` fences; the quoted code
+  bytes are unchanged.

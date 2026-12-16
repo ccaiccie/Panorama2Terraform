@@ -217,6 +217,9 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         "nested-block",
         "nested address block; parent type from INTERFACE_RESOURCE_TYPES",
     ),
+    # The virtual-wire object: the pair of interfaces the provider writes panos_virtual_wire for,
+    # at the container beside the interface kinds.
+    ContainerRow("parse_virtual_wires", "network/virtual-wire", "emitted", "panos_virtual_wire"),
     # F7.8: the six filter containers. Each entry is one resource block, and the type is the provider
     # resource the pinned schema declares for that container (`resource_mapping.FILTER_SHAPE`).
     ContainerRow(

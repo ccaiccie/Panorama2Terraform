@@ -988,7 +988,7 @@ def test_the_units_the_run_names_are_the_units_it_wrote_files_inside(converter_m
     names 11, so the difference is the 10 units the run read only through the record. Inside the 1 directory its own
     set names the tree holds 13 files, the 12 the 2026-11-22 measurement held plus the file the log forwarding print
     site wrote, and 1 byte differs from the first run, `shared_45ca31c3/address_objects.tf`, the file the run wrote.
-    Inside the 10 directories only the merged set names, all 60 bytes are the bytes the first run wrote and no file
+    Inside the 10 directories only the merged set names, all 61 bytes are the bytes the first run wrote and no file
     there is new.
     """
     codebase_dir, partial_dir, second = partial_run(CODEBASE_FIXTURE, RUN_FIXTURE, tmp_path)
@@ -1012,7 +1012,7 @@ def test_the_units_the_run_names_are_the_units_it_wrote_files_inside(converter_m
         "the run wrote one file inside the directory its own set names",
     )
     outside = sorted(key for key in after if Path(key).parent.name in merged_dirs - run_dirs)
-    assert len(outside) == 60, outside
+    assert len(outside) == 61, outside
     assert outside == sorted(key for key in before if Path(key).parent.name in merged_dirs - run_dirs), (
         "the run wrote no new file inside a unit its own set does not name",
     )
@@ -1177,10 +1177,10 @@ def test_a_declared_mode_that_disagrees_with_the_record_is_refused_and_writes_no
     writes, exits 1, and leaves the record as it read it.
 
     Measured 2026-12-04 on the committed pair through `tests/conftest.py`: the first run declares the value that
-    writes blocks for `Dev-DG` and writes 85 files, 63 of them `.tf`, and its record row for `Dev-DG` states that
+    writes blocks for `Dev-DG` and writes 86 files, 64 of them `.tf`, and its record row for `Dev-DG` states that
     value. The copy is the codebase the second run writes into. `RUN_FIXTURE` shows 1 unit, `Shared`, so `Dev-DG`
     reaches the second run only through the record, and the second run declares the other value for it: exit 1, the
-    same 85 files with the same bytes, and the line names `Dev-DG`, the value the record states and the value the run
+    same 86 files with the same bytes, and the line names `Dev-DG`, the value the record states and the value the run
     declares.
     """
     codebase = tmp_path / "codebase"
@@ -1205,7 +1205,7 @@ def test_a_declared_mode_that_disagrees_with_the_record_is_refused_and_writes_no
         f"{MODE_VALUES[0]} and this run declares {MODE_VALUES[1]}"
     ), line
     before, after = written_bytes(codebase), written_bytes(partial)
-    assert len(before) == 85 and len(after) == 85, (len(before), len(after))
+    assert len(before) == 86 and len(after) == 86, (len(before), len(after))
     assert before == after, "the refusal wrote no file"
     with pytest.raises(xml_input.UnsafeInputError):
         unit_manifest.check_declared_modes((other,), record, own_rows)

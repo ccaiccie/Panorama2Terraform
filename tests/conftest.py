@@ -488,12 +488,12 @@ CORPUS_ROWS = (
     {
         "pin": "tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record",
         "fact": "accepted",
-        "count": 69,
+        "count": 70,
     },
     {
         "pin": "tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record",
         "fact": "read",
-        "count": 68,
+        "count": 69,
     },
     {
         "pin": "tests/test_build_kitchen_sink.py::test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record",

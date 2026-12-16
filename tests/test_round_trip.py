@@ -771,10 +771,11 @@ def test_the_no_block_position_names_the_file_the_kinds_owner_states(tmp_path):
 def test_the_count_scope_is_the_scan_scope_read_through_one_rule(tmp_path):
     """3.1: the count scope is the property-scan scope, so the rule states no kind list of its own.
 
-    Measured 2026-12-04 on the corpus: Epic 18 put the log forwarding row in the scan scope, so the count reads 49.
+    Measured 2026-12-04 on the corpus: Epic 18 put the log forwarding row in the scan scope, and the
+    virtual wire's container row and matrix row put its type in the scan scope, so the count reads 50.
     """
     count_rows = _count_rows()
-    assert len(count_rows) == 49, sorted(count_rows)
+    assert len(count_rows) == 50, sorted(count_rows)
     assert "panos_address" in count_rows and "panos_device_group_parent" not in count_rows, sorted(count_rows)
     rule = _rule_source()
     assert "matrix_row_for" in rule, "one scope rule serves the scan and the cross-check"
@@ -1303,10 +1304,10 @@ def test_the_import_count_is_read_inside_the_run_s_unit_set(tmp_path):
 
     Measured 2026-12-04 on the committed pair, read through `tests/conftest.py`, with both runs declaring the pairs
     their own rows name so the first run marks its units and writes the `import` blocks: the first run is the
-    codebase (11 units, 10 marked, 41 `import` blocks), and `address_objects.xml` is the second run (1 unit,
+    codebase (11 units, 10 marked, 42 `import` blocks), and `address_objects.xml` is the second run (1 unit,
     `shared_45ca31c3`). The second run writes no record row of its own, so the merged record names 11 units and
     marks 10, and the second run's own unit is the one row that states no value of the pair. The reader reads the
-    41 `import` blocks, all 41 in marked units outside the second run's set, and the rule reports 16 facts, all at
+    42 `import` blocks, all 42 in marked units outside the second run's set, and the rule reports 16 facts, all at
     the `resource` kind and all naming the second run's own unit, because its ledger holds no entries and its own
     unit holds no `import` block, the seven profile facts F15.1 and F16.1 added and the log forwarding fact Epic 18
     added among them. The data rule reads the merged record clean, so the record this pin reads is the record as the
@@ -1335,7 +1336,7 @@ def test_the_import_count_is_read_inside_the_run_s_unit_set(tmp_path):
     assert run_units == {"shared_45ca31c3"}, sorted(run_units)
     assert run_units.isdisjoint(marked_units), "the run's own unit states no value of the pair on the merged record"
     import_read = sanity_checks.blocks(tf_files(partial), ("import",))
-    assert len(import_read) == 41, len(import_read)
+    assert len(import_read) == 42, len(import_read)
     assert all(Path(block.file).parent.name in marked_units for block in import_read), [
         block.file for block in import_read
     ]

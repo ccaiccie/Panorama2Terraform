@@ -270,7 +270,7 @@ def _records_in_branch(statements) -> bool:
 def test_every_name_guard_records_the_entry_it_reads(converter_module):
     """Every entry-name guard records the entry it skips (F4.3 rule 1, `GAP_RULE`).
 
-    Measured 2026-12-01: 63 guards, 62 of them call `mark_skipped` in the branch that skips. `_list_names`
+    Measured 2026-12-01: 64 guards, 63 of them call `mark_skipped` in the branch that skips. `_list_names`
     is the one the rule does not reach: its name can come from a `member` child, which is not an entry, and
     it marks every `entry` child before the guard, so a nameless entry there still has a record. F15.1 read the
     six profile containers through `PROFILE_PATHS` with one guard for all six, which replaced the six guards
@@ -279,7 +279,7 @@ def test_every_name_guard_records_the_entry_it_reads(converter_module):
     """
     cls = converter_module.PanoramaParser
     guards = _name_guards(cls)
-    assert len(guards) == 63, len(guards)
+    assert len(guards) == 64, len(guards)
     unrecorded = [(g[0], g[1]) for g in guards if not _records_in_branch(g[2])]
     assert unrecorded == [("_list_names", "positive")], unrecorded
     # The exception is honest: the mark is before the guard, so the guard is not the record for that entry.

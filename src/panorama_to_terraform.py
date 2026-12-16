@@ -1814,6 +1814,46 @@ class PanoramaParser:
 
         return interfaces
 
+    def parse_virtual_wires(self) -> list[dict]:
+        """Parse the virtual wire entries (network/virtual-wire/entry).
+
+        The entry names the pair of ethernet interfaces the wire connects, the tag-allowed value,
+        and the two enable blocks. Pango marks every wire field an optional pointer (omitempty),
+        so a block exists only when the export configures it: the capture keeps `None` when the
+        export holds no container for the block, which distinguishes absent from stated-`no`, and
+        `True`/`False` when it does, from the `enable` child's `yes`/`no`.
+        """
+        wires = []
+        for wire in self.root.findall(".//network/virtual-wire/entry"):
+            name = wire.get("name")
+            if not name:
+                self.mark_skipped(wire, "entry has no name attribute")
+                continue
+
+            wire_obj = self.mark(
+                wire,
+                {
+                    "name": name,
+                    **self.identity_of(wire),
+                    "interface1": self._get_text(wire, "interface1"),
+                    "interface2": self._get_text(wire, "interface2"),
+                    "tag_allowed": self._get_text(wire, "tag-allowed"),
+                    "link_state_pass_through": self._enable_of(wire, "link-state-pass-through"),
+                    "multicast_firewalling": self._enable_of(wire, "multicast-firewalling"),
+                },
+            )
+            wires.append(wire_obj)
+
+        return wires
+
+    def _enable_of(self, entry: ET.Element, path: str) -> bool | None:
+        """The `enable` flag of one optional block, or `None` when the export holds no container."""
+        block = entry.find(path)
+        if block is None:
+            return None
+        enable = block.find("enable")
+        return read_text(enable.text) == "yes" if enable is not None else False
+
     def _parse_router(self, router: ET.Element, next_hop_tag: str) -> dict:
         """Parse one <virtual-router> or <logical-router> entry.
 
@@ -5515,6 +5555,52 @@ class TerraformGenerator:
 
         out.write()
 
+    def generate_virtual_wires(self, wires: list[dict]):
+        """Generate virtual wire Terraform configuration (v2: panos_virtual_wire).
+
+        The wire is the object the provider writes at network/virtual-wire/entry: the entry that
+        names the pair of ethernet interfaces the wire connects. F2.6: the wires emit after the
+        interfaces, so the pair's references resolve to declared resources.
+        """
+        if not wires:
+            return
+
+        out = UnitText(self, "virtual_wires.tf", "# Virtual Wire Configurations\n")
+        out.header += "# Each wire names the pair of interfaces it connects.\n\n"
+
+        for wire in wires:
+            out.add(wire, self._emit_virtual_wire(wire))
+
+        out.write()
+
+    def _emit_virtual_wire(self, wire: dict) -> str:
+        """Emit one virtual wire: the seven attributes the pinned schema declares for the type."""
+        name = wire["name"]
+        context = self.scope_context(wire)
+        vsys = wire.get("vsys") or ""
+        resource_name = self.declare_resource_name(name, "panos_virtual_wire", wire, context=context, vsys=vsys)
+        out = f'resource "panos_virtual_wire" "{resource_name}" {{\n'
+        out += self.location_block("panos_virtual_wire", wire, resource_name)
+        out += f"  name = {self.escape_string(name)}\n"
+        # F2.6: the pair is an interface declared in this run (or a brown-field interface outside
+        # the export); F6.10.2: resolve inside the wire's unit
+        out += f"  interface1 = {self.hcl_value(self.name_ref(wire['interface1'], IFACE_SCOPES, referrer=wire))}\n"
+        out += f"  interface2 = {self.hcl_value(self.name_ref(wire['interface2'], IFACE_SCOPES, referrer=wire))}\n"
+        # The tag-allowed value is the allowed 802.1q VLAN tags, a tag range and not a yes/no:
+        # the emitter prints the export's text as it stands, and a wire that states no value
+        # prints no line (F4.3 rule 3).
+        if wire.get("tag_allowed"):
+            out += f"  tag_allowed = {self.escape_string(wire['tag_allowed'])}\n"
+        # Pango marks every wire field an optional pointer, so a block prints only when the export
+        # configures it: the capture keeps None for a block the export holds no container for,
+        # which distinguishes absent from stated-no.
+        if wire.get("link_state_pass_through") is not None:
+            out += f"  link_state_pass_through = {self.hcl_value({'enable': wire['link_state_pass_through']})}\n"
+        if wire.get("multicast_firewalling") is not None:
+            out += f"  multicast_firewalling = {self.hcl_value({'enable': wire['multicast_firewalling']})}\n"
+        out += "}\n\n"
+        return out
+
     def _emit_ethernet_interface(self, iface: dict) -> str:
         """Emit one ethernet entry: the physical interface, or a tagged subinterface."""
         name = iface["name"]
@@ -6869,7 +6955,7 @@ Terraform configuration, one file per unit inside the unit directory the manifes
 - `security_rules.tf`, `nat_rules.tf`, `decryption_rules.tf`, `pbf_rules.tf` -
   Policy rules, one resource per rule
 - `monitor_profiles.tf` - PBF path monitoring profiles
-- `zones.tf`, `virtual_routers.tf`, `interfaces.tf` - Network objects
+- `zones.tf`, `virtual_routers.tf`, `interfaces.tf`, `virtual_wires.tf` - Network objects
 - `security_profiles.tf` - Security profile containers, one resource per entry for the
   seven profile rows, printed through the `PROFILE_SHAPE` row (F15.1, F16.1)
 - `security_profile_groups.tf` - Security profile groups
@@ -6987,6 +7073,7 @@ PARSE_ORDER = (
     ("app_override_rules", "parse_application_override_rules"),
     ("zones", "parse_zones"),
     ("interfaces", "parse_interfaces"),
+    ("virtual_wires", "parse_virtual_wires"),
     ("filter_containers", "parse_filter_containers"),
     ("virtual_routers", "parse_virtual_routers"),
     ("logical_routers", "parse_logical_routers"),
@@ -7037,6 +7124,7 @@ COUNT_LINES = (
     ("app_override_rules", "application override rules"),
     ("zones", "zones"),
     ("interfaces", "interfaces"),
+    ("virtual_wires", "virtual wires"),
     (ROUTERS_BLOCK, ""),
     ("security_profiles", "security profiles"),
     ("security_profile_groups", "security profile groups"),
@@ -7475,6 +7563,9 @@ def generate_run(
     # Network
     # F2.6: interfaces emit first so zone/VR/interface .name lookups resolve to declared resources
     tf_gen.generate_interfaces(results["interfaces"])
+    # F2.6: the wires emit right after the interfaces, so the pair the wire names resolves to
+    # declared resources
+    tf_gen.generate_virtual_wires(results["virtual_wires"])
     tf_gen.generate_zones(results["zones"])
     tf_gen.generate_virtual_routers(all_routers)  # Handles both virtual & logical routers
     tf_gen.generate_filter_containers(results["filter_containers"])  # F7.8

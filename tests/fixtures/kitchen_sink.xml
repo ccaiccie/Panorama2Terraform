@@ -733,6 +733,12 @@
             </entry>
           </aggregate-ethernet>
         </interface>
+        <virtual-wire>
+          <entry name="vw-office">
+            <interface1>ethernet1/1</interface1>
+            <interface2>ethernet1/2</interface2>
+          </entry>
+        </virtual-wire>
         <tunnel>
           <ipsec>
             <entry name="TUN-Branch">

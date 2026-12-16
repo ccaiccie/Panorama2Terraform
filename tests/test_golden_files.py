@@ -2,7 +2,7 @@
 
 The goldens under tests/golden/ are the committed expected output of the four runs `CASES` names, measured
 2026-11-19 and moved on 2026-12-04 by the log forwarding print site: the sample config (14 `.tf` files), the
-kitchen-sink fixture (62, which exercises every generator path the sample never reaches), `address_objects.xml` as
+kitchen-sink fixture (63, which exercises every generator path the sample never reaches), `address_objects.xml` as
 the single-unit case (3), and `filter_containers.xml` (9). Every file in the set equals the bytes a run wrote for
 its case, so the set is read as the four cases, not as a count.
 

@@ -198,10 +198,11 @@ def test_the_run_rows_replace_the_codebase_rows_for_the_rows_the_run_built(tmp_p
 
     Measured 2026-12-04 on the committed fixtures, the kitchen-sink run as the codebase and the
     `address_objects.xml` run as the second run: the codebase's 11 manifest rows against the run's 1 give 11, with
-    1 key replaced and the 10 rows for units the run did not build kept. `OWNERSHIP.json` goes from 69 rows to the
-    run's 5 and the merge holds 70: 4 keys replaced and 1 added. F15.1 added the six rows the six profile entries
-    write, F16.1 the row the seventh writes, and Epic 18 the row the log forwarding entry writes, so the codebase's
-    69 rows are the 61 the 2026-11-22 measurement held plus those eight. The second run names no rows for the edge
+    1 key replaced and the 10 rows for units the run did not build kept. `OWNERSHIP.json` goes from 70 rows to the
+    run's 5 and the merge holds 71: 4 keys replaced and 1 added. F15.1 added the six rows the six profile entries
+    write, F16.1 the row the seventh writes, Epic 18 the row the log forwarding entry writes, and the virtual wire
+    object the row the wire entry writes, so the codebase's 70 rows are the 61 the 2026-11-22 measurement held
+    plus those eight and the wire's. The second run names no rows for the edge
     record and the site record, so the merge is the codebase's own rows for those two, and the run wrote no file for
     them.
     """
@@ -224,7 +225,7 @@ def test_the_run_rows_replace_the_codebase_rows_for_the_rows_the_run_built(tmp_p
                 assert row in codebase[module], (module.__name__, key, "a row for a unit the run did not build")
     counts = {
         unit_manifest: 11,
-        ownership: 70,
+        ownership: 71,
         reference_edges: 9,
         site_data: 3,
     }
@@ -447,9 +448,10 @@ def test_the_run_reads_the_existing_records_through_the_readers_the_shapes_owner
     as data, and the report rule stays the rule that reads a report as output.
 
     Measured 2026-12-04 on the committed pair through `tests/conftest.py`: the codebase's rows read back through
-    `parse_rows` are 11, 69, 9 and 3, the rows the run built are 1, 5, 9 and 3, and `merge_rows` answers 11, 70, 9
-    and 3; F15.1 added the six rows the six profile entries write, F16.1 the row the seventh writes, and Epic 18 the
-    row the log forwarding entry writes. The four single-run cases read nothing, so the merged set is the set each
+    `parse_rows` are 11, 70, 9 and 3, the rows the run built are 1, 5, 9 and 3, and `merge_rows` answers 11, 71, 9
+    and 3; F15.1 added the six rows the six profile entries write, F16.1 the row the seventh writes, Epic 18 the
+    row the log forwarding entry writes, and the virtual wire object the row the wire entry writes. The four
+    single-run cases read nothing, so the merged set is the set each
     run built, which is why no committed golden moves for those four.
     """
     step = inspect.getsource(converter_module.generate_run)
@@ -482,7 +484,7 @@ def test_the_run_reads_the_existing_records_through_the_readers_the_shapes_owner
     merged = {module: _merged(module, codebase[module], run_rows[module]) for module in codebase}
     assert {module.__name__: len(merged[module]) for module in merged} == {
         "unit_manifest": 11,
-        "ownership": 70,
+        "ownership": 71,
         "reference_edges": 9,
         "site_data": 3,
     }, merged

@@ -1323,11 +1323,12 @@ def test_the_block_rules_read_the_whole_codebase_for_a_partial_run(tmp_path):
     Measured 2026-12-04 on the committed pair through `tests/conftest.py`: the kitchen-sink run is the codebase
     (11 units) and `address_objects.xml` is the second run (1 unit, `shared_45ca31c3`). The second run wrote one
     `.tf` file inside the one directory its own set names, so the other 10 directories hold the bytes the first run
-    wrote. The gate's three counts name the codebase and not the run's set: 62 `.tf` files across 11 unit
-    directories, 8 data files, 72 blocks; F15.1 added the six profile blocks the kitchen-sink run writes, F16.1
-    added the seventh, and Epic 18 added the log forwarding block, which are part of the codebase set the second run
-    reads. The `placeholders` WARN sits in `shared_a6577c11`, a unit the second run read no rows for, so a block rule
-    can report a finding for a unit the run did not write.
+    wrote. The gate's three counts name the codebase and not the run's set: 63 `.tf` files across 11 unit
+    directories, 8 data files, 73 blocks; F15.1 added the six profile blocks the kitchen-sink run writes, F16.1
+    added the seventh, Epic 18 added the log forwarding block, and the virtual wire object added the wire's
+    block, which are part of the codebase set the second run reads. The `placeholders` WARN sits in
+    `shared_a6577c11`, a unit the second run read no rows for, so a block rule can report a finding for a unit
+    the run did not write.
     """
     _, partial, run = partial_run(CODEBASE_FIXTURE, RUN_FIXTURE, tmp_path)
     run_units = [unit_manifest.directory_name(facts, naming.sanitize) for facts in unit_manifest.units(run.ledger)]
@@ -1336,7 +1337,7 @@ def test_the_block_rules_read_the_whole_codebase_for_a_partial_run(tmp_path):
     read_units = sorted({Path(name).parent.name for name in files})
     assert len(read_units) == 11 and run_units[0] in read_units, read_units
     report = sanity_checks.run_checks(partial, ledger=run.ledger)
-    assert (report.file_count, report.data_file_count, report.resource_count) == (62, 8, 72), report.render()
+    assert (report.file_count, report.data_file_count, report.resource_count) == (63, 8, 73), report.render()
     finding = report.findings("placeholders")[0]
     assert Path(finding.file).parent.name == "shared_a6577c11", finding.render()
     assert Path(finding.file).parent.name not in run_units, "the rule read a unit the run read no rows for"
