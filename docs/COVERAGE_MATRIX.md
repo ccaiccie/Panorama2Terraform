@@ -264,10 +264,13 @@ Two levels sit beside the matrix:
   Measured 2026-12-09 with `terraform providers schema -json` on Terraform v1.16.2 against
   `PaloAltoNetworks/panos ~> 2.0.15`: `panos_virtual_wire` declares `name`, `location`, `interface1`, `interface2`,
   `tag_allowed`, `link_state_pass_through { enable }` and `multicast_firewalling { enable }`, and the provider
-  writes it at `network/virtual-wire/entry/<name>`, a container this tool parses nowhere. That type names a pair of
+  writes it at `network/virtual-wire/entry/<name>`, the container the run now parses and emits the object from
+  (measured 2026-12-16: one `panos_virtual_wire` resource per entry, in `virtual_wires.tf`, emitted after the
+  interfaces the wire names). That type names a pair of
   interfaces, and it declares no `tag`, `comment`, `parent` or mode attribute, so a block of it could print neither
   the comment the run prints for a unit nor the unit's tag value. The run prints a virtual-wire unit as
-  `panos_ethernet_interface` with a `virtual_wire` block and emits no `panos_virtual_wire` for it. The two unit
+  `panos_ethernet_interface` with a `virtual_wire` block, the unit decision stands, and the object emits for the
+  entry that names the pair, not for the unit. The two unit
   types that read declares are `panos_ethernet_layer3_subinterface` and `panos_aggregate_layer3_subinterface`, and
   the provider writes them at `network/interface/ethernet/<parent>/layer3/units/<name>` and
   `network/interface/aggregate-ethernet/<parent>/layer3/units/<name>`, levels a virtual-wire unit does not sit at,

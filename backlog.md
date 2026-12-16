@@ -427,8 +427,10 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   the rule, and the fixture keeps a `predefined` entry to pin it.
 - `nested-block` is a destination kind: virtual-wire, TAP, `ip` and
   `ipv6/address` write lines inside a parent resource block, so the run has no row for them. The decision for a
-  virtual-wire entry is taken: the run prints it as `panos_ethernet_interface` with a `virtual_wire` block and emits
-  no `panos_virtual_wire` for it. The measurement the decision rests on is at its owner
+  virtual-wire entry is taken and stands: the run prints the unit as `panos_ethernet_interface` with a
+  `virtual_wire` block and emits no `panos_virtual_wire` for the unit. The object emits from the container beside
+  the interface kinds: `panos_virtual_wire` is emitted for the entry that names the pair at
+  `network/virtual-wire/entry` (measured 2026-12-16). The measurement the decision rests on is at its owner
   `docs/COVERAGE_MATRIX.md` §Testing methodology.
 - The tag value a virtual-wire or TAP entry states, and the nesting a unit has under its interface, reach no
   printed line, because no declared type names them: `panos_ethernet_interface` declares no `tag` attribute, no
@@ -436,10 +438,6 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   rule and the measurement are at `docs/COVERAGE_MATRIX.md` §Testing methodology, and
   `tests/test_interfaces.py::test_the_pinned_schema_names_no_type_for_a_virtual_wire_unit` holds the `wire` name
   facts against the pinned schema.
-- The corpus holds no virtual wires entry at `network/virtual-wire/entry`, so the provider's virtual-wire object
-  has no container row, no parse method and no emitter. A piece that emits it needs a fixture that states that
-  container with `interface1`, `interface2`, `tag-allowed`, `link-state-pass-through` and `multicast-firewalling`.
-  The type decision is at `docs/RESOURCE_MAPPING.md`, and the follow-up is named once in `to-do.md`.
 - The exact level a live Panorama export writes for a virtual-wire unit is a fact the tool cannot read offline.
   `parse_interfaces` reaches the ethernet unit level as a direct child of the entry, reaches the aggregate unit
   level through `layer3`, and reaches the virtual-wire container through one absolute pattern; an export that
