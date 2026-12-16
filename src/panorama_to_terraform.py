@@ -1819,9 +1819,9 @@ class PanoramaParser:
 
         The entry names the pair of ethernet interfaces the wire connects, the tag-allowed value,
         and the two enable blocks. Pango marks every wire field an optional pointer (omitempty),
-        so a block exists only when the export configures it: the capture keeps `None` when the
-        export holds no container for the block, which distinguishes absent from stated-`no`, and
-        `True`/`False` when it does, from the `enable` child's `yes`/`no`.
+        so an entry may state none of them, and the capture keeps `None` for every field the
+        export does not state: for the two blocks, `None` distinguishes absent from stated-`no`,
+        and a block the export holds answers `True`/`False` from the `enable` child's `yes`/`no`.
         """
         wires = []
         for wire in self.root.findall(".//network/virtual-wire/entry"):
@@ -5574,7 +5574,14 @@ class TerraformGenerator:
         out.write()
 
     def _emit_virtual_wire(self, wire: dict) -> str:
-        """Emit one virtual wire: the seven attributes the pinned schema declares for the type."""
+        """Emit one virtual wire: the seven attributes the pinned schema declares for the type.
+
+        The pinned provider declares both interface attributes optional — only `name` and `location`
+        are required — so an entry that states no interface of the pair, or only one, prints that
+        one line and no other, the guard the enable blocks hold. The guard reads the key either
+        way, so the parse sets all five content keys on every wire and the emitter reads all five,
+        and the property scan reports no finding for the pair-missing shape (F4.4).
+        """
         name = wire["name"]
         context = self.scope_context(wire)
         vsys = wire.get("vsys") or ""
@@ -5584,8 +5591,10 @@ class TerraformGenerator:
         out += f"  name = {self.escape_string(name)}\n"
         # F2.6: the pair is an interface declared in this run (or a brown-field interface outside
         # the export); F6.10.2: resolve inside the wire's unit
-        out += f"  interface1 = {self.hcl_value(self.name_ref(wire['interface1'], IFACE_SCOPES, referrer=wire))}\n"
-        out += f"  interface2 = {self.hcl_value(self.name_ref(wire['interface2'], IFACE_SCOPES, referrer=wire))}\n"
+        if wire.get("interface1") is not None:
+            out += f"  interface1 = {self.hcl_value(self.name_ref(wire['interface1'], IFACE_SCOPES, referrer=wire))}\n"
+        if wire.get("interface2") is not None:
+            out += f"  interface2 = {self.hcl_value(self.name_ref(wire['interface2'], IFACE_SCOPES, referrer=wire))}\n"
         # The tag-allowed value is the allowed 802.1q VLAN tags, a tag range and not a yes/no:
         # the emitter prints the export's text as it stands, and a wire that states no value
         # prints no line (F4.3 rule 3).

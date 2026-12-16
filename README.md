@@ -647,7 +647,9 @@ The emit set and the naming rules:
 - `tests/test_virtual_wire.py` - the virtual-wire object: the one resource block the entry emits with the
   export's values for the tag-allowed string and both enable blocks, the pair resolving to the interface
   declarations the same run writes inside the unit, the two MANUAL_SETUP lines a vsys-scoped wire reaches,
-  and the file written only for the wire unit the manifest names
+  the file written only for the wire unit the manifest names, and the entry that states no interface of
+  the pair, and the entry that states only one, emitting the resource the entry states with no line for
+  the interface it does not state
 - `tests/test_scope_objects.py` - the scope objects (`scope.tf`): one block per scope entry, the level
   order and the document order, the file written before the config inside it, the file written only when
   it has content, emission as the default with no flag, the name field for the parent record, the value

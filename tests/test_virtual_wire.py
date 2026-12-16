@@ -1,12 +1,15 @@
 """The virtual-wire object: the entry the provider writes at `network/virtual-wire/entry`.
 
-One `panos_virtual_wire` resource per entry, carrying the attributes the pinned schema declares for the
-type: the name, the location, the pair `interface1` and `interface2`, the tag-allowed value, and the two
-enable blocks. The four pins read the run's output on `tests/fixtures/virtual_wire.xml`, the fixture that
-holds the two ethernet entries in virtual-wire mode and the wire entry that names them; each pin runs the
-converter once and reads what the run wrote. The unit decision stands: a virtual-wire unit still prints as
-`panos_ethernet_interface` with the nested block, which `tests/test_interfaces.py` pins, and these pins
-change no byte of that print.
+One `panos_virtual_wire` resource per entry: `name` and `location` always, and the five content
+attributes the pinned schema declares — the pair `interface1` and `interface2`, the tag-allowed value,
+and the two enable blocks — each only when the entry states it, because Pango writes every wire field
+an optional pointer. The four fixture pins read the run's output on `tests/fixtures/virtual_wire.xml`,
+the fixture that holds the two ethernet entries in virtual-wire mode and the wire entry that names
+them; each pin runs the converter once and reads what the run wrote. The two entry pins run the
+converter on wire entries written to a temporary file — the shapes the corpus does not hold: an entry
+that states no interface of the pair, and an entry that states only one. The unit decision stands: a
+virtual-wire unit still prints as `panos_ethernet_interface` with the nested block, which
+`tests/test_interfaces.py` pins, and these pins change no byte of that print.
 """
 
 import re
@@ -36,6 +39,30 @@ def _wire_block(text: str) -> str:
     match = re.search(r'resource "panos_virtual_wire" "[^"]+" \{\n.*?\n\}', text, re.S)
     assert match is not None, text
     return match.group(0)
+
+
+def _generate_stated(tmp_path, name: str, xml: str) -> tuple:
+    """Run the converter on one wire entry written to a temporary file, and return its output.
+
+    The two entry shapes the corpus does not hold are the shapes Pango's optional pointers allow: an
+    entry that states no interface of the pair, and an entry that states only one. The pin writes the
+    entry to a temporary file and reads the run it writes, so no fixture joins the corpus. The run
+    exits 0 with no traceback — a sanity-gate FAIL exits non-zero, so the exit code is the gate's
+    verdict — and the return is `(output_dir, files)`, the way the fixture pins read it.
+    """
+    source = tmp_path / name
+    source.write_text(xml, encoding="utf-8")
+    out = tmp_path / "out"
+    proc = run_script("panorama_to_terraform.py", str(source), "--output-dir", str(out))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "Traceback" not in proc.stdout + proc.stderr
+    return out, tf_files(out)
+
+
+def _report_wire_lines(out) -> list:
+    """The report's lines for the wire object, read from the run the entry pins made."""
+    report = (out / "CONVERSION_REPORT.txt").read_text(encoding="utf-8")
+    return [line for line in report.splitlines() if "panos_virtual_wire" in line]
 
 
 def test_the_virtual_wire_entry_emits_one_resource_block(tmp_path):
@@ -115,3 +142,100 @@ def test_the_virtual_wire_file_is_written_only_for_the_wire_unit(tmp_path):
     assert wire_parts == {f"{row['directory']}/virtual_wires.tf"}, sorted(wire_parts)
     text = file_text(files, "virtual_wires.tf")
     assert text.startswith("# Virtual Wire Configurations\n# Each wire names the pair of interfaces it connects.\n")
+
+
+def test_an_entry_that_names_no_interface_still_emits_the_resource_it_states(tmp_path):
+    """An entry that names no interface of the pair still emits the resource it states.
+
+    Pango marks the wire fields optional pointers and the pinned provider declares both interface
+    attributes optional — only `name` and `location` are required — so the export can hold an entry
+    that states only the tag-allowed value. The run writes the resource with the name, the
+    template-placeholder location and the tag-allowed value, prints no interface line and no enable
+    block, and exits 0 with no traceback. The report is honest: it names the entry `emitted` with
+    the keys the entry states, and the resource carries exactly those keys with the two the schema
+    requires.
+    """
+    out, files = _generate_stated(
+        tmp_path,
+        "wire_no_pair.xml",
+        '<?xml version="1.0"?>\n<config version="10.0.0" urldb="paloaltonetworks">\n  <devices>\n'
+        '    <entry name="localhost.localdomain">\n      <vsys>\n        <entry name="vsys1">\n'
+        "          <network>\n            <virtual-wire>\n"
+        '              <entry name="vw-no-pair">\n'
+        "                <tag-allowed>100-200</tag-allowed>\n"
+        "              </entry>\n"
+        "            </virtual-wire>\n"
+        "          </network>\n"
+        "        </entry>\n"
+        "      </vsys>\n"
+        "    </entry>\n"
+        "  </devices>\n"
+        "</config>\n",
+    )
+    text = file_text(files, "virtual_wires.tf")
+    assert text.count('resource "panos_virtual_wire"') == 1, text
+    block = _wire_block(text)
+    assert 'name = "vw-no-pair"' in block, block
+    assert 'tag_allowed = "100-200"' in block, block
+    assert "interface1" not in block and "interface2" not in block, block
+    assert "link_state_pass_through" not in block and "multicast_firewalling" not in block, block
+    wire_lines = _report_wire_lines(out)
+    assert len(wire_lines) == 1, wire_lines
+    assert "emitted" in wire_lines[0], wire_lines
+    assert "captured: tag_allowed" in wire_lines[0], wire_lines
+
+
+def test_an_entry_that_names_one_interface_emits_that_one_line(tmp_path):
+    """A half pair prints the one interface the entry states and no other.
+
+    The pinned provider declares both interface attributes optional, so the export can hold an entry
+    that states `interface1` only. The run writes the resource with the name, the
+    template-placeholder location and the one interface line — the reference the naming rule
+    resolves inside the unit, because the entry names an interface the same run declares — and
+    prints no `interface2` line, no tag-allowed line and no enable block. The report is honest: it
+    names the entry `emitted` with the one captured key.
+    """
+    out, files = _generate_stated(
+        tmp_path,
+        "wire_half_pair.xml",
+        '<?xml version="1.0"?>\n<config version="10.0.0" urldb="paloaltonetworks">\n  <devices>\n'
+        '    <entry name="localhost.localdomain">\n      <vsys>\n        <entry name="vsys1">\n'
+        "          <network>\n            <interface>\n              <ethernet>\n"
+        '                <entry name="ethernet1/1">\n'
+        "                  <mode>virtual-wire</mode>\n"
+        "                  <virtual-wire>\n"
+        "                    <tag>100</tag>\n"
+        "                  </virtual-wire>\n"
+        "                </entry>\n"
+        "              </ethernet>\n"
+        "            </interface>\n"
+        "            <virtual-wire>\n"
+        '              <entry name="vw-half">\n'
+        "                <interface1>ethernet1/1</interface1>\n"
+        "              </entry>\n"
+        "            </virtual-wire>\n"
+        "          </network>\n"
+        "        </entry>\n"
+        "      </vsys>\n"
+        "    </entry>\n"
+        "  </devices>\n"
+        "</config>\n",
+    )
+    text = file_text(files, "virtual_wires.tf")
+    assert text.count('resource "panos_virtual_wire"') == 1, text
+    block = _wire_block(text)
+    assert 'name = "vw-half"' in block, block
+    refs = re.findall(r"^  interface1 = (\S+)$", block, re.M)
+    assert len(refs) == 1, refs
+    resource_type, local, attribute = refs[0].split(".")
+    assert resource_type == "panos_ethernet_interface", refs
+    assert attribute == "name", refs
+    declared = set(re.findall(r'resource "panos_ethernet_interface" "([^"]+)"', file_text(files, "interfaces.tf")))
+    assert local in declared, (refs, sorted(declared))
+    assert "interface2" not in block, block
+    assert "tag_allowed" not in block, block
+    assert "link_state_pass_through" not in block and "multicast_firewalling" not in block, block
+    wire_lines = _report_wire_lines(out)
+    assert len(wire_lines) == 1, wire_lines
+    assert "emitted" in wire_lines[0], wire_lines
+    assert "captured: interface1" in wire_lines[0], wire_lines
