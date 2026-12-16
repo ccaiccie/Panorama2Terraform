@@ -1,374 +1,408 @@
-# Acceptance — Epic 14D: the run prints no `panos_virtual_wire` block
+# Acceptance — Epic 14E: the run emits the virtual-wire object
 
-Current task: the decision pass planned 2026-12-09 in the `virtual-wire-emit` worktree. This file holds the
-decision and the criteria the pieces must satisfy. The planning pass wrote only this file and the current-feature
-section of `to-do.md`: it changed no `src/` file, no test, no fixture, and no golden, and merged nothing.
+The standalone virtual wire: the entry the provider writes at `network/virtual-wire/entry/<name>`, the pair of
+ethernet interfaces it connects. The run reads it as nothing today: the entry lands in the ledger as `unaccounted`, the console names it
+under `Entry Coverage`, `MANUAL_SETUP_REPORT.txt` names it, and it reaches no `.tf` file, data file or import
+row, because no parse method reads the container. This piece lands the object:
+one `panos_virtual_wire` resource per entry, carrying the seven attributes the pinned schema declares — `name`,
+`location`, `interface1`, `interface2`, `tag_allowed`, `link_state_pass_through { enable }` and
+`multicast_firewalling { enable }`. The 14D unit decision stands: a virtual-wire or tap unit still prints as
+`panos_ethernet_interface` with a `virtual_wire` block, and this piece changes no byte of that print. The unit
+tag value and the level a live export writes for a unit stay open facts in `backlog.md`, and this piece emits
+neither.
 
-## The decision
+Every fact below is measured on this tree (2026-12-16) with the change applied in a scratch copy — the
+converter, the full test suite, the ruff 0.17.6 gate — and the plan quotes the bytes those runs wrote.
 
-Taken 2026-12-09, without a live target. **The run keeps printing a virtual-wire unit as
-`panos_ethernet_interface` with a `virtual_wire` block, and the run does not emit `panos_virtual_wire` for it.**
-The `nested-block` container row stays, the print stays, every golden byte stays, and the open choice closes at
-its owner document, `docs/COVERAGE_MATRIX.md`, and at the two documents that point at it, `docs/RESOURCE_MAPPING.md`
-and `backlog.md`.
+## The decisions this plan takes
 
-The readings the decision rests on, each measured 2026-12-09:
+### The fixture
 
-1. **The type names a different object.** `panos_virtual_wire` declares `name`, `location`, `interface1`,
-   `interface2`, `tag_allowed`, `link_state_pass_through { enable }` and `multicast_firewalling { enable }`, and
-   nothing else. Measured with `terraform providers schema -json` on Terraform v1.16.2 at `/usr/bin/terraform`
-   against `PaloAltoNetworks/panos ~> 2.0.15`: 128 resources and 128 data sources, and `panos_virtual_wire` is
-   one of each. The provider's own mapping writes it at `network/virtual-wire/entry/<name>`: the pango module
-   that `go.mod` names states the suffix `network`, `virtual-wire`, `$name` at `network/virtualwire/entry.go:18`.
-   That path is the object the PAN-OS admin guide lists under Network > Virtual Wires: a name, two Ethernet
-   interfaces, Tag Allowed, Multicast Firewalling, Link State Pass Through. The guide states a virtual wire
-   subinterface as a numeric suffix (1-9,999) of the interface it is configured on, with its own Comment, Tag
-   (VLAN tag 0-4,094), Netflow Profile, IP Classifier, Virtual Wire, Virtual System and Security Zone settings.
-   A unit is a level of an interface; a virtual wire is a pair of interfaces.
-2. **The unit's stated values have no attribute to go into.** The pinned schema declares no `tag`, `comment`,
-   `parent`, `ip` or mode attribute on `panos_virtual_wire`. `tag_allowed` is not the unit's `<tag>`: the same
-   guide page states that a virtual wire subinterface must use a tag that is not in the parent's Tag Allowed
-   list, and the PAN-OS Python SDK writes a virtual wire's `tag` value to the path `tag-allowed`. A block for
-   that type cannot print the unit's `comment`, which the run prints today, and cannot print its tag value.
-3. **No declared type states the unit.** Of the 128 resource names and 128 data-source names, the only name
-   holding `wire` is `panos_virtual_wire`, no name holds `tap`, and the only unit types are
-   `panos_ethernet_layer3_subinterface` and `panos_aggregate_layer3_subinterface`. The provider's mapping holds
-   the virtual-wire mode as a block inside the ethernet entry: `virtualWireXml` reads `lacp`, `lldp` and
-   `netflow-profile`, and `tapXml` reads `netflow-profile` (`network/interface/ethernet/entry.go:1349-1360`).
-   The module writes those two types at `network/interface/ethernet/subinterface/layer3/entry.go:18`
-   (`network/interface/ethernet/$parent/layer3/units/$name`) and
-   `network/interface/aggregate/subinterface/layer3/entry.go:18`
-   (`network/interface/aggregate-ethernet/$parent/layer3/units/$name`), and those are the packages
-   `internal/provider/ethernet_layer3_subinterface.go` and `internal/provider/aggregate_layer3_subinterface.go`
-   import. `network/subinterface/ethernet/layer3` states the same ethernet suffix and no provider file imports it.
-   Nothing in the pinned provider reads a `virtual-wire/units` level.
-4. **The provider's own example splits the two shapes.** `docs/resources/virtual_wire.md` at `v2.0.15` shows two
-   `panos_ethernet_interface` blocks with `virtual_wire = {}` and one `panos_virtual_wire` block that names them
-   through `interface1` and `interface2`. The run's print is the interface half. No fixture under
-   `tests/fixtures/` and no file under `examples/` holds a virtual wires entry at `network/virtual-wire/entry`,
-   so no run can state the virtual-wire half today.
+`tests/fixtures/virtual_wire.xml` — a dedicated fixture, snake_case per the convention the fixtures hold. The
+14D pin `tests/test_interfaces.py::test_the_virtual_wire_unit_prints_the_parent_interface_type` asserts that
+no file the run writes for `tests/fixtures/interfaces_ethernet.xml` contains `panos_virtual_wire`, so a new
+fixture is the only shape that measures the piece. It holds the two ethernet entries the wire names, in
+virtual-wire mode with the tag values the 14D print reads and prints no line for, and the wire entry beside
+them — so it also measures that the 14D print is unchanged. The scratch's layer-3 parent is dropped: the object
+names the pair directly, and a parent would print a resource none of the piece's pins reads.
 
-Two other shapes were measured and refused:
+```xml
+<?xml version="1.0"?>
+<!-- Virtual-wire object. The provider writes panos_virtual_wire at
+     network/virtual-wire/entry/<name>: one entry that names the pair of
+     interfaces the wire connects, the tag-allowed value, and the two enable
+     blocks. The two interfaces are ethernet entries in virtual-wire mode; the
+     run prints each of them as panos_ethernet_interface with a virtual_wire
+     block, and the wire entry itself prints as panos_virtual_wire. -->
+<config version="10.0.0" urldb="paloaltonetworks">
+  <devices>
+    <entry name="localhost.localdomain">
+      <vsys>
+        <entry name="vsys1">
+          <network>
+            <interface>
+              <ethernet>
+                <entry name="ethernet1/1">
+                  <mode>virtual-wire</mode>
+                  <virtual-wire>
+                    <tag>100</tag>
+                  </virtual-wire>
+                </entry>
+                <entry name="ethernet1/2">
+                  <mode>virtual-wire</mode>
+                  <virtual-wire>
+                    <tag>200</tag>
+                  </virtual-wire>
+                </entry>
+              </ethernet>
+            </interface>
+            <virtual-wire>
+              <entry name="vw-office">
+                <interface1>ethernet1/1</interface1>
+                <interface2>ethernet1/2</interface2>
+                <tag-allowed>100-200</tag-allowed>
+                <link-state-pass-through>
+                  <enable>yes</enable>
+                </link-state-pass-through>
+                <multicast-firewalling>
+                  <enable>no</enable>
+                </multicast-firewalling>
+              </entry>
+            </virtual-wire>
+          </network>
+        </entry>
+      </vsys>
+    </entry>
+  </devices>
+</config>
+```
 
-- Print the unit as `panos_ethernet_layer3_subinterface`, which would reach the unit's `parent` and `tag`
-  attributes. Refused: the provider writes that type at `network/interface/ethernet/<parent>/layer3/units/<name>`
-  (`network/subinterface/ethernet/layer3/entry.go:18`), a level a virtual-wire unit does not sit at, so applying
-  the output would create a layer-3 subinterface the export does not state.
-- Print a `panos_virtual_wire` block named `ethernet1/4.1` with no `interface1` and no `interface2`. Refused:
-  applying it would create a virtual wire object the export never states, with no member interfaces.
+### The location answer for a vsys-scoped wire
 
-Reopening the choice is one deliberate change. It moves the container row's destination, `EMITTED_TYPES`,
-`LOCATION_SCHEMA`, `COVERAGE_MATRIX`, the print, the golden set, the corpus gap table, the two pins 14D.3 writes,
-and the three documents that state the choice, in the same commit.
+The pinned provider declares `ngfw`, `shared` and `template` location sub-blocks for the type, and no `vsys`
+and no `device_group` (measured 2026-12-09, in the 14D pass). The `LOCATION_SCHEMA` row states exactly
+that: the `panos_vlan_interface` row verbatim — the other interface-family type with the same three
+sub-blocks — landing after the vlan row, with the comment the tree's rows carry:
 
-## Design
+```python
+    # The virtual-wire object places like the vlan interface: the pinned provider declares `ngfw`,
+    # `shared` and `template` for it. `template_stack` is the sub-block the placement rule cannot
+    # reach for a config entry, so the row states none of it (F16.1).
+    "panos_virtual_wire": {
+        "ngfw": ("ngfw_device",),
+        "shared": (),
+        "template": ("name", "ngfw_device", "panorama_device"),
+    },
+```
 
-### The provider facts the decision reads
+The row states no `vsys` because the provider declares none, and no `template_stack` for the F16.1 reason
+the comment above states. The consequences, measured for the fixture chain (device `localhost.localdomain`
+placeholder plus `vsys1`, no template, no device group):
 
-| Fact | Measured value | Read at |
-|---|---|---|
-| `panos_virtual_wire` attributes | `name` (required), `location` (required), `interface1`, `interface2`, `tag_allowed`, `link_state_pass_through { enable }`, `multicast_firewalling { enable }` | `terraform providers schema -json`, Terraform v1.16.2, provider `~> 2.0.15` |
-| `panos_virtual_wire` location sub-blocks | `ngfw`, `shared`, `template`, `template_stack`; none carries `vsys` | same schema read |
-| XML path the provider writes | `network/virtual-wire/entry/<name>` | pango `network/virtualwire/entry.go:18` |
-| ethernet mode blocks the provider reads | `<virtual-wire>` reads `lacp`, `lldp`, `netflow-profile`; `<tap>` reads `netflow-profile` | pango `network/interface/ethernet/entry.go:1349-1360` |
-| unit types the provider declares | `panos_ethernet_layer3_subinterface`, `panos_aggregate_layer3_subinterface` | same schema read; the provider imports pango `network/interface/ethernet/subinterface/layer3` and `network/interface/aggregate/subinterface/layer3`, whose suffixes are `network/interface/ethernet/$parent/layer3/units/$name` and `network/interface/aggregate-ethernet/$parent/layer3/units/$name` |
+- the emitted location is `location = { template = { name = "Shared" } }` — the placement rule answers the
+  template placeholder, because the type has no `vsys` sub-block;
+- `MANUAL_SETUP_REPORT.txt` carries exactly two lines for the wire entry, in the two sections the tree already
+  holds:
 
-### The container rows
+```
+  panos_virtual_wire "vw-office" (dg: Shared, vsys: vsys1, device: localhost.localdomain): vsys dropped because panos_virtual_wire has no location.vsys sub-block; place the object in the virtual system by hand
+  panos_virtual_wire "vw-office" (dg: Shared, vsys: vsys1, device: localhost.localdomain): location.template.name is the "Shared" placeholder because the export places this entry in no template; the entry sits on the PAN-OS "this device" placeholder, so the export names no firewall that takes a template
+```
 
-The table `src/container_coverage.py` holds 110 rows and eight `nested-block` rows. The decision touches one of
-them, by keeping it.
+A device-level wire — no virtual system to drop — reaches only the placeholder line; the kitchen-sink
+record's wire is that shape, carrying the same template location (measured).
 
-| Row (`method`, `path`, `destination`) | Level | What the decision does |
-|---|---|---|
-| `parse_interfaces`, `network/interface/ethernet`, `emitted` | section | unchanged: a `<mode>virtual-wire</mode>` or `<mode>tap</mode>` entry prints its mode block inside the `panos_ethernet_interface` block |
-| `parse_interfaces`, `network/interface/virtual-wire/units`, `nested-block` | section | unchanged: the row keeps its destination and its note, so `entry_coverage.matrix_row_for` answers no matrix row and the entry joins no property-scan scope |
-| `parse_interfaces`, `network/interface/tunnel/units`, `emitted` | section | unchanged: the note keeps the TAP nested block, because 0 of the 128 declared resource names hold `tap` |
-| `parse_interfaces`, `ipv6/address`, `nested-block` | section | unchanged: the decision names no address row |
-| `parse_interfaces`, `ip` and `layer3/ip`, `nested-block` | sub-shape | unchanged: the decision names no address row |
+The derivations hold with no separate edit, measured: `_TEMPLATE_SCOPED_TYPES` is derived from `LOCATION_SCHEMA`
+(a row with no `device_group` sub-block and not a scope type joins it), so the template-scoped pin holds; the
+containment rule reads the row against the `DATA_SOURCE_SCHEMA` row, which already declares all three
+sub-blocks the new row states, so it holds; and the mirror pin counts the types both provider sets declare,
+where this type already stands, so 126 does not move. The full suite is green with only the row added.
 
-No row's `destination`, `note`, `level` or `read_via` field changes, so `entry_coverage.row_detail` prints the
-same text for the unit entry in `CONVERSION_REPORT.txt`.
+### The seven attributes and the print shape
 
-### The print shape, measured today
+- `name` — required; the entry name through the string rule (`name = "vw-office"`).
+- `location` — required; the placement rule's answer above.
+- `interface1`, `interface2` — the pair, emitted through the one naming rule: `name_ref` against
+  `IFACE_SCOPES` with the wire as the referrer. A reference to the pair declared in this run resolves to
+  `panos_ethernet_interface.<local>.name` (F2.6, F6.10.2 — the wire emits after the interfaces, so the lookups
+  resolve to declared resources); a name the rule resolves outside the referrer's unit, a brownfield interface,
+  or a data-block miss stays the plain name, and the emitter quotes the string.
+- `tag_allowed` — the provider declares it a string, the allowed 802.1q VLAN tags, and its own test states
+  `"100-200"`: a tag range, not a yes/no. The emitter prints the export's text as it stands; a wire that
+  states no value prints no line (F4.3 rule 3).
+- `link_state_pass_through`, `multicast_firewalling` — Pango marks every wire field an optional pointer
+  (omitempty), so a block exists only when the export configures it. The capture keeps `None` when the export
+  holds no container for the block — which distinguishes absent from stated-`no` — and `True`/`False` when it
+  does, from the `enable` child's `yes`/`no`; the emitter prints the block only when the value is not `None`.
+  Measured: `yes` prints `enable = true`, `no` prints `enable = false`, and the record's wire prints neither.
 
-A run on `tests/fixtures/interfaces_ethernet.xml` prints these three blocks, shortened here to the lines the
-decision keeps: the `location` block each block prints first is left out, and the `#` lines are this document's
-note about the source entry, not printed output.
+The bytes the fixture run writes, in the unit directory the manifest names (`vsys1_b3e94a35`):
 
 ```hcl
-resource "panos_ethernet_interface" "ethernet1_3_7cadbd2e" {
-  name = "ethernet1/3"        # <mode>virtual-wire</mode> <virtual-wire><tag>100</tag></virtual-wire>
-  virtual_wire = {}
-}
+# Virtual Wire Configurations
+# Each wire names the pair of interfaces it connects.
 
-resource "panos_ethernet_interface" "ethernet1_5_814411b1" {
-  name = "ethernet1/5"        # <mode>tap</mode> <tap><tag>300</tag></tap>
-  tap = {}
-}
-
-resource "panos_ethernet_interface" "ethernet1_4_1_9b5f9a0b" {
-  name = "ethernet1/4.1"      # network/interface/virtual-wire/units/entry, <tag>200</tag>, <comment>
-  comment = "Wire unit on ethernet1/4"
-  virtual_wire = {}
+resource "panos_virtual_wire" "vw_office_f8ee8002" {
+  location = {
+    template = {
+      name = "Shared"
+    }
+  }
+  name = "vw-office"
+  interface1 = panos_ethernet_interface.ethernet1_1_c51d4f52.name
+  interface2 = panos_ethernet_interface.ethernet1_2_e5657c78.name
+  tag_allowed = "100-200"
+  link_state_pass_through = {
+    enable = true
+  }
+  multicast_firewalling = {
+    enable = false
+  }
 }
 ```
 
-`_emit_ethernet_interface` reads `tag` through the recorded object for every interface kind and prints a `tag`
-line only for a type that declares the attribute, today the two `*_layer3_subinterface` types. So the tag value a
-virtual-wire or TAP entry states reaches no printed line, and this decision keeps that fact recorded rather than
-writing an attribute the pinned schema does not declare. The quote leaves out the `location` block each real block
-prints first, and the local names carry the run's name hash.
+The local names carry the source-identity hash (F2.7), deterministic per fixture. The kitchen-sink record's
+bytes — the minimal body, the two references and nothing else — are the same shape with the record's identity
+hash, in `shared_a6577c11`.
 
-### Report and gate behaviour, measured today
+The parse method reads the five content keys through the readers the container's shape uses (`_get_text` for the
+two interface names and the tag value, the `enable` child for the two blocks), marks the entry with its name and
+the five scope facts, and guards the nameless entry with the same `mark_skipped` the other parse methods hold.
+Property parity holds by construction: the parse sets all five keys on every wire and the emitter reads all
+five, so the run reports no property finding. Measured:
+`CONVERSION_REPORT.txt` names the wire
+`emitted panos_virtual_wire captured: interface1, interface2, link_state_pass_through, multicast_firewalling, tag_allowed`.
 
-The run on `tests/fixtures/interfaces_ethernet.xml` writes 5 `.tf` files, 2 data files and 7 resources, prints
-`Property entries inside config-object entries: 20 (property scan: 0 entries with a property no output read)`,
-and reports `Sanity gate: PASS (0 FAIL, 2 WARN)` with exit code 0. The two WARN facts are the round-trip
-cross-check reading 4 ledger entries against 5 `panos_ethernet_interface` blocks, and 0 ledger entries against 2
-`panos_ethernet_layer3_subinterface` blocks. The unit entry's report line reads
-`captured: comment, mode, tag, type  [vsys1]`. The corpus holds 19 round-trip findings on 8 fixtures, split
-3 + 15 + 1 by category, and the interfaces fixture holds the one instance of the third category. Every number in
-this paragraph stays the number the pass measures afterwards.
+### The file, the dispatch and the order rule
+
+- `virtual_wires.tf` — the wire emitter gets its own file: `write_unit_file` writes whole-file content, so two
+  writers on one file name collide. The file is a per-unit part (F6.10.3), written through `UnitText` with the
+  header, `out.add(wire, text)` per entry, and `out.write()` — the shape `generate_interfaces` uses. Measured:
+  the file lands only in the units that hold a wire.
+- The dispatch: `generate_run` calls `tf_gen.generate_virtual_wires(results["virtual_wires"])` immediately
+  after `generate_interfaces` — the F2.6 order rule, interfaces first so the wire's references resolve to
+  declared resources.
+- `PARSE_ORDER`: `("virtual_wires", "parse_virtual_wires")` right after the interfaces entry. Every key is a
+  generator parse method, and no entry point calls a parse method directly.
+- `COUNT_LINES`: `("virtual_wires", "virtual wires")` — the console summary gains `- 1 virtual wires`
+  (measured). No pin reads the table or the summary, so the row moves no count.
+- The help text: the network-objects line names `virtual_wires.tf`.
+
+`EMITTED_TYPES` gains `"panos_virtual_wire"` after `"panos_aggregate_layer3_subinterface"`, and the network
+comment above the interface kinds is rewritten: the comment today says the type "is not emitted here", which is
+false once the object lands. `NOT_EMITTED_TYPES` holds only `panos_schedule` and does not move. The
+`COVERAGE_MATRIX` row, eight fields, lands before the `panos_virtual_router` row:
+
+```python
+    {
+        "resource": "panos_virtual_wire",
+        "xml_element": "virtual-wire/entry",
+        "xml_name": "vw-office",
+        "emitted_name": "vw-office",
+        "fixture": "virtual_wire.xml",
+        "output_file": "virtual_wires.tf",
+        "emitter": ("generate_virtual_wires",),
+        "properties": (
+            "interface1",
+            "interface2",
+            "link_state_pass_through",
+            "multicast_firewalling",
+            "tag_allowed",
+        ),
+    },
+```
+
+The container row lands after the `ipv6/address` row in `CONTAINER_TABLE`:
+
+```python
+    # The virtual-wire object: the pair of interfaces the provider writes panos_virtual_wire for,
+    # at the container beside the interface kinds.
+    ContainerRow("parse_virtual_wires", "network/virtual-wire", "emitted", "panos_virtual_wire"),
+```
+
+The path does not suffix-match the 14D nested-block row at `network/interface/virtual-wire/units`, so the two
+rows coexist; the path segments appear in the parse method's findall pattern, so the container pin holds; and
+the row's note names the type the matrix row and `EMITTED_TYPES` carry in the same commit.
 
 ### What stays out
 
-- `panos_virtual_wire` joins no table: `EMITTED_TYPES`, `LOCATION_SCHEMA` and `COVERAGE_MATRIX` keep 50 rows
-  each, `NOT_EMITTED_TYPES` keeps 1 and `REPORT_ONLY_TYPES` keeps 4, and none of them names the type. Its row in
-  `DATA_SOURCE_SCHEMA` stays, because `tests/test_data_source_schema.py::test_the_table_covers_every_data_source`
-  holds that table against the 128 declared data sources.
-- No new `.tf` file, `output_file` value, data block, import row or name rule. The run prints no new block, so the
-  import row recorded at the block print site names no new object, and `import_blocks.rule_types`, which reads the
-  four `*_policy_rules` types from the `rulebase` field `LOCATION_SCHEMA` declares, stays those four.
-- No golden byte: the four golden cases read `examples/sample_panorama_config.xml`,
-  `tests/fixtures/kitchen_sink.xml`, `tests/fixtures/address_objects.xml` and
-  `tests/fixtures/filter_containers.xml`, and none of them holds a `virtual-wire` element, so the regeneration
-  procedure in `tests/test_golden_files.py` is not run by any piece.
+- The unit tag value and the unit nesting — the open facts in `backlog.md`. The object names the pair; neither
+  the tag a unit states nor the level a unit sits at reaches a printed line, and the two 14D pins hold that.
+- No `tag`, `comment`, `parent` or mode attribute: the pinned schema declares none for the type, so the emitter
+  prints none.
+- The 14D print is untouched: the `virtual_wire = {}` blocks on `panos_ethernet_interface` are unchanged, and
+  the two 14D pins pass unchanged (measured: the full suite is green with both). Criterion 4 names them.
 
-### What the other choice would have required
+## The pieces
 
-Recorded so the decision can be reopened against numbers, not against a preference:
+### 14E.1 — the object, in one commit
 
-- the row's `destination` moves to `emitted`, and `matrix_row_for` then names a matrix row, so the entry joins
-  the property-scan scope and the row's `properties` list must name exactly the keys the emitter reads
-  (`tests/test_coverage_matrix.py::test_declared_property_is_a_key_the_emitter_reads`);
-- `EMITTED_TYPES`, `LOCATION_SCHEMA` and `COVERAGE_MATRIX` each gain a row, and
-  `tests/test_resource_mapping.py::test_emitted_types_match_goldens` fails until a golden case states a
-  virtual-wire unit, because that test compares the emitted set with the types the goldens hold;
-- the unit's `comment` and tag values must be dropped, because the type declares neither attribute;
-- the round-trip facts for the fixture move to 4 against 4 and 0 against 2, which moves the corpus table from 19
-  facts to 18 and the category split from 3 + 15 + 1 to 3 + 15 + 0.
+Measured: every part forces the next, and no split leaves the suite green. The container row's note must name a
+type in `EMITTED_TYPES` in the same commit (`tests/test_container_coverage.py::test_emitted_rows_name_a_provider_resource`);
+the count-scope pin reads the container table through the matrix rule, so the container row, the matrix row and
+the 49→50 move land together; `EMITTED_TYPES` forces a golden that emits the type, the golden needs the record
+wire, and the record forces the import, ownership, gate and manifest moves.
 
-### What this decision does not settle
+Files: `tests/fixtures/virtual_wire.xml` (new); `src/container_coverage.py` (the row);
+`src/panorama_to_terraform.py` (`parse_virtual_wires`, `generate_virtual_wires`, `_emit_virtual_wire`,
+PARSE_ORDER, COUNT_LINES, the `generate_run` dispatch, the help line); `src/resource_mapping.py` (the
+EMITTED_TYPES entry and the network comment rewrite, the LOCATION_SCHEMA row, the COVERAGE_MATRIX row);
+`docs/COVERAGE_MATRIX.md` (the table row — check 2 reads the code row, so the doc row lands in this commit);
+`tests/fixtures/kitchen_sink.xml` (the record wire); `tests/golden/kitchen_sink/shared_a6577c11/virtual_wires.tf`
+(new); `tests/conftest.py` (CORPUS_ROWS); `tests/test_golden_files.py` (the docstring count); and the pin moves
+in the list below. Pins written: none. Pins moved: the ten moves in the list below.
 
-- The tag value a virtual-wire or TAP entry states, and the nesting a unit has under its interface, state no
-  output, because no declared type names them. Recorded in `backlog.md`, owned by `docs/COVERAGE_MATRIX.md`
-  §Testing methodology.
-- The corpus holds no virtual wires entry at `network/virtual-wire/entry`, so the provider's virtual-wire object
-  has no row, no parse method and no emitter. A piece that emits it needs a fixture that states that container with
-  `interface1`, `interface2`, `tag-allowed`, `link-state-pass-through` and `multicast-firewalling`, all of which
-  the guide page and the pinned schema state. Named in `backlog.md` and in `to-do.md`.
-- `parse_interfaces` reaches the ethernet unit level as a direct child of the entry and the aggregate unit level
-  through `layer3`, and reaches this container through one absolute pattern. The exact level a live Panorama
-  export writes for a virtual-wire unit is a fact the tool cannot read offline. Recorded in `backlog.md` with the
-  live-target facts.
+No code comment or printed string names the piece: the comments state the object in plain words and the
+F-numbers the tree already uses.
 
-## Pieces
+### 14E.2 — the pins
 
-Each piece reads the decision above. No piece is written from an untaken reading.
+Files: `tests/test_virtual_wire.py` (new); `README.md` §Testing (the module entry — the layout pin and check 6
+read the index, so the entry lands with the module). Pins written:
 
-- **14D.1 — the decision is recorded at its owner documents.**
-  Files: `docs/COVERAGE_MATRIX.md` §Testing methodology, which replaces the open-choice sentences with the
-  decision and its measurements and names the four captured fields the nested-block pin measures, which of them
-  reach a printed line (`comment`, `mode`) and which print nothing for this kind (`tag`); `docs/RESOURCE_MAPPING.md`,
-  the `panos_ethernet_interface` row and the paragraph under `INTERFACE_RESOURCE_TYPES`. Pins written: none.
-  Pins moved: none.
-- **14D.2 — the read and the print comments state the decision.**
-  Files: `src/panorama_to_terraform.py` (the unit loop comment and the mode comment in `_emit_ethernet_interface`),
-  `src/resource_mapping.py` (the `EMITTED_TYPES` network comment), `tests/test_interfaces.py` (module docstring),
-  `tests/fixtures/interfaces_ethernet.xml` (header comment; no element, attribute or entry name moves).
-  Pins written: none. Pins moved: none. No table field changes, so no report byte and no golden byte moves.
-- **14D.3 — the decision is pinned as behaviour and as schema data.**
-  Files: `tests/test_interfaces.py`. Pins written: `test_the_virtual_wire_unit_prints_the_parent_interface_type`
-  (the run on `tests/fixtures/interfaces_ethernet.xml` writes no `resource "panos_virtual_wire"` block in any
-  `.tf` file, and prints `ethernet1/4.1` as the type `INTERFACE_RESOURCE_TYPES` names for the ethernet kind) and
-  `test_the_pinned_schema_names_no_type_for_a_virtual_wire_unit` (the pinned schema holds no resource name for a
-  virtual-wire unit, `panos_virtual_wire` declares none of `tag`, `comment` or `parent`, and its `location`
-  declares no `vsys` sub-block). Both read the run's block set or the pinned schema through the session fixture
-  in `tests/conftest.py`, and neither reads source text or document wording. Pins moved: none; the two pins that
-  hold today's print, `tests/test_interfaces.py::test_virtual_wire_and_tap_emit_as_blocks` and
-  `tests/test_property_coverage.py::test_the_nested_block_line_names_only_the_fields_the_emitter_reads`, stay as
-  they are.
-- **14D.4 — the tracking markdown closes the open choice and names what stays open.**
-  Files: `backlog.md` (the `nested-block` entry keeps the destination-kind rule and drops the open-choice sentence;
-  the three readings under What this decision does not settle become entries named at their owners), `to-do.md`
-  (the Epic 14 open-piece list drops 14D, the open-decisions paragraph drops the virtual-wire choice, and the
-  follow-up is named once), `agent-status.md`. Pins written: none.
-- **14D.5 — the gate measurement and the status record.**
-  Files: `agent-status.md`. Runs the four commands in criterion 14 and records the numbers there.
+- `tests/test_virtual_wire.py::test_the_virtual_wire_entry_emits_one_resource_block` — the block carries the
+  name, the tag-allowed string, both enable blocks with the export's values, and the template-placeholder
+  location.
+- `tests/test_virtual_wire.py::test_the_wire_interface_references_resolve_inside_the_unit` — the two references
+  are the `panos_ethernet_interface` declarations the same run writes in `interfaces.tf`, and no plain name
+  stands in.
+- `tests/test_virtual_wire.py::test_the_virtual_wire_vsys_entry_reaches_the_two_report_lines` —
+  `MANUAL_SETUP_REPORT.txt` carries the vsys-drop line and the placeholder line for the wire entry.
+- `tests/test_virtual_wire.py::test_the_virtual_wire_file_is_written_only_for_the_wire_unit` —
+  `virtual_wires.tf` is one per-unit part in the unit the manifest names, and the header states the file's
+  kind.
+
+All four read the run's output, not source text or document wording.
+
+### 14E.3 — the documents and the record
+
+Files: `docs/RESOURCE_MAPPING.md` — the `panos_ethernet_interface` row and the paragraph under
+`INTERFACE_RESOURCE_TYPES`: the text "the run emits no `panos_virtual_wire`, because that type is the object at
+`network/virtual-wire/entry`, which the tool parses nowhere" is rewritten — the object emits from that
+container, the unit decision stands. `docs/COVERAGE_MATRIX.md` §Testing methodology — the 2026-12-09 passage:
+"a container this tool parses nowhere" and "emits no `panos_virtual_wire` for it" are rewritten — the unit
+decision stands and the object now emits from the container; the rest of the passage, the parent measurement
+and the nested-block pin, holds. `backlog.md` — the entry "The corpus holds no virtual wires entry ... has no
+container row, no parse method and no emitter" closes, the piece fills its gap; the 14D decision record above
+it gains the clause that the object now emits from the container and the unit decision stands; the tag-value
+and unit-level entries stay, they are the open facts. `agent-status.md` — the gate record. Pins written: none. Pins moved: none.
+
+## Corpus and golden moves
+
+- `CORPUS_ROWS` in `tests/conftest.py`: the fixture joins the corpus glob, so `accepted` moves 69→70 and
+  `read` 68→69 in the same commit as the fixture; `refused` 3 does not move. The pin reads the table through
+  ast.
+- The record wire: `tests/fixtures/kitchen_sink.xml`, the device-level `<network>` under
+  `localhost.localdomain`, after the `</interface>` that closes the interface kinds:
+
+```xml
+        <virtual-wire>
+          <entry name="vw-office">
+            <interface1>ethernet1/1</interface1>
+            <interface2>ethernet1/2</interface2>
+          </entry>
+        </virtual-wire>
+```
+
+  The minimal shape: the two references, no tag-allowed and no enable block — the golden pins the minimal body,
+  the fixture the full body. The record's device-level `ethernet1/1` and `ethernet1/2` are the pair, so the
+  golden's references resolve inside `shared_a6577c11`.
+- The golden: `python3 src/panorama_to_terraform.py tests/fixtures/kitchen_sink.xml --output-dir /tmp/gold`,
+  then `cp /tmp/gold/shared_a6577c11/virtual_wires.tf tests/golden/kitchen_sink/shared_a6577c11/`. Measured:
+  the run writes 63 `.tf` files (62 before), the diff against the committed set is exactly the one new file
+  (the run's `site.auto.tfvars` files are artifacts and enter no golden), and `tests/test_golden_files.py`'s
+  docstring count moves 62→63 with the file.
+- `CORPUS_GAPS`: no entry changes. Measured: the fixture emits cleanly, so it contributes zero gaps, and the
+  gaps pin — the per-fixture counts and the set of fixtures with gaps — holds against the unchanged table.
+
+## The pin moves the object forces
+
+Measured, with the full suite green once all of them land:
+
+1. `tests/conftest.py` CORPUS_ROWS — accepted 69→70, read 68→69 (the fixture joins the corpus).
+2. `tests/test_entry_coverage.py::test_every_name_guard_records_the_entry_it_reads` — 63→64 guards (the parse
+   method's name guard) and the docstring sentence.
+3. `tests/test_round_trip.py::test_the_count_scope_is_the_scan_scope_read_through_one_rule` — 49→50 count rows
+   and the docstring (the container row and the matrix row put the type in the scan scope).
+4. `tests/test_round_trip.py::test_the_import_count_is_read_inside_the_run_s_unit_set` — 41→42 import blocks
+   and the docstring (the record's wire is one more resource in a marked unit); the 16 round-trip facts do not
+   move, measured: the wire sits outside the second run's unit set.
+5. `tests/test_sanity_gate.py::test_the_block_rules_read_the_whole_codebase_for_a_partial_run` —
+   (62, 8, 72)→(63, 8, 73) and the docstring (one more `.tf` file and one more resource in the codebase set).
+6. `tests/test_codebase_state.py::test_the_run_rows_replace_the_codebase_rows_for_the_rows_the_run_built` —
+   ownership 70→71 and the docstring;
+   `tests/test_codebase_state.py::test_the_run_reads_the_existing_records_through_the_readers_the_shapes_owners_state`
+   — ownership 70→71 and the docstring (the codebase reads 11, 70, 9, 3; the merge answers 11, 71, 9, 3).
+7. `tests/test_state_coverage.py::test_the_reference_source_is_read_as_data_through_the_readers_the_shape_owners_state`
+   — ownership 70→71 and the docstring;
+   `tests/test_state_coverage.py::test_the_table_rows_are_the_measured_pairs` — MEASURED_ROWS 48→49 and
+   MEASURED_TYPES_WITH_PAIRS 34→35 and the comment block (the wire reaches a pair through `tag_allowed`; no
+   parse key and attribute name differ, so the differing-pair and table-row constants do not move).
+8. `tests/test_unit_manifest.py::test_the_units_the_run_names_are_the_units_it_wrote_files_inside` — outside
+   60→61 and the docstring;
+   `tests/test_unit_manifest.py::test_a_declared_mode_that_disagrees_with_the_record_is_refused_and_writes_no_file`
+   — 85→86 files, 63→64 of them `.tf`, and the docstring.
+9. `tests/test_golden_files.py` docstring — 62→63.
+10. `README.md` §Testing — the module entry (14E.2).
 
 ## Acceptance criteria
 
-1. `docs/COVERAGE_MATRIX.md` §Testing methodology states the decision as a measurement, in the shape the rest of
-   the documents use: the date, the Terraform binary version, the provider version, the attributes
-   `panos_virtual_wire` declares, and the XML path the provider writes for it. It states no open choice for a
-   virtual-wire unit, names no URL (the readings and their URLs stay in this file), and names the four captured
-   fields
-   `tests/test_property_coverage.py::test_the_nested_block_line_names_only_the_fields_the_emitter_reads` measures
-   and says which of them reach a printed line.
-2. `docs/RESOURCE_MAPPING.md` states the decision where it now calls the choice open, in the
-   `panos_ethernet_interface` row and in the paragraph under `INTERFACE_RESOURCE_TYPES`.
-3. No document, comment, docstring or fixture header calls the choice open. The command
-   `grep -rni "virtual.wire" --include="*.md" --include="*.py" --include="*.xml" docs backlog.md to-do.md src tests examples | grep -i open`
-   names 7 lines on this tree today — the two `docs/RESOURCE_MAPPING.md` lines, the `docs/COVERAGE_MATRIX.md` line,
-   the `backlog.md` line, the two `src/` comments, and the `tests/test_interfaces.py` docstring line — and names no
-   line after 14D.1, 14D.2 and 14D.4 land. The pass also rewrites the two sentences the command cannot pair on one
-   line: the 14D entry in `to-do.md` and the header comment in `tests/fixtures/interfaces_ethernet.xml`.
-4. `src/container_coverage.py` keeps its row for `network/interface/virtual-wire/units` with `destination`
-   `nested-block` and its note unchanged, and
-   `python3 -c "import sys; sys.path.insert(0,'src'); import container_coverage as cc; print(len(cc.CONTAINER_TABLE), sum(1 for r in cc.CONTAINER_TABLE if r.destination == 'nested-block'))"`
-   prints `110 8`, the same as today.
-5. The type joins no emitted table: `panos_virtual_wire` is absent from `EMITTED_TYPES`, `LOCATION_SCHEMA`,
-   `COVERAGE_MATRIX`, `NOT_EMITTED_TYPES` and `REPORT_ONLY_TYPES`, present in `DATA_SOURCE_SCHEMA`, and the counts
-   stay 50, 50, 50, 1 and 4.
-6. A run on `tests/fixtures/interfaces_ethernet.xml` into `/tmp/opencode/vwprobe` writes the same bytes as the
-   run measured 2026-12-09: 5 `.tf` files, 2 data files, 7 resources, `virtual_wire = {}` for `ethernet1/3` and
-   for `ethernet1/4.1`, `tap = {}` for `ethernet1/5`, `comment = "Wire unit on ethernet1/4"` for the unit, and the
-   string `panos_virtual_wire` appears in no file the run writes.
-7. The same run reports `Sanity gate: PASS (0 FAIL, 2 WARN)`, `round_trip: WARN` with the two facts (4 against 5
-   for `panos_ethernet_interface`, 0 against 2 for `panos_ethernet_layer3_subinterface`), the property line
-   `20` and `0`, the unit line `captured: comment, mode, tag, type  [vsys1]`, and exit code 0.
-8. `tests/test_round_trip.py::test_the_rule_reports_the_gaps_the_corpus_contains` passes against the unchanged
-   `CORPUS_GAPS` table: 19 facts on 8 fixtures, split 3 + 15 + 1.
-9. `tests/test_property_coverage.py::test_scan_scope_is_the_entries_a_matrix_row_covers` passes unchanged:
-   `matrix_row_for` answers no row for the container path and the run reports no property finding.
-10. The two pins 14D.3 writes exist in `tests/test_interfaces.py`, pass, and read a table or the pinned schema
-    rather than a source string or a document sentence. No pin added by this pass reads document wording
-    (`docs/WRITING_RULES.md` rule 4).
-11. `git diff --stat tests/golden` prints nothing, the set is the same 88 `.tf` files under the four cases, and
-    `tests/test_golden_files.py::test_golden_file_set_matches` and
-    `tests/test_resource_mapping.py::test_emitted_types_match_goldens` pass. No golden regeneration command runs.
-12. The `src/` and `tests/` edits 14D.2 writes are comment and docstring lines: `python3 -m pytest -p
-    no:cacheprovider tests/test_interfaces.py tests/test_parse_network.py tests/test_property_coverage.py
-    tests/test_round_trip.py tests/test_coverage_matrix.py` passes before 14D.3 adds a pin, and every finding
-    text in `CONVERSION_REPORT.txt` for the fixture is unchanged.
-13. `backlog.md` holds the decision sentence and entries for the three readings under What this decision does not
-    settle, and no sentence that calls the emit choice open. `to-do.md` names this pass as its current feature
-    with pieces 14D.1 to 14D.5, holds no 14D open piece, holds no virtual-wire item in the open-decisions list,
-    and names the follow-up once.
-14. Gate, measured single-threaded on the tree that holds 14D.1 to 14D.4, against the baseline measured 2026-12-09
-    on this tree before the pieces: `ruff check .` at ruff 0.17.6 (the version `requirements.txt` pins) prints
-    `All checks passed!`; `ruff format --check .` prints `120 files already formatted`;
-    `python3 tools/check_documents.py` prints `Every document agrees with measurement.`; and
-    `python3 -m pytest -p no:cacheprovider` exits 0 with 58 test modules and 2,049 collected pins (2,047 measured
-    before the pass, plus the two pins 14D.3 writes), the same 4 skips, which are the pins that run the `tflint`
-    binary and are skipped because it is absent on this machine. The pass records its wall time in
-    `agent-status.md`; the baseline wall time was 7 m 35 s. Terraform is v1.16.2 locally and CI pins 1.16.7.
-15. The commit is in the conventional-commits style, names the pieces, and the worktree is not merged: the merge
-    is part of the review (`REVIEW.md`).
+For 14E.1:
+
+1. A run on `tests/fixtures/virtual_wire.xml` into a fresh directory exits 0 and writes `virtual_wires.tf` in
+   the unit directory the manifest names, with the bytes quoted above (the local names carry the source-identity
+   hash and are deterministic per fixture).
+2. The same run's `CONVERSION_REPORT.txt` names the wire `emitted panos_virtual_wire` with
+   `captured: interface1, interface2, link_state_pass_through, multicast_firewalling, tag_allowed`, names no
+   `unaccounted` line, and the console names no container the parser does not read.
+3. The kitchen-sink golden diff is exactly `tests/golden/kitchen_sink/shared_a6577c11/virtual_wires.tf` (new),
+   the kitchen-sink set is 63 `.tf` files, and `tests/test_golden_files.py`'s docstring names 63.
+4. The two 14D pins pass unchanged:
+   `tests/test_interfaces.py::test_the_virtual_wire_unit_prints_the_parent_interface_type` and
+   `tests/test_interfaces.py::test_the_pinned_schema_names_no_type_for_a_virtual_wire_unit`.
+5. The full suite exits 0 with the ten moves landed; `ruff check .` and `ruff format --check .` are clean at
+   ruff 0.17.6.
+6. `python3 tools/check_documents.py` reports the four check-1 findings — each claim for a pin 14E.2 writes
+   names the module the tree does not have yet — and no other finding.
+7. `grep -rn "14E" src tests` prints nothing: no code comment, docstring or printed string names the piece.
+
+For 14E.2:
+
+8. `tests/test_virtual_wire.py` passes offline — four subprocess runs on the fixture — and the four names exist;
+   no pin reads source text or document wording.
+9. The full suite exits 0, and `python3 tools/check_documents.py` prints `Every document agrees with
+   measurement.`
+
+For 14E.3:
+
+10. `docs/RESOURCE_MAPPING.md` and `docs/COVERAGE_MATRIX.md` §Testing methodology state the object as emitted
+    and the unit decision as standing, in the shape the rest of the documents use — the date, the provider
+    version, the attributes the type declares — and no sentence calls the container one the tool parses nowhere.
+11. `backlog.md` holds no entry for a gap the piece fills, and the tag-value and unit-level entries stay.
+12. `agent-status.md` records the gate: `ruff check .` clean, `ruff format --check .` at 121 files, the suite
+    exit 0 with the module and pin counts, and `python3 tools/check_documents.py` green.
+
+The commit is in the conventional-commits style, names the pieces, and the worktree is not merged: the merge is
+part of the review.
+
+## Which document checks go green when
+
+- The planning commit: check 1 is red by design — this file cites the four pins `tests/test_virtual_wire.py`
+  writes, and 14E.2 has not landed, so each claim names a module the tree does not have yet. Checks 2-7 are
+  green on the planning tree: no code or document row moves yet, the `to-do.md` rewrite names no pin, and
+  check 5 does not read this file or the tracking markdown.
+- After 14E.1: check 1 is still red (the module is not written); checks 2, 3, 4, 5, 6 and 7 are green — the
+  document matrix row lands with the code row (check 2), no module exists yet (check 6), and no document the
+  count rule reads states a test count (check 5).
+- After 14E.2: check 1 is green (the module exists and defines the four names) and check 6 is green (the index
+  names the module once). Every check is green.
+- After 14E.3: every check stays green; the document rewrites add no claim and no count.
 
 ## References
 
-Provider and schema reads, taken 2026-12-09:
-
-- `/usr/bin/terraform`, Terraform v1.16.2; `terraform init -backend=false -input=false` then
-  `terraform providers schema -json` for `PaloAltoNetworks/panos ~> 2.0.15` (the version
-  `tests/golden/<case>/<unit directory>/provider.tf` pins). Schema held at `/tmp/opencode/schemaprobe/schema.json`.
-- Provider checkout `/home/ryan/external/terraform-provider-panos`, `v2.0.15-1-g1151333`:
-  `docs/resources/virtual_wire.md`, `internal/provider/virtual_wire.go`, `go.mod` line 6, which names
-  `github.com/PaloAltoNetworks/pango v0.10.3-0.20261019143115-98917c80781c`.
-- The same pango module read from the module proxy at `/tmp/opencode/pango/src/github.com/PaloAltoNetworks/pango@v0.10.3-0.20261019143115-98917c80781c`:
-  `network/virtualwire/entry.go:18`, `network/interface/ethernet/entry.go:1349-1360`,
-  `network/interface/ethernet/subinterface/layer3/entry.go:18`,
-  `network/interface/aggregate/subinterface/layer3/entry.go:18`, `network/interface/tap` (no such package:
-  `network/interface/` holds `aggregate`, `ethernet`, `loopback`, `tunnel`, `vlan`).
-  `network/subinterface/ethernet/layer3/entry.go:18` states the same ethernet suffix; no file under
-  `internal/provider/` imports `network/subinterface`.
-- PAN-OS Python SDK `panos/network.py` (`develop` branch, `/tmp/opencode/pan_net_develop.py`): `VirtualWire`
-  at line 743 with `tag` written to `tag-allowed` at line 773, and `Layer3Subinterface` reading `/layer3/units`
-  at line 991.
-- The published page for the same document, `https://registry.terraform.io/providers/PaloAltoNetworks/panos/latest/docs/resources/virtual_wire`.
-  The reading above is the checkout's `docs/resources/virtual_wire.md` at `v2.0.15`, which is the same generated
-  document.
-
-PAN-OS 11.2 documentation pages read 2026-12-09:
-
-- `https://origin-docs.paloaltonetworks.com/content/techdocs/en_US/ngfw/help/11-2/network/network-virtual-wires.html`
-  — Virtual Wire Settings: name, two Ethernet interfaces, Tag Allowed, Multicast Firewalling, Link State Pass
-  Through, and the note that a virtual wire subinterface must use a tag absent from the parent's Tag Allowed list.
-- `https://origin-docs.paloaltonetworks.com/content/techdocs/en_US/ngfw/help/11-2/network/network-interfaces/virtual-wire-subinterface`
-  — Virtual Wire Subinterface Settings: numeric suffix 1-9,999, Comment, Tag 0-4,094, Netflow Profile, IP
-  Classifier, Virtual Wire, Virtual System, Security Zone.
-- `https://origin-docs.paloaltonetworks.com/content/techdocs/en_US/ngfw/help/11-2/network/network-interfaces/virtual-wire-interface.html`
-  — Virtual Wire Interface Settings: interface name, Comment, Interface Type, the virtual wire assignment, Virtual
-  System, Security Zone, and no Tag field.
-
-Tree paths this pass reads or the pieces change:
-
-- `src/container_coverage.py` (the row, and `DESTINATION_KINDS`), `src/entry_coverage.py` (`matrix_row_for`,
-  `covering_row`, `row_detail`, `EntryLedger.destination`), `src/resource_mapping.py` (`INTERFACE_RESOURCE_TYPES`,
-  `LOCATION_SCHEMA`, `DATA_SOURCE_SCHEMA`, `EMITTED_TYPES`, `COVERAGE_MATRIX`), `src/panorama_to_terraform.py`
-  (`parse_interfaces`, `_interface_tag`, `_emit_ethernet_interface`, `_emit_interface_resource`).
-- `tests/fixtures/interfaces_ethernet.xml`, `tests/fixtures/interfaces_other.xml`,
-  `examples/sample_panorama_config.xml`, `tests/golden/`, `tests/test_golden_files.py` (the regeneration
-  procedure), `tests/conftest.py` (`provider_schemas`, the skip rule for the schema fixture).
-- `docs/COVERAGE_MATRIX.md`, `docs/RESOURCE_MAPPING.md`, `docs/WATCHED_RULES.md`, `docs/WRITING_RULES.md`,
-  `backlog.md`, `to-do.md`, `agent-status.md`, `REVIEW.md`.
-
-## Implementation record
-
-Measured on this tree 2026-12-09, after the five pieces, in four commits.
-
-- **14D.1** replaced the open-choice sentences in `docs/COVERAGE_MATRIX.md` §Testing methodology with the decision
-  stated as a measurement: 2026-12-09, Terraform v1.16.2, provider `PaloAltoNetworks/panos ~> 2.0.15`, the seven
-  attributes `panos_virtual_wire` declares, and `network/virtual-wire/entry/<name>` as the path the provider writes
-  it at. The section names the four captured fields the nested-block pin measures (`comment`, `mode`, `tag`, `type`),
-  says `comment` and `mode` reach a value line, and says `tag` reaches no printed line for this kind. The same
-  section now names the two declared unit types and the `layer3/units` level they sit at. `docs/RESOURCE_MAPPING.md`
-  states the decision in the `panos_ethernet_interface` row and in the paragraph under `INTERFACE_RESOURCE_TYPES`, and
-  both name §Testing methodology as the owner. No URL was added to either document.
-- **14D.2** rewrote five comments and docstrings, and no behaviour line: the virtual-wire unit loop and the mode
-  branch in `src/panorama_to_terraform.py`, the `EMITTED_TYPES` network comment in `src/resource_mapping.py`, the
-  module docstring of `tests/test_interfaces.py`, and the header comment of `tests/fixtures/interfaces_ethernet.xml`.
-  The fixture keeps its 71 lines, so every source line number a report prints is unchanged.
-- **14D.3** added the two pins to `tests/test_interfaces.py`. `test_the_virtual_wire_unit_prints_the_parent_interface_type`
-  runs the pipeline on `tests/fixtures/interfaces_ethernet.xml`, reads every `.tf` file the run writes for the string
-  `panos_virtual_wire`, and compares the type of the block for `ethernet1/4.1` with `INTERFACE_RESOURCE_TYPES["ethernet"]`.
-  `test_the_pinned_schema_names_no_type_for_a_virtual_wire_unit` reads `provider_schema` and `provider_data_schemas`
-  from `tests/conftest.py` and holds the three schema facts this file states, each confirmed against the schema before
-  it was asserted.
-- **14D.4** kept the destination-kind rule in the `nested-block` entry in `backlog.md`, dropped the open-choice
-  sentence, and added one entry for each reading under What this decision does not settle. `to-do.md` drops 14D from
-  the Epic 14 open-piece list and from the open-decisions paragraph, keeps the current-feature section, and names the
-  follow-up once in the Epic 14 section.
-- **14D.5** measured the gate on this tree: `ruff check .` at ruff 0.17.6 prints `All checks passed!`;
-  `ruff format --check .` prints `120 files already formatted`; `python3 tools/check_documents.py` prints `Every
-  document agrees with measurement.`; `python3 -m pytest -p no:cacheprovider` exits 0 over 58 test modules with 2,049
-  collected pins, 2,045 passed and 4 skipped, in 8 m 18 s (497.95 s in the pytest report, 8 m 48 s of wall time). The
-  baseline was 2,047 collected, 2,043 passed and 4 skipped in 7 m 35 s, so the two new pins are the only movement in
-  the count. `git diff --stat tests/golden` prints nothing, and the golden set is the same 88 `.tf` files.
-
-### Corrections to this plan
-
-- Criterion 6 states the run "writes the same bytes". It holds for every file the run writes except the two lines of
-  `SOURCE.txt` that record the fixture's own size and sha256: 14D.2 lengthens the fixture header comment, and the
-  record names the input bytes, so `size` moves from 2683 to 2725 and the digest moves with it. The comparison
-  against the run taken before the edits, `/tmp/opencode/vwprobe-before` against `/tmp/opencode/vwprobe-after`,
-  prints that pair and nothing else.
-- The mode comment in `_emit_ethernet_interface` stated "the provider has no separate resource type for them", which
-  criterion 1 contradicts. It is corrected in the 14D.2 commit, as the rule that a claim the code contradicts is
-  corrected in the same commit.
-- Criterion 3 named 7 lines before the pieces and names no line now. The two sentences the command cannot pair on one
-  line, the 14D entry in `to-do.md` and the fixture header comment, were rewritten as the criterion states.
-- Reading 3 and the §Testing methodology sentence named `network/subinterface/ethernet/layer3` as the pango package
-  that writes the two unit types. Measured again 2026-12-10 against the provider at `v2.0.15` and the pango module
-  `go.mod` names: `panos_ethernet_layer3_subinterface` is written by
-  `network/interface/ethernet/subinterface/layer3/entry.go:18` at
-  `network/interface/ethernet/$parent/layer3/units/$name`, and `panos_aggregate_layer3_subinterface` by
-  `network/interface/aggregate/subinterface/layer3/entry.go:18` at
-  `network/interface/aggregate-ethernet/$parent/layer3/units/$name`. `network/subinterface/ethernet/layer3` states
-  the ethernet suffix and no file under `internal/provider/` imports it. The decision does not move: neither level
-  is a `virtual-wire/units` level.
-- The 14D.5 record pairs `8 m 18 s` with `497.95 s in the pytest report` and `8 m 48 s of wall time`. Measured
-  2026-12-10 on this tree: `python3 -m pytest -p no:cacheprovider` prints `2045 passed, 4 skipped in 459.23s` and
-  the command took 8 m 17.6 s. The same command on a copy of `ae20ba5` prints `2043 passed, 4 skipped in 403.03s`
-  and took 7 m 22.6 s. The two collected counts, 2,049 and 2,047, and the 4 skips agree with the record.
+- The pinned provider: `/home/ryan/external/terraform-provider-panos/docs/resources/virtual_wire.md`; Pango:
+  `/home/ryan/external/pango/network/virtualwire/entry.go` — the XML child names, every field an optional
+  pointer.
+- The 14D decision and its measurement: the previous `acceptance.md` in git history, and
+  `docs/COVERAGE_MATRIX.md` §Testing methodology.
+- The open facts: `backlog.md`; the corpus and golden owners: `tests/conftest.py`, `tests/test_golden_files.py`.

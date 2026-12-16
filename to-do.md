@@ -5,16 +5,16 @@ documents hold them. Rule wording lives at its owner document, named by `docs/RE
 of its own. Facts that need a live target are in `backlog.md`. The acceptance criteria for the current task are in
 `acceptance.md`.
 
-## Current feature, Epic 14 piece 14D, the virtual-wire emit decision
+## Current feature, Epic 14 piece 14E, the virtual-wire object
 
-The feature planned 2026-12-09, in the `virtual-wire-emit` worktree, is this file's current feature. The decision
-is taken in `acceptance.md`: the run keeps printing a virtual-wire unit as `panos_ethernet_interface` with a
-`virtual_wire` block and emits no `panos_virtual_wire` for it. Its pieces are 14D.1, which records the decision at
-`docs/COVERAGE_MATRIX.md` §Testing methodology and `docs/RESOURCE_MAPPING.md`; 14D.2, which states it in the read
-and print comments and the fixture header; 14D.3, which pins it against the run's block set and the pinned
-provider schema; 14D.4, which closes the entry in `backlog.md` and this file and names what the decision leaves
-open; and 14D.5, the gate measurement and the status record. No piece changes a print, a container row, a golden
-byte or a corpus gap count. The criteria for every piece are in `acceptance.md`.
+The feature planned 2026-12-16, in the `virtual-wire-object` worktree, is this file's current feature. The plan
+is in `acceptance.md`: the run emits one `panos_virtual_wire` resource per `network/virtual-wire/entry` entry,
+carrying the seven attributes the pinned schema declares, and the 14D unit print is untouched. Its pieces are
+14E.1, which lands the object in one commit — the fixture, the container row, the parse method, the emitter,
+the mapping rows, the golden and the moves the object forces; 14E.2, which writes the four pins in
+`tests/test_virtual_wire.py` and names the module in the README index; and 14E.3, which rewrites the stale
+decision text in `docs/RESOURCE_MAPPING.md` and `docs/COVERAGE_MATRIX.md`, closes the `backlog.md` gap entry
+and records the gate. The criteria for every piece are in `acceptance.md`.
 
 ## Decisions that need a choice rather than a measurement, and stay open
 
@@ -40,19 +40,14 @@ The open pieces:
   `import_blocks.IMPORT_ROW_FIELDS` if the shape changes. Blocked on the F3.5 rulebase value and on a source that
   states the position a live rulebase holds, so it stays out of the pieces until both land.
 
-- **14E** — the virtual-wire object, drafted 2026-12-10 and not yet a piece: a run that emits
-  `panos_virtual_wire` for `devices/entry/vsys/entry/network/virtual-wire/entry`. Today no parse method reads that
-  container, so a wire entry lands in the ledger as `unaccounted`, is named by the console `Entry Coverage` section
-  and by `MANUAL_SETUP_REPORT.txt` §Entry Coverage: Containers The Parser Does Not Read, reaches no `.tf` file, data
-  file or import row, and is not counted by the sanity gate, because no check reads container coverage. The piece
-  takes the seven attributes the pinned schema declares — `name`, `location`, `interface1`, `interface2`,
-  `tag_allowed`, `link_state_pass_through { enable }` and `multicast_firewalling { enable }` — the container row at
-  `network/virtual-wire` in `src/container_coverage.py`, a parse method for the container, the `EMITTED_TYPES`,
-  `LOCATION_SCHEMA` and `COVERAGE_MATRIX.md` rows, the writer, the golden files and the pins. The fixture half is
-  measured: a scratch export that models one wire beside two virtual-wire-mode ethernet entries and one layer-3
-  parent runs exit 0 and names the wire twice in `CONVERSION_REPORT.txt` as `unaccounted`. Its criteria still need
-  writing in `acceptance.md`. The unit tag value and the level a live target writes for a unit stay open facts in
-  `backlog.md`, so the piece emits only what the pinned schema declares.
+- **14E** — the virtual-wire object, planned 2026-12-16: the run emits `panos_virtual_wire` for
+  `network/virtual-wire/entry` entries, carrying the seven attributes the pinned schema declares — `name`,
+  `location`, `interface1`, `interface2`, `tag_allowed`, `link_state_pass_through { enable }` and
+  `multicast_firewalling { enable }`. The plan, the fixture shape and the measured print bytes are in
+  `acceptance.md`, so the piece is written from taken readings: one commit for the object and the moves it
+  forces, one for the pins, one for the documents and the record. The unit tag value and the level a live
+  target writes for a unit stay open facts in `backlog.md`, so the piece emits only what the pinned schema
+  declares.
 
 ## Feature-sized items that stay blocked
 
