@@ -1,11 +1,12 @@
 # Agent Status
 
-## Current position (the five open decisions are recorded, 2026-12-16)
+## Current position (the five open decisions are recorded, merged into main at `9a163d6`, 2026-12-16)
 
-The pass ran in the `decision-record` worktree on top of main at `c188204`, and the branch is not merged yet:
-the merge is part of the review, and nothing is pushed — `origin/main` still names `ae20ba5`. The branch holds
-five commits on top of main: `d91abfb` (the status blanked), `cc4fab3` (the backlog records), `3e81221`
-(to-do.md), `35d3921` (the three API references) and this record. No code, fixture, golden or pin moves: the
+The pass was drafted in the `decision-record` worktree on top of main at `c188204` and merged into main by
+fast-forward on 2026-12-16, so main and the branch `decision-record` name the same commits. The pass is five
+commits: `d91abfb` (the status blanked), `cc4fab3` (the backlog records), `3e81221` (to-do.md), `35d3921` (the
+three API references) and `9a163d6` (the status record). Nothing is pushed: `origin/main` still names
+`ae20ba5`. The worktree is removed now that the branch is merged. No code, fixture, golden or pin moves: the
 five decisions that needed a choice rather than a measurement are taken and recorded in `backlog.md`, the
 pieces three of them unlock are named in `to-do.md`, and the documents that named the error-code decision as
 open name it as taken.
@@ -33,6 +34,9 @@ open name it as taken.
   as the ownership record's join key. No piece follows.
 
 ## Gate measurement on this tree (2026-12-16, single-threaded)
+
+Measured on the branch tree at `9a163d6` before the merge; the merge note above is the one change main holds
+above it, and the three fast checks were re-run on main after it.
 
 | Command | Answer |
 |---|---|
