@@ -20,10 +20,12 @@ Seven rules, stated once here.
 3. The drift fact compares a property the matrix row declares, with values that are not equal. The
    state name for a property is `STATE_PROPERTY_NAMES`, the one mapping rule: measured per matrix row
    type against the pinned provider schema, and it holds a row only where the two names differ, so the
-   same-name rule stands for a property the table has no row for. Only the pairs the measurement
-   reached are in the table, so the scan compares nothing it did not read. A property one side does
-   not hold is not compared. A value is compared as the two sides hold it, so member order is part of
-   the value.
+   same-name rule stands for a property the table has no row for. A row holds one name, or the set of
+   names the run prints the parse key's value under when it prints it under more than one name, and
+   the scan compares the run's value against each name the state entry holds. Only the pairs the
+   measurement reached are in the table, so the scan compares nothing it did not read. A property one
+   side does not hold is not compared. A value is compared as the two sides hold it, so member order
+   is part of the value.
 4. A drift fact needs an ownership fact, so the drift section is a subset of the ownership
    section. The scan scope is the F4.4 rule on both sides: an entry no matrix row covers is not a
    finding, and a state resource whose type has no matrix row is not in the index. A run with no
@@ -142,8 +144,10 @@ STATE_SCOPE_KEYS = {
 STATE_IDENTITY_KEYS = frozenset({"name", "location"})
 
 # The one mapping the drift scan reads: a parse key the matrix row declares, and the attribute name the
-# pinned provider schema declares for the same value. A row exists only where the two names differ, so a
-# property the table has no row for is compared by the same name (rule 3).
+# pinned provider schema declares for the same value, or the set of names the run prints the parse key's
+# value under when it prints it under more than one name. A row exists only where the two names differ,
+# so a property the table has no row for is compared by the same name (rule 3). The scan reads a set row
+# against whichever of the names the state entry holds.
 #
 # The rows are a measurement, not a choice, made 2026-11-21 per matrix row type against provider v2.0.14.
 # A pair is kept when the run prints the parse key's value as the block's own top-level field under a
@@ -153,11 +157,13 @@ STATE_IDENTITY_KEYS = frozenset({"name", "location"})
 #
 # The measurement reaches nothing for 16 matrix rows: 10 print none of their properties at the block's own
 # level, 4 print one there as a reference, a nested object, or a number text rather than as the same data the
-# parse key holds, and 2 hold no report entry in the run, so no pair is read for them. Two shapes the
-# measurement cannot write as one name are recorded in `backlog.md`: the address `value`, which the run prints
-# under four names chosen by the entry's declared type, and the tag text, which `parse_tags` stores only as
-# `comments`, so the `description` key the row declares is never filled for the measurement to pair.
+# parse key holds, and 2 hold no report entry in the run, so no pair is read for them. The address `value`
+# is one parse key the run prints under four names, one per declared type, so its row holds the four names
+# as a set. The one shape left that the measurement cannot write as a pair is the tag text: `parse_tags`
+# stores it only as `comments`, so the `description` key the row declares is never filled, and the work it
+# needs is recorded in `backlog.md`.
 STATE_PROPERTY_NAMES = {
+    "panos_address": {"value": frozenset({"fqdn", "ip_netmask", "ip_range", "ip_wildcard"})},
     "panos_address_group": {"static_members": "static"},
     "panos_ike_crypto_profile": {
         "authentications": "hash",
@@ -212,11 +218,12 @@ def state_facts(entry: StateEntry) -> dict | None:
     return facts
 
 
-def state_name_for(resource_type: str, key: str) -> str:
-    """The attribute name the state document holds for a parse key (rule 3).
+def state_name_for(resource_type: str, key: str) -> str | frozenset[str]:
+    """The attribute name, or the set of names, the state document holds for a parse key (rule 3).
 
-    The table row when the table has one, otherwise the key itself: the same-name rule is unchanged for
-    a property the table has no row for, so the table is the only mapping the scan reads.
+    The table row when the table has one, one name or the set of names the run prints the parse key's
+    value under, otherwise the key itself: the same-name rule is unchanged for a property the table has
+    no row for, so the table is the only mapping the scan reads.
     """
     return STATE_PROPERTY_NAMES.get(resource_type, {}).get(key, key)
 
@@ -292,9 +299,11 @@ def drift_properties(matrix_row: dict, mark: dict, state_entry: StateEntry) -> t
     """The declared properties the two sides hold with different values, in sorted order.
 
     Only a property the matrix row declares is compared. The state side is read under the name the
-    mapping table gives the key, which is the key itself where the table has no row (rule 3). A
-    property one side does not hold is not compared. A read through `RecordingDict.value` does not
-    count as a property an output used, so the state scan cannot move a property finding (rule 5).
+    mapping table gives the key, which is the key itself where the table has no row (rule 3). A row
+    that holds a set of names is compared against each name the state entry holds, so a parse key the
+    run prints under more than one name reaches the entry whichever name it holds. A property one side
+    does not hold is not compared. A read through `RecordingDict.value` does not count as a property
+    an output used, so the state scan cannot move a property finding (rule 5).
 
     Each item names the parse key, the state name the value was read under, and the two values, so a
     mapped pair carries both names.
@@ -307,11 +316,13 @@ def drift_properties(matrix_row: dict, mark: dict, state_entry: StateEntry) -> t
         run_value = captured.value(key)
         if run_value in entry_coverage.EMPTY_FIELD_VALUES:
             continue
-        name = state_name_for(matrix_row["resource"], key)
-        if name not in state_values:
-            continue
-        if run_value != state_values[name]:
-            differing.append((key, name, run_value, state_values[name]))
+        names = state_name_for(matrix_row["resource"], key)
+        names = (names,) if isinstance(names, str) else tuple(sorted(names))
+        for name in names:
+            if name not in state_values:
+                continue
+            if run_value != state_values[name]:
+                differing.append((key, name, run_value, state_values[name]))
     return tuple(differing)
 
 

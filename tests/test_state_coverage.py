@@ -299,6 +299,25 @@ def test_only_a_declared_property_both_sides_hold_is_compared(converter_module, 
     assert "tag" not in keys and "uuid" not in keys, keys
 
 
+def test_the_value_row_compares_against_whichever_name_the_state_entry_holds(converter_module, tmp_path, state):
+    """The address `value` row, read through the scan: `value` is one parse key the run prints under four
+    names, one per declared type, so the row holds the four names as one set, and the scan compares the
+    run's value against whichever of the four the state entry holds. The entry is built here, the way the
+    stack-keying pin builds its entry, because the committed state document holds v1-shaped `panos_address`
+    entries, `value` and `type` attributes and none of the four names, so no committed byte holds an entry
+    the row can read."""
+    parser = run_pipeline(converter_module, RUN_FIXTURE, tmp_path / "out")
+    entry = state_input.StateEntry(
+        "root", "panos_address", "web_server_1_ipnetmask_9a9a9a9a", {"name": OWNED_NAME, "ip_netmask": "10.1.1.11/32"}
+    )
+    source = state_input.StateSource(origin=state.origin, entries=(entry,))
+    findings = state_coverage.state_findings(parser.ledger, source)
+    assert len(findings) == 1, findings
+    finding = findings[0]
+    assert finding["name"] == OWNED_NAME, finding
+    assert finding["drift"] == (("value", "ip_netmask", "10.1.1.10/32", "10.1.1.11/32"),), finding["drift"]
+
+
 def test_member_order_is_part_of_the_value(converter_module, tmp_path):
     """AC-3.3: the same members in a different order is a drift finding."""
     state = state_input.read_state(FIXTURES_DIR / STATE_FIXTURE, workspace=WORKSPACE)
@@ -489,20 +508,23 @@ GROUP_ADDRESS = "panos_address_group.web_servers_group_c3c3c3c3"
 
 # Measured 2026-11-30, read through the measurement helper below: the matrix rows it reads, the types it
 # reached a pair for, the rows that reached no field, and the table rows, which are the pairs where the two
-# names differ. Measured on the 16 rows that reach no field: 10 print none of their properties at the block's
-# own level, 4 print one there as a reference, a nested object, or a number text rather than as the same data
-# the parse key holds, and 2 hold no report entry in the run, so nothing pairs with them. F15.1 added the six
-# profile rows, and each of the six reaches a pair through the `description` field the entry row declares; F16.1
-# added the seventh profile row, which reaches a pair through the same field, so the two counts read 48 and 33.
-# Epic 18 added the log forwarding row, which reaches a pair through the `name` and `description` fields the entry
-# row declares, measured 2026-12-04, so the pair count reads 34. The virtual wire object added the wire row, which
-# reaches a pair through the `tag_allowed` field the entry row declares, measured 2026-12-16, so the row count
-# reads 49 and the pair count reads 35.
+# names differ and the one parse key the run prints under more than one name. Measured on the 16 rows that
+# reach no field: 10 print none of their properties at the block's own level, 4 print one there as a
+# reference, a nested object, or a number text rather than as the same data the parse key holds, and 2 hold
+# no report entry in the run, so nothing pairs with them. F15.1 added the six profile rows, and each of the
+# six reaches a pair through the `description` field the entry row declares; F16.1 added the seventh profile
+# row, which reaches a pair through the same field, so the two counts read 48 and 33. Epic 18 added the log
+# forwarding row, which reaches a pair through the `name` and `description` fields the entry row declares,
+# measured 2026-12-04, so the pair count reads 34. The virtual wire object added the wire row, which reaches
+# a pair through the `tag_allowed` field the entry row declares, measured 2026-12-16, so the row count reads
+# 49 and the pair count reads 35. The address `value` row landed the same day: the run prints the `value`
+# parse key under four names, one per declared type, so the differing map holds the four names as one set
+# for the key, and the two counts read 3 and 5.
 MEASURED_ROWS = 49
 MEASURED_TYPES_WITH_PAIRS = 35
 MEASURED_ROWS_REACHING_NO_FIELD = 16
-MEASURED_TYPES_WITH_DIFFERING_PAIRS = 2
-MEASURED_TABLE_ROWS = 4
+MEASURED_TYPES_WITH_DIFFERING_PAIRS = 3
+MEASURED_TABLE_ROWS = 5
 
 
 def _field_as_data(block, name: str):
@@ -581,10 +603,11 @@ def _measured_pairs(converter_module, out, provider_schema) -> tuple:
 
 def test_the_table_rows_are_the_measured_pairs(converter_module, tmp_path, provider_schema):
     """Criterion 1: the table is the measured set, not a picked one. Measured 2026-11-21 over the 42 matrix
-    rows against provider v2.0.14: 26 types reach a pair, no printed field answers for more than one
-    parse key, 16 rows reach no field at the block's own level, and four pairs name the parse key and a
-    different attribute name, which are the four table rows. The pin skips only when the terraform binary
-    is absent, the rule `tests/conftest.py` states."""
+    rows against provider v2.0.14, and extended as rows landed to the 49 the constants hold: 35 types reach
+    a pair, no printed field answers for more than one parse key, 16 rows reach no field at the block's own
+    level, and three types name a parse key and a different attribute name or a set of names, which are the
+    five table rows. The pin skips only when the terraform binary is absent, the rule `tests/conftest.py`
+    states."""
     pairs, ambiguous, unreached = _measured_pairs(converter_module, tmp_path, provider_schema)
     assert len(pairs) == MEASURED_TYPES_WITH_PAIRS, pairs
     assert len(unreached) == MEASURED_ROWS_REACHING_NO_FIELD, unreached
@@ -592,29 +615,37 @@ def test_the_table_rows_are_the_measured_pairs(converter_module, tmp_path, provi
     differing = {}
     for resource, row in pairs.items():
         for key, names in sorted(row.items()):
-            if len(names) == 1 and key != next(iter(names)):
-                differing.setdefault(resource, {})[key] = next(iter(names))
+            if key not in names:
+                differing.setdefault(resource, {})[key] = next(iter(names)) if len(names) == 1 else frozenset(names)
     assert differing, "the measurement reached pairs, so the pin measures content"
     assert sum(len(row) for row in differing.values()) == MEASURED_TABLE_ROWS, differing
     assert len(differing) == MEASURED_TYPES_WITH_DIFFERING_PAIRS, differing
     assert differing == state_coverage.STATE_PROPERTY_NAMES, (pairs, state_coverage.STATE_PROPERTY_NAMES)
     for resource, row in state_coverage.STATE_PROPERTY_NAMES.items():
-        for key, name in row.items():
+        for key, names in row.items():
             assert key in entry_coverage.MATRIX_BY_RESOURCE[resource]["properties"], (resource, key)
-            assert name in provider_schema[resource].get("block", {}).get("attributes", {}), (resource, name)
-            assert key != name, "a row exists only where the two names differ"
+            for name in (names,) if isinstance(names, str) else tuple(sorted(names)):
+                assert name in provider_schema[resource].get("block", {}).get("attributes", {}), (resource, name)
+                assert key != name, "a row exists only where the two names differ"
 
 
-def test_a_parse_key_the_run_prints_under_four_names_has_no_row(converter_module, tmp_path, provider_schema):
+def test_a_parse_key_the_run_prints_under_four_names_holds_the_four_names_as_one_row(
+    converter_module, tmp_path, provider_schema
+):
     """Criterion 1: `value` for `panos_address` is one parse key the run prints under four names, one per
-    declared type, so no single name is the answer and the table has no row for it. Measured on
-    `tests/fixtures/address_objects.xml`: the four names are `fqdn`, `ip_netmask`, `ip_range` and
-    `ip_wildcard`, each an attribute the pinned schema declares at the block's top level."""
+    declared type, so the row holds the four names as one set and no single name stands for it. Measured
+    on `tests/fixtures/address_objects.xml`: the four names are `fqdn`, `ip_netmask`, `ip_range` and
+    `ip_wildcard`, each an attribute the pinned schema declares at the block's top level, and the scan
+    compares the run's value against whichever of the four the state entry holds."""
     pairs, _, _ = _measured_pairs(converter_module, tmp_path, provider_schema)
     names = sorted(pairs["panos_address"]["value"])
     assert names == ["fqdn", "ip_netmask", "ip_range", "ip_wildcard"], names
-    assert "panos_address" not in state_coverage.STATE_PROPERTY_NAMES, state_coverage.STATE_PROPERTY_NAMES
-    assert state_coverage.state_name_for("panos_address", "value") == "value", "no row, so the same-name rule stands"
+    assert state_coverage.STATE_PROPERTY_NAMES["panos_address"] == {"value": frozenset(names)}, (
+        state_coverage.STATE_PROPERTY_NAMES
+    )
+    assert state_coverage.state_name_for("panos_address", "value") == frozenset(names), (
+        "the row answers the set as it stands"
+    )
 
 
 def test_a_mapped_pair_is_compared_and_the_finding_names_both_names(converter_module, tmp_path):
@@ -670,6 +701,25 @@ def test_no_module_holds_a_second_mapping_from_a_parse_key_to_an_attribute_name(
             return False
         return key != value and key not in attributes[resource] and value in attributes[resource]
 
+    def row_names(node):
+        """The attribute names a dict value node states: a string constant, or the string members of a
+        `frozenset` or `set` literal, the shape a set-of-names row states."""
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return [node.value]
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in ("frozenset", "set")
+            and len(node.args) == 1
+            and isinstance(node.args[0], (ast.Set, ast.Tuple, ast.List))
+        ):
+            return [
+                element.value
+                for element in node.args[0].elts
+                if isinstance(element, ast.Constant) and isinstance(element.value, str)
+            ]
+        return []
+
     hits = []
     for path in sorted(SRC_DIR.glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -683,14 +733,10 @@ def test_no_module_holds_a_second_mapping_from_a_parse_key_to_an_attribute_name(
                     if not isinstance(key, ast.Constant) or not isinstance(key.value, str):
                         continue
                     for inner_key, inner_value in zip(value.keys, value.values, strict=True):
-                        if (
-                            isinstance(inner_key, ast.Constant)
-                            and isinstance(inner_value, ast.Constant)
-                            and isinstance(inner_key.value, str)
-                            and isinstance(inner_value.value, str)
-                            and entry_is_mapping(key.value, inner_key.value, inner_value.value)
-                        ):
-                            hits.append((path.name, target, key.value, inner_key.value, inner_value.value))
+                        if isinstance(inner_key, ast.Constant) and isinstance(inner_key.value, str):
+                            for name in row_names(inner_value):
+                                if entry_is_mapping(key.value, inner_key.value, name):
+                                    hits.append((path.name, target, key.value, inner_key.value, name))
                 elif (
                     isinstance(key, ast.Constant)
                     and isinstance(value, ast.Constant)
@@ -706,7 +752,8 @@ def test_no_module_holds_a_second_mapping_from_a_parse_key_to_an_attribute_name(
     table = sorted(
         (resource, key, name)
         for resource, row in state_coverage.STATE_PROPERTY_NAMES.items()
-        for key, name in row.items()
+        for key, names in row.items()
+        for name in ((names,) if isinstance(names, str) else tuple(sorted(names)))
     )
     assert sorted(hit[2:] for hit in hits) == table, hits
     source = inspect.getsource(state_coverage.drift_properties)
