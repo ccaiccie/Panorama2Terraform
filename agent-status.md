@@ -1,12 +1,14 @@
 # Agent Status
 
-## Current position (the address `value` row piece, 2026-12-16)
+## Current position (the address `value` row piece, merged into main at `5722f46`, 2026-12-16)
 
-The pass ran in the `address-value-row` worktree on top of main at `f07ab29`, and the branch is not merged yet:
-the merge is part of the review, and nothing is pushed — `origin/main` still names `ae20ba5`. The branch holds
-five commits on top of main: `0f57a7f` (the status blanked), `1c0b92f` (the plan), `31c0c02` (the row and the
-scan read), `627f834` (the documents and the tracking entries) and this record. The worktree is removed once
-the branch is merged.
+The pass ran in the `address-value-row` worktree on top of main at `f07ab29` and merged into main by
+fast-forward on 2026-12-16, so main and the branch `address-value-row` name the same commits. The pass is
+five commits: `0f57a7f` (the status blanked), `1c0b92f` (the plan), `31c0c02` (the row and the scan read),
+`627f834` (the documents and the tracking entries) and `5722f46` (the status record). Nothing is pushed:
+`origin/main` still names `ae20ba5`. The worktree is removed now that the branch is merged. The comparison
+table holds the address `value` row under the four printed names, the scan compares against whichever name
+the state entry holds, and the pins and the documents follow the row.
 
 ## What the piece landed
 
@@ -29,8 +31,10 @@ the branch is merged.
 
 ## Gate measurement on this tree (2026-12-16, single-threaded)
 
-Measured on the branch tree at `627f834`, before this record: the record is a document-only commit, and the
-three fast checks are re-run on the branch after it and on main after the merge.
+Measured on the branch tree at `627f834`, before this record; the record is a document-only commit, and the
+three fast checks were re-run on main after the merge and are green there. The format count reads one file
+higher on main, `122` rather than `121`, because main's working tree holds the untracked `AGENTS.md` at the
+root and the worktree does not; every tracked file is formatted in both trees.
 
 | Command | Answer |
 |---|---|
