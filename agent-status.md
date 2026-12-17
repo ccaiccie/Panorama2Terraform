@@ -36,7 +36,9 @@ open name it as taken.
 ## Gate measurement on this tree (2026-12-16, single-threaded)
 
 Measured on the branch tree at `9a163d6` before the merge; the merge note above is the one change main holds
-above it, and the three fast checks were re-run on main after it.
+above it, and the three fast checks were re-run on main after it. The format count reads one file higher on
+main, `122` rather than `121`, because main's working tree holds the untracked `AGENTS.md` at the root and
+the worktree does not; every tracked file is formatted in both trees.
 
 | Command | Answer |
 |---|---|
