@@ -159,9 +159,7 @@ STATE_IDENTITY_KEYS = frozenset({"name", "location"})
 # level, 4 print one there as a reference, a nested object, or a number text rather than as the same data the
 # parse key holds, and 2 hold no report entry in the run, so no pair is read for them. The address `value`
 # is one parse key the run prints under four names, one per declared type, so its row holds the four names
-# as a set. The one shape left that the measurement cannot write as a pair is the tag text: `parse_tags`
-# stores it only as `comments`, so the `description` key the row declares is never filled, and the work it
-# needs is recorded in `backlog.md`.
+# as a set.
 STATE_PROPERTY_NAMES = {
     "panos_address": {"value": frozenset({"fqdn", "ip_netmask", "ip_range", "ip_wildcard"})},
     "panos_address_group": {"static_members": "static"},

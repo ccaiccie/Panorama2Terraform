@@ -789,13 +789,13 @@ def test_the_scan_cannot_see_a_field_the_parse_stored_empty(converter_module, tm
     """F4.4 rule 4 blind side: the scan reads the set the parse kept, not the row's declared properties.
 
     Measured 2026-11-13 on `tests/fixtures/tags.xml`, the entry `web`: the parse kept `color` with a value
-    and stored `comments` and `disable_override` as `None`, and it never stored `description` at all. All
-    four are declared properties of the `panos_administrative_tag` row, and the emitter reads all four
-    through the recorded object, so the read record names them — but the finding set compares the reads
-    against the fields the parse kept, so the entry produces no finding. The parity measurement can name a
-    field the parse did not keep because `RecordingDict.get()` records the key even when the object holds no
-    value for it; the scan cannot, because `captured_fields` drops a key whose value is empty and a key the
-    object never held is not in the set.
+    and stored `comments` and `disable_override` as `None`. All three are declared properties of the
+    `panos_administrative_tag` row, and the emitter reads all three through the recorded object, so the
+    read record names them — but the finding set compares the reads against the fields the parse kept, so
+    the entry produces no finding. The parity measurement can name a field the parse did not keep because
+    `RecordingDict.get()` records the key even when the object holds no value for it; the scan cannot,
+    because `captured_fields` drops a key whose value is empty and a key the object never held is not in
+    the set.
 
     The other side is the entry that keeps every field with a value, `env-prod` on the same fixture, and the
     entry the scan does report: `service_groups.xml` `Web-Services` keeps `description` with a value that no
@@ -805,15 +805,15 @@ def test_the_scan_cannot_see_a_field_the_parse_stored_empty(converter_module, tm
     assert parser is not None, "tags.xml"
     ledger = parser.ledger
     row = next(r for r in ROWS if r["resource"] == "panos_administrative_tag")
-    assert row["properties"] == ("color", "comments", "description", "disable_override"), row["properties"]
+    assert row["properties"] == ("color", "comments", "disable_override"), row["properties"]
 
     entry = next(e for e in ledger.entries() if e.get("name") == "web")
     mark = ledger.mark_for(entry)
     stored = {key: value for key, value in mark["captured"].items() if key not in entry_coverage.NON_FIELD_KEYS}
     assert stored == {"color": "blue", "comments": None, "disable_override": None}, stored
-    # The two empty fields are dropped by the rule, and `description` is absent from the object.
+    # The two empty fields are dropped by the rule.
     assert ledger.captured_fields(mark) == ("color",), ledger.captured_fields(mark)
-    # The emitter reads all four, so the read record names them and the finding set stays empty.
+    # The emitter reads all three, so the read record names them and the finding set stays empty.
     assert sorted(set(mark["captured"].used_keys()) - entry_coverage.NON_FIELD_KEYS) == sorted(row["properties"]), mark[
         "captured"
     ].used_keys()
@@ -921,7 +921,7 @@ def test_the_pair_answer_inherits_the_blind_side_the_scan_states(converter_modul
     """Rule 4's blind side, held by `test_the_scan_cannot_see_a_field_the_parse_stored_empty`: the pair answers on
     the set the parse kept, so an entry the parse stored nothing for answers the fact name.
 
-    Measured 2026-11-26 on `tests/fixtures/tags.xml`, the entry `web`: the read record names 4 fields, the parse
+    Measured 2026-11-26 on `tests/fixtures/tags.xml`, the entry `web`: the read record names 3 fields, the parse
     kept 1, so the pair the scan holds is 1 field against the row's 1 kept field and the answer is the fact name,
     while the difference half of the answer names none. The pin reads the blind side through the same rule the
     earlier pin holds, so the fact is stated as inheriting it and not as answering it.
@@ -934,7 +934,7 @@ def test_the_pair_answer_inherits_the_blind_side_the_scan_states(converter_modul
     row = next(r for r in ledger.block_rows() if r["name"] == "web")
     assert ledger.captured_fields(mark) == ("color",), ledger.captured_fields(mark)
     read = sorted(set(mark["captured"].used_keys()) - entry_coverage.NON_FIELD_KEYS)
-    assert read == ["color", "comments", "description", "disable_override"], read
+    assert read == ["color", "comments", "disable_override"], read
     assert row["unused_properties"] == (), row["unused_properties"]
     assert entry_coverage.pair_answer(row) == entry_coverage.WHOLE_BLOCK_FACT, entry_coverage.pair_answer(row)
     assert ledger.property_findings() == [], ledger.property_findings()

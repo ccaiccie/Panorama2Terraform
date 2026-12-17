@@ -4834,7 +4834,7 @@ class TerraformGenerator:
     def generate_tags(self, tags: list[dict]):
         """Generate tag Terraform configuration (v2: panos_administrative_tag)
 
-        The v2 schema uses comments (not comment/description) for the tag text.
+        The v2 schema uses comments for the tag text, the field the parse fills.
         """
         if not tags:
             return
@@ -4869,8 +4869,8 @@ class TerraformGenerator:
             if tag_color in color_map:
                 out.add(tag, f"  color = {self.escape_string(color_map[tag_color])}\n")
 
-            # Parser stores the tag text in comments (or description)
-            tag_text = tag.get("comments") or tag.get("description")
+            # The parse stores the tag text in comments
+            tag_text = tag.get("comments")
             if tag_text:
                 out.add(tag, f"  comments = {self.escape_string(tag_text)}\n")
 

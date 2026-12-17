@@ -7274,7 +7274,6 @@ COVERAGE_MATRIX = (
         "properties": (
             "color",
             "comments",
-            "description",
             "disable_override",
         ),
     },
