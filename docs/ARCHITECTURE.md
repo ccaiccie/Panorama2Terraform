@@ -684,22 +684,24 @@ none of the three sections.
 
 Drift compares only a property the matrix row declares. The state name a property is read under comes
 from `state_coverage.STATE_PROPERTY_NAMES`, the one mapping rule, and a row exists only where the two
-names differ, so a property the table has no row for is compared by the name both sides hold. The rows
-are a measurement, made 2026-11-21 per matrix row type against the provider schema for provider 2.0.14, the pin
-then, and
-not a selection: the run is read on the row's own fixture, the field names printed at the block's own
-level are read through the gate's one field reader, and a pair is kept when the printed name is an
-attribute the schema declares at the block's top level for that type, when the printed value is the same
-data the parse key holds, and when one printed field answers for exactly one parse key. Measured over the
-42 matrix rows: 26 types reach a pair and four pairs name the parse key and a different attribute name,
-which are the four table rows in `state_coverage.STATE_PROPERTY_NAMES`; 16 rows reach no field at the
-block's own level: 10 print none of their properties there, 4 print one there as a reference, a nested
-object, or a number text rather than as the same data the parse key holds, and 2 hold no report entry in
-the run, so no pair is read for them; and one key, `value` for `panos_address`, is printed under four names
-chosen by the entry's declared type, so no single name is the answer and the table holds no row for it. The two
-shapes the measurement cannot state as one name, and the work each needs, are recorded in
-[`../backlog.md`](../backlog.md). For `panos_address` the parse key `tags` and the provider attribute
-`tags` are the same name, so the table has no row for it.
+names differ, so a property the table has no row for is compared by the name both sides hold. A row
+holds one name, or the set of names the run prints the parse key's value under when it prints it under
+more than one name, and the scan compares the run's value against each name the state entry holds. The
+rows are a measurement, made 2026-11-21 per matrix row type against the provider schema for provider
+2.0.14, the pin then, and extended as rows landed: the run is read on the row's own fixture, the field
+names printed at the block's own level are read through the gate's one field reader, and a pair is kept
+when the printed name is an attribute the schema declares at the block's top level for that type, when the
+printed value is the same data the parse key holds, and when one printed field answers for exactly one
+parse key. Measured over the 49 matrix rows: 35 types reach a pair. Three types name a parse key and a
+different attribute name or a set of names, and those are the five rows in
+`state_coverage.STATE_PROPERTY_NAMES`: the four pairs where the two names differ, and the `value` parse key
+for `panos_address`, which the run prints under four names, one per declared type, chosen by the entry's
+declared type, so its row holds the four names as a set. 16 rows reach no field at the block's own level:
+10 print none of their properties there, 4 print one there as a reference, a nested object, or a number
+text rather than as the same data the parse key holds, and 2 hold no report entry in the run, so no pair
+is read for them. The one shape left that the measurement cannot state as a pair, the tag text, and the
+work it needs, are recorded in [`../backlog.md`](../backlog.md). For `panos_address` the parse key `tags`
+and the provider attribute `tags` are the same name, so the table has no row for it.
 
 A value is compared as the two sides hold it, so member order is part of the value. A drift fact needs an
 ownership fact, so the drift section is a subset of the ownership section. The state scan is not an
@@ -2462,8 +2464,8 @@ bodies are not parsed, EDL credentials are never written, a service emits one
 protocol leg, `location.template_stack` is used only for the types `SCOPE_PLACEMENT` places inside a
 stack, a template that
 targets two devices keeps interface names as strings, a state scan compares only a property the matrix row
-declares, under the name `state_coverage.STATE_PROPERTY_NAMES` gives it or the same name where the table has no
-row (§3.2), a state source is read only: it has no
+declares, under the name or names `state_coverage.STATE_PROPERTY_NAMES` gives it or the same name where the
+table has no row (§3.2), a state source is read only: it has no
 write path, and a read-through run cannot name the scope that holds a name outside
 the run or recognise a built-in name, because no verified table for either exists,
 so such a run is labelled (§4.7). Each one is recorded in `backlog.md`.

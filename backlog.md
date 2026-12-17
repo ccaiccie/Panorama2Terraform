@@ -601,16 +601,6 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   address, and the scan reads the matrix row through the resource type instead of through a
   container path.
 
-- Decision taken 2026-12-16: the address value pair takes the set-of-names row. `STATE_PROPERTY_NAMES` holds
-  the four printed names as one set for the `value` parse key, and the scan compares the run's `value`
-  against whichever of the four the state entry holds, because the run prints exactly one name per entry
-  through the emitter's mapping (`fqdn`, `ip_netmask`, `ip_range`, `ip_wildcard`). The choice over the scan
-  reading the entry's declared type, because the type-reading option routes through the emitter's mapping
-  and states a second name-mapping site beside the table, and the table is the one mapping rule the scan
-  reads. The gap as it stands is measured 2026-11-21 and pinned by
-  `tests/test_state_coverage.py::test_a_parse_key_the_run_prints_under_four_names_has_no_row`; the piece
-  that lands the row moves that pin, and is named in `to-do.md`.
-
 - Decision taken 2026-12-16: the tag text row drops the `description` key, and the emitter's fallback read
   leaves with it. The documented tag shape carries name, color, comments and disable-override and no
   description field, `parse_tags` fills only `comments`, and the provider declares `comments` as the tag

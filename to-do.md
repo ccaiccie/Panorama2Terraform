@@ -7,18 +7,13 @@ of its own. Facts that need a live target are in `backlog.md`. The acceptance cr
 
 ## The pieces the decisions of 2026-12-16 unlock
 
-The five decisions that needed a choice rather than a measurement are taken and recorded in `backlog.md`: the
-error-code data table is declined, the address `value` key takes the set-of-names row, the tag row drops the
-`description` key the parse never fills, the merged site record takes the directory order rule, and the merged
-ownership set holds one row per entry identity. Three of the five unlock a piece, and each piece names the
-decision it reads. Each piece takes its acceptance criteria in `acceptance.md` before code, following the
-project rule.
+The five decisions that needed a choice rather than a measurement are taken: the error-code data
+table is declined, the address `value` key takes the set-of-names row, the tag row drops the `description`
+key the parse never fills, the merged site record takes the directory order rule, and the merged ownership
+set holds one row per entry identity. Three of the five unlock a piece; the address `value` piece landed
+2026-12-16, so the two pieces below stay open. Each piece takes its acceptance criteria in `acceptance.md`
+before code, following the project rule.
 
-- The drift-scan pair for the address `value`: `STATE_PROPERTY_NAMES` holds the four printed names as one set
-  for the `value` parse key, and the scan compares the run's `value` against whichever of the four the state
-  entry holds. The pin that holds no row for the key,
-  `tests/test_state_coverage.py::test_a_parse_key_the_run_prints_under_four_names_has_no_row`, moves with the
-  piece.
 - The tag row: `description` leaves the `panos_administrative_tag` row's properties, and the emitter's fallback
   read leaves with it in the same change, which the matrix's maintenance duty requires.
 - The site record's order: `site_data` states the order rule for a row it reads back — the join field,
