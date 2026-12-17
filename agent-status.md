@@ -1,12 +1,14 @@
 # Agent Status
 
-## Current position (the tag row piece, 2026-12-16)
+## Current position (the tag row piece, merged into main at `47afd38`, 2026-12-16)
 
-The pass ran in the `tag-row` worktree on top of main at `6429b6b`, and the branch is not merged yet:
-the merge is part of the review, and nothing is pushed — `origin/main` still names `ae20ba5`. The branch holds
-five commits on top of main: `80d02a9` (the status blanked), `9d49dcc` (the plan), `ed8a241` (the row and the
-emitter read), `93ac18d` (the documents and the tracking entries) and this record. The worktree is removed once
-the branch is merged.
+The pass ran in the `tag-row` worktree on top of main at `6429b6b` and merged into main by fast-forward on
+2026-12-16, so main and the branch `tag-row` name the same commits. The pass is five commits: `80d02a9` (the
+status blanked), `9d49dcc` (the plan), `ed8a241` (the row and the emitter read), `93ac18d` (the documents and
+the tracking entries) and `47afd38` (the status record). Nothing is pushed: `origin/main` still names
+`ae20ba5`. The worktree is removed now that the branch is merged. The `panos_administrative_tag` row declares
+the shape the documented tag carries, the emitter reads the tag text through `comments` alone, and the pins
+and the documents follow the row.
 
 ## What the piece landed
 
@@ -35,8 +37,10 @@ the branch is merged.
 
 ## Gate measurement on this tree (2026-12-16, single-threaded)
 
-Measured on the branch tree at `93ac18d`, before this record: the record is a document-only commit, and the
-three fast checks are re-run on main after the merge, the rhythm the decision-record pass set.
+Measured on the branch tree at `93ac18d`, before this record; the record is a document-only commit, and the
+three fast checks were re-run on main after the merge and are green there. The format count reads one file
+higher on main, `122` rather than `121`, because main's working tree holds the untracked `AGENTS.md` at the
+root and the worktree does not; every tracked file is formatted in both trees.
 
 | Command | Answer |
 |---|---|
