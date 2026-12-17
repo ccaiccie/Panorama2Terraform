@@ -601,14 +601,6 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   address, and the scan reads the matrix row through the resource type instead of through a
   container path.
 
-- Decision taken 2026-12-16: the tag text row drops the `description` key, and the emitter's fallback read
-  leaves with it. The documented tag shape carries name, color, comments and disable-override and no
-  description field, `parse_tags` fills only `comments`, and the provider declares `comments` as the tag
-  text, so the fallback is dead code — the only feeder of the row is `parse_tags` — and the drift scan has
-  no state attribute to pair the key against even if the parse filled it. The row and the fallback leave in
-  the same change, which the matrix's maintenance duty requires, and no fixture follows, because a fixture
-  would state a field the documented shape never carries. The piece is named in `to-do.md`.
-
 - Epic 8 (path 2) reads the facts an export cannot carry, and each one stays blocked until a live target
   states it. The committed response set (`tests/responses/`, F8.4) shows one shape per accepted request shape, the
   doc-derived instance of each refusal shape the response rule states, and the doc-derived reads of the built-in place

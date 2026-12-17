@@ -699,9 +699,8 @@ for `panos_address`, which the run prints under four names, one per declared typ
 declared type, so its row holds the four names as a set. 16 rows reach no field at the block's own level:
 10 print none of their properties there, 4 print one there as a reference, a nested object, or a number
 text rather than as the same data the parse key holds, and 2 hold no report entry in the run, so no pair
-is read for them. The one shape left that the measurement cannot state as a pair, the tag text, and the
-work it needs, are recorded in [`../backlog.md`](../backlog.md). For `panos_address` the parse key `tags`
-and the provider attribute `tags` are the same name, so the table has no row for it.
+is read for them. For `panos_address` the parse key `tags` and the provider attribute `tags` are the same
+name, so the table has no row for it.
 
 A value is compared as the two sides hold it, so member order is part of the value. A drift fact needs an
 ownership fact, so the drift section is a subset of the ownership section. The state scan is not an

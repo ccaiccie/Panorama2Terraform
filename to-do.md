@@ -10,12 +10,10 @@ of its own. Facts that need a live target are in `backlog.md`. The acceptance cr
 The five decisions that needed a choice rather than a measurement are taken: the error-code data
 table is declined, the address `value` key takes the set-of-names row, the tag row drops the `description`
 key the parse never fills, the merged site record takes the directory order rule, and the merged ownership
-set holds one row per entry identity. Three of the five unlock a piece; the address `value` piece landed
-2026-12-16, so the two pieces below stay open. Each piece takes its acceptance criteria in `acceptance.md`
-before code, following the project rule.
+set holds one row per entry identity. Three of the five unlock a piece; the address `value` and tag pieces
+landed 2026-12-16, so the one piece below stays open. Each piece takes its acceptance criteria in
+`acceptance.md` before code, following the project rule.
 
-- The tag row: `description` leaves the `panos_administrative_tag` row's properties, and the emitter's fallback
-  read leaves with it in the same change, which the matrix's maintenance duty requires.
 - The site record's order: `site_data` states the order rule for a row it reads back — the join field,
   `directory` — and `codebase_state.JOIN_KEYS` names it for the site record. No byte changes on the committed
   corpus.
