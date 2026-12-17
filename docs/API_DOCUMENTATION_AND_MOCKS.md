@@ -135,10 +135,11 @@ Three further requirements follow from the mock decision itself:
 
 ## 5. The pieces this record planned
 
-The pieces this record promoted to `PLAN.md` as Epic 17 are complete, so the piece list is in the git history. What
-the work left open is the one decision this document §3 names and no piece read: the documented error-code set as a
-data table for the response check, which stays in `backlog.md`. A code value inside a committed refusal file is one
-instance read from that file, not a table, so the decision stays open while the refusal files hold their codes.
+The pieces this record promoted to `PLAN.md` as Epic 17 are complete, so the piece list is in the git history. The
+one decision this document §3 names and no piece read is taken and recorded in `backlog.md` on 2026-12-16: the
+documented error-code data table is declined, and the response check keeps the code-0-only acceptance. A code value
+inside a committed refusal file stays one instance read from that file, not a table, and no piece reads a table of
+codes.
 
 Each piece needed the acceptance criteria written in `acceptance.md` before code, following the project rule.
 

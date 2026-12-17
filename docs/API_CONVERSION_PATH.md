@@ -371,7 +371,7 @@ only from the request that read the entry, and no parse method reads it off the 
   and `tests/test_api_requests.py::test_each_refusal_response_is_refused_for_its_request_and_writes_no_cache_entry`.
   Each refusal file labels its content doc-derived, not a measurement, so no part of the set holds a live fact, and §4
   stays blocked. The code value inside a refusal file is one instance the pin reads from the file, because the
-  code-to-name table stays an open decision in `backlog.md`; no piece reads a code table.
+  code-to-name table is a decision `backlog.md` records as declined; no piece reads a code table.
 - The committed per-scope response is the membership read the scope index (§2.2) is built from, so the index and
   the join (§2.3) read the same committed bytes. The committed device fact response shows the shape one command
   gives and names no fact, so it does not unblock §4: the fetch layer states no command-to-element table, so the

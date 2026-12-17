@@ -50,8 +50,8 @@ no rule of its own.
 - The documented envelope shape is stated as data: the response element, the status field, the code field, the
   result element that holds a successful call's content, and the error fields. The rule that the detail values
   inside the error field can change between releases means the shape names those fields and fills no value, so the
-  tool prints a success response and states no error name and no error code value. The code-to-name table is an
-  open decision in `../backlog.md`, so the tool states no table of codes.
+  tool prints a success response and states no error name and no error code value. The code-to-name table is a
+  decision `../backlog.md` records as declined, so the tool states no table of codes.
 - The success code value is the value `../src/source_fetch.py`'s response check reads, stated as data because
   `tools/` imports no tool module. The pin holds the data against the check by measurement and not by wording: the
   bytes the tool builds from its success values are bytes the response check accepts for the request the tool
