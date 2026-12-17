@@ -601,17 +601,23 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   address, and the scan reads the matrix row through the resource type instead of through a
   container path.
 
-- The address value cannot be a table row: `value` is one parse key the run prints under four names,
-  one per declared type (`fqdn`, `ip_netmask`, `ip_range`, `ip_wildcard`), so no single name is the
-  answer and the scan compares nothing for it. A table that held a set of names per key, or a scan that
-  read the entry's declared type at the state side, would close this. Measured 2026-11-21 and pinned by
-  `tests/test_state_coverage.py::test_a_parse_key_the_run_prints_under_four_names_has_no_row`.
+- Decision taken 2026-12-16: the address value pair takes the set-of-names row. `STATE_PROPERTY_NAMES` holds
+  the four printed names as one set for the `value` parse key, and the scan compares the run's `value`
+  against whichever of the four the state entry holds, because the run prints exactly one name per entry
+  through the emitter's mapping (`fqdn`, `ip_netmask`, `ip_range`, `ip_wildcard`). The choice over the scan
+  reading the entry's declared type, because the type-reading option routes through the emitter's mapping
+  and states a second name-mapping site beside the table, and the table is the one mapping rule the scan
+  reads. The gap as it stands is measured 2026-11-21 and pinned by
+  `tests/test_state_coverage.py::test_a_parse_key_the_run_prints_under_four_names_has_no_row`; the piece
+  that lands the row moves that pin, and is named in `to-do.md`.
 
-- The tag text needs a table row the measurement cannot reach: `parse_tags` stores the tag text as
-  `comments`, and the emitter reads `description` only as the fallback for the same text, so `description` is a
-  declared property the parse never fills and the measurement reads no pair for it. The row needs the parse to
-  fill the key its row declares, plus a committed fixture that shows a tag entry with the descriptive field,
-  because the pin reads the corpus rather than a name a person picked.
+- Decision taken 2026-12-16: the tag text row drops the `description` key, and the emitter's fallback read
+  leaves with it. The documented tag shape carries name, color, comments and disable-override and no
+  description field, `parse_tags` fills only `comments`, and the provider declares `comments` as the tag
+  text, so the fallback is dead code — the only feeder of the row is `parse_tags` — and the drift scan has
+  no state attribute to pair the key against even if the parse filled it. The row and the fallback leave in
+  the same change, which the matrix's maintenance duty requires, and no fixture follows, because a fixture
+  would state a field the documented shape never carries. The piece is named in `to-do.md`.
 
 - Epic 8 (path 2) reads the facts an export cannot carry, and each one stays blocked until a live target
   states it. The committed response set (`tests/responses/`, F8.4) shows one shape per accepted request shape, the
@@ -627,11 +633,12 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   how a device states a per-device template variable override. The planning record `docs/API_DOCUMENTATION_AND_MOCKS.md`
   states which half of each shape a documented response can hold (the shape half) and which half stays on the
   live target (the value half); it changes no condition here.
-- Open decision, from the mocking planning: the documented XML API and REST API error codes are a stable set,
-  so the response check could read a data table for the codes it reports instead of accepting only success
-  code 0. Not built; it is a scope decision on the fetch layer, and a documented code is not a measured value.
-  Piece 17B kept the decision open and read no table: the code value inside a committed refusal response is one
-  doc-derived instance, which the pin reads from the file rather than states.
+- Decision taken 2026-12-16, from the mocking planning: the error-code data table is declined, and the
+  response check keeps the code-0-only acceptance. The tool refuses a non-success response either way and
+  writes no cache entry, so a table of documented codes changes no behavior, and a documented code is not a
+  measured value the project can verify offline. The refusal message already names the type and the code the
+  target stated, which is the fact the operator reads. No piece follows: the code value inside a committed
+  refusal response stays one doc-derived instance, which the pin reads from the file rather than states.
 - Decision landed for the F8.1 finding, in `src/container_coverage.py`: `is_predefined` answers a definitions
   read through the place the declared path names, as well as through the parent walk, so a read inside the
   built-in place is answered in both shapes the shape rule accepts. An entry read inside the place names no
@@ -938,24 +945,29 @@ holds them, so this document holds only what a piece cannot be written from.
   `codebase_state.merge_rows` and `write_path`, the same tree reports 0 FAIL and 9 WARN, so the exit code is 0. The
   gate rule is not the cause: the writing half is Piece 11C, so no severity rule is invented here and the pin reads
   the merged record written through its owner.
-- The order of a merged site record needs a rule `site_data.py` does not state. A site row names no scope facts, so it
-  cannot state the identity order on its own, and `parse_rows` reads the rows in the order the file states them, which
-  is the identity order the writer built through `unit_manifest.units`. The merge therefore reads a merged site set in
-  the order the join key states it, and that writes today's bytes only because the file order is already the join-key
-  order on every fixture the read rule accepts (measured 2026-11-22). No rule is invented here; the condition needs the
-  site module to state an order rule for a row it reads back.
+- Decision taken 2026-12-16: the merged site record takes the directory order rule. `site_data.py` states the
+  order rule for a row it reads back — the join field, `directory`, which is the only identity a site row
+  states, because a site row names no scope facts — and `codebase_state.JOIN_KEYS` names it for the site
+  record, so the merge reads the merged set through the record's own rule instead of the join-key fallback.
+  The choice over reading the order of the manifest row the site row joins to, because the order rule runs
+  through each record's own rule and a site row cannot state the manifest's fact order. The measured agreement
+  — the file order is already the join-key order on every fixture the read rule accepts (2026-11-22) — means
+  no byte changes when the piece lands, and the piece is named in `to-do.md`.
 - A merged site row has a reader only through the join key, because a site row holds no scope facts, so the unit it
   belongs to is named by the manifest row the key joins to. A unit exists only when a run's ledger has a row in it
   (`unit_manifest.units`), so a site row for a unit no merged manifest row names names no unit. Measured 2026-11-23
   on the committed pair: each of the 3 merged site rows joins to a unit the merged manifest names, so the condition
   is not on committed material and no pin holds it. Owner: `src/codebase_state.py` rule 1.
-- The ownership join key cannot hold two rows for one entry identity. `ownership.row_key` sorts by the entry identity
-  plus `source`, because two sources can state the same entry, so the record's own shape holds one row per source; the
-  merge key is the entry identity read through `state_coverage.ownership_key`, which holds one row, so a merged set
-  keeps one row for an entry two sources state. Measured 2026-11-22 on the accepted corpus and on the committed
-  response set: no row pair shares a key, so the condition cannot be pinned on committed material and the pins hold
-  only the uniqueness. Whether the merged set should hold one row per entry identity, or one row per entry identity per
-  source, is a decision the record does not state.
+- Decision taken 2026-12-16: the merged ownership set holds one row per entry identity, which is what the merge
+  already holds and what rule 3 of `docs/MULTI_RUN_CODEBASE.md` states as the ownership record's join key.
+  Ownership is a per-entry fact, the merge rule replaces the codebase's row with the run's row for the rows the
+  run built, and one row per identity keeps the gate's read to one owner answer per name, so no second rule
+  states which of two source rows answers ownership. The choice over one row per entry identity per source.
+  The surviving row's `source` names the source the winning row stated, which is the record's own declared
+  field and not a run stamp, and the record's own shape keeps one row per source, because `row_key` sorts by
+  the identity plus the source for a single run where two sources can state the same entry. Measured 2026-11-22
+  on the accepted corpus and on the committed response set: no row pair shares a key, so the pins hold only
+  the uniqueness, and no piece follows the decision.
 - The membership basis cannot state a pair across two runs on committed material. Only `template-stack/entry/templates`
   joins outside the container that names it, and the corpus holds exactly three such facts (`kitchen_sink.xml`
   Branch-Stack to FW-Template, `multi_device_templates.xml` Branch-Stack to HQ-Networks, `scope_objects.xml`
