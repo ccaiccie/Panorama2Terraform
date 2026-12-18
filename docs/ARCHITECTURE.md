@@ -840,7 +840,9 @@ Five rules the record keeps:
   it is not a refusal. The run prints one line per entry the action removed, and prints nothing when it
   removed nothing, because the action is not a finding kind and the console shape belongs to findings.
   A run that read N requests protects the N entries its own record names, which is the path 2 case
-  (`API_CONVERSION_PATH.md` §2.5). Pinned by
+  (`API_CONVERSION_PATH.md` §2.5). A multi-run codebase keeps the entries an earlier run read until the run
+  that read them prunes, or the operator clears the cache, because `SOURCE.txt` names only the last run's
+  sources. Pinned by
   `tests/test_provenance.py::test_the_reference_is_data_not_a_printed_line`,
   `::test_a_printed_parent_source_is_not_a_reference`, and
   `tests/test_state_input.py::test_a_state_record_references_nothing_so_it_prunes_nothing`; the action is

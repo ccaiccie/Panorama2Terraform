@@ -647,13 +647,13 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   which element a command names. This touches the F8.1 finding above, because both need a fact a request cannot
   state, and the pin `tests/test_api_requests.py::test_the_committed_op_response_shows_one_shape_and_names_no_live_fact`
   keeps the fixture an illustration rather than a measurement.
-- Open, opened by F8.6: the record names the request that made each response, so `scope` names the path that
+- Decided, opened by F8.6: the record names the request that made each response, so `scope` names the path that
   request declared. A device fact request declares no path, so its record states the door's default,
-  `whole-config`, and `request` is the only field that names the command. The scope index makes no device fact
-  request, so a path 2 run writes such a record only when the run order reads a command as its own source, and
-  no rule decides which scope that record should name. The pin
+  `whole-config`, and `request` is the only field that names the command. The default stands: a device fact
+  record names no scope until a rule decides one, and when a command-as-source read lands, that piece states the
+  scope answer. The pin
   (`tests/test_api_requests.py::test_a_committed_response_reads_through_the_injected_producer_and_the_record_names_the_same_bytes`)
-  reads the default, so the record shape is unchanged and the decision stays here.
+  reads the default, so the record shape is unchanged.
 - Finding, opened by F8.2: the four membership lists name three of the five scope facts, so the index
   reaches no `vsys` and no device. A `vsys` is a scope fact (`ARCHITECTURE.md` §2.2), but no membership
   row reads it, so path 2 cannot request a vsys scope from membership: the run must read it as its
@@ -671,13 +671,13 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   `/<place>/entry/<name>`), so a predefined read cannot name a container inside the place
   (`/predefined/url-list`), which is the shape the built-in name table read needs. The shape rule is
   unchanged by F8.1, so this stays outside the piece until the read that needs it is written.
-- Open, opened by F8.7: the unit join reads the row set through one ledger, because the join is per response
-  (F8.5), so for a run that read one response the row set is that response's rows. F8.9 closed the table half:
-  the run order applies the one join rule in run order, so a run that read more than one response joins those
-  tables before the index reads them. The row half stays open, because `api_requests.py` states no merge rule and
-  the join cannot know which response the run read. F8.8 measures one path 2 pin through the committed
-  single-response run, and that pin uses the response the run itself read: the whole read set is one response, so
-  a cross-response read set needs its own rule before it can be pinned.
+- Closed, opened by F8.7: the unit join reads the row set through one ledger, because the join is per response
+  (F8.5). F8.9 closed the table half: the run order applies the one join rule in run order, so a run that read
+  more than one response joins those tables before the index reads them. F8.9 also closed the row half:
+  `entry_coverage.RunView` holds every part the run read and its `rows()` method answers the cross-response row
+  set, so the join reads the row set through the view and states no merge rule of its own. The pin
+  `tests/test_api_path.py::test_the_entry_point_joins_the_tables_across_the_responses_it_read` holds the
+  cross-response read set.
 - Finding, opened by F8.7: the join reports a unit whose rows name a response the index made no request for, and
   states no rule that such a source is definitions. The instance the pin reads is a whole-config export read. A
   definitions read names no row, so it gains no unit and the join reports nothing for it, which
@@ -967,17 +967,20 @@ holds them, so this document holds only what a piece cannot be written from.
 - The move fact: an entry the codebase owns and a run reads with different scope facts is a finding read through
   `state_coverage.ownership_key` and the join on `directory`. It needs a fixture that shows one entry placed in a
   different scope than the record names, because no committed fixture or response holds one.
-- The stale-file boundary: a unit a run no longer has content for keeps the files an earlier run wrote, because
-  the tool has no delete rule. Deciding when a file is stale needs a rule that names what the tool wrote before,
-  which the tool does not hold. The write boundary itself is pinned, so the open half is only the decision. Measured
-  2026-11-23 on the committed pair: a pin cannot read which shapes a run wrote from the tree, because a byte that
-  agrees with an earlier run is not marked, so the pin reads a solo run of the same fixture as the shape set
-  (`tests/test_write_path.py::test_the_run_overwrites_the_files_it_owns_in_a_unit_directory_it_wrote_into`).
+- Decided, the stale-file boundary: a unit a run no longer has content for keeps the files an earlier run wrote,
+  because the tool has no delete rule. Staleness is an operator or orchestrator concern: the tool's boundary is
+  write-what-you-built, keep-what-you-didn't, and name both in the report (§7 of `MULTI_RUN_CODEBASE.md` already
+  names the units it did not read). The tool holds no record of what it wrote before, so it cannot decide
+  staleness, and the decision needs no rule the tool does not hold. The write boundary is pinned by
+  `tests/test_write_path.py::test_the_run_overwrites_the_files_it_owns_in_a_unit_directory_it_wrote_into`.
 - The selection for a `vsys` or a device unit needs the fact that names which device the run read, the open item
   in `backlog.md` (Finding, opened by F8.2), because the four membership lists name three of the five scope facts.
-- `--prune-cache` on a codebase several runs write into: the action reads the record file the run wrote, and
-  `SOURCE.txt` names only the last run's sources, so an entry an earlier run read is not in the file the action
-  reads. The prune rule itself is unchanged; the consequence for a multi-run codebase is not decided.
+- Decided, `--prune-cache` on a codebase several runs write into: the action reads the record file the run wrote,
+  and `SOURCE.txt` names only the last run's sources, so an entry an earlier run read is not in the file the
+  action reads. The prune rule is unchanged and the consequence is recorded: entries an earlier run read stay in
+  the cache until the run that read them prunes, or the operator clears the cache. No rule change is needed,
+  because the prune action protects only what its own record names, and that is the rule the action already
+  states.
 - The site row half of the Piece 11A.3 byte agreement is measured as agreement on absence, not as content. Measured
   2026-11-22 on the committed response set for one unit both ways: no unit names a value, so neither run writes
   `SITE_DATA.json` or `site.auto.tfvars`. `resource_mapping.VALUE_VARIABLES` maps only `ngfw_device` to a variable,

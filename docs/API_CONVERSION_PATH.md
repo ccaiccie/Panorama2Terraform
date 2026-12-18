@@ -226,8 +226,9 @@ module states no read rule for it, and the record file is the order's own statem
 directory is the output directory, so the prune action reads the record file the same run wrote, and a run that
 read N requests protects the N entries its own record names. No new field is needed, so `parse_records` reads a
 path 2 record file back as itself. A device fact request declares no path, so its record states the
-door's default for `scope`, and the index makes no device fact request, so that case stays a finding in
-`backlog.md`. Pinned by
+door's default for `scope`, and the index makes no device fact request, so the default stands: a device fact
+record names no scope until a rule decides one, and when a command-as-source read lands, that piece states the
+scope answer. Pinned by
 `tests/test_provenance.py`: `test_the_record_file_holds_one_record_per_source_read` (the path 2 case),
 `test_the_path_2_record_names_the_request_that_made_each_response`,
 `test_a_path_2_record_file_reads_back_with_no_new_field`, and

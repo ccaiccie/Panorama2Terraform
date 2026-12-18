@@ -281,8 +281,9 @@ Three facts already hold, and they are the reason no new naming rule or identity
    `tests/test_write_path.py::test_the_run_deletes_no_file_in_the_codebase_it_wrote_into` and
    `tests/test_write_path.py::test_the_write_path_states_no_delete_rule_and_the_only_file_removal_is_the_cache_prune`,
    which holds that the only file removal in the tool is the cache prune action and that it acts on cache entries
-   outside the two sets. Deciding when a file a run no longer has content for is stale needs a rule that names what
-   the tool wrote before, which the tool does not hold, so the stale-file boundary stays in `backlog.md`.
+   outside the two sets. Staleness is an operator or orchestrator concern: the tool holds no record of what it
+   wrote before, so it cannot decide staleness, and the report already names the units it did not read (§7),
+   which is the boundary the tool states.
 3. **The tool owns every file it writes**, and `terraform.tfvars` stays the operator's own file
    (`CODEBASE_ASSEMBLY.md` §11). The run reports the units it wrote (§7); the byte difference between two runs is
    read through git, because the tool holds no record of what it wrote before, which is the rule
@@ -341,5 +342,6 @@ console.
 ## 9. What stays blocked
 
 The items that need a fact the tool cannot read offline are in `backlog.md`: the selection for a `vsys` or a
-device unit, which needs the fact that names which device the run read; the stale-file boundary; the move fact,
-which needs a fixture; and the `--prune-cache` consequence for a codebase that several runs write into.
+device unit, which needs the fact that names which device the run read; and the move fact, which needs a
+fixture. The stale-file boundary and the `--prune-cache` consequence for a multi-run codebase are decided and
+recorded in `backlog.md`.

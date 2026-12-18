@@ -460,8 +460,9 @@ def join_units(index, ledger) -> list:
     fact path 1 cannot state.
 
     The join reads the row set through one ledger, because the join is per response (F8.5), so for a run that
-    read one response the row set is that response's rows. Which row set a run that read more than one response
-    joins is the run order's decision (`backlog.md`), so this module states no merge rule here.
+    read one response the row set is that response's rows. A run that read more than one response holds its
+    row set in `entry_coverage.RunView`, whose `rows()` method answers the cross-response set, so this module
+    states no merge rule here.
 
     Returns the pairs as `(facts, entry)`, in the order `unit_manifest.units` states them, and inside a unit in
     the order the response names sort in. A unit the join answers no entry for is not a pair here, because
