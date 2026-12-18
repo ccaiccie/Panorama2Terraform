@@ -144,8 +144,9 @@ Three facts already hold, and they are the reason no new naming rule or identity
    rule, pinned by
    `tests/test_codebase_state.py::test_the_order_of_a_merged_set_is_the_order_each_record_states_not_the_order_of_writes`;
    the `rank` and `after` half over a merged set is pinned by
-   `tests/test_reference_edges.py::test_the_order_rule_reads_the_merged_set`, and the condition that `site_data.py`
-   states no order rule for a row it reads back is recorded in `backlog.md`.
+   `tests/test_reference_edges.py::test_the_order_rule_reads_the_merged_set`, and the site record's order rule is
+   the join field itself, `site_data.SITE_ROW_ORDER_FIELDS`, the only identity a site row states, so all four
+   records read their merged set through the rule the record states.
 5. **Determinism reads the existing record as an input.** Two runs on the same inputs — the same sources and the
    same existing records — write the same bytes. A run that merges the same record twice writes the same bytes,
    because the rows sort by identity and the run order does not decide the merge. Pinned by

@@ -927,14 +927,6 @@ holds them, so this document holds only what a piece cannot be written from.
   `codebase_state.merge_rows` and `write_path`, the same tree reports 0 FAIL and 9 WARN, so the exit code is 0. The
   gate rule is not the cause: the writing half is Piece 11C, so no severity rule is invented here and the pin reads
   the merged record written through its owner.
-- Decision taken 2026-12-16: the merged site record takes the directory order rule. `site_data.py` states the
-  order rule for a row it reads back — the join field, `directory`, which is the only identity a site row
-  states, because a site row names no scope facts — and `codebase_state.JOIN_KEYS` names it for the site
-  record, so the merge reads the merged set through the record's own rule instead of the join-key fallback.
-  The choice over reading the order of the manifest row the site row joins to, because the order rule runs
-  through each record's own rule and a site row cannot state the manifest's fact order. The measured agreement
-  — the file order is already the join-key order on every fixture the read rule accepts (2026-11-22) — means
-  no byte changes when the piece lands, and the piece is named in `to-do.md`.
 - A merged site row has a reader only through the join key, because a site row holds no scope facts, so the unit it
   belongs to is named by the manifest row the key joins to. A unit exists only when a run's ledger has a row in it
   (`unit_manifest.units`), so a site row for a unit no merged manifest row names names no unit. Measured 2026-11-23
