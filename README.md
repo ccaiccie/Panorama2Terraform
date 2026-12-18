@@ -939,8 +939,8 @@ The developer scripts are in [`tools/`](tools/), and its index is
 
 The layout rule is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §1.1, which is the owner document: each index
 names every markdown document under it, and a directory with no index of its own is named by the root index. The
-root holds the instruction markdown ([`DRAFT.md`](DRAFT.md) for a drafting agent and
-[`REVIEW.md`](REVIEW.md) for a reviewing agent), the readme indexes (this file, [`docs/README.md`](docs/README.md),
+root holds the instruction markdown ([`AGENTS.md`](AGENTS.md) for the agent conventions,
+[`DRAFT.md`](DRAFT.md) for a drafting agent and [`REVIEW.md`](REVIEW.md) for a reviewing agent), the readme indexes (this file, [`docs/README.md`](docs/README.md),
 [`examples/README.md`](examples/README.md), and [`tools/README.md`](tools/README.md)), the tracking markdown
 ([`PLAN.md`](PLAN.md), [`backlog.md`](backlog.md), [`to-do.md`](to-do.md),
 [`acceptance.md`](acceptance.md), [`agent-status.md`](agent-status.md)), the commit-message convention
