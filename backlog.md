@@ -189,12 +189,11 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   clause of the head comment in `src/panorama_to_terraform.py`). The provider version is still stated as a literal
   at the print site in `src/panorama_to_terraform.py`, because its owner is `tests/conftest.py::declared_provider`
   and `src/` reads nothing under `tests/`, so the one-owner rule for the provider holds in the test set only.
-- **The CI-line gate rule needs a binary this machine does not have.** `agent-status.md` states the gate is measured
-  on the CI line, and the CI job pins Terraform 1.16.7 while this machine has 1.16.2, so a gate number on the CI line
-  needs a downloaded binary held outside the repository. Measured 2026-11-23 with a 1.16.7 binary in
-  `/tmp/opencode/tf1167` (taken from the release and checked against the published SHA256SUMS): the provider-schema
-  pins answer the same bytes as on 1.16.2, so no recorded number differs between the two lines. The rule is satisfiable
-  only where the CI version is installed, so every recorded gate number has to name the binary that answered it.
+- **The CI-line gate rule needs a binary this machine does not have.** Resolved 2026-12-18: Terraform 1.16.7 and
+  tflint 0.66.0 are installed at `~/.local/bin/` (outside the repository), and the PATH resolves to them, so the
+  machine now answers the CI line. The four pins that skipped for a missing binary now run. Measured 2026-11-23
+  with a 1.16.7 binary in `/tmp/opencode/tf1167`: the provider-schema pins answer the same bytes as on 1.16.2, so
+  no recorded number differs between the two lines. Every recorded gate number still names the binary that answered it.
 - **Checks read an exact phrase, so those sentences cannot be reworded.** Check 4 requires the console line shape string
   to appear once in `docs/ARCHITECTURE.md` §3.2, requires §3.2 to name the function that holds it and the table that
   owns the pairing (`container_coverage.PRINTING_KINDS`, added 2026-11-28), requires §3.1 to point at the container
