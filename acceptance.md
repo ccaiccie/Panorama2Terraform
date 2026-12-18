@@ -1,105 +1,108 @@
-# Acceptance — the tag row, the `description` key and the emitter fallback
+# Acceptance — the site record's order rule, and the merge read through it
 
-The second of the three pieces the decisions of 2026-12-16 unlock (`to-do.md`).
+The third of the three pieces the decisions of 2026-12-16 unlock (`to-do.md`), and the last of them:
+the merged site record takes the directory order rule.
 
-The tag text is one key the matrix row declares and no output fills: `parse_tags` stores the tag text
-only as `comments`, the pinned provider schema declares `comments` as the tag text and no `description`,
-and the emitter reads the text as `tag.get("comments") or tag.get("description")`, so the fallback half
-is dead code — the only feeder of the row is `parse_tags`, and no fixture entry states a `description`.
-The decision of 2026-12-16 drops the `description` key from the `panos_administrative_tag` row, and the
-fallback leaves with it in the same change, which the matrix's maintenance duty requires. This piece
-lands the row, the emitter read, the two comments that name the shape, and the two pins that read the
-row's properties, and nothing else moves.
+The site record is the one record of the four that states no order rule for a row it reads back:
+`site_data.parse_rows` reads a written file back in the order the file states the rows, and
+`codebase_state.merge_rows` reads the merged site set in the order the join key states it, because a
+site row names no scope facts and so cannot state the manifest's fact order on its own. The decision of
+2026-12-16 states the order rule in the record that owns the row — the join field, `directory`, which
+is the only identity a site row states — and `codebase_state.JOIN_KEYS` names it for the site record,
+so the merge reads the merged set through the record's own rule instead of the join-key fallback. The
+choice over reading the order of the manifest row the site row joins to is rejected: the order rule runs
+through each record's own rule, and a site row cannot state the manifest's fact order.
 
 ## The decision this plan reads
 
 The decision is recorded in `backlog.md` and the piece is named in `to-do.md`; the entry leaves
-`backlog.md` with the landing, because the decision is then held by the matrix row, the emitter and the
-measurement. The choice over keeping the fallback: a fixture would state a field the documented shape
-never carries, and the drift scan has no state attribute to pair the key against even if the parse
-filled it.
+`backlog.md` with the landing, because the decision is then held by the constant, the join table and
+the two module docstrings. The measured agreement — the file order is already the join-key order on
+every fixture the read rule accepts (2026-11-22, re-measured 2026-12-17 on every fixture that names a
+site value) — is the reason no byte changes when the piece lands: the run writes the rows in the order
+the rule states, and the corpus files already show that order.
 
 ## What changes
 
-### `src/resource_mapping.py`
+### `src/site_data.py`
 
-- The `panos_administrative_tag` row's `properties` drops `description`, and the row reads
-  `("color", "comments", "disable_override")`. The row's other seven fields do not move.
+- The module states the order rule as data: `SITE_ROW_ORDER_FIELDS = ("directory",)`, the join field,
+  which is the only identity a site row states, because a site row names no scope facts. Rule 3 of the
+  module docstring states the rule for a row the record reads back, and the constant's comment names
+  the join table that reads it.
+- `build_rows` writes the rows in the order the rule states, and `parse_rows` reads a written file
+  back in the same order, the way the three other record modules read back in their own order rule.
+- The row shape, `render`, `render_tfvars` and the refusals do not move.
 
-### `src/panorama_to_terraform.py`
+### `src/codebase_state.py`
 
-- `generate_tags` reads the tag text as `tag.get("comments")` alone; the `or tag.get("description")`
-  half leaves, and the comment above it states the parse stores the text in `comments`.
-- The method docstring states the v2 schema uses comments for the tag text, and the v1 name
-  parenthetical leaves, because the code no longer reads either v1 name.
-- The F4.4 comment above `emit_disable_override` does not move: the row still names the flag property
-  and the tag text is still the entry's descriptive field.
+- The site record's row in `JOIN_KEYS` names `site_data.SITE_ROW_ORDER_FIELDS` as its order rule, in
+  place of nothing. The join fields, the fact and the key rule do not move.
+- Rule 4 names the site record's order rule with the three it already names. `merge_rows` does not
+  move: the order rule it reads is the record's own for all four records, and the sentence that states
+  what a record that names nothing means stays as the table's contract.
 
-### `src/state_coverage.py`
+### `tests/test_site_data.py`
 
-- The table comment drops the sentence that names the tag text as the one shape left the measurement
-  cannot write as a pair: the row no longer declares the key, so no shape is left. The address `value`
-  sentence stays as it stands.
+- `test_the_fields_print_in_the_declared_order`: the rows print out of directory order, the read-back
+  assertion reads the order the rule states, and the docstring's fact is the record's own order rule
+  rather than the order the run wrote. The pin reads the constant's value.
 
-### `tests/test_property_coverage.py`
+### `tests/test_codebase_state.py`
 
-- `test_the_scan_cannot_see_a_field_the_parse_stored_empty`: the row assertion reads the three
-  properties, the docstring's measurement names the three declared properties the emitter reads, and
-  the two comments drop the `description` clause. The blind side the pin holds does not change: the
-  parse kept `color` with a value for `web` and stored `comments` and `disable_override` as `None`,
-  and the finding set stays empty.
-- `test_the_pair_answer_inherits_the_blind_side_the_scan_states`: the read-record assertion names the
-  three keys, and the docstring's measurement moves from four fields to three.
+- `test_the_join_key_for_the_site_record_is_the_unit_identity_read_as_directory`: the pin reads that
+  the record's order rule is the one the record states, the read the ownership pin already holds for
+  its key rule.
+- `test_the_order_of_a_merged_set_is_the_order_each_record_states_not_the_order_of_writes`: the
+  docstring names the site record's order rule; the code does not move, because the pin reads the
+  table generically.
 
 ### The documents
 
-- `docs/ARCHITECTURE.md` §3.2: the sentence that records the tag text as the one shape left leaves.
-  The counts do not move — 49 matrix rows, 35 types reach a pair, three types hold a row, five rows,
-  16 rows reach no field — because the tag row reaches a pair through the properties that remain and
-  the removed key was never a holder in the measurement.
-- `backlog.md`: the tag decision entry closes, the piece fills it. The site-record entry stays, it is
-  the open piece.
-- `to-do.md`: the piece bullet leaves, and the section states the two pieces landed and one stays open.
+- `docs/MULTI_RUN_CODEBASE.md` §3 rule 4: the condition that `site_data.py` states no order rule
+  leaves, and the site record's order rule is named with the pin that already holds it.
+- `backlog.md`: the site decision entry closes, the piece fills it.
+- `to-do.md`: the piece bullet leaves, and the section states the three pieces landed.
 
 ## What does not change
 
-- The committed bytes. No fixture entry states a `description` on a tag — `parse_tags` never fills the
-  key — so the emitter prints the same blocks, the goldens are unchanged, and no fixture follows,
-  because a fixture would state a field the documented shape never carries.
-- The drift scan: the scan compares only a property the row declares and the run captured, and the run
-  never captured `description`, so the key was never compared and the scan reads the same items after
-  the row loses it. No state fixture holds a tag entry, so no drift expectation moves.
-- The measurement constants: the tag row reaches a pair through `comments` and `disable_override`
-  before and after, so the 49/35/16/3/5 counts hold and the comparison table gains no row.
-- No new pin: the two pins that read the row's properties move with the change, and the pins that read
-  the matrix as data (`tests/test_coverage_matrix.py`, the parity pin, the measured-pairs pin) hold the
-  new shape without a move. The suite keeps 2062 passed, 4 skipped.
+- The committed bytes. The file order is already the join-key order on every fixture the read rule
+  accepts, so the run writes the same `SITE_DATA.json` bytes and the same `site.auto.tfvars` bytes,
+  the goldens are unchanged, and the data rule reports the same findings on the same rows.
+- The merge output: the fallback sorted the merged site set by the join key, and the record's own
+  rule is the same join field, so the merged set is the same rows in the same order before and after.
+- The other three records: the manifest, ownership and edge rows and their order rules do not move.
+- No new pin and no renamed pin: the suite keeps 2062 passed, 4 skipped.
 
 ## Acceptance criteria
 
-1. The `panos_administrative_tag` row declares `("color", "comments", "disable_override")`, and
-   `generate_tags` reads the tag text through `comments` alone.
-2. The two moved pins read the three-key shape: the row assertion, the read-record assertion, and the
-   docstring measurements name three.
-3. The full suite exits 0 with no pin added or removed: 2062 passed, 4 skipped.
-4. `ruff check .` and `ruff format --check .` are clean at the pinned 0.17.6 binary, the worktree reads
-   121 files, and `python3 tools/check_documents.py` prints `Every document agrees with measurement.`
+1. `site_data` states the order rule for a row it reads back — `SITE_ROW_ORDER_FIELDS`, the join
+   field `directory` — `build_rows` writes the rows in it, `parse_rows` reads them back in it, and
+   `codebase_state.JOIN_KEYS` names it for the site record, so `merge_rows` reads the merged site set
+   through the record's own rule.
+2. The two pins that read the order hold the new shape: the declared-order pin reads the order the
+   rule states, and the site join-key pin reads the rule through the record.
+3. The full suite exits 0 with no pin added or removed: 2062 passed, 4 skipped, and the goldens are
+   unchanged.
+4. `ruff check .` and `ruff format --check .` are clean at the pinned 0.17.6 binary, the worktree
+   reads 121 files, and `python3 tools/check_documents.py` prints `Every document agrees with
+   measurement.`
 5. No work id names the piece in any code comment, docstring or printed string.
-6. After the merge: `to-do.md` holds the one open piece, `backlog.md` holds no entry for the tag
-   `description` gap, and `agent-status.md` records the gate.
+6. After the merge: `to-do.md` holds no piece the decisions of 2026-12-16 leave open, `backlog.md`
+   holds no entry for the site order decision, and `agent-status.md` records the gate.
 
 ## References
 
 - The decision: `backlog.md` (until this series lands) and `to-do.md`.
-- The emitter: `generate_tags` and `emit_disable_override` in `src/panorama_to_terraform.py`.
-- The parse: `parse_tags` in `src/panorama_to_terraform.py`, which fills `comments` and no `description`.
-- The measurement: `tests/test_property_coverage.py` groups 2 and 3 and `tests/test_state_coverage.py`
-  group 7.
+- The record: `src/site_data.py` — `SITE_ROW_FIELDS`, `SITE_ROW_ORDER_FIELDS`, `build_rows`,
+  `parse_rows`.
+- The merge: `src/codebase_state.py` — `JOIN_KEYS` and `merge_rows`, rule 4.
+- The measurement: the six fixtures that name a site value, read through `tests/test_site_data.py`,
+  and the golden set.
 
 ## Which document checks go green when
 
-- Every check is green at every commit, and the red the address piece carried between the code commit
-  and the documents commit does not repeat here: this piece renames no pin, so no document claim moves,
-  and no tracking file cites a pin this piece moves. The matrix-table check reads the six fields the
-  row keeps, the wording check's required phrases sit outside the removed sentence, and the removals
-  add no count the count rule reads.
+- Every check is green at every commit: this piece renames no pin, so no document claim moves, and the
+  matrix-table, wording, count, entry-once and shape-table checks read material this piece does not
+  touch. The §1 module-table check reads the six fields the site row keeps, and the claim check reads
+  the pin names this piece moves, which keep their names.
