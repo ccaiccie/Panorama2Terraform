@@ -1,12 +1,14 @@
 # Agent Status
 
-## Current position (the site order piece, 2026-12-18)
+## Current position (the site order piece, merged into main at `7045d78`, 2026-12-18)
 
-The pass ran in the `site-order` worktree on top of main at `bce127c`, and the branch is not merged yet:
-the merge is part of the review, and nothing is pushed — `origin/main` still names `ae20ba5`. The branch holds
-four commits on top of main: `e868452` (the status blanked), `1639ae0` (the plan), `b71e6c9` (the rule and the
-read-back), `2b3865a` (the documents and the tracking entries) and this record. The worktree is removed once
-the branch is merged.
+The pass ran in the `site-order` worktree on top of main at `bce127c` and merged into main by fast-forward on
+2026-12-18, so main and the branch `site-order` name the same commits. The pass is five commits: `e868452` (the
+status blanked), `1639ae0` (the plan), `b71e6c9` (the rule and the read-back), `2b3865a` (the documents and
+the tracking entries) and `7045d78` (the status record). Nothing is pushed: `origin/main` still names
+`ae20ba5`. The worktree is removed now that the branch is merged. The site record states the directory order
+rule as data, `build_rows` writes the rows and `parse_rows` reads them back in it, the join table names the
+rule for the site record, and the pins and the documents follow the rule.
 
 ## What the piece landed
 
@@ -48,7 +50,9 @@ this piece is the third of the three. The error-code and ownership decisions nam
 
 Measured on the branch tree at `2b3865a` on 2026-12-17, and this record is written 2026-12-18: the commits
 between the measurement and this record change no byte, the record is a document-only commit, and the three
-fast checks are re-run on main after the merge, the rhythm the decision-record pass set.
+fast checks were re-run on main after the merge and are green there. The format count reads one file higher
+on main, `122` rather than `121`, because main's working tree holds the untracked `AGENTS.md` at the root
+and the worktree does not; every tracked file is formatted in both trees.
 
 | Command | Answer |
 |---|---|
