@@ -19,11 +19,11 @@ the rows arrive through each record module's `parse_rows`, and the writer is `wr
 3. **A record with no existing rows is the run's own set**, in the order the record's own rule built it. That is
    what keeps the bytes a single run writes today, so no committed golden changes.
 4. **The order of a merged set is read through each record's own order rule**: `unit_manifest.FACT_KEYS` for the
-   manifest, `ownership.row_key` for the ownership record, `reference_edges.FIELD_ORDER` for the edge record. The
-   order is not read through which side a row came from, so no order-of-writes fact appears. `site_data.py` states
-   no order rule for a row it reads back, so a merged site file is read in the order the join key states it; the
-   condition that a site row names no facts and cannot state the identity order on its own is recorded in
-   `backlog.md`, and on the accepted corpus the site file already shows that order, so today's bytes are unchanged.
+   manifest, `ownership.row_key` for the ownership record, `reference_edges.FIELD_ORDER` for the edge record, and
+   `site_data.SITE_ROW_ORDER_FIELDS` for the site record — the join field, `directory`, which is the only identity
+   a site row states, because a site row names no scope facts. The order is not read through which side a row came
+   from, so no order-of-writes fact appears. A record that states no order rule names nothing, and its merged set
+   is read in the order the join key states it.
 5. **No run field and no timestamp.** The merge adds no field to a row, so a merged row is the record's own shape
    and reads back through `parse_rows` as itself.
 6. **The reader is each record module's `parse_rows`.** This module defines no shape and no reader, so a record it
@@ -63,7 +63,7 @@ JOIN_KEYS = (
     (unit_manifest, ("directory",), "the unit identity", unit_manifest.FACT_KEYS, None),
     (ownership, ("type", "entry"), "the entry identity", ownership.row_key, state_coverage.ownership_key),
     (reference_edges, reference_edges.FIELD_ORDER, "the pair of entry identities", reference_edges.FIELD_ORDER, None),
-    (site_data, ("directory",), "the unit identity", None, None),
+    (site_data, ("directory",), "the unit identity", site_data.SITE_ROW_ORDER_FIELDS, None),
 )
 
 

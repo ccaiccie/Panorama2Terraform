@@ -18,7 +18,9 @@ here.
    name. For a string value the name is the value read through the §5 rule (`naming.py`), so the row states no
    value twice: the value is the fact and the name is the mapping result. `parse_rows` reads a written file
    back and refuses a row that is not the declared shape, the way `unit_manifest.parse_rows` does, including a
-   variable name that is not the §5 shape of its string value.
+   variable name that is not the §5 shape of its string value. The rows read back in the order
+   `SITE_ROW_ORDER_FIELDS` states — the join field, `directory`, which is the only identity a site row states,
+   because a site row names no scope facts — and the run writes the rows in that order.
 4. **The `.tfvars` is written from the data**, not from the generator's state: the data is the fact and the
    `.tfvars` is its printed form. The file is `site.auto.tfvars`, because Terraform loads
    `*.auto.tfvars` automatically and keeps `terraform.tfvars` as the operator's own file for the credentials,
@@ -63,6 +65,11 @@ TFVARS_FILE = "site.auto.tfvars"
 # `directory` is the join to the manifest row; `variables` is the mapping result.
 SITE_ROW_FIELDS = ("directory", "variables")
 
+# The order rule for a row the record reads back: the join field, `directory`, which is the only
+# identity a site row states, because a site row names no scope facts. `codebase_state.JOIN_KEYS`
+# names it for the site record, so the merge reads the merged set through the record's own rule.
+SITE_ROW_ORDER_FIELDS = ("directory",)
+
 TFVARS_HEADER = (
     "# Site values (F6.6), written from " + SITE_DATA_FILE + ". Terraform loads a\n"
     "# *.auto.tfvars file automatically, so this file holds the site values and\n"
@@ -91,7 +98,9 @@ def build_rows(ledger, recorded: dict, sanitize) -> list:
         row["directory"] = unit_manifest.directory_name(facts, sanitize)
         row["variables"] = {name: variables[name] for name in sorted(variables)}
         rows.append(row)
-    return rows
+    # The rows write in the order the record's own rule states: the join field, the only identity a
+    # site row states.
+    return sorted(rows, key=lambda row: tuple(row[key] for key in SITE_ROW_ORDER_FIELDS))
 
 
 def render(rows: list) -> str:
@@ -100,7 +109,7 @@ def render(rows: list) -> str:
 
 
 def parse_rows(text: str) -> list:
-    """Read a written site data file back as data, in the order the file states the rows.
+    """Read a written site data file back as data, in identity order.
 
     A row that is not the declared shape is a refusal: the record is data, so a reader cannot fall back
     to reading prose. A variable name that is not the §5 shape of its value is refused too, because the
@@ -133,7 +142,7 @@ def parse_rows(text: str) -> list:
             if isinstance(value, str) and name != naming.variable_name(value):
                 raise ValueError(f"the variable name is not the §5 shape of its value: {row}")
         rows.append({key: row[key] for key in SITE_ROW_FIELDS})
-    return rows
+    return sorted(rows, key=lambda row: tuple(row[key] for key in SITE_ROW_ORDER_FIELDS))
 
 
 def value_text(value) -> str:

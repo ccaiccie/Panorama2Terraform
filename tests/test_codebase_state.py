@@ -145,7 +145,8 @@ def test_the_join_key_for_the_edge_record_is_the_pair_of_entry_identities(tmp_pa
 
 def test_the_join_key_for_the_site_record_is_the_unit_identity_read_as_directory(tmp_path):
     """The site row joins to the manifest row on `directory`, the same join the other records use, so the site key is
-    the unit identity and the module states no second unit rule.
+    the unit identity and the module states no second unit rule. The record's order rule is the same join field, so
+    the merged site set reads through the rule the record states, not through the join-key fallback.
     """
     rows = _rows(CODEBASE_FIXTURE, tmp_path)
     sites, manifest = rows[site_data], rows[unit_manifest]
@@ -158,6 +159,7 @@ def test_the_join_key_for_the_site_record_is_the_unit_identity_read_as_directory
     assert len(set(keys)) == len(keys), "one key names one row"
     assert record[2] == "the unit identity", "the table names the fact the key joins on"
     assert record[1] == ("directory",), "the key is the field the record states"
+    assert record[3] is site_data.SITE_ROW_ORDER_FIELDS, "the order rule is the one the record states"
 
 
 def test_every_merged_site_row_names_a_unit_the_merged_manifest_names_through_the_join(tmp_path):
@@ -334,11 +336,9 @@ def test_the_merge_carries_the_mode_as_the_record_states_it(tmp_path):
 
 def test_the_order_of_a_merged_set_is_the_order_each_record_states_not_the_order_of_writes(tmp_path):
     """The order is read through each record's own order rule: `unit_manifest.FACT_KEYS` for the manifest,
-    `ownership.row_key` for the ownership record, `reference_edges.FIELD_ORDER` for the edge record, and for the site
-    record the order the join key states, because `site_data.py` states no order rule for a row it reads back. The
-    condition that a site row names no facts, so it cannot state the identity order on its own, is recorded in
-    `backlog.md`. Reading the two sets in the other order answers the same rows in the same order, so no
-    order-of-writes fact appears.
+    `ownership.row_key` for the ownership record, `reference_edges.FIELD_ORDER` for the edge record, and
+    `site_data.SITE_ROW_ORDER_FIELDS` for the site record. Reading the two sets in the other order answers the same
+    rows in the same order, so no order-of-writes fact appears.
 
     The manifest is the record whose own order rule is not the join-key order, which is why the order is read through
     the record's rule and not through the key: measured on the kitchen-sink run, the two orders differ.
