@@ -1,0 +1,19 @@
+ - Move the project toward a usable and functional product.
+ - Use PLAN.md to keep track of epics, phases, features, tasks and decisions.
+ - Use to-do.md to break down your current feature or task.
+ - Use backlog.md to keep track of tech debt, things that are out-of-scope, and nice-to-haves.
+ - Use agent-status.md to keep track of your own status so that you can pick up where you left off between sessions.
+ - Keep the code functional, fit for purpose, and generally free from bugs.
+ - Use grammatically correct simplified technical English.
+ - Keep the repository clean and organized.
+ - Use the git commit style described in commit.md.
+ - Draft changes in a worktree.
+ - Review changes before merging back.
+ - You may discard busywork, including tests of mocks, and pins or rules that do not meaningfully contribute to the creation or maintenance of a usable and functional product.
+ - You may delegate work that does not require deep context or high level planning.
+ - Only delegate to a single sub-agent at a time.
+ - Only test functional first-party code, not mocks or third-party code.
+ - Remove complexity where possible.
+ - No complex CI in Github, all checks should be done locally as part of review.
+ - Begin each new feature or task by blanking agent-status.md.
+ - Clean up as you go - remove worktrees after you finish merging, remove completed or done items when you are starting a new task.
