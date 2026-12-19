@@ -293,8 +293,14 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   `tests/conftest.py` is not counted), so the rule cannot be satisfied inside a product piece. Piece 18C wrote no
   work id in the text it wrote and left those lines for the pass, which rewrites each line to name the owner document
   that states the rule instead, for example the `rule_blocks` row in the `src/sanity_checks.py` header table, which
-  states `(Epic 9)` for a rule `docs/ARCHITECTURE.md` §4.6 states. No pin reads a work id, so the pass moves no pin.
-  Owners: `DRAFT.md` rule 13, and `docs/WRITING_RULES.md` rule 5 for a feature id written as a name.
+  states `(Epic 9)` for a rule `docs/ARCHITECTURE.md` §4.6 states. Resolved 2026-12-18: the pass ran repo-wide on
+  the `workid-pass` branch (commit `e08386f`). The lines the mechanical passes could not take were rewritten by
+  hand to name the rule or the owner document; the emitted strings that carried an id lost it; and the four golden
+  cases were regenerated, so the output changed by the id and nothing else. The claim that no pin reads a work id
+  was stale: four pins read one, the three harness-marker pins and the source-fetch refusal pin, and each now
+  reads a marker or the rule's wording without an id. Test function names keep the id in underscore form, the
+  exception rule 5 states. Owners: `DRAFT.md` rule 13, and `docs/WRITING_RULES.md` rule 5 for a feature id
+  written as a name.
 
 ## Out of Scope
 
