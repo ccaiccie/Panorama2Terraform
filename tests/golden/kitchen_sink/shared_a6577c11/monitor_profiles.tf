@@ -1,4 +1,4 @@
-# PBF Path Monitoring Profiles (F2.9: real v2 resources)
+# PBF Path Monitoring Profiles (real v2 resources)
 
 resource "panos_monitor_profile" "pm_branch_2f6aee4e" {
   location = {

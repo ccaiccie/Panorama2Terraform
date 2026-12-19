@@ -1,4 +1,4 @@
-"""F6.7: the action block per unit, as `actions.tf`: the commit action, and the push action F6.10.4 adds.
+"""The action block per unit, as `actions.tf`: the commit action, and the push action.
 
 Seven rule groups, one per section here:
 
@@ -20,7 +20,7 @@ Seven rule groups, one per section here:
    against the owner, `actions.tf` is the last `.tf` file `main()` writes, and `terraform validate` accepts the
    block shape.
 6. **Determinism.** Two runs on the same source write the same bytes.
-7. **The push block (F6.10.4).** `block_fields` prints `name` for the fact and `type` for the fact key through
+7. **The push block.** `block_fields` prints `name` for the fact and `type` for the fact key through
    `ACTION_FILTERS`, so the emitter and the gate read one mapping. No `devices`, because the tool names no serial
    (`docs/CODEBASE_ASSEMBLY.md` §9 rule 8), so the provider's documented default covers the target. Within one
    unit the blocks print in the `ACTION_SCHEMA` order, and the two blocks share one address.
@@ -119,7 +119,7 @@ def test_one_action_block_per_unit_the_manifest_names(tmp_path):
     assert rows, "the kitchen sink names a device group and a template"
     blocks = sanity_checks.blocks(_files(out), ("action",))
     assert len(blocks) == len(rows), (blocks, rows)
-    # F6.10.4: the commit block and the push block for one unit share one address, so the pair (action,
+    # The commit block and the push block for one unit share one address, so the pair (action,
     # address) is the key that names one row.
     by_block = {(row["action"], row["local_name"]): row for row in rows}
     for block in blocks:
@@ -139,8 +139,8 @@ def test_the_blocks_print_in_the_identity_order_the_manifest_rows_print(tmp_path
     rows = commit_actions.build_rows(_manifest(out), naming.sanitize)
     identities = [commit_actions.placed_identity(row["fact"], row["entry_name"]) for row in rows]
     assert identities == sorted(identities), identities
-    # F6.10.3 (§14): one file holds one unit's blocks, so the order is read inside each unit's file, and the
-    # rows of one unit are the rows that print in that order.
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): One file holds one unit's blocks, so the order is read inside each
+    # unit's file, and the rows of one unit are the rows that print in that order.
     by_unit = {}
     for row in rows:
         by_unit.setdefault(row["directory"], []).append(row)
@@ -192,7 +192,7 @@ def test_a_shared_unit_and_a_vsys_unit_and_a_device_unit_write_no_action():
 
 
 def test_the_placeholder_device_never_names_a_filter():
-    """`localhost.localdomain` names no firewall (F3.5), so it never selects a fact and never enters a
+    """`localhost.localdomain` names no firewall, so it never selects a fact and never enters a
     filter, and a device-group unit whose only other fact is the placeholder still names its group.
     """
     shape = commit_actions.build_rows(
@@ -409,8 +409,8 @@ def test_the_goldens_pass_the_rule(tmp_path):
         assert sanity_checks.check_actions(files) == [], case
         out = tmp_path / case
         assert _run(source, out).returncode == 0
-        # F6.10.3 (§14): the golden case holds one `actions.tf` per unit, and the run writes the same
-        # parts, so the pin reads the parts by path.
+        # (`docs/CODEBASE_ASSEMBLY.md` §14): The golden case holds one `actions.tf` per unit, and the run
+        # writes the same parts, so the pin reads the parts by path.
         assert parts(files, ACTIONS) == parts(_files(out), ACTIONS), case
 
 
@@ -470,7 +470,7 @@ def test_no_module_defines_a_second_naming_rule():
 
 def test_the_action_rule_reads_no_data_file():
     """The rule reads the block text, the tables, and `naming.py`, so the action rule reads no manifest
-    row. F6.8 added the data rule for the four data files, so the two file sets are separate: a block rule
+    row. The data rule covers the four data files, so the two file sets are separate: a block rule
     reads a `.tf` file, and the data rule reads a record.
 
     The slice is the action rule alone: it ends at the next rule in the file, which is also the next rule in
@@ -518,8 +518,8 @@ def test_the_generated_terraform_block_declares_the_minimum():
     """
     minimum = declared_terraform_minimum()
     for case in ("sample", "kitchen_sink"):
-        # F6.10.3 (§14): `provider.tf` is a unit-set file, so the case holds one per unit, and each states
-        # the same block.
+        # (`docs/CODEBASE_ASSEMBLY.md` §14): `provider.tf` is a unit-set file, so the case holds one per
+        # unit, and each states the same block.
         paths = sorted((GOLDEN_DIR / case).rglob("provider.tf"))
         assert paths, case
         for path in paths:
@@ -576,7 +576,7 @@ def test_two_runs_write_the_same_bytes(tmp_path):
     first, second = tmp_path / "first", tmp_path / "second"
     assert _run(FIXTURES_DIR / KITCHEN, first).returncode == 0
     assert _run(FIXTURES_DIR / KITCHEN, second).returncode == 0
-    # F6.10.3 (§14): the two runs write the same parts, keyed by the same paths.
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The two runs write the same parts, keyed by the same paths.
     first_parts = {path: text.encode("utf-8") for path, text in parts(_files(first), ACTIONS).items()}
     second_parts = {path: text.encode("utf-8") for path, text in parts(_files(second), ACTIONS).items()}
     assert first_parts == second_parts, "the action bytes are the same for the same source"
@@ -585,7 +585,7 @@ def test_two_runs_write_the_same_bytes(tmp_path):
     )
 
 
-# --- 7. The push block (F6.10.4) ------------------------------------------------
+# --- 7. The push block ------------------------------------------------
 
 
 def test_the_push_block_names_the_fact_and_the_fact_key():

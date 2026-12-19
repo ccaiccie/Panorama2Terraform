@@ -1,4 +1,4 @@
-"""Epic 11 piece 11B.1: the merge rule in `codebase_state.py`.
+"""The merge rule in `codebase_state.py`.
 
 One pin per fact the module states (`docs/MULTI_RUN_CODEBASE.md` §3 rules 1, 2, 3, 4 and 5), and the pins that read
 the row shape through the module that owns it:
@@ -201,9 +201,9 @@ def test_the_run_rows_replace_the_codebase_rows_for_the_rows_the_run_built(tmp_p
     Measured 2026-12-04 on the committed fixtures, the kitchen-sink run as the codebase and the
     `address_objects.xml` run as the second run: the codebase's 11 manifest rows against the run's 1 give 11, with
     1 key replaced and the 10 rows for units the run did not build kept. `OWNERSHIP.json` goes from 70 rows to the
-    run's 5 and the merge holds 71: 4 keys replaced and 1 added. F15.1 added the six rows the six profile entries
-    write, F16.1 the row the seventh writes, Epic 18 the row the log forwarding entry writes, and the virtual wire
-    object the row the wire entry writes, so the codebase's 70 rows are the 61 the 2026-11-22 measurement held
+    run's 5 and the merge holds 71: 4 keys replaced and 1 added. The six profile entries write six rows, the
+    seventh writes its row, the log forwarding entry writes its row, and the virtual wire object writes the
+    row the wire entry writes, so the codebase's 70 rows are the 61 the 2026-11-22 measurement held
     plus those eight and the wire's. The second run names no rows for the edge
     record and the site record, so the merge is the codebase's own rows for those two, and the run wrote no file for
     them.
@@ -449,8 +449,8 @@ def test_the_run_reads_the_existing_records_through_the_readers_the_shapes_owner
 
     Measured 2026-12-04 on the committed pair through `tests/conftest.py`: the codebase's rows read back through
     `parse_rows` are 11, 70, 9 and 3, the rows the run built are 1, 5, 9 and 3, and `merge_rows` answers 11, 71, 9
-    and 3; F15.1 added the six rows the six profile entries write, F16.1 the row the seventh writes, Epic 18 the
-    row the log forwarding entry writes, and the virtual wire object the row the wire entry writes. The four
+    and 3; the six profile entries write six rows, the seventh writes its row, the log forwarding entry writes
+    its row, and the virtual wire object writes the row the wire entry writes. The four
     single-run cases read nothing, so the merged set is the set each
     run built, which is why no committed golden moves for those four.
     """

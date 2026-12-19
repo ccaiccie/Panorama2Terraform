@@ -4,7 +4,7 @@
 # it) or via the TF_VAR_* environment variables. The run declares no key, because the provider
 # reads PANOS_API_KEY from the environment (docs/CODEBASE_ASSEMBLY.md §11).
 variable "hostname" {
-  description = "A fact the tool cannot read (F6.10.4, docs/CODEBASE_ASSEMBLY.md §11): the run names the variable and the operator supplies the value"
+  description = "A fact the tool cannot read (docs/CODEBASE_ASSEMBLY.md §11): the run names the variable and the operator supplies the value"
   type        = string
 }
 

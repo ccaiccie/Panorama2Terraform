@@ -1,4 +1,4 @@
-"""F3.6: multi-device, template-aware parsing.
+"""Multi-device, template-aware parsing.
 
 A Panorama export states the multi-device relationships in data:
 
@@ -18,7 +18,7 @@ Four contracts:
    resources.
 4. The splitter joins a device group and a template on a shared device name, and the tables it builds are
    keyed by the source line the read layer records (§2.3), so the extraction is handed a row, not a name.
-5. A reference resolves inside the unit that declared the name (F6.10.2), so the device the export
+5. A reference resolves inside the unit that declared the name, so the device the export
    names is a naming fact, not a second reference rule.
 """
 
@@ -47,7 +47,7 @@ FW2 = "fw-2.example.com"
 
 
 def _fixture_source(name: str):
-    """A fixture read through the door, so the splitter pins read the line map the tables key by (F4.2, §2.3)."""
+    """A fixture read through the door, so the splitter pins read the line map the tables key by (§2.3)."""
     return xml_input.parse_xml(FIXTURES_DIR / name)
 
 
@@ -161,7 +161,7 @@ def test_device_specific_config_uses_ngfw(bare_gen):
 
     The old emitter had no ngfw branch, so it wrote the "Shared" template
     placeholder, which names a template no Panorama has. The device name prints
-    as `VALUE_VARIABLES` says, so the block states the variable name (F6.6).
+    as `VALUE_VARIABLES` says, so the block states the variable name.
     """
     text = bare_gen.location_block("panos_virtual_router", {"name": "vr", "vsys_device": FW1})
     assert _location(text) == {"ngfw": {"ngfw_device": naming.variable_text(FW1)}}
@@ -182,7 +182,7 @@ def test_object_types_never_emit_ngfw(bare_gen):
 def test_placeholder_device_never_becomes_ngfw(bare_gen):
     """localhost.localdomain names no firewall, so it is never ngfw_device.
 
-    F6.6: a value that reaches no location names no variable, so the placeholder cannot enter the
+    A value that reaches no location names no variable, so the placeholder cannot enter the
     value-to-variable mapping.
     """
     text = bare_gen.location_block(
@@ -194,7 +194,7 @@ def test_placeholder_device_never_becomes_ngfw(bare_gen):
 
 
 def test_template_override_inside_a_template_names_the_device(bare_gen):
-    """A device entry inside a template is that device's config (F3.6).
+    """A device entry inside a template is that device's config.
 
     location.template declares ngfw_device next to name, which is how the
     provider spells a per-device override of a template.
@@ -232,7 +232,7 @@ def test_placeholder_report_names_the_localhost_placeholder(bare_gen):
     """A placeholder on `localhost.localdomain` says no firewall is named.
 
     A firewall's own export puts its config under `localhost.localdomain`,
-    which names no device (F3.5), so the report must not read as if a device
+    which names no device, so the report must not read as if a device
     existed and took no template.
     """
     bare_gen.location_block("panos_monitor_profile", {"name": "PM", "vsys_device": "localhost.localdomain"})
@@ -248,7 +248,7 @@ def test_placeholder_report_names_the_localhost_placeholder(bare_gen):
 def test_same_interface_name_on_two_devices(tmp_path):
     """Two firewalls declaring ethernet1/1 get two digests and two locations.
 
-    Before F3.6 the digest context was empty for a device-specific object,
+    Before the digest context was empty for a device-specific object,
     so the second resource differed from the first only by the taken-name
     counter and both carried the same location.
     """
@@ -285,7 +285,7 @@ def test_same_interface_name_on_two_devices(tmp_path):
 
 
 def test_a_template_referrer_keeps_the_plain_name_for_an_interface_another_unit_declares(tmp_path):
-    """F3.6, F6.10.2: the template target device is a naming fact, not a reference rule.
+    """The template target device is a naming fact, not a reference rule.
 
     The virtual router is template config, so its unit is the template; the interface is device
     config, so its unit is the firewall the export placed it under. One plan runs against one root,
@@ -367,8 +367,8 @@ def test_ambiguous_template_keeps_a_plain_interface_name(tmp_path):
 
 
 def test_a_referrer_that_names_no_unit_keeps_the_plain_name(tmp_path):
-    """F3.6, F6.10.2: one device declaring a name is a fact about that unit, not a fact the
-    deviceless referrer can use, so it keeps the plain name (F2.6 brown-field case)."""
+    """One device declaring a name is a fact about that unit, not a fact the
+    deviceless referrer can use, so it keeps the plain name (brown-field case)."""
     gen = TerraformGenerator(str(tmp_path))
     interface = {
         "name": "ethernet1/1",
@@ -391,7 +391,7 @@ def test_a_referrer_that_names_no_unit_keeps_the_plain_name(tmp_path):
     gen.generate_virtual_routers([router])
     routers = file_text(tf_files(tmp_path), "virtual_routers.tf")
     assert '"ethernet1/1"' in routers
-    # A router inside the unit that declared the interface resolves it (F6.10.2).
+    # A router inside the unit that declared the interface resolves it.
     inside = dict(router, name="vr-fw1", vsys_device=FW1)
     gen.generate_virtual_routers([inside])
     text = file_text(tf_files(tmp_path), "virtual_routers.tf")

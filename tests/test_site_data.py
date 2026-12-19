@@ -1,10 +1,10 @@
-"""F6.6 the site data layer: the pinned table, the site row, and the `.tfvars` written from it.
+"""The site data layer: the pinned table, the site row, and the `.tfvars` written from it.
 
 Seven groups, one per rule in `site_data.py`, `resource_mapping.VALUE_VARIABLES`, and
 `docs/CODEBASE_ASSEMBLY.md` §9:
 
 1. The pinned table: one row per location field `LOCATION_SCHEMA` declares, plus one row per
-   reference-only name (F7.1), and only the device field maps to a variable.
+   reference-only name, and only the device field maps to a variable.
 2. The site row: the declared shape, the identity order, the join to the manifest on `directory`,
    and the refusals `parse_rows` states.
 3. The `.tfvars` writer: the bytes for a string and for a list, the sort, the dedupe, and the
@@ -14,7 +14,7 @@ Seven groups, one per rule in `site_data.py`, `resource_mapping.VALUE_VARIABLES`
 6. The two gate rules, and the corpus that trips neither.
 7. Determinism, and the gate rule that reads the record through this module and compares the printed
    form, and the rule that no report names a site field, with the `README.md` file-inventory label as the one
-   exception (F6.10.4), and the entry point that the label names (F8.9).
+   exception, and the entry point that the label names.
 
 The golden bytes pin the print shape (`tests/test_golden_files.py`), and the device-name rule is
 pinned here for a device the parse names. Every test runs offline.
@@ -107,7 +107,7 @@ def _pairs(rows: list) -> list:
 def _printed_forms(out_dir: Path) -> dict:
     """The printed form of every unit the run wrote, keyed by the path from the output directory.
 
-    F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the printed form is the unit's file, so the run writes one
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The printed form is the unit's file, so the run writes one
     per unit that names a value, and each holds only the printed form of that unit's row.
     """
     return {
@@ -132,15 +132,15 @@ def _tfvars_lines(out_dir: Path) -> list:
 
 # --- 1. the pinned table ------------------------------------------------------
 
-# The names the provider schema marks `sensitive`: the three inside the protocol object (F7.1) and the two
-# inside `certificate/local` (F7.14), each pinned against the live schema by the test that owns its table.
+# The names the provider schema marks `sensitive`: the three inside the protocol object and the two
+# inside `certificate/local`, each pinned against the live schema by the test that owns its table.
 REFERENCE_ONLY_NAMES = {"secret", "key", "password", "private_key", "passphrase"}
 
 
 def test_the_table_covers_every_field_the_location_can_state():
     """The table is complete: one row per field `LOCATION_SCHEMA` declares, plus one row per
-    reference-only name (F7.1), plus one row per provider argument the run prints for a fact the location can
-    state no value for (`target` and `hostname`, F6.10.4 and §11), so a field cannot gain a row without the test
+    reference-only name, plus one row per provider argument the run prints for a fact the location can
+    state no value for (`target` and `hostname`, and §11), so a field cannot gain a row without the test
     naming it.
     """
     fields = {
@@ -156,11 +156,11 @@ def test_the_table_covers_every_field_the_location_can_state():
 def test_only_the_device_field_maps_to_a_variable():
     """The table states what the block prints for each field, and only `ngfw_device` prints as a variable
     that holds a value (§9 rule 1). A reference-only name is the other case: the block prints the reference to
-    a variable the run declares, and the value itself is never in the table (F7.1).
+    a variable the run declares, and the value itself is never in the table.
 
-    F6.10.4 and §11: an `operator_supplied` row names a variable and holds no value, because the fact it names
-    comes from outside the export — no serial reaches the parse, and the export states no host — so the operator
-    supplies the value.
+    `docs/CODEBASE_ASSEMBLY.md` §11: an `operator_supplied` row names a variable and holds no value, because
+    the fact it names comes from outside the export — no serial reaches the parse, and the export states no
+    host — so the operator supplies the value.
     """
     variable, literal, reference, named = (
         resource_mapping.VARIABLE,
@@ -187,7 +187,7 @@ def test_only_the_device_field_maps_to_a_variable():
 
 def test_the_generator_prints_a_value_through_the_table(converter_module):
     """One shape rule: `location_field` delegates to `printed_value`, so a printed value's shape
-    cannot be decided in two places (F7.1).
+    cannot be decided in two places.
 
     §11: the provider block prints its arguments through the same one place, so the name of a provider
     argument is the §5 rule applied to its row and no name list decides it.
@@ -204,16 +204,16 @@ def test_the_table_holds_no_property():
     """A property at the block's own level is the entry's content, not a site value, so the table
     holds location fields and the reference-only names only (`docs/CODEBASE_ASSEMBLY.md` §9 rule 2).
     A reference-only name is not a site value: the block prints the reference to a variable, and no
-    `.tf` holds the value (F7.1). `panos_template_variable` prints its value as
+    `.tf` holds the value. `panos_template_variable` prints its value as
     the export states it, and no variable is declared for it.
-    F6.10.4 and §11 add the rows for the facts the export cannot state: `target` names the device the unit plans
-    against, and `hostname` names the host the unit plans against, so the run names each variable and holds no
-    value for it. Neither is a property.
-    F7.7: a reference-only name is a property only for the row that covers the entry the run read it in,
+    `docs/CODEBASE_ASSEMBLY.md` §11 adds the rows for the facts the export cannot state: `target` names the
+    device the unit plans against, and `hostname` names the host the unit plans against, so the run names
+    each variable and holds no value for it. Neither is a property.
+    A reference-only name is a property only for the row that covers the entry the run read it in,
     because the emitter reads the field to print the reference. So the reference-only names in the matrix are
     the fields the shape tables mark `sensitive` for the levels that row covers, and `key` is the exception
     the scan scope states: it is read inside an entry inside an entry, which no row covers, so the table stays
-    the only place that states it. F7.14 adds the second half of that rule: the two certificate names are read
+    the only place that states it. The second half of that rule: the two certificate names are read
     inside `local`, which is the property the certificate row states, so they are never measured, because the
     emitter prints the level and records nothing for the fields inside it.
     """
@@ -248,7 +248,7 @@ def test_the_table_holds_no_property():
         for row in resource_mapping.COVERAGE_MATRIX
         if set(row["properties"]) & REFERENCE_ONLY_NAMES
     ), measured
-    # F6.10.3: `scope.tf` is the unit's file, so the golden set holds one per unit that has a scope block.
+    # `scope.tf` is the unit's file, so the golden set holds one per unit that has a scope block.
     scope = "".join(p.read_text(encoding="utf-8") for p in sorted((GOLDEN_DIR / "kitchen_sink").rglob("scope.tf")))
     assert "panos_template_variable" in scope, "the kitchen-sink case declares a template variable"
     assert "var." not in scope, scope
@@ -426,7 +426,7 @@ def test_the_tfvars_file_is_written_only_when_it_has_content(tmp_path):
 
 
 def test_a_name_the_tool_cannot_fill_writes_no_row_and_no_line(tmp_path):
-    """F6.10.4 rule 3 and §11: a row is a value the run read (§9 rule 2), so the record holds no row for an
+    """Rule 3 and §11: a row is a value the run read (§9 rule 2), so the record holds no row for an
     `operator_supplied` name (`target`, and the host name) and the printed form holds no line for it, even
     though the run declares the variable for it. The names are read through the table, not through a name list.
     """
@@ -488,7 +488,7 @@ def test_the_print_site_keeps_the_value_as_the_fact(converter_module, tmp_path):
 
 
 def test_a_device_that_names_no_device_names_no_variable(converter_module, tmp_path):
-    """`localhost.localdomain` is never a location field (F3.5), so it never reaches the table and no
+    """`localhost.localdomain` is never a location field, so it never reaches the table and no
     site row states it.
     """
     gen = converter_module.TerraformGenerator(str(tmp_path))
@@ -498,8 +498,8 @@ def test_a_device_that_names_no_device_names_no_variable(converter_module, tmp_p
 
 
 def test_a_fact_the_tool_cannot_read_names_a_variable_and_holds_no_value(converter_module, tmp_path):
-    """F6.10.4: `target` is the row the tool cannot fill, so `printed_value` records the name with no value
-    and records the shape, the way F7.1 records a `reference_only` name.
+    """`target` is the row the tool cannot fill, so `printed_value` records the name with no value
+    and records the shape, the way the table records a `reference_only` name.
 
     The name is the §5 rule applied to the field, because a fact the tool cannot read has no value to name
     it from. A row is a value the run read (§9 rule 2), so the record holds no row for it and the printed
@@ -516,9 +516,9 @@ def test_a_fact_the_tool_cannot_read_names_a_variable_and_holds_no_value(convert
 
 
 def test_the_provider_block_prints_target_only_for_a_unit_that_names_a_device(tmp_path):
-    """F6.10.4 rule 4: the provider block is the consumer of the name, so it prints the reference for a unit
+    """Rule 4: the provider block is the consumer of the name, so it prints the reference for a unit
     whose manifest row names a device and prints none for a unit that names no device. The placeholder device
-    names none (F3.5), so a run that names no device declares no `target` at all.
+    names none, so a run that names no device declares no `target` at all.
     """
     out = tmp_path / "kitchen"
     assert _run(FIXTURES_DIR / KITCHEN, out).returncode == 0
@@ -535,7 +535,7 @@ def test_the_provider_block_prints_target_only_for_a_unit_that_names_a_device(tm
     assert naming.variable_name("target") == "target"
     """The golden bytes pin the shape: the kitchen-sink set prints the variable name for the device
     field in the five files that carry a device location, and the sample set names no device, so it
-    holds no `var.` location field at all. F7.14: `certificates.tf` is the fifth, because the record places a
+    holds no `var.` location field at all. `certificates.tf` is the fifth, because the record places a
     certificate entry in a virtual system and the type declares a `vsys` sub-block.
     """
     for path in sorted((GOLDEN_DIR / "sample").rglob("*.tf")):
@@ -554,7 +554,7 @@ def test_the_provider_block_prints_target_only_for_a_unit_that_names_a_device(tm
         "virtual_routers.tf",
         "zones.tf",
     ], changed
-    # F6.10.4: `target` is printed only for a unit whose provider block names a device, so the golden set
+    # `target` is printed only for a unit whose provider block names a device, so the golden set
     # holds the reference in three unit files and no target row in the sample set, which names no device.
     printed = sorted(
         {
@@ -566,10 +566,10 @@ def test_the_provider_block_prints_target_only_for_a_unit_that_names_a_device(tm
     assert printed == ["fw_2_example_com_35aafbcf", "vsys1_78d8e4bc", "vsys2_30925639"], printed
     for path in sorted((GOLDEN_DIR / "sample").rglob("provider.tf")):
         assert "var.target" not in path.read_text(encoding="utf-8"), path
-    # F6.10.3: `variables.tf` is the unit's file, so the declaration set is the union the run wrote,
+    # `variables.tf` is the unit's file, so the declaration set is the union the run wrote,
     # one file per unit. The set is the site value the table mapped plus the names the table records with no
-    # value for it (`hostname`, §11, and `target`, F6.10.4), read through the table and the naming rule.
-    # F7.14 adds the third part: the reference name the run recorded for a `sensitive` field it read inside an
+    # value for it (`hostname`, §11, and `target`), read through the table and the naming rule.
+    # The third part: the reference name the run recorded for a `sensitive` field it read inside an
     # entry, which is the §5 name of the entry that holds it. The record places one certificate entry in a
     # virtual system, so the set holds that entry's name, and the name comes from the table's `sensitive` set so
     # the pin states no field of its own.
@@ -674,7 +674,7 @@ def test_the_import_rule_compares_a_mapped_field_by_name():
 
 def test_the_variable_rule_reads_both_directions():
     """A declaration with no consumer, and a consumer with no declaration, are both findings. The
-    second direction is what makes a generated declaration set checkable (F6.6).
+    second direction is what makes a generated declaration set checkable.
     """
     files = {
         "variables.tf": 'variable "dead" {\n  type = string\n}\n\nvariable "used" {\n  type = string\n}\n',
@@ -725,7 +725,7 @@ def test_two_runs_on_the_same_bytes_write_the_same_bytes(tmp_path):
     assert _run(source, first).returncode == 0
     assert _run(source, second).returncode == 0
     for name in (site_data.SITE_DATA_FILE, site_data.TFVARS_FILE):
-        # F6.10.3: the record is one file for the codebase and the printed form is the unit's file, so the
+        # The record is one file for the codebase and the printed form is the unit's file, so the
         # determinism rule reads the printed form of each unit against the same unit in the other run.
         first_set = {str(p.relative_to(first)): p.read_bytes() for p in sorted(first.rglob(name))}
         second_set = {str(p.relative_to(second)): p.read_bytes() for p in sorted(second.rglob(name))}
@@ -733,7 +733,7 @@ def test_two_runs_on_the_same_bytes_write_the_same_bytes(tmp_path):
 
 
 def test_the_gate_reads_the_record_and_its_printed_form_through_site_data(tmp_path):
-    """F6.8 changed the file set: the data rule reads this record through `site_data.parse_rows`, and the
+    """Changed the file set: the data rule reads this record through `site_data.parse_rows`, and the
     printed form through `site_data.render_tfvars`, so no second shape rule appears. The printed form is not a
     data file, so the count names the four records at the root plus the rule data pair's data member inside each
     unit directory its own rows name, and the block reader stays `.tf`-only. The count is read through the shared
@@ -759,7 +759,7 @@ def test_no_report_names_a_field_the_site_data_states(tmp_path):
     """The site record is a data file, not a report body: no report names the mapping result or restates a
     row. A report may name the value, which is the parse fact.
 
-    F6.10.4 carves one exception for `README.md`: the README is the file inventory, so it names the site
+    One exception the rule carves for `README.md`: the README is the file inventory, so it names the site
     record and its printed form as files. The label states no row, no value, and no mapping result, so the
     rule holds for the record itself, and no other report names the record.
     """
@@ -789,7 +789,7 @@ def test_no_report_names_a_field_the_site_data_states(tmp_path):
 
 
 def test_the_readme_names_the_site_files_and_states_no_row(tmp_path):
-    """F6.10.4: the README is the file inventory, so the label names the site record, its printed form, and
+    """The README is the file inventory, so the label names the site record, its printed form, and
     `imports.tf`, and names `target` as the fact the tool names as a variable and cannot name as a value.
 
     The label states no row, no value, no mapping result, no count, no path and no timestamp, so the §9 rule 6
@@ -809,7 +809,7 @@ def test_the_readme_names_the_site_files_and_states_no_row(tmp_path):
     second = tmp_path / "second"
     assert _run(FIXTURES_DIR / KITCHEN, second).returncode == 0
     assert (second / "README.md").read_text(encoding="utf-8") == text, "the label is deterministic"
-    # The label is the only difference the site half makes, so the F5.5 read-through label rule holds.
+    # The label is the only difference the site half makes, so the read-through label rule holds.
     plain = tmp_path / "plain"
     read = tmp_path / "read"
     assert _run(FIXTURES_DIR / KITCHEN, plain).returncode == 0
@@ -823,7 +823,7 @@ def test_the_readme_names_the_site_files_and_states_no_row(tmp_path):
 
 
 def test_the_readme_names_the_entry_point_that_wrote_the_codebase(tmp_path, monkeypatch):
-    """F8.9 criterion 9: the label names the entry point that wrote the codebase, and the name is an argument, so
+    """Criterion 9: the label names the entry point that wrote the codebase, and the name is an argument, so
     the label builder states no entry point of its own. Path 1's label names `panorama_to_terraform.py` and path
     2's names `api_to_terraform.py`. The line is fixed text that states no row, no value, no mapping result and
     no count, so the path name it states is digit-free, and two runs on the same bytes write the same bytes.

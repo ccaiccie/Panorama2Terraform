@@ -22,7 +22,7 @@ from resource_mapping import INTERFACE_RESOURCE_TYPES
 def _generate(fixture: str, tmp_path) -> str:
     proc = run_script("panorama_to_terraform.py", str(FIXTURES_DIR / fixture), "--output-dir", str(tmp_path))
     assert proc.returncode == 0, proc.stderr
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): `interfaces.tf` is the unit's file, so the reader keys
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): `interfaces.tf` is the unit's file, so the reader keys
     # it by the path, and this helper joins the parts in path order.
     return file_text(tf_files(tmp_path), "interfaces.tf")
 
@@ -117,7 +117,7 @@ def test_virtual_wire_and_tap_emit_as_blocks(tmp_path):
     assert "virtual_wire = {}" in blocks["ethernet1/3"]
     assert "virtual_wire = {}" in blocks["ethernet1/4.1"]
     assert "tap = {}" in blocks["ethernet1/5"]
-    # F3.3 criterion 4: no manual-review note for a modeled mode.
+    # No manual-review note for a modeled mode.
     assert "requires manual review" not in text
 
 
@@ -275,7 +275,7 @@ def _run_in_process(converter_module, content: str, out_dir):
 
 
 def test_the_interface_object_holds_the_fields_its_row_declares(converter_module, tmp_path):
-    """For every interface row, the keys the parse stored are the fields that row declares (F4.4).
+    """For every interface row, the keys the parse stored are the fields that row declares.
 
     One entry per kind, each stating every field its row declares, so the stored key set is the row's
     properties plus `name` and the five scope facts, and holds no key the row does not state. `zone` and
@@ -308,7 +308,7 @@ def test_the_interface_object_holds_the_fields_its_row_declares(converter_module
 
     # The `tag` the row states, from either place the export states it, or from the name when the name
     # carries the unit (`TerraformParser._interface_tag`). The aggregate group has no unit in its name, so
-    # the rule states no value for it, and `captured_fields` cannot see an empty field (F4.4 rule 4).
+    # the rule states no value for it, and `captured_fields` cannot see an empty field (rule 4).
     assert {name: obj["tag"] for name, obj in stored.items()} == {
         "ethernet1/1": "7",  # the entry's own `tag` element
         "ethernet1/4.1": "101",  # the `tag` inside the mode block
@@ -331,7 +331,7 @@ def test_the_interface_object_holds_the_fields_its_row_declares(converter_module
 
 
 def test_a_list_field_is_read_in_both_export_shapes(converter_module, tmp_path):
-    """A list field is the entry names or the member texts under the element the field names (F4.4).
+    """A list field is the entry names or the member texts under the element the field names.
 
     Before the change the interface parse read only the entry form, so a member-form address was dropped.
     The two forms are one field read by one rule, `_list_values`, which is the list form of the value rule

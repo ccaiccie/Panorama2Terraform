@@ -1,7 +1,7 @@
 """Maintenance tool: assemble API response bytes from the documented envelope shape plus corpus content, and print them.
 
 The tool is a generator, not a pin (`docs/ARCHITECTURE.md` §1.1): it writes no file, so the committed response set
-stays the set the pins read. Piece 17B is the piece that commits response files, so this run prints the bytes for a
+stays the set the pins read. A run commits no response file, so this run prints the bytes for a
 person to redirect (`docs/API_DOCUMENTATION_AND_MOCKS.md` §3 Option A).
 
 Three rules, stated once here:
@@ -17,7 +17,7 @@ Three rules, stated once here:
    the SHA-256 hex of that identity with the cache suffix, so the same request finds the same entry and the identity
    carries no credential. `tools/` imports no tool module, so the tool states the rule as data here and
    `tests/test_build_api_responses.py` pins that every part of it agrees with `source_fetch.py`, the owner.
-3. The read rule is the F3.8 input rule read on committed bytes: a fixture that declares a DTD, or that the parse
+3. The read rule is the input rule read on committed bytes: a fixture that declares a DTD, or that the parse
    cannot read, is hostile input, so the tool skips it by rule and not by name, and the tool names no fixture in its
    source. The same rule `tools/build_kitchen_sink.py` states, stated again here because a tool imports no tool
    module, and `tests/test_build_api_responses.py` pins that the tool's decision agrees with `xml_input` for every
@@ -117,7 +117,7 @@ class _PrologDone(Exception):
 def refusal_reason(path: Path) -> str | None:
     """Why the tool does not read one fixture, or None when its read rule accepts it.
 
-    The two F3.8 checks, read on the committed bytes. The size check has nothing to protect on a committed fixture,
+    The two byte checks, read on the committed bytes. The size check has nothing to protect on a committed fixture,
     so the tool states the DTD check and the parse. The DTD check asks the parser, so a `<!DOCTYPE` inside a comment
     is not a refusal, and the tool cannot import `xml_input` (`docs/ARCHITECTURE.md` §1.1).
     """
@@ -175,7 +175,7 @@ def prolog(fixture: str, shape: str, declared: str = "") -> str:
         f"<!-- {DOC_LABEL}.\n"
         f"     Request identity: {canonical(shape, declared)}\n"
         f"     Entry name: {entry_name(shape, declared)}\n"
-        f"     Content comes from {fixture}, read through the F3.8 input rule. A committed response\n"
+        f"     Content comes from {fixture}, read through the input rule. A committed response\n"
         "     is not corpus material. -->\n"
     )
 

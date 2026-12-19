@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<!-- F8.4 offline harness: one committed response, for the per-scope read of one device group entry, the child
-     of the F5.4 shadow pair.
+<!-- offline harness: one committed response, for the per-scope read of one device group entry, the child
+     of the shadow pair.
      Request identity: panorama.test?action=get&path=device-group/entry/Production-DG&type=config
      The file name is the key-free identity hash, which is the cache entry the record reads as `cache_entry`.
      `result` holds the entry the path names, so `result` becomes the root, read as the place the path names, and

@@ -1,4 +1,4 @@
-"""F6.8: the gate rule that reads the four data files.
+"""The gate rule that reads the four data files.
 
 The rule lives in `sanity_checks.py` as `check_data_files`, so the gate that runs during a conversion
 and the gate that runs during a test cannot disagree. The rule reads each file through the module that
@@ -6,7 +6,7 @@ owns the row shape, so no second shape rule appears, and it reads no `.tf` file,
 a data file.
 
 The four records are the codebase root set. The rule data pair is a unit-set file, so the same findings read
-it inside each unit directory its own rows name (Epic 9, rule 5), and the report's data count names the
+it inside each unit directory its own rows name (rule 5), and the report's data count names the
 records at the root plus the pair's data member inside those directories: the printed member is not a data
 file, the way the site print is not. `tests/conftest.py` states the set the count names, so the modules that
 read it state no second derivation.
@@ -22,7 +22,7 @@ Sections, one per finding:
 4. Finding 3: the joins, through `directory`.
 5. Finding 4: the order, read back through `reference_edges.order`.
 6. Finding 5: the site record and its printed form, and the rule data pair inside the unit directory its
-   own rows name (Epic 9, rule 5).
+   own rows name (rule 5).
 7. Finding 6: the row ordinal, the truth across the corpus, determinism, and the exit code.
 8. The codebase set for a run that writes into a codebase another run wrote (`docs/MULTI_RUN_CODEBASE.md` §5
    rule 2): the record set at the root is read as the merged set, so the rule reads rows for units the run did
@@ -73,7 +73,7 @@ KITCHEN = "kitchen_sink.xml"
 FIXTURES = corpus_fixtures()
 
 # A unit the manifest names, and a unit only the ownership record names: the declared parent source
-# case (F5.4), which the join rule allows.
+# case, which the join rule allows.
 SHARED = ("", "", "", "", "")
 CHILD = ("Child-DG", "", "", "", "")
 PARENT = ("Parent-DG", "", "", "", "")
@@ -145,7 +145,7 @@ def _write(out_dir: Path, name: str, module, rows: list) -> list:
     """Write one record as its module renders it, through the write path, and return the rule findings.
 
     A record is a codebase root-set file, so the test writes it with the same builder the tool uses
-    (F6.10.3, `docs/CODEBASE_ASSEMBLY.md` §14).
+    (`docs/CODEBASE_ASSEMBLY.md` §14).
     """
     write_path.write_file(write_path.root_path(out_dir, name), module.render(rows))
     return sanity_checks.check_data_files(out_dir)
@@ -170,8 +170,8 @@ def _rule_row(facts: tuple, entry: str, resource: str) -> dict:
 
 
 def _write_pair(out_dir: Path, rows: list, resource: str, facts: list) -> list:
-    """Write the rule data pair inside the unit directory its own rows name, through the write path (F6.10.3,
-    `docs/CODEBASE_ASSEMBLY.md` §14), and return the data rule's findings.
+    """Write the rule data pair inside the unit directory its own rows name, through the write path
+    (`docs/CODEBASE_ASSEMBLY.md` §14), and return the data rule's findings.
 
     The manifest is planted first, through the module that owns the unit rule, so the join reads the unit set the
     pair joins to and only the pair can be a finding. The facts are the ones the rows were built from, so this
@@ -228,7 +228,7 @@ def test_the_data_rule_reads_a_merged_record_through_the_same_reader(tmp_path):
     the root through `write_merged_records`: the pair is the codebase run and the second run, and every row reads
     back as itself through its own module's `parse_rows`. No finding, and the count names the same four root
     records. The order half agrees here because the second run names no edge row, so the order over a merged set is
-    not what this pin measures; that half is piece 11B.3.
+    not what this pin measures; the order half has its own pin.
     """
     codebase, partial, _ = partial_run(CODEBASE_FIXTURE, RUN_FIXTURE, tmp_path)
     merged_dir = tmp_path / "merged"
@@ -475,7 +475,7 @@ def test_a_join_to_a_unit_the_manifest_does_not_name_is_a_finding(tmp_path):
 
 def test_the_parent_source_case_joins_to_the_ownership_record(tmp_path):
     """The tool writes an ownership row for an entry from a declared parent source, and the manifest
-    names no unit for it (F5.4), so a join to a record directory is not a finding.
+    names no unit for it, so a join to a record directory is not a finding.
     """
     child = _manifest_row(CHILD)
     parent_row = _ownership_row(PARENT, "web", "definition", PARENT)
@@ -488,7 +488,7 @@ def test_the_parent_source_case_joins_to_the_ownership_record(tmp_path):
 
 
 def test_an_edge_row_must_join_to_an_ownership_row_that_names_the_target(tmp_path):
-    """The join is the F6.2 rule on (`type`, `entry`): the owner of that row is the edge target."""
+    """The join is the rule on (`type`, `entry`): the owner of that row is the edge target."""
     declaring = _ownership_row(CHILD, "web", "declared", CHILD)
     edge = _edge_row(
         unit_manifest.directory_name(SHARED, naming.sanitize),
@@ -568,8 +568,8 @@ def test_the_printed_form_must_be_the_record_rendered_by_its_rule(tmp_path):
     row = _site_row(SHARED, SITE_VALUE)
     findings = _for_file(_write(tmp_path, site_data.SITE_DATA_FILE, site_data, [row]), site_data.SITE_DATA_FILE)
     assert findings == [], findings  # the shape and the join read clean
-    # F6.10.3 (§14): the printed form is the unit's file, so the rule reads the file the row names and the
-    # finding names the path from the codebase root.
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The printed form is the unit's file, so the rule reads the file the
+    # row names and the finding names the path from the codebase root.
     printed = write_path.unit_path(tmp_path, row["directory"], site_data.TFVARS_FILE)
     path = str(printed.relative_to(tmp_path))
     findings = sanity_checks.check_data_files(tmp_path)
@@ -588,9 +588,9 @@ def test_the_printed_form_must_be_the_record_rendered_by_its_rule(tmp_path):
 
 def test_the_record_and_its_printed_form_stand_or_fall_together(tmp_path):
     """The content rule writes both or neither, so a printed form with no record is a finding."""
-    # F6.10.3 (§14): the rule reads the record, then the printed form of each row inside the directory that
-    # row names, so a row and its printed form stand together, and a printed form no row names is not a
-    # finding: the data rule reads no file inside a unit directory by itself.
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The rule reads the record, then the printed form of each row inside
+    # the directory that row names, so a row and its printed form stand together, and a printed form no row
+    # names is not a finding: the data rule reads no file inside a unit directory by itself.
     rows = _clean([SHARED, CHILD])
     assert _write(tmp_path, unit_manifest.MANIFEST_FILE, unit_manifest, rows) == []
     assert sanity_checks.check_data_files(tmp_path) == [], "the record has no row, so nothing is printed"
@@ -607,9 +607,10 @@ def test_the_record_and_its_printed_form_stand_or_fall_together(tmp_path):
     write_path.write_file(unclaimed / site_data.TFVARS_FILE, site_data.TFVARS_HEADER + 'site_value = "x"\n')
     assert sanity_checks.check_data_files(tmp_path) == [], "the rule reads no file inside a unit directory"
 
-    # Two rows that state one name with two values cannot print one line, so the print rule refuses. F6.10.3
-    # (§14): a unit's file prints that unit's row, so one file never holds two rows, and the gate reads the
-    # refusal only through the row it is comparing. The refusal is still the rule's decision, so the test
+    # Two rows that state one name with two values cannot print one line, so the print rule refuses.
+    # `docs/CODEBASE_ASSEMBLY.md` §14: a unit's file prints that unit's row, so one file never holds two
+    # rows, and the gate reads the refusal only through the row it is comparing. The refusal is still the
+    # rule's decision, so the test
     # measures it through the rule, not through a printed file the run cannot write.
     site_rows = [
         {"directory": unit_manifest.directory_name(SHARED, naming.sanitize), "variables": {"site_list": ["a"]}},
@@ -627,7 +628,7 @@ def test_the_record_and_its_printed_form_stand_or_fall_together(tmp_path):
 
 def test_the_rule_data_pair_is_read_inside_the_unit_directory_its_rows_name(tmp_path):
     """The pair is a unit-set file, so the data rule reads it inside each unit directory its own rows name
-    (Epic 9, rule 5), and both members are named through `rule_data`, the module that owns the row shape.
+    (rule 5), and both members are named through `rule_data`, the module that owns the row shape.
 
     Both names come from the module, so this pin states no file name of its own; the pair reads clean when the
     directory it is in names the unit its rows name. The printed member is not a data file, so the count names only
@@ -784,7 +785,7 @@ def test_the_rule_is_the_same_between_two_runs(tmp_path):
     source = FIXTURES_DIR / KITCHEN
     first, second = tmp_path / "first", tmp_path / "second"
     assert _run(source, first).returncode == 0 and _run(source, second).returncode == 0
-    # F6.10.3 (§14): the layout is the root set plus one directory per unit, so the two runs are
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The layout is the root set plus one directory per unit, so the two runs are
     # compared on the whole shape the run wrote.
     assert written_bytes(first) == written_bytes(second), "the same bytes write the same layout"
     for name, _ in sanity_checks.DATA_FILES:
@@ -802,7 +803,7 @@ def test_the_rule_is_the_same_between_two_runs(tmp_path):
 
 
 def test_a_data_file_finding_exits_non_zero(tmp_path):
-    """The gate decides the exit code, and a data-file finding is a FAIL (the F4.1 rule)."""
+    """The gate decides the exit code, and a data-file finding is a FAIL (the rule)."""
     # The sample run writes no site record, so a planted empty record is not overwritten.
     (tmp_path / site_data.SITE_DATA_FILE).write_text("[]\n", encoding="utf-8")
     result = _run(SAMPLE_CONFIG, tmp_path)

@@ -11,7 +11,11 @@ it repo-wide, outside the planning markdown.
    `Phase <n>`, or `AC-<n>` reference. After the pass, none appears in any file the planning markdown is not:
    `src/`, `tests/` (Python modules, fixtures, responses, goldens), `tools/`, `examples/`, and `.github/`. The
    planning markdown (`PLAN.md`, `backlog.md`, `to-do.md`, `agent-status.md`, `acceptance.md`, `README.md`,
-   `DRAFT.md`, `REVIEW.md`, `docs/`, and the root index) keeps them, because the rule puts them there.
+   `DRAFT.md`, `REVIEW.md`, `docs/`, and the root index) keeps them, because the rule puts them there. The one
+   exception `docs/WRITING_RULES.md` rule 5 states: a feature id written as a name. A test function name carries
+   the id in underscore form (`test_..._the_f3_9_scope_rule`), and a docstring that points at such a test names
+   it; `DRAFT.md` rule 13's forbidden list is comments, help text, and binary output, and a name is none of
+   those.
 2. **Each rewritten line still states its rule.** A parenthetical citation `(F7.8)` leaves the sentence whole. A
    leading label `F5.2: the cached export` leaves the label's text, capitalized. A line where the id is the
    sentence's subject is rewritten to state the rule without the id, and where the rewrite needs a pointer it

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F8.4 offline harness: one committed response, for the whole-config export request.
+<!-- offline harness: one committed response, for the whole-config export request.
      Request identity: panorama.test?category=configuration&type=export
      The file name is the key-free identity hash, which is the cache entry the record reads as `cache_entry`.
      A harness pin reads these bytes through the injected producer, so no test calls a network, and the record

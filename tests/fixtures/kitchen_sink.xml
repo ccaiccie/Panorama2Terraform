@@ -38,17 +38,17 @@
         <fqdn>api.example.com</fqdn>
         <description>External API</description>
       </entry>
-      <!-- F3.4: ip-wildcard is a v2-modeled address type -->
+      <!-- Ip-wildcard is a v2-modeled address type -->
       <entry name="Web-Wildcard" type="ip-wildcard">
         <ip-wildcard>10.1.3.*</ip-wildcard>
         <description>Wildcard subnet</description>
       </entry>
-      <!-- F3.4: disable-override is a v2 bool attribute -->
+      <!-- Disable-override is a v2 bool attribute -->
       <entry name="Masked-Host">
         <ip-netmask>10.1.4.5/32</ip-netmask>
         <disable-override>yes</disable-override>
       </entry>
-      <!-- F3.4: location type has no v2 attribute; report-only -->
+      <!-- Location type has no v2 attribute; report-only -->
       <entry name="Country-US" type="location">
         <country>US</country>
         <region>North America</region>
@@ -107,7 +107,7 @@
         </type>
         <description>Threat IP list</description>
       </entry>
-      <!-- F3.4: domain sub-shape with the extended field set -->
+      <!-- Domain sub-shape with the extended field set -->
       <entry name="bad-domains">
         <type>
           <domain>
@@ -127,7 +127,7 @@
         </type>
         <description>Bad domain list</description>
       </entry>
-      <!-- F3.4: predefined-url sub-shape (fewer fields in the v2 schema) -->
+      <!-- Predefined-url sub-shape (fewer fields in the v2 schema) -->
       <entry name="panw-url-list">
         <type>
           <predefined-url>
@@ -261,7 +261,7 @@
           </udp>
         </protocol>
       </entry>
-      <!-- F3.4: dual protocol, multi-port, source port, override, tags -->
+      <!-- Dual protocol, multi-port, source port, override, tags -->
       <entry name="Dual-Protocol" type="application">
         <protocol>
           <tcp>
@@ -294,7 +294,7 @@
       <entry name="env-prod">
         <color>green</color>
         <comments>Production environment</comments>
-        <!-- F4.4: the flag field the seven rows name, read through `_get_text`. The validate pin reads this
+        <!-- The flag field the seven rows name, read through `_get_text`. The validate pin reads this
         record, so the record states the value provider 2.0.14 accepts for `panos_administrative_tag`. -->
         <disable-override>no</disable-override>
       </entry>
@@ -312,9 +312,9 @@
     <entry name="localhost.localdomain">
       <device-group>
         <entry name="Production-DG">
-          <!-- F6.5: the parent relation the export states, so the run writes the parent record for
+          <!-- The parent relation the export states, so the run writes the parent record for
                this entry and ownership can name the ancestor. The parent group is not in this file:
-               a per-scope export names the parent it inherits from, which is the F5.4 shape. -->
+               a per-scope export names the parent it inherits from, which is the shape. -->
           <parent>Corporate-DG</parent>
           <pre-rulebase>
             <application-override>
@@ -436,7 +436,7 @@
                         <ip-address>10.0.0.1</ip-address>
                       </nexthop>
                       <egress-interface>ethernet1/1</egress-interface>
-                      <!-- F2.9: path monitoring references the
+                      <!-- Path monitoring references the
                            panos_monitor_profile (PM-Branch) in this config -->
                       <monitor>
                         <ip-address>10.1.1.1</ip-address>
@@ -525,7 +525,7 @@
         <entry name="Dev-DG">
         </entry>
       </device-group>
-      <!-- F3.5: a PAN-OS export puts network config (interfaces,
+      <!-- A PAN-OS export puts network config (interfaces,
            routers, VPN) at device level and keeps vsys-scoped objects
            under vsys/entry. The converter reads both. -->
       <network>
@@ -574,7 +574,7 @@
                     <range>
                       <entry name="10.0.0.0/8">
                         <name>10.0.0.0/8</name>
-                        <!-- F7.1: the provider requires exactly one of advertise or suppress -->
+                        <!-- The provider requires exactly one of advertise or suppress -->
                         <advertise/>
                       </entry>
                     </range>
@@ -711,7 +711,7 @@
             </units>
           </tunnel>
           <aggregate-ethernet>
-            <!-- F3.3: the aggregate group itself (no ip, parent, or tag
+            <!-- The aggregate group itself (no ip, parent, or tag
                  in the provider schema). -->
             <entry name="ae1">
               <layer2 />
@@ -817,7 +817,7 @@
         </entry>
       </vsys>
     </entry>
-    <!-- F3.5: a second device with two virtual systems. The same object
+    <!-- A second device with two virtual systems. The same object
          name in vsys1 and vsys2 must produce two resources, and a vsys
          location must name this device in ngfw_device. The router sits
          under network (device level), the shape a firewall's own config
@@ -858,7 +858,7 @@
               </network>
             </entry>
           </zone>
-          <!-- F7.14: the certificate container inside a virtual system, so the block prints the vsys
+          <!-- The certificate container inside a virtual system, so the block prints the vsys
                location its row's type declares. The two values inside `local` are the facts the provider
                marks `sensitive`, so the block prints the reference the entry names and no file holds them. -->
           <certificate>
@@ -905,7 +905,7 @@
   <templates>
     <entry name="FW-Template">
       <network>
-        <!-- F7.14: the certificate profile, which the export spells as `certificate/profile` but names as its
+        <!-- The certificate profile, which the export spells as `certificate/profile` but names as its
              own section, so the entry is the object one resource block prints. The `certificate` level holds one
              entry per object the provider reads, and the profile row states no `vsys` sub-block, so a template is
              the only place the location rule can put it. -->
@@ -975,7 +975,7 @@
             </routing-table>
           </entry>
         </virtual-router>
-        <!-- F7.8: one filter entry, so a `FILTER_SHAPE` row change moves the property scan scope, the
+        <!-- One filter entry, so a `FILTER_SHAPE` row change moves the property scan scope, the
              per-entry report and the `.tf` goldens together. The entry states every field its entry row
              declares. -->
         <routing-profile>
@@ -1000,7 +1000,7 @@
           </filters>
         </routing-profile>
       </network>
-      <!-- F6.5: the four scope entries this fixture carries, so the golden set shows all six scope
+      <!-- The four scope entries this fixture carries, so the golden set shows all six scope
            types. A virtual system and a template variable are entries inside the template entry, and
            the template stack is the fourth. -->
       <vsys>

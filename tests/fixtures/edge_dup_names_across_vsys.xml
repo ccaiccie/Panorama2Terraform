@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Edge case: the same object name defined under two different vsys of
-     the same device group. F3.1 keys objects by (device group, vsys,
-     type, name), so both must survive parsing. F3.2 carries that identity
+     the same device group. Objects key by (device group, vsys,
+     type, name), so both must survive parsing. The emit-side rule carries that identity
      to emit: each object gets its own digest, each rule resolves the name
      in its own vsys, and each vsys keeps its own rule chain. -->
 <config version="10.0.0" urldb="paloaltonetworks">

@@ -1,4 +1,4 @@
-"""F6.3 the reference between units: one row per edge, as `REFERENCE_EDGES.json`.
+"""The reference between units: one row per edge, as `REFERENCE_EDGES.json`.
 
 An edge is a pair fact: the unit that uses a name, and the unit that owns it. `unit_manifest.py` rule 4
 pins one row per unit, and `ownership.py` rule 1 pins one row per entry, so a pair needs its own record.
@@ -14,7 +14,7 @@ Eight rules, stated once here.
 2. The target unit is the owner from the ownership row for (`type`, `entry`), not the declaring unit
    (`ownership.py` rule 5). A name several units declare as separate objects gives one row per owner,
    because the ownership rule names the owner, not the unit that declared the name: that is the
-   multi-unit case in `ARCHITECTURE.md` §4.3 rule 2. The join is the F6.2 rule:
+   multi-unit case in `ARCHITECTURE.md` §4.3 rule 2. The join is the rule:
    `referrer` and `target` name units by their directory, so the row joins to `CODEBASE_MANIFEST.json` on
    `directory` and to `OWNERSHIP.json` on (`type`, `entry`). This module defines no naming rule and no
    identity key: it takes `TerraformGenerator.sanitize_name` as an argument, the way
@@ -29,15 +29,15 @@ Eight rules, stated once here.
    runs on the same bytes write the same bytes. `parse_rows` reads a written file back and refuses a row
    that is not the declared shape, including a row that names one unit instead of two.
 5. The acyclic rule: the edge graph must be acyclic (`docs/CODEBASE_ASSEMBLY.md` §6). A cycle is a
-   finding, so it does not change the exit code, which the F4.1 gate decides, and the console prints no
-   cycle line. The report prints one line per cycle, in its own section, grouped by the F3.9 scope rule.
+   finding, so it does not change the exit code, which the gate decides, and the console prints no
+   cycle line. The report prints one line per cycle, in its own section, grouped by the scope rule.
    A cycle is read from its smallest unit, so one cycle is reported once and the same edge set produces
    the same lines. A finding reads its grouping facts through the manifest row of the unit it is read
    from, because the manifest is the file that states the unit.
 6. The mechanism a name resolves through is not data here, and this module defines no part of it. The
    data block is the rule for a name no unit in the run declares (`ARCHITECTURE.md` §4.7,
    `sanity_checks.DATA_SOURCE_SCHEMA`). For a name another unit in the run owns, the mechanism is the
-   plain name the reference rule already returns for a name it cannot resolve (F6.9, decided
+   plain name the reference rule already returns for a name it cannot resolve (decided
    2026-11-01, `docs/CODEBASE_ASSEMBLY.md` §5 rule 5): the rule resolves inside one unit, so a name
    another unit declares is outside that unit and stays a plain string, which Panorama resolves through
    its own inheritance at commit time, and the order rule ranks the owner unit before the referrer so
@@ -49,19 +49,19 @@ Eight rules, stated once here.
 7. The unit order. `after` names the units a unit must be planned after, and `rank` is its position in the
    order, from 1. Three rules produce `after` (`docs/CODEBASE_ASSEMBLY.md` §6), each read through the
    module that holds the fact: the ancestor unit before the unit that carries an override of a name it owns
-   (`ownership.py` rule 4); the shallower scope before the deeper scope inside it, in the F3.9 level order;
+   (`ownership.py` rule 4); the shallower scope before the deeper scope inside it, in the level order;
    and the target unit before the referrer unit, from the edge. A tie follows the identity order, which is
    the order the manifest rows print, so `rank` is deterministic. A unit in a cycle cannot be ordered, so
    it states 0. `after` names only units the manifest names: a declared parent source names no unit, so the
    order graph reads only manifest units. The guard is in `dependencies`, so an override whose owner is
    a parent-source unit adds no dependency, and the gate rule can read the order back. Pinned by
    `tests/test_reference_edges.py::test_a_declared_parent_source_adds_no_dependency`.
-8. The membership fact as a use (Epic 10, piece 1, `docs/TEMPLATE_STACK_DEPLOYMENT.md` §2). A membership name
+8. The membership fact as a use (`docs/TEMPLATE_STACK_DEPLOYMENT.md` §2). A membership name
    enters the edge set when the container that names it cannot place that name inside itself: the join
    `api_requests.LIST_JOIN` states for each of the four lists names the container that defines the entries its
    names belong to, and a name that joins to the same container that names it is placed inside that container,
    so rule 7 already states that order. Only the list a stack keeps for its member templates joins outside
-   itself, so a stack unit is ranked after the template units it names. The join is the F6.2 rule, unchanged:
+   itself, so a stack unit is ranked after the template units it names. The join is the rule, unchanged:
    `type` is the row that answers the fact the join container fills, `entry` is the membership name, and the
    referrer is the unit that owns the row for the entry that names the membership, because a membership entry
    writes no ownership row of its own and the edge joins to the entry's own row. The module defines no reader of
@@ -103,7 +103,7 @@ FACT_KEYS = unit_manifest.FACT_KEYS
 
 # The level order, read from the outermost scope in: `unit_manifest.NAME_LEVELS` reversed, with the
 # virtual system left out because a fact that is not a report level adds no level to the order chain.
-# A unit inside a stack depends on the stack, so the stack is a level (F6.10.5).
+# A unit inside a stack depends on the stack, so the stack is a level.
 LEVEL_KEYS = ("device_group", "template_stack", "template", "vsys_device")
 
 CYCLE_HEADING = "Reference Cycles Between Units That Need an Operator Decision"
@@ -112,7 +112,7 @@ CYCLE_RULE = (
     "Two units that reference each other cannot be put in a plan order, so the edge graph must be acyclic. "
     "A cycle is listed here, one line per cycle, read from its smallest unit, which is the unit the line "
     "is grouped by. A finding is an operator action, not a broken output: it does not change the exit "
-    "code, which the F4.1 gate still decides."
+    "code, which the gate still decides."
 )
 
 CYCLE_REASON = "no plan order can put one of these units before the other"
@@ -272,7 +272,7 @@ def findings(rows: list, manifest_rows: list) -> list:
     """The cycles that need an operator decision, in report order (rule 5).
 
     A finding holds the five facts of the unit the cycle is read from, read through that unit's manifest
-    row, so the report groups it with the F3.9 rule, plus the walk and the names on each hop.
+    row, so the report groups it with the rule, plus the walk and the names on each hop.
     """
     facts_of = {row["directory"]: tuple(row[key] for key in FACT_KEYS) for row in manifest_rows}
     hop_names: dict = defaultdict(set)
@@ -297,9 +297,9 @@ def findings(rows: list, manifest_rows: list) -> list:
 def cycle_line(finding: dict) -> str:
     """One cycle line: the units in walk order, the names on each hop, the reason.
 
-    The shape is fixed (F6.3 AC-3.3). Units are named by their directory, the join key, the hop names print
-    in hop order, and the line names no path, the same rule the other finding sections follow (F4.2 rule
-    6).
+    The shape is fixed. Units are named by their directory, the join key, the hop names print
+    in hop order, and the line names no path, the same rule the other finding sections follow (the
+    path rule).
     """
     walk = " -> ".join(finding["cycle"])
     names = "; ".join(", ".join(group) for group in finding["names"])
@@ -317,7 +317,7 @@ def dependencies(manifest_rows: list, ownership_rows: list, edge_rows: list) -> 
     nodes = set(units.values())
     deps: dict = defaultdict(set)
 
-    # The level rule: the shallower scope before the deeper scope inside it, in the F3.9 level order. Each
+    # The level rule: the shallower scope before the deeper scope inside it, in the level order. Each
     # prefix of the unit's scope path is the scope that contains it.
     for row in manifest_rows:
         facts = tuple(row[key] for key in FACT_KEYS)
@@ -330,7 +330,7 @@ def dependencies(manifest_rows: list, ownership_rows: list, edge_rows: list) -> 
     # The inheritance rule: the ancestor unit before the unit that carries an override of a name it owns.
     # The graph reads only manifest units (the rule 7 sentence), so an override whose owner is a
     # parent-source unit — a unit the manifest does not name — adds no dependency. Without the guard,
-    # `after` would name a directory the manifest does not state, and the gate rule `data_files` (F6.8)
+    # `after` would name a directory the manifest does not state, and the gate rule `data_files`
     # could not read the order back.
     for row in ownership_rows:
         if row["owner"] and row["owner"] != row["directory"] and row["directory"] in nodes and row["owner"] in nodes:

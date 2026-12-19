@@ -1,4 +1,4 @@
-"""F3.5: multi-vsys identity and `location` sub-block choice.
+"""Multi-vsys identity and `location` sub-block choice.
 
 Provider v2 places a resource with the `location` argument, and the
 sub-blocks one type accepts differ from the next. `terraform validate`
@@ -12,7 +12,7 @@ Three contracts:
    defaults: `vsys`, `template`, `vsys_device`, and the device group.
 2. The emitter picks the sub-block the type accepts and the source identity
    allows, and reports a scope it cannot carry. A field the value-to-variable
-   table maps prints as the variable name, not as the value (F6.6).
+   table maps prints as the variable name, not as the value.
 3. A name that repeats in two virtual systems produces two resources with
    two digests.
 """
@@ -25,7 +25,7 @@ from panorama_to_terraform import TerraformGenerator
 from resource_mapping import EMITTED_TYPES, LOCATION_SCHEMA
 
 # A device the export names. The value-to-variable table maps `ngfw_device`, so the block prints the
-# §5 name of this value (F6.6).
+# §5 name of this value.
 FW = "fw-2.example.com"
 
 
@@ -113,12 +113,11 @@ def test_schema_table_matches_provider_shape():
 def test_only_template_scoped_types_declare_ngfw():
     """`ngfw` belongs to the template-scoped types, and to every one of them.
 
-    Config a firewall owns is a template-scoped object placed on one device
-    (F3.6). Objects and rules live in a virtual system or a device group, so
-    they have no ngfw sub-block to emit.
+    Config a firewall owns is a template-scoped object placed on one device. Objects and rules live in
+    a virtual system or a device group, so they have no ngfw sub-block to emit.
 
     Measured 2026-11-05 against the live provider schema: the exception set is the template-scoped types the
-    provider declares no `ngfw` sub-block for — `panos_zone`, and the two certificate types (F7.14), whose
+    provider declares no `ngfw` sub-block for — `panos_zone`, and the two certificate types, whose
     location declares `template` and `vsys` only.
     """
     no_ngfw = {"panos_zone", "panos_certificate_import", "panos_certificate_profile"}
@@ -177,7 +176,7 @@ def test_parser_records_declared_scope(make_parser):
 
 
 def test_parser_records_no_invented_scope(make_parser):
-    """An undeclared vsys or template stays empty (F3.5).
+    """An undeclared vsys or template stays empty.
 
     The old parser wrote vsys1 for every object and 'device-specific' for
     every router outside a template, so the emitter could not tell a shared
@@ -198,7 +197,7 @@ def test_parser_records_no_invented_scope(make_parser):
 
 
 def test_every_parse_method_records_the_five_scope_facts(make_parser):
-    """Every parse method records the five scope facts on every object (F3.10, F6.10.5).
+    """Every parse method records the five scope facts on every object.
 
     The emitter places a resource from these five facts alone, so an object
     without them cannot be placed. The rule holds for every parse method that
@@ -206,10 +205,10 @@ def test_every_parse_method_records_the_five_scope_facts(make_parser):
     device groups themselves, which are the scope, not an object inside a
     scope. Tables (associations) are not objects.
 
-    `parse_bgp`, `parse_ospf`, `parse_ospfv3` and `parse_rip` take the router element (F7.1, F7.2), so they are
+    `parse_bgp`, `parse_ospf`, `parse_ospfv3` and `parse_rip` take the router element, so they are
     called with each router the fixture names. A level is not an object: the entries inside it are, and they carry
-    the facts of the router that holds them. F7.10 added the two methods the `protocol` row names for the
-    redistribution profile lists, which take the router element for the same reason and return the entries they
+    the facts of the router that holds them. The two methods the `protocol` row names for the
+    redistribution profile lists take the router element for the same reason and return the entries they
     read.
     """
     parser = make_parser("kitchen_sink.xml")
@@ -243,7 +242,7 @@ def test_every_parse_method_records_the_five_scope_facts(make_parser):
 
 
 def test_parser_finds_device_level_routers(make_parser):
-    """A router under devices/entry/<device>/network is parsed (F3.5).
+    """A router under devices/entry/<device>/network is parsed.
 
     The old code walked <templates> and only the vsys-nested device shape,
     so it dropped every router a firewall's own config export declares at
@@ -332,7 +331,7 @@ def test_no_sub_block_outside_the_schema(gen):
 def test_placeholder_template_for_unscoped_template_type(gen):
     """A template-scoped resource with no declared template keeps the marker.
 
-    'Shared' is a placeholder name, not a template the export named. F3.6
+    'Shared' is a placeholder name, not a template the export named. The template rule
     resolves the template where the export states one (a declared template,
     else location.ngfw for a named device); what is left over is reported,
     because the placeholder is not a template an operator can apply to.
@@ -398,7 +397,7 @@ def test_report_is_absent_when_every_location_is_placeable(gen):
 
 
 def test_interface_reference_stays_inside_its_unit(tmp_path):
-    """F3.5, F6.10.2: a zone references an interface its own unit declared, and never another unit's.
+    """A zone references an interface its own unit declared, and never another unit's.
 
     Interfaces are device-level config and two firewalls declare the same interface names. The zone in
     the unit that declared the name resolves it; the zone in the other unit, whose interface the export
@@ -443,7 +442,7 @@ def test_interface_reference_stays_inside_its_unit(tmp_path):
 
 
 def test_virtual_router_reference_stays_inside_its_device(tmp_path):
-    """A router on another firewall borrows no interface (F3.5, F6.10.2).
+    """A router on another firewall borrows no interface.
 
     A virtual router is device config, so its unit is the device the export placed it under. The
     router in the unit that declared the interface resolves it; the router on the second firewall,

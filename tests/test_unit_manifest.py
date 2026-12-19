@@ -1,12 +1,12 @@
-"""F6.1: the unit boundary as data, the codebase manifest.
+"""The unit boundary as data, the codebase manifest.
 
 Ten groups, one per rule in `unit_manifest.py` (`docs/CODEBASE_ASSEMBLY.md` §3), the last two for the two unit
-sets Piece 11B.2 states (`docs/MULTI_RUN_CODEBASE.md` §2 rule 5) and for the units an update run wrote
+sets (`docs/MULTI_RUN_CODEBASE.md` §2 rule 5) and for the units an update run wrote
 (`docs/MULTI_RUN_CODEBASE.md` §4 rule 1), and the last one for the declaration rule (`docs/IMPORT_BINDING.md` §2,
 decision 3, taken 2026-11-26):
 
 1. The unit. One row per combination of the five scope facts, built from the ledger
-   `entry_coverage.py` already writes, so F6.1 adds no parse data. F8.7: the unit join in
+   `entry_coverage.py` already writes, so the manifest adds no parse data. The unit join in
    `api_requests.py` reads this set through `units`, so path 2 states no second unit rule.
 2. The directory naming rule. `sanitize(unit name) + '_' + 8-hex digest of the unit identity`,
    always, so a name depends on the unit alone and not on the other units in the run. The §5 fallback word is
@@ -32,7 +32,7 @@ decision 3, taken 2026-11-26):
    states, and the value through `mode_of`, so the report states no field and no value (decision 4, taken
    2026-11-26).
 
-The manifest names the directory; F6.1 does not write one. Every test runs offline.
+The manifest names the directory; it writes none. Every test runs offline.
 """
 
 import argparse
@@ -97,7 +97,7 @@ MULTI = "multi_device_templates.xml"
 NEW_SITE = "template_no_device.xml"
 MANIFEST = unit_manifest.MANIFEST_FILE
 
-# The committed pair the two unit sets are read on (Piece 11B.2): the run that builds a whole codebase, and a
+# The committed pair the two unit sets are read on: the run that builds a whole codebase, and a
 # second run that names one unit inside it. Both records are read through `parse_rows`, the one reader of the
 # row shape, and the run's own set is read through `units`.
 
@@ -196,7 +196,7 @@ def test_one_row_per_combination_of_the_five_facts(converter_module, tmp_path):
 
 
 def test_the_join_reads_the_unit_set_through_this_rule(converter_module, tmp_path):
-    """F8.7 (`docs/API_CONVERSION_PATH.md` §3): the unit join reads the run's unit set through `units`, so
+    """(`docs/API_CONVERSION_PATH.md` §3): the unit join reads the run's unit set through `units`, so
     path 2 states no second unit rule and counts no unit a second way. A unit exists only when the ledger has
     a row in it, so a run that read no rows gives the join nothing to answer and nothing to report.
     """
@@ -238,7 +238,7 @@ def test_the_join_reads_the_unit_set_through_this_rule(converter_module, tmp_pat
 def test_the_scope_entry_is_one_of_its_rows(converter_module, tmp_path):
     """A declared scope is a ledger row, so the entry that defines a unit counts inside it.
 
-    F6.5: a scope entry is an object, so the row that defines the unit is an `emitted` row.
+    A scope entry is an object, so the row that defines the unit is an `emitted` row.
     """
     parser, _gen = _pipeline(converter_module, FIXTURES_DIR / GROUPING, tmp_path)
     defining = [row for row in parser.ledger.rows() if unit_manifest.facts_of(row) == ("Datacenter-FW", "", "", "", "")]
@@ -260,7 +260,7 @@ def test_the_property_level_is_counted_on_the_parent_row(converter_module, tmp_p
 
 
 def test_the_shared_unit_is_the_unit_with_empty_facts_and_is_named_shared(converter_module, tmp_path):
-    """`Shared` names the shared section (F3.9). The five facts alone cannot name it, so the row
+    """`Shared` names the shared section. The five facts alone cannot name it, so the row
     states the name.
     """
     _pipeline(converter_module, FIXTURES_DIR / GROUPING, tmp_path)
@@ -448,7 +448,7 @@ def test_a_directory_name_does_not_move_when_an_unrelated_unit_is_added(tmp_path
 
 
 def test_the_deepest_declared_scope_names_the_unit(converter_module, tmp_path):
-    """The unit name is the deepest scope the export declares, in the F3.9 level order."""
+    """The unit name is the deepest scope the export declares, in the level order."""
     _pipeline(converter_module, FIXTURES_DIR / GROUPING, tmp_path)
     rows = _manifest(tmp_path)
     assert _row(rows, ("Datacenter-FW", "vsys2", "", "", ""))["unit"] == "vsys2"
@@ -457,7 +457,7 @@ def test_the_deepest_declared_scope_names_the_unit(converter_module, tmp_path):
 
 
 def test_the_stack_names_its_unit(converter_module, tmp_path):
-    """F6.10.5: the fifth fact is the scope a stack names, so the entry that defines a stack names a
+    """The fifth fact is the scope a stack names, so the entry that defines a stack names a
     unit. The level order is read on the shapes the export can hold, so the pair measured here is the vsys
     inside a template, not a template inside a stack: a template entry and a stack entry name no container
     (`docs/TEMPLATE_STACK_DEPLOYMENT.md` §3).
@@ -478,7 +478,7 @@ def test_the_stack_names_its_unit(converter_module, tmp_path):
 
 
 def test_the_placeholder_device_names_no_unit(converter_module, tmp_path):
-    """F3.5: `localhost.localdomain` names no firewall, so the unit takes the scope above it."""
+    """`localhost.localdomain` names no firewall, so the unit takes the scope above it."""
     _pipeline(converter_module, FIXTURES_DIR / GROUPING, tmp_path)
     row = _row(_manifest(tmp_path), ("", "", "DC-Networks", container_coverage.PLACEHOLDER_DEVICE, ""))
     assert row["unit"] == "DC-Networks"
@@ -512,7 +512,7 @@ def test_the_row_fields_are_the_declared_shape_in_order(tmp_path):
     # Fields print in the declared order, not alphabetically.
     assert text.index('"unit"') < text.index('"mode"') < text.index('"device_group"')
     assert text.index('"device_group"') < text.index('"directory"')
-    # F6.3 rule 5: the two order fields print after the F6.1 fields.
+    # The two order fields print after the fields.
     assert text.index('"references"') < text.index('"rank"') < text.index('"after"')
 
 
@@ -602,8 +602,8 @@ def test_a_row_that_is_not_the_declared_shape_is_refused():
         json.dumps([dict(good, vsys=None)]),
         # Decision 2 (2026-11-25): `mode` is a declared field, so a value outside the pair is a refusal.
         json.dumps([dict(good, mode="bound")]),
-        json.dumps([dict(good, rank="1")]),  # F6.3: rank is a position
-        json.dumps([dict(good, after="shared_45ca31c3")]),  # F6.3: after is a list of directories
+        json.dumps([dict(good, rank="1")]),  # Rank is a position
+        json.dumps([dict(good, after="shared_45ca31c3")]),  # After is a list of directories
     )
     for bad in bad_rows:
         with pytest.raises(ValueError):
@@ -643,9 +643,9 @@ def test_the_manifest_is_one_file_for_the_codebase(tmp_path):
     """One file per run, one row per unit. A reader cannot find a per-unit file before it knows the
     directory name, and the directory name is the fact the manifest decides.
 
-    F6.2: the two data files are the manifest (one row per unit) and the ownership record (one row
-    per entry). F6.3 adds the edge record (one row per pair), which states neither a unit set nor an
-    entry set, so the assertion names them. F6.6 adds the site record, which names only the units that
+    The two data files are the manifest (one row per unit) and the ownership record (one row
+    per entry). The edge record (one row per pair) states neither a unit set nor an
+    entry set, so the assertion names them. The site record names only the units that
     state a value and joins to this row on `directory`, so the manifest stays the only place that states
     the unit set — which is why the unit order lives on this row instead (rule 5).
     """
@@ -655,7 +655,7 @@ def test_the_manifest_is_one_file_for_the_codebase(tmp_path):
     assert (tmp_path / MANIFEST).is_file()
     data_files = {MANIFEST, ownership.OWNERSHIP_FILE, reference_edges.EDGE_FILE, site_data.SITE_DATA_FILE}
     assert not any(p.name.endswith(".json") and p.name not in data_files for p in tmp_path.iterdir())
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the directory name the row decides is the directory the run
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The directory name the row decides is the directory the run
     # writes, so the codebase root holds the records and each unit directory holds the unit set.
     assert sorted(p.name for p in tmp_path.iterdir() if p.is_dir()) == sorted(row["directory"] for row in rows), (
         "one directory per unit the row names"
@@ -703,7 +703,7 @@ def test_a_name_the_referrers_unit_declares_is_not_recorded(converter_module, tm
 def test_the_record_names_the_referrers_unit_not_the_declaring_unit(gen):
     """Two devices declare `ethernet1/1`, and the referrer names no unit, so the name stays plain. The
     record keys it by the referrer's unit, never by the unit that declared it, because the reference
-    fact is the referrer's. The edge list (F6.3) is the feature that names the other unit, so this
+    fact is the referrer's. The edge list is the feature that names the other unit, so this
     record keeps one fact, and the case is recorded here.
     """
     gen.generate_interfaces(
@@ -744,7 +744,7 @@ def test_the_record_names_the_referrers_unit_not_the_declaring_unit(gen):
 
 
 def test_a_read_through_name_is_recorded(converter_module, tmp_path):
-    """A name that became a read-through `data` block (F5.5) is an outside name, so the row states
+    """A name that became a read-through `data` block is an outside name, so the row states
     it. Every block the run writes is one recorded name.
     """
     _parser, generator = _pipeline(
@@ -803,7 +803,7 @@ def test_the_generated_tf_bytes_are_unchanged(tmp_path):
 
 
 def test_the_gate_reads_the_manifest_through_unit_manifest(tmp_path):
-    """F6.8 changed the file set: the block rules read the `.tf` files, and the data rule reads the data files,
+    """Changed the file set: the block rules read the `.tf` files, and the data rule reads the data files,
     each through the module that owns the row shape, so no second shape rule appears. The report counts the two
     sets separately, and the data rule reports no finding on a manifest the tool wrote.
 
@@ -904,7 +904,7 @@ def test_the_manifest_names_no_path_and_no_timestamp(tmp_path):
     assert "timestamp" not in text
 
 
-# --- 8. the two unit sets (Epic 11, Piece 11B.2) --------------------------------
+# --- 8. the two unit sets --------------------------------
 
 
 def test_the_codebase_unit_set_is_read_through_the_one_unit_rule(converter_module, tmp_path):
@@ -974,7 +974,7 @@ def test_the_two_unit_sets_differ_only_by_the_units_read_through_the_record(conv
     assert unit_manifest.units(codebase_state.merge_rows(record, [], run_rows)) == run_set
 
 
-# --- 9. The units an update run wrote (Epic 11, Piece 11C.1) -------------------
+# --- 9. The units an update run wrote -------------------
 
 
 def test_the_units_the_run_names_are_the_units_it_wrote_files_inside(converter_module, tmp_path):
@@ -1021,7 +1021,7 @@ def test_the_units_the_run_names_are_the_units_it_wrote_files_inside(converter_m
     )
 
 
-# --- 10. The declaration names units (Epic 14, Piece 14A.3) -------------------
+# --- 10. The declaration names units -------------------
 
 
 def test_the_declaration_names_the_units_inside_the_scope_through_the_one_unit_rule(tmp_path):

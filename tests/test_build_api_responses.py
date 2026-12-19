@@ -4,7 +4,7 @@ as data, and the rule that the builder writes no file (`docs/ARCHITECTURE.md` §
 
 Six groups:
 
-1. The read rule: the tool reads a fixture when the F3.8 input rule accepts it, so a hostile fixture is skipped by
+1. The read rule: the tool reads a fixture when the input rule accepts it, so a hostile fixture is skipped by
    rule and not by name, and the tool's decision agrees with `xml_input` for every committed fixture. The tool names
    no fixture in its source, and it reads the corpus and not the committed response set.
 2. The tables are data: each table the tool states is a literal with one row shape, and the tool imports no tool
@@ -316,7 +316,7 @@ def test_the_content_survives_the_envelope_for_every_accepted_fixture(tmp_path):
 
 def test_the_tool_writes_no_file_so_the_response_set_stays_the_set_the_pins_read():
     """The tool prints the bytes it assembles, so no run can grow the committed response set or change the corpus the
-    golden set reads. Piece 17B is the piece that commits response files."""
+    golden set reads. No run commits response files."""
     source_text = TOOL_PATH.read_text(encoding="utf-8")
     assert not [
         line for line in source_text.splitlines() if "write_text" in line or "write_bytes" in line or "open(" in line

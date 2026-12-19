@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F3.9: per-device-group reports.
+<!-- Per-device-group reports.
 
      The two operator-facing reports must say which scope each entry came
      from. This fixture puts the same names in two device groups, so a flat

@@ -10,7 +10,7 @@ panos provider v2:
     NOT_EMITTED_TYPES  - v2 resource types that exist but the converter
                          intentionally does not emit (the configuration
                          body is not parsed); the captured data goes to
-                         MANUAL_SETUP_REPORT.txt with the reason (F2.9).
+                         MANUAL_SETUP_REPORT.txt with the reason.
     COVERAGE_MATRIX    - one row per emitted type: the Panorama XML
                          element that feeds the resource, the fixture
                          that exercises it, the expected emitted name, the
@@ -23,25 +23,25 @@ panos provider v2:
                          tests/test_data_source_schema.py against the live
                          schema, and read by the gate rule for a `data`
                          block (tests/test_data_blocks.py).
-    ACTION_SCHEMA      - one row per provider action type (F6.7): the fields
+    ACTION_SCHEMA      - one row per provider action type: the fields
                          it declares, each field's value shape, and the fields
                          the row requires. Enforced by
                          tests/test_commit_actions.py against the live schema,
                          and read by the gate rule for an `action` block.
     ACTION_FILTERS     - the one mapping from an action field to the scope
-                         fact it names (F6.7). The emitter reads it and the
+                         fact it names. The emitter reads it and the
                          gate reads it, so no branch names the fields again.
     PROTOCOL_SHAPE     - one row per level of the `protocol` object attribute on
-                         `panos_virtual_router` (F7.1): the nesting mode or the
+                         `panos_virtual_router`: the nesting mode or the
                          leaf value shape, the fields the level declares, the
                          report value that selects a `one_of` key, and the fields
                          the provider marks `sensitive`. The emitter prints from it,
                          the gate rule `protocol_object` reads it, and
                          tests/test_protocol_object.py pins it against the live schema.
-     CERTIFICATE_SHAPE  - one row per level of the two certificate containers (F7.14), read by the two
+     CERTIFICATE_SHAPE  - one row per level of the two certificate containers, read by the two
                           certificate emitters and pinned against the live schema by
                           tests/test_data_source_schema.py, and read by the gate rule `certificate_blocks`.
-     PROFILE_SHAPE      - one row per level of the seven security profile containers (F15.1), read by the
+     PROFILE_SHAPE      - one row per level of the seven security profile containers, read by the
                            profile parse and the profile emitter, pinned against the live schema by
                            tests/test_profile_blocks.py, and read by the gate rule `profile_blocks`.
      FILTER_SHAPE       - one row per level of the filter containers inside `network/routing-profile/filters`, read
@@ -51,7 +51,7 @@ panos provider v2:
                            the print site, pinned against the live schema by tests/test_log_forwarding_blocks.py,
                            and read by the gate rule `log_forwarding_blocks`.
      RESOURCE_NAME_FIELDS - the field that carries the entry name for a type `DATA_SOURCE_SCHEMA` has no
-                          row for (F6.5 decision 4), read by `entry_coverage.name_field`.
+                          row for (decision 4), read by `entry_coverage.name_field`.
 
 The generator emits the v2 types directly; the old v1 names
 (panos_address_object, panos_security_rule_group, ...) no longer exist
@@ -62,7 +62,7 @@ Verified against provider v2.0.14 (128 resource types) with
 `terraform providers schema -json`.
 """
 
-# F3.3: parsed interface kind -> provider resource type. The generator uses
+# Parsed interface kind -> provider resource type. The generator uses
 # this table to pick the resource type for each interface entry.
 INTERFACE_RESOURCE_TYPES = {
     "ethernet": "panos_ethernet_interface",
@@ -74,7 +74,7 @@ INTERFACE_RESOURCE_TYPES = {
     "aggregate-subinterface": "panos_aggregate_layer3_subinterface",
 }
 
-# F3.5: the `location` sub-blocks the v2.0.14 schema declares for each
+# The `location` sub-blocks the v2.0.14 schema declares for each
 # emitted type, with the fields of every sub-block. The generator picks the
 # sub-block from this table; it never emits a sub-block or a field the table
 # omits.
@@ -121,10 +121,10 @@ LOCATION_SCHEMA = {
         "shared": (),
         "vsys": ("name", "ngfw_device"),
     },
-    # F7.14: the two certificate types. Only the sub-blocks the location rule can reach are stated, the same
+    # The two certificate types. Only the sub-blocks the location rule can reach are stated, the same
     # rule as every other row. `location_data` reaches `shared` inside the device-group branch, so a row that
     # declares no device group cannot reach it, and the provider declares no `ngfw` sub-block for either type,
-    # so an entry the export places in a device group keeps the `Shared` template placeholder (F3.6).
+    # so an entry the export places in a device group keeps the `Shared` template placeholder.
     "panos_certificate_import": {
         "template": ("name", "panorama_device"),
         "vsys": ("name", "ngfw_device"),
@@ -142,7 +142,7 @@ LOCATION_SCHEMA = {
         "shared": ("rulebase",),
         "vsys": ("name", "ngfw_device"),
     },
-    # F6.5: the six scope objects, one row each. A scope block places itself inside the scope
+    # The six scope objects, one row each. A scope block places itself inside the scope
     # the export names, so the four Panorama scopes take `panorama` and the two that sit inside
     # a template take `template` or `template_stack`. The generator writes no `panorama_device`
     # field, because the codebase states no device fact for a scope (backlog.md), but the row
@@ -184,7 +184,7 @@ LOCATION_SCHEMA = {
         "ngfw": ("ngfw_device",),
         "template": ("name", "ngfw_device", "panorama_device"),
     },
-    # Epic 18: the log forwarding container moved from `NOT_EMITTED_TYPES` to this table with its matrix row,
+    # The log forwarding container moved from `NOT_EMITTED_TYPES` to this table with its matrix row,
     # because the type is now emitted. The row is the pair `DATA_SOURCE_SCHEMA` already states for the same type,
     # which is the pin that reads the two tables together
     # (`tests/test_data_source_schema.py::test_the_shared_types_mirror_the_resource_shape`).
@@ -219,12 +219,12 @@ LOCATION_SCHEMA = {
         "device_group": ("name", "panorama_device"),
         "shared": (),
     },
-    # F15.1: the six security profile types, kept as one group because they are the six entry rows of
+    # The six security profile types, kept as one group because they are the six entry rows of
     # `PROFILE_SHAPE`. Only the sub-blocks the location rule can reach are stated, the same rule as every other
     # row: the schema declares `vsys` for the five types that can sit in a virtual system and not for
     # vulnerability, url-filtering or wildfire, so those three rows state no `vsys` and an entry the export
-    # places inside a virtual system for one of them is reported rather than printed. F16.1 adds the row for the
-    # seventh type, which declares no `shared` sub-block at all, so the placement rule answers the template
+    # places inside a virtual system for one of them is reported rather than printed. The seventh type carries
+    # its own row, which declares no `shared` sub-block at all, so the placement rule answers the template
     # placeholder for an entry the export holds at the top level.
     "panos_anti_spyware_security_profile": {
         "device_group": ("name", "panorama_device"),
@@ -270,7 +270,7 @@ LOCATION_SCHEMA = {
         "panorama": ("panorama_device",),
     },
     # A template variable sits inside a template or inside a template stack, so the two
-    # sub-blocks are the two the emitter can choose between (F6.5).
+    # sub-blocks are the two the emitter can choose between.
     "panos_template_variable": {
         "template": ("name", "panorama_device"),
         "template_stack": ("name", "panorama_device"),
@@ -296,14 +296,14 @@ LOCATION_SCHEMA = {
     },
     # The virtual-wire object places like the vlan interface: the pinned provider declares `ngfw`,
     # `shared` and `template` for it. `template_stack` is the sub-block the placement rule cannot
-    # reach for a config entry, so the row states none of it (F16.1).
+    # reach for a config entry, so the row states none of it.
     "panos_virtual_wire": {
         "ngfw": ("ngfw_device",),
         "shared": (),
         "template": ("name", "ngfw_device", "panorama_device"),
     },
     # A virtual system is the scope itself, and the export can only place it inside a template
-    # or a template stack, so this row has no `vsys` sub-block (F6.5).
+    # or a template stack, so this row has no `vsys` sub-block.
     "panos_vsys": {
         "template": ("name", "ngfw_device", "panorama_device"),
         "template_stack": ("name", "ngfw_device", "panorama_device"),
@@ -312,7 +312,7 @@ LOCATION_SCHEMA = {
         "vsys": ("name", "ngfw_device"),
         "template": ("name", "ngfw_device", "panorama_device", "vsys"),
     },
-    # F16.1: the zone protection container. The pinned provider declares `ngfw`, `template` and `template_stack`
+    # The zone protection container. The pinned provider declares `ngfw`, `template` and `template_stack`
     # for it and no `device_group` or `shared` sub-block, so a shared entry reaches no sub-block this run can use
     # and the placement rule answers the template placeholder for it. `template_stack` is the sub-block the
     # placement rule cannot reach for a config entry, so the row states none of it.
@@ -320,7 +320,7 @@ LOCATION_SCHEMA = {
         "ngfw": ("ngfw_device",),
         "template": ("name", "ngfw_device", "panorama_device"),
     },
-    # F7.8: the six filter containers place in a template or a template stack, the shape the pinned
+    # The six filter containers place in a template or a template stack, the shape the pinned
     # data source declares for each one.
     "panos_filters_access_list_routing_profile": {
         "ngfw": ("ngfw_device",),
@@ -354,7 +354,7 @@ LOCATION_SCHEMA = {
     },
 }
 
-# F5.5: the shape of every provider data source type, written from
+# The shape of every provider data source type, written from
 # `terraform providers schema -json` against the provider version the golden
 # provider.tf declares (v2.0.14), and pinned against the live schema by
 # tests/test_data_source_schema.py.
@@ -1454,9 +1454,9 @@ DATA_SOURCE_SCHEMA = {
     ),
 }
 
-# F6.5 decision 4, read the other way: the field that carries the entry name for a type the data table has no
+# The name-field decision, read the other way: the field that carries the entry name for a type the data table has no
 # row for. `entry_coverage.name_field` reads `DATA_SOURCE_SCHEMA` for the name fact, so the two resource-only
-# types need a fact source of their own. `panos_certificate_import` declares `name` (F7.14);
+# types need a fact source of their own. `panos_certificate_import` declares `name`;
 # `panos_virtual_router_interface` declares no name attribute, so the entry name reaches its block through the
 # field that names the object it points at. Pinned against the live schema by
 # tests/test_data_source_schema.py::test_the_name_level_asymmetries_stay_asymmetries.
@@ -1478,17 +1478,17 @@ EMITTED_TYPES = frozenset(
         "panos_service",
         "panos_service_group",
         # Policy containers (one resource per rule; per-device-group chains in
-        # XML order, F2.5)
+        # XML order)
         "panos_security_policy_rules",
         "panos_nat_policy_rules",
-        # F2.9: decryption and PBF rules emit as real v2 resources, one resource
-        # per rule, chained per device group (F2.5 position semantics)
+        # Decryption and PBF rules emit as real v2 resources, one resource
+        # per rule, chained per device group (position semantics)
         "panos_decryption_policy_rules",
         "panos_pbf_policy_rules",
         # Profiles (device-group scoped)
         "panos_security_profile_group",
-        # F15.1: the six security profile types, printed from the rows `PROFILE_SHAPE` states. The whole entry is
-        # readable, so no profile block prints a field the export did not state, which is the F2.9 condition that
+        # The six security profile types, printed from the rows `PROFILE_SHAPE` states. The whole entry is
+        # readable, so no profile block prints a field the export did not state, which is the condition that
         # kept them as comments.
         "panos_anti_spyware_security_profile",
         "panos_antivirus_security_profile",
@@ -1496,19 +1496,19 @@ EMITTED_TYPES = frozenset(
         "panos_url_filtering_security_profile",
         "panos_vulnerability_security_profile",
         "panos_wildfire_analysis_security_profile",
-        # F16.1: the seventh container, printed from the same table. The whole entry is readable there too, so the
+        # The seventh container, printed from the same table. The whole entry is readable there too, so the
         # report comment for the category goes.
         "panos_zone_protection_profile",
-        # Epic 18: the log forwarding container, printed from `LOG_FORWARDING_SHAPE`. It is the type that left
+        # The log forwarding container, printed from `LOG_FORWARDING_SHAPE`. It is the type that left
         # `NOT_EMITTED_TYPES` in the same commit as its table, its matrix row and its emitter.
         "panos_log_forwarding_profile",
-        # F7.14: the two certificate types. `panos_certificate_import` is the first emitted type with no data
+        # The two certificate types. `panos_certificate_import` is the first emitted type with no data
         # source, so the name rule reads its name fact through `RESOURCE_NAME_FIELDS`, and
         # `panos_certificate_profile` leaves `NOT_EMITTED_TYPES` because the whole entry is readable.
         "panos_certificate_import",
         "panos_certificate_profile",
         # Network (template scoped)
-        # F2.9: PBF path monitoring profiles (network/profiles/monitor-profile);
+        # PBF path monitoring profiles (network/profiles/monitor-profile);
         # template-scoped in v2. NOT the IPsec tunnel monitor profile.
         "panos_monitor_profile",
         "panos_ethernet_interface",
@@ -1532,7 +1532,7 @@ EMITTED_TYPES = frozenset(
         "panos_ike_gateway",
         "panos_ipsec_crypto_profile",
         "panos_ipsec_tunnel",
-        # F6.5: the scope objects. One resource per scope entry, in `scope.tf`, before the config
+        # The scope objects. One resource per scope entry, in `scope.tf`, before the config
         # inside the scope (`docs/CODEBASE_ASSEMBLY.md` §6).
         "panos_device_group",
         "panos_device_group_parent",
@@ -1540,7 +1540,7 @@ EMITTED_TYPES = frozenset(
         "panos_template_stack",
         "panos_template_variable",
         "panos_vsys",
-        # F7.8: the six routing-profile filter containers, one resource per entry (`filters.tf`).
+        # The six routing-profile filter containers, one resource per entry (`filters.tf`).
         "panos_filters_access_list_routing_profile",
         "panos_filters_as_path_access_list_routing_profile",
         "panos_filters_bgp_route_map_routing_profile",
@@ -1550,7 +1550,7 @@ EMITTED_TYPES = frozenset(
     }
 )
 
-# F6.5: the six scope object types, and the parsed key that names the scope each one places
+# The six scope object types, and the parsed key that names the scope each one places
 # itself inside. The key is the location sub-block name, so the block and the key agree. An empty
 # value is a scope that places itself at the top of its own chain (`panorama`), so `location`
 # prints the empty sub-block, the shape `shared = {}` already uses. A variable and a virtual
@@ -1567,7 +1567,7 @@ SCOPE_TYPES = frozenset(
     }
 )
 
-# The order the scope file prints its blocks in: the F3.9 level order (device group, then
+# The order the scope file prints its blocks in: the level order (device group, then
 # template), with the parent record read as part of the device group level, because it names the
 # relation between two device groups and not an object. `generate_scope_objects` prints in this
 # order, and within a type the entries print in document order.
@@ -1581,7 +1581,7 @@ SCOPE_LEVEL_ORDER = (
 )
 
 # The key the parse method records for the scope a scope entry sits in, in the order the emitter
-# tries it. Both keys are scope facts (F6.10.5), so the placement key is the fact the emitter reads
+# tries it. Both keys are scope facts, so the placement key is the fact the emitter reads
 # to choose the sub-block, and the property scan counts no property for either. A key can only name a
 # sub-block that declares `name`, because a placement is a scope name written inside another block, so
 # an empty set answers that the row's type has no location field for a container name and the entry
@@ -1598,9 +1598,9 @@ SCOPE_PLACEMENT = {
 }
 
 # The block that answers a name written inside a scope block's `location`, or inside an `action`
-# block (F6.7): the type that defines that scope. A name inside a location or a filter list is not
+# block: the type that defines that scope. A name inside a location or a filter list is not
 # a `.name` reference, so the reference rule cannot reach it; `sanity_checks.check_scope_blocks` and
-# `sanity_checks.check_actions` read this table (F6.5, F6.7). The `device_group` row is read by the
+# `sanity_checks.check_actions` read this table. The `device_group` row is read by the
 # action rule: the scope rule never sees it, because the six scope types place themselves and print
 # no device-group name inside a location.
 SCOPE_ANSWER = {
@@ -1609,7 +1609,7 @@ SCOPE_ANSWER = {
     "template_stack": "panos_template_stack",
 }
 
-# F6.7: the one mapping from an `action` field to the scope fact it names. The emitter reads it
+# The one mapping from an `action` field to the scope fact it names. The emitter reads it
 # (fact to field) and the gate reads it (field to fact), so no branch names the fields again. The
 # `name` field of a push shape names the fact its `type` states, so its row states the field that
 # carries the fact key rather than a fact. A fact the provider cannot name in a commit filter
@@ -1623,12 +1623,12 @@ ACTION_FILTERS = {
     "name": "type",
 }
 
-# F6.7: the two action types the pinned schema declares (2.0.14), written from
+# The two action types the pinned schema declares (2.0.14), written from
 # `terraform providers schema -json` and pinned against the live schema by
 # `tests/test_commit_actions.py`. One row: the fields the action declares with their value shapes,
 # and the fields the row requires. An action declares no `location`, so the `location_present` rule
 # does not read it, and an action names no entry, so no coverage matrix row covers an `action`
-# block (the decision F5.5 made for a `data` block).
+# block (the decision made for a `data` block).
 ACTION_SCHEMA = {
     "panos_commit": (
         (),
@@ -1694,20 +1694,20 @@ SCOPE_SHAPE = {
     "panos_vsys": {},
 }
 
-# F6.6: the value-to-variable mapping (`docs/CODEBASE_ASSEMBLY.md` §9). One row per field the emitter
+# The value-to-variable mapping (`docs/CODEBASE_ASSEMBLY.md` §9). One row per field the emitter
 # prints — the fields `LOCATION_SCHEMA` declares, and the leaf fields `PROTOCOL_SHAPE` states — and what
 # the block prints for it. The mapping is a table, so the emitter reads it and the gate reads it, and no
 # emitter branch decides the shape for one type. A property is the entry's content, not a site value, so
 # the table holds no property row except the `sensitive` rows: a field the provider marks sensitive
 # cannot reach a generated file as a literal, so the block prints the reference for it even when the
-# value is the entry's content. F7.7: such a name is a property only for the matrix row that covers the entry
-# the run read it in. `panos_template_variable` prints its value as a literal (F6.5 decision 3,
-# recorded in `backlog.md`). `variable` names the value through the §5 rule in `naming.py`.
+# value is the entry's content. Such a name is a property only for the matrix row that covers the entry
+# the run read it in. `panos_template_variable` prints its value as a literal (recorded in
+# `backlog.md`). `variable` names the value through the §5 rule in `naming.py`.
 VARIABLE = "variable"
 LITERAL = "literal"
 # A field the provider marks `sensitive`: the block prints the reference, and no generated file states the
 # value. The name is `naming.py` applied to the entry that holds the field, because a value cannot name itself
-# (`backlog.md`, the value the parse cannot carry). F7.7: the run can read the value for such a field inside an
+# (`backlog.md`, the value the parse cannot carry). The run can read the value for such a field inside an
 # entry, and it holds it only to decide the name, so no `.tfvars` line and no site row is written for it.
 REFERENCE_ONLY = "reference_only"
 # The shape for a site fact the tool cannot name. The run names the variable, holds no value for it, and the
@@ -1717,7 +1717,7 @@ REFERENCE_ONLY = "reference_only"
 # `reference_only` row's rule alone, so the credential rule (§11) has no row in this table.
 OPERATOR_SUPPLIED = "operator_supplied"
 # The printed form of a `reference_only` field the export cannot carry: a credential-shaped fact the parse has
-# no value for, so the name rule has nothing to name (F7.7) and the block prints this marker instead. The
+# no value for, so the name rule has nothing to name and the block prints this marker instead. The
 # operator replaces it before apply, which is the gate rule `check_placeholders` reports as a WARN. One
 # statement, read by the print site (`printed_value`), the gate, the report, and the pins.
 PLACEHOLDER_TEXT = "***CHANGE_ME***"
@@ -1725,7 +1725,7 @@ VALUE_VARIABLES = {
     # The device the site names. Hardware replacement changes the serial, and a literal prints in every
     # resource inside the template, so this is the value a codebase changes per site (§9 rule 1).
     "ngfw_device": VARIABLE,
-    # The entry name is the row identity (F6.5 rule 3), not a site value.
+    # The entry name is the row identity (rule 3), not a site value.
     "name": LITERAL,
     # A virtual system is a scope name, not a site value.
     "vsys": LITERAL,
@@ -1733,16 +1733,16 @@ VALUE_VARIABLES = {
     # field the tool never prints. The Panorama host is the credential rule's host fact (§11), read through
     # the `hostname` row below.
     "panorama_device": LITERAL,
-    # The parse records no rulebase (F3.5), so no value reaches the block.
+    # The parse records no rulebase, so no value reaches the block.
     "rulebase": LITERAL,
-    # The three provider `sensitive` facts in the protocol object (F7.1, F7.7): the run reads them, the block
+    # The three provider `sensitive` facts in the protocol object: the run reads them, the block
     # prints the reference, the run declares the variable, and no generated file states the value. The export
     # carries no value for `key` on an IKE gateway, so the run reads nothing there and the block prints
     # `PLACEHOLDER_TEXT`, the same shape word read through the print site.
     "secret": REFERENCE_ONLY,
     "key": REFERENCE_ONLY,
     "password": REFERENCE_ONLY,
-    # F7.14: the two `sensitive` facts inside `certificate/local`, which `CERTIFICATE_SHAPE` marks. The value
+    # The two `sensitive` facts inside `certificate/local`, which `CERTIFICATE_SHAPE` marks. The value
     # is read to name the variable only, so the block prints the reference and no generated file states it.
     "private_key": REFERENCE_ONLY,
     "passphrase": REFERENCE_ONLY,
@@ -1757,7 +1757,7 @@ VALUE_VARIABLES = {
     "target": OPERATOR_SUPPLIED,
 }
 
-# F7.1, F7.2: the shape of the `protocol` object attribute on `panos_virtual_router`, written from the live
+# The shape of the `protocol` object attribute on `panos_virtual_router`, written from the live
 # provider schema measured 2026-10-31, and the `ospfv3` levels measured 2026-11-01
 # (`tests/test_protocol_object.py` pins every row against it). One
 # row per level the converter prints, plus the `sensitive` decision rows the emitter uses when a parse
@@ -1767,17 +1767,17 @@ VALUE_VARIABLES = {
 #
 # `shape` is one of `SHAPE_WORDS`. `fields` states the field name -> the shape word, in the print order.
 # `selects` is the mapping from the report value to the key a `one_of` level prints, and it is the one place
-# the table states a choice (F7.12): the keys it names are the attributes the provider reads as exactly one.
+# the table states a choice: the keys it names are the attributes the provider reads as exactly one.
 # An empty `selects` means the row states no choice, so no choice rule reaches it. The choice can be the whole
 # value, which is the `one_of` row where `selects` names every attribute the provider declares for the level,
-# or part of a value, where the row also states other fields and the choice is read per entry (F7.12).
+# or part of a value, where the row also states other fields and the choice is read per entry.
 # `sensitive` names the fields the provider marks sensitive.
 SHAPE_WORDS = ("string", "bool", "number", "object", "string_list", "member_list", "one_of", "block")
 
 # Each shape word as the provider schema states it: a level word is a nesting mode, and a leaf word is a
 # type. `one_of`, `block` and `object` are all the `single` mode, and a `member_list` is a `list` whose
 # members are values, so the two list words read the same way. The two shape-table pins read this one
-# mapping instead of each stating its own (F7.1, F7.8).
+# mapping instead of each stating its own.
 SHAPE_TO_SCHEMA = {
     "string_list": "list",
     "member_list": "list",
@@ -1796,7 +1796,7 @@ SHAPE_TO_SCHEMA = {
 # object, which is why the gate treats `block` as `object`). A field the export does not state has no value,
 # so presence is the whole shape rule.
 # `member_list` is the `string_list` shape with the extra rule that its members are values, which is what the
-# provider declares for a field whose type is `['list', 'string']` (F7.6). A shape word is what the table
+# provider declares for a field whose type is `['list', 'string']`. A shape word is what the table
 # states, so the reader's own inverse keeps reading the family word: `sanity_checks.SHAPE_READS_AS` is the one
 # place that states which word a specialization reads back as.
 PROTOCOL_TYPE = "panos_virtual_router"
@@ -1804,11 +1804,11 @@ PROTOCOL_FIELD = "protocol"
 
 # The one exception to the field name to element name rule (`PanoramaParser._protocol_xml_name`), which
 # turns `_` into `-`. The provider spells `strict_l_s_a_checking` for the element a PAN-OS export names
-# `strict-lsa-checking`, because it splits the initialism, so the rule cannot produce it (F7.3).
+# `strict-lsa-checking`, because it splits the initialism, so the rule cannot produce it.
 XML_NAME_EXCEPTIONS = {"strict_l_s_a_checking": "strict-lsa-checking"}
 
 PROTOCOL_SHAPE: dict[str, dict] = {
-    # F7.10: the two redistribution profile lists are levels the provider declares for `protocol`, so the row
+    # The two redistribution profile lists are levels the provider declares for `protocol`, so the row
     # states them and the two methods named by the field names read them (`_parse_router` calls a parse method
     # for each field this row states). Field order is the print order, so the fields the row already stated keep
     # their order and the two new entry levels are appended in the order the schema names them.
@@ -1909,9 +1909,9 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.6: `policy` is the fifth level the provider declares for `bgp`, so the row states it and the reader
-    # fills it. F7.7 put the `auth_profile` level into the table, so the reader fills it too.
-    # F7.10 added the eight fields the row did not state, which the provider declares for this level: five
+    # `policy` is the fifth level the provider declares for `bgp`, so the row states it and the reader
+    # fills it. The `auth_profile` level is in the table, so the reader fills it too. The row states the
+    # eight fields the provider declares for this level: five
     # `bool` values, two `single` levels, and the `dampening_profile` entry level. The fields the row already
     # stated keep their order, and the new fields follow in the order the schema names them.
     "protocol/bgp": {
@@ -1995,7 +1995,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.11: the two `bool` fields the row did not state. Field order is the print order, so the four fields the
+    # The two `bool` fields the row did not state. Field order is the print order, so the four fields the
     # row already stated keep their order and the two new fields follow in the order the schema names them.
     "protocol/bgp/peer_group": {
         "shape": "string_list",
@@ -2045,7 +2045,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.11: the nine fields the row did not state, in the order the schema names them. Three of them are
+    # The nine fields the row did not state, in the order the schema names them. Three of them are
     # `single` levels the parse reads through the rows below, so the row states them as `object`.
     "protocol/bgp/peer_group/peer": {
         "shape": "string_list",
@@ -2069,7 +2069,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "sensitive": frozenset(),
     },
     # A `single` level inside an entry holds no entry, so `CONTAINER_TABLE` states no row for it and the
-    # property scan measures the field of the entry that holds it, not the fields inside it (F7.11).
+    # property scan measures the field of the entry that holds it, not the fields inside it.
     "protocol/bgp/peer_group/peer/bfd": {
         "shape": "object",
         "fields": {"profile": "string"},
@@ -2118,7 +2118,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.12: the provider reads this level as exactly one of its two attributes, so the row states the choice as
+    # The provider reads this level as exactly one of its two attributes, so the row states the choice as
     # `selects`. Measured 2026-11-03 with `terraform validate` (provider 2.0.14, Terraform 1.16.2): the level
     # refuses 2 attributes when one is required, and it refuses none. The choice is the whole value, so `selects`
     # names every attribute the provider declares here, and the identity holds because the export spells the
@@ -2129,7 +2129,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {"fqdn": "fqdn", "ip": "ip"},
         "sensitive": frozenset(),
     },
-    # F7.11: the seven fields the row did not state. `set_community` and `set_extended_community` are a
+    # The seven fields the row did not state. `set_community` and `set_extended_community` are a
     # `['list', 'string']` type, so the `member_list` word states them: the members are values, so no level row
     # stands under this row and the walk never enters it.
     "protocol/bgp/redist_rules": {
@@ -2150,7 +2150,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.7: the four auth profile levels are the levels the four parse methods read. A field the provider marks
+    # The four auth profile levels are the levels the four parse methods read. A field the provider marks
     # `sensitive` is printed as the variable reference, so each row states its `sensitive` set.
     "protocol/bgp/auth_profile": {
         "shape": "string_list",
@@ -2158,7 +2158,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset({"secret"}),
     },
-    # F7.9: the seven fields measured 2026-11-03 are the fields `parse_ospf` reads, so the row states them.
+    # The seven fields measured 2026-11-03 are the fields `parse_ospf` reads, so the row states them.
     # Field order is the print order: the two fields the row already stated keep their order, the three
     # `bool` fields follow in the order the schema names them, then the single-object levels in the order
     # the `ospfv3` row states them, then the two entry levels in the same order. None of these fields is
@@ -2216,7 +2216,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.4: the four area sub-levels the provider declares, measured 2026-11-02. `default_route` is not a
+    # The four area sub-levels the provider declares, measured 2026-11-02. `default_route` is not a
     # child of `type`: the provider declares it inside the `nssa` and the `stub` bodies, and
     # `nssa_ext_range` only inside `nssa`, so the rows are the bodies' fields. The two routing levels stay
     # separate rows, because the provider declares `instance_id` for `ospfv3` and not for `ospf`.
@@ -2328,16 +2328,16 @@ PROTOCOL_SHAPE: dict[str, dict] = {
     },
     # A range entry is the entry name plus the choice the provider requires: `terraform validate` refuses a
     # range element with no `advertise` or `suppress`, so the shape table states both as `block` fields and
-    # the export's presence is the value (F7.1).
+    # the export's presence is the value.
     "protocol/ospf/area/range": {
         "shape": "string_list",
         "fields": {"name": "string", "advertise": "block", "suppress": "block"},
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.11: the eight fields the row did not state, in the order the schema names them. `bfd` is the `single`
+    # The eight fields the row did not state, in the order the schema names them. `bfd` is the `single`
     # level the row states as `object`, and the entry it belongs to is inside an area entry, so the property
-    # scan measures the entry's own fields only (F4.4 scan scope).
+    # scan measures the entry's own fields only (scan scope).
     "protocol/ospf/area/interface": {
         "shape": "string_list",
         "fields": {
@@ -2396,7 +2396,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.7: `md5` is an entry level inside the profile entry, so the reader fills it through `_protocol_body`,
+    # `md5` is an entry level inside the profile entry, so the reader fills it through `_protocol_body`,
     # which reaches it through the field the profile row states. The container table states no row for it,
     # because an entry inside an entry is not in the scan scope.
     "protocol/ospf/auth_profile": {
@@ -2411,14 +2411,14 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset({"key"}),
     },
-    # F7.2: the `ospfv3` levels `parse_ospfv3` reads, measured 2026-11-01 against the pinned provider. The
+    # The `ospfv3` levels `parse_ospfv3` reads, measured 2026-11-01 against the pinned provider. The
     # area subtree states the same shape the `ospf` rows state, field for field, because the provider
     # declares the same fields for both levels; the rows stay separate because the levels are separate. The
     # two are not identical: `ospfv3` declares `instance_id` on `area/interface` and on `area/virtual_link`,
     # and `ospf` does not. A level the parse does not read has no row, so the gate refuses it.
-    # F7.3: the four levels measured 2026-11-02 are the scalar levels the provider declares for this level
-    # and `parse_ospfv3` reads. F7.7 added `auth_profile`, the level the same method reads through
-    # `_protocol_branch`. F7.10 added the three `bool` fields the row did not state, appended in the order the
+    # The four levels measured 2026-11-02 are the scalar levels the provider declares for this level
+    # and `parse_ospfv3` reads. `auth_profile` is the level the same method reads through
+    # `_protocol_branch`, and the three `bool` fields the row states follow in the order the
     # schema names them.
     "protocol/ospfv3": {
         "shape": "object",
@@ -2475,12 +2475,12 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.7: the `ospfv3` auth profile, measured 2026-11-03 against the pinned provider. `ah` and
+    # The `ospfv3` auth profile, measured 2026-11-03 against the pinned provider. `ah` and
     # `esp/authentication` are choice levels: the export states the alternative by presence under the level, so
     # the row states the alternatives as `selects` keys, and each alternative that declares an attribute is its
     # own row. `none` declares no attribute, so it is the `block` field inside the row that holds it. Every
     # alternative holds only `key`, which the provider marks `sensitive`.
-    # F7.12: the entry itself states exactly one of the two alternatives, which `terraform validate` reads as one
+    # The entry itself states exactly one of the two alternatives, which `terraform validate` reads as one
     # (and only one), so the row states the choice as `selects` over two of the four attributes the provider
     # declares for the entry. The two that are not alternatives stay fields.
     "protocol/ospfv3/auth_profile": {
@@ -2582,7 +2582,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset({"key"}),
     },
-    # F7.11: `authentication` is the one field the row did not state, so the row is now the whole measurement.
+    # `authentication` is the one field the row did not state, so the row is now the whole measurement.
     # Field order is the print order: the five fields the row already stated keep their order and the new field
     # is appended.
     "protocol/ospfv3/area": {
@@ -2598,7 +2598,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.4: the same shape the `ospf` row states, plus the `instance_id` the provider declares for this
+    # The same shape the `ospf` row states, plus the `instance_id` the provider declares for this
     # level only.
     "protocol/ospfv3/area/virtual_link": {
         "shape": "string_list",
@@ -2696,7 +2696,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.11: the same nine fields the `ospf` row gains, in the same order, plus `instance_id`, which the provider
+    # The same nine fields the `ospf` row gains, in the same order, plus `instance_id`, which the provider
     # declares for this level only. An interface entry sits inside an area entry, so these fields stay grounded
     # by the table and add no property to the row `COVERAGE_MATRIX` states for the router.
     "protocol/ospfv3/area/interface": {
@@ -2757,10 +2757,10 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.5: the `rip` levels, measured 2026-11-02. `rip` declares no `router_id`, no `area` and no
+    # The `rip` levels, measured 2026-11-02. `rip` declares no `router_id`, no `area` and no
     # `neighbor`, so it has no area row and no choice row outside `default_route`. The two `auth_profile`
     # rows state the `sensitive` decision only, because no parse method reads an auth profile body
-    # (`backlog.md`, F7.7).
+    # (`backlog.md`).
     "protocol/rip": {
         "shape": "object",
         "fields": {
@@ -2838,7 +2838,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset(),
     },
-    # F7.7: the same two shapes as the `ospf` rows, read by `parse_rip`.
+    # The same two shapes as the `ospf` rows, read by `parse_rip`.
     "protocol/rip/auth_profile": {
         "shape": "string_list",
         "fields": {"name": "string", "password": "string", "md5": "string_list"},
@@ -2851,7 +2851,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
         "selects": {},
         "sensitive": frozenset({"key"}),
     },
-    # F7.6: the `policy` levels `parse_bgp` reads, measured 2026-11-02 against the pinned provider 2.0.14.
+    # The `policy` levels `parse_bgp` reads, measured 2026-11-02 against the pinned provider 2.0.14.
     "protocol/bgp/policy": {
         "shape": "object",
         "fields": {
@@ -3535,7 +3535,7 @@ PROTOCOL_SHAPE: dict[str, dict] = {
     },
 }
 
-# F7.8: the six filter containers sit outside the `protocol` object, so their shape is its own table.
+# The six filter containers sit outside the `protocol` object, so their shape is its own table.
 # One row per level, and each row is the shape the pinned provider (2.0.14) declares for it, read through
 # `terraform providers schema -json` and pinned by tests/test_filter_containers.py.
 #
@@ -4480,7 +4480,7 @@ FILTER_XML_NAME_EXCEPTIONS = {
     },
 }
 
-# F7.14: the two certificate containers, written from the live provider schema measured 2026-11-05.
+# The two certificate containers, written from the live provider schema measured 2026-11-05.
 # One row per level the converter prints. `certificate` is the container a config section holds, so the
 # entry row is the object one resource block prints; `certificate_profile` is the same shape for the
 # profile. `certificate/local` is the one place the table states the choice the export makes by presence:
@@ -4581,7 +4581,7 @@ def certificate_path(resource: str) -> str | None:
 # table holds, so the chain is stated once here and each key reads it, which keeps a key line inside the lint limit.
 NET_INSPECTION_CONTEXT = "zone-protection-profile/net_inspection/rule/signature/or_condition/and_condition/operator"
 
-# F15.1: the security profile containers as their own shape table, and F16.1 adds the seventh. Six sit under the
+# The security profile containers as their own shape table; the seventh is its own row. Six sit under the
 # `profiles` group and zone protection sits outside it, so each container is its own resource block: one row per
 # level the converter prints, read through `terraform providers schema -json` on the pinned provider (2.0.15) and
 # pinned by tests/test_profile_blocks.py.
@@ -6935,7 +6935,7 @@ PROFILE_SHAPE: dict[str, dict] = {
     },
 }
 
-# Epic 18, `docs/ARCHITECTURE.md` §4.13: the log forwarding container. The entry row is the container element
+# `docs/ARCHITECTURE.md` §4.13: the log forwarding container. The entry row is the container element
 # itself, so the row set is the element chain the pinned provider states for the type. Each row states every
 # attribute the pinned schema declares for its level, in the order the schema names them with the entry name first,
 # which is the print order. The two `selects` rows are the two levels `terraform validate` reads as exactly one, and
@@ -7050,7 +7050,7 @@ def profile_path(resource: str) -> str | None:
     return None
 
 
-# Epic 18: the log forwarding container. The lookup is the same fact `CONTAINER_TABLE` states in its row note, so
+# The log forwarding container. The lookup is the same fact `CONTAINER_TABLE` states in its row note, so
 # `tests/test_log_forwarding_blocks.py` pins the two against each other instead of letting this be a second
 # decision. The one entry row is the container, so the lookup holds one pair.
 LOG_FORWARDING_TYPES = {"log-settings/profiles": "panos_log_forwarding_profile"}
@@ -7076,9 +7076,9 @@ class ShapeTable:
     """One shape table: its rows, and the input spellings the field-name rule cannot produce.
 
     The reader, the printer and the gate rule walk a level through this object, so no method writes a
-    field name of its own (F7.1 rule): the table is the only shape owner. `exceptions` is the spelling map
+    field name of its own (rule): the table is the only shape owner. `exceptions` is the spelling map
     for this table, keyed by the container path, because one provider field name can spell two ways in the
-    input (F7.8). `xml_name` is the one rule that turns a table name into the tag the input spells.
+    input. `xml_name` is the one rule that turns a table name into the tag the input spells.
     """
 
     def __init__(
@@ -7106,7 +7106,7 @@ class ShapeTable:
 
     @staticmethod
     def field_name(path: str) -> str:
-        """The field the path names, which is the last part of the path (F7.1)."""
+        """The field the path names, which is the last part of the path."""
         return path.rsplit("/", 1)[-1]
 
     def xml_name(self, field: str, path: str = "") -> str:
@@ -7136,7 +7136,7 @@ CERTIFICATE_TABLE = ShapeTable(
 # group for the six and the entry itself for the seventh. The profile table states no spelling exception, because
 # every profile field name reaches the input element name through `xml_name`.
 PROFILE_TABLE = ShapeTable("PROFILE_SHAPE", PROFILE_SHAPE, word="profile", rule="profile_blocks", root="profiles")
-# Epic 18: the fifth shape table. `root` names the container element the entry row is, so the walk names no
+# The fifth shape table. `root` names the container element the entry row is, so the walk names no
 # container of its own. The table states no spelling exception, because every field name it states reaches the input
 # element name through `xml_name` (`docs/ARCHITECTURE.md` §4.13 rule 4). `rule` names the gate rule that reads these
 # rows, and the function that reads them is `sanity_checks.check_log_forwarding_blocks`.
@@ -7162,16 +7162,16 @@ REPORT_ONLY_TYPES = frozenset(
         # application filter (category/subcategory/technology/risk lists) is
         # a different concept with no v2 resource.
         "panos_application_filter",
-        # F7.1: BGP and OSPF data is printed as the `protocol` object attribute on `panos_virtual_router`, so
+        # BGP and OSPF data is printed as the `protocol` object attribute on `panos_virtual_router`, so
         # these six types no longer have a report row. The provider has no separate resource for a peer group,
-        # a peer, an area, or an area interface, and an OSPF interface outside an area has no field, so F4.3
-        # rule 3 keeps a name reference on its parent row and the manual report names what no field can
+        # a peer, an area, or an area interface, and an OSPF interface outside an area has no field, so the
+        # table keeps a name reference on its parent row and the manual report names what no field can
         # express.
-        # F2.9: no v2 resource for application override rules or QoS profiles;
+        # No v2 resource for application override rules or QoS profiles;
         # the captured rule/profile data goes to MANUAL_SETUP_REPORT.txt.
         "panos_application_override",
         "panos_qos_profile",
-        # F2.9: no v2 resource for IPsec tunnel monitor profiles
+        # No v2 resource for IPsec tunnel monitor profiles
         # (network/tunnel-monitor/monitor-profile). panos_monitor_profile is a
         # different PAN-OS object (PBF path monitoring), verified against the
         # provider source (pango: network/profiles/monitor-profile).
@@ -7179,8 +7179,8 @@ REPORT_ONLY_TYPES = frozenset(
     }
 )
 
-# v2 resource types that exist but the converter intentionally does not emit
-# (F2.9). The parser captures only the name and description of these objects;
+# v2 resource types that exist but the converter intentionally does not emit. The parser captures only the
+# name and description of these objects;
 # the bodies that make them functional (match lists, SIP/UDP/TCP/ICMP/DNS
 # options) are not parsed. Emitting an empty profile would silently create a
 # misconfigured object, so the data goes to MANUAL_SETUP_REPORT.txt with the
@@ -7195,7 +7195,7 @@ NOT_EMITTED_TYPES = {
     ),
 }
 
-# Coverage matrix (F2.8): provider resource <-> Panorama XML element.
+# Coverage matrix: provider resource <-> Panorama XML element.
 #
 # One row per EMITTED_TYPES type. Fields:
 #   resource     - the provider v2 resource type the generator emits.
@@ -7365,7 +7365,7 @@ COVERAGE_MATRIX = (
             "disabled",
             "log_end",
             "log_start",
-            # F4.4: the parsed-object key the emitter reads for the profile group reference,
+            # The parsed-object key the emitter reads for the profile group reference,
             # printed as `profile_setting.group`
             "profile_group",
             "services",
@@ -7396,7 +7396,7 @@ COVERAGE_MATRIX = (
         ),
     },
     {
-        # F2.9: decryption rules emit as real v2 resources (one per rule)
+        # Decryption rules emit as real v2 resources (one per rule)
         "resource": "panos_decryption_policy_rules",
         "xml_element": "decryption/rules/entry",
         "xml_name": "Decrypt-HTTPS",
@@ -7423,7 +7423,7 @@ COVERAGE_MATRIX = (
         ),
     },
     {
-        # F2.9: PBF rules emit as real v2 resources (one per rule)
+        # PBF rules emit as real v2 resources (one per rule)
         "resource": "panos_pbf_policy_rules",
         "xml_element": "pbf/rules/entry",
         "xml_name": "PBF-Forward",
@@ -7467,7 +7467,7 @@ COVERAGE_MATRIX = (
         ),
     },
     {
-        # F7.14: the two certificate types. `local` is the one property the certificate row states, because the
+        # The two certificate types. `local` is the one property the certificate row states, because the
         # emitter prints the shape the table states for the level and reads nothing else from the entry.
         "resource": "panos_certificate_import",
         "xml_element": "certificate/entry",
@@ -7506,7 +7506,7 @@ COVERAGE_MATRIX = (
         ),
     },
     {
-        # F2.9: PBF path monitoring profiles are template-scoped in v2;
+        # PBF path monitoring profiles are template-scoped in v2;
         # a different PAN-OS object from the IPsec tunnel monitor profile
         "resource": "panos_monitor_profile",
         "xml_element": "profiles/monitor-profile/entry",
@@ -7682,31 +7682,31 @@ COVERAGE_MATRIX = (
         "fixture": "virtual_routers.xml",
         "output_file": "virtual_routers.tf",
         "emitter": ("generate_virtual_routers",),
-        # F7.1: the emitter reads the protocol fields through `PROTOCOL_SHAPE`, so the measured set is the
+        # The emitter reads the protocol fields through `PROTOCOL_SHAPE`, so the measured set is the
         # fields the table declares for the levels this row covers plus the reads `generate_virtual_routers`
         # states on its own. A level dict the parse builds is not a recorded object, so a field the table
         # declares for the `bgp` and `ospf` levels is grounded by the table, not by the measurement: the
         # emitter test in tests/test_coverage_matrix.py covers those, and the limit is in backlog.md.
-        # F7.3: an export rule is an entry, so the scan measures its fields, and `new_path_type` and `new_tag`
+        # An export rule is an entry, so the scan measures its fields, and `new_path_type` and `new_tag`
         # join the measured set through `tests/fixtures/ospfv3.xml`. The three single-object levels hold no
         # entry, so they stay grounded by the table.
-        # F7.4: `virtual_link` is a field of the area entry, which this row covers, so the scan measures it.
+        # `virtual_link` is a field of the area entry, which this row covers, so the scan measures it.
         # The levels inside an entry are not in the scan scope, so `neighbor` and the fields of a
         # `nssa_ext_range` entry stay grounded by the table.
-        # F7.5: `authentication`, `bfd`, `default_route` and `mode` join the measured set through a `rip`
+        # `authentication`, `bfd`, `default_route` and `mode` join the measured set through a `rip`
         # interface entry, which this row covers. `bfd` is measured as the field of the entry, not as the
         # level inside it, because the level dict the parse builds is not a recorded object.
-        # F7.6: the four policy entry levels this row covers join the measured set. A policy level inside an
+        # The four policy entry levels this row covers join the measured set. A policy level inside an
         # entry is not in the scan scope, so its fields stay grounded by the table, and a member list is read
         # as the field of the entry that holds it.
-        # F7.7: an auth profile entry is in the scan scope, so its fields join the measured set. The levels
+        # An auth profile entry is in the scan scope, so its fields join the measured set. The levels
         # inside it (`md5`, `ah`, `esp`) are read as the fields of the entry that holds them, and an `md5` entry
         # inside a profile entry is not in the scan scope, so `key` stays grounded by the table.
-        # F7.10: the three entry levels this row covers join the measured set, so `filter`, `priority` and the
+        # The three entry levels this row covers join the measured set, so `filter`, `priority` and the
         # six `dampening_profile` fields are declared. The levels inside a redist profile entry (`action`,
         # `filter`, `filter/bgp`) hold no entry, so they stay grounded by the table, and the `bgp` and `ospfv3`
-        # fields F7.10 added are read through the level dict, not through an entry.
-        # F7.11: the sixteen properties a scan-scope entry measures are the fields the six rows gained. A
+        # fields the row states are read through the level dict, not through an entry.
+        # The sixteen properties a scan-scope entry measures are the fields the six rows gained. A
         # `single` level inside an entry (`bfd`, `connection_options`, `subsequent_address_family_identifier`) is
         # measured as the field of the peer entry that holds it, and the fields inside it are not. An interface
         # entry sits inside an area entry, so the fields the two interface rows gained stay grounded by the
@@ -7880,7 +7880,7 @@ COVERAGE_MATRIX = (
         ),
     },
     {
-        # F6.5: the scope objects. One file for the run (`scope.tf`), written before the config
+        # The scope objects. One file for the run (`scope.tf`), written before the config
         # inside the scope. The entry name is the row identity, so it is not a property.
         # `parent` is on this row because the emitter reads it for the parent record below, and the
         # property scan measures one entry against the row that covers its container. The device group
@@ -7928,7 +7928,7 @@ COVERAGE_MATRIX = (
         "properties": ("default_vsys", "description", "devices", "templates"),
     },
     {
-        # `template_stack` is a scope fact (F6.10.5), so the row lists no property for it: the
+        # `template_stack` is a scope fact, so the row lists no property for it: the
         # emitter reads it to choose the location sub-block, and the fact is part of the row identity
         # (`entry_coverage.NON_FIELD_KEYS`). The value prints as a literal, because the block is the
         # PAN-OS variable and the tool cannot know which values a module takes as parameters
@@ -7962,7 +7962,7 @@ COVERAGE_MATRIX = (
         "fixture": "filter_containers.xml",
         "output_file": "filters.tf",
         "emitter": ("generate_filter_containers",),
-        # F7.8: the emitter prints the fields the entry row states, so the properties are the
+        # The emitter prints the fields the entry row states, so the properties are the
         # entry row's fields without the entry name, and the scan measures them through the fixture.
         "properties": ("description", "type"),
     },
@@ -7974,7 +7974,7 @@ COVERAGE_MATRIX = (
         "fixture": "filter_containers.xml",
         "output_file": "filters.tf",
         "emitter": ("generate_filter_containers",),
-        # F7.8: the emitter prints the fields the entry row states, so the properties are the
+        # The emitter prints the fields the entry row states, so the properties are the
         # entry row's fields without the entry name, and the scan measures them through the fixture.
         "properties": ("aspath_entries", "description"),
     },
@@ -7986,7 +7986,7 @@ COVERAGE_MATRIX = (
         "fixture": "filter_containers.xml",
         "output_file": "filters.tf",
         "emitter": ("generate_filter_containers",),
-        # F7.8: the emitter prints the fields the entry row states, so the properties are the
+        # The emitter prints the fields the entry row states, so the properties are the
         # entry row's fields without the entry name, and the scan measures them through the fixture.
         "properties": ("description", "type"),
     },
@@ -7998,7 +7998,7 @@ COVERAGE_MATRIX = (
         "fixture": "filter_containers.xml",
         "output_file": "filters.tf",
         "emitter": ("generate_filter_containers",),
-        # F7.8: the emitter prints the fields the entry row states, so the properties are the
+        # The emitter prints the fields the entry row states, so the properties are the
         # entry row's fields without the entry name, and the scan measures them through the fixture.
         "properties": ("description", "type"),
     },
@@ -8010,7 +8010,7 @@ COVERAGE_MATRIX = (
         "fixture": "filter_containers.xml",
         "output_file": "filters.tf",
         "emitter": ("generate_filter_containers",),
-        # F7.8: the emitter prints the fields the entry row states, so the properties are the
+        # The emitter prints the fields the entry row states, so the properties are the
         # entry row's fields without the entry name, and the scan measures them through the fixture.
         "properties": ("description", "route_map"),
     },
@@ -8022,11 +8022,11 @@ COVERAGE_MATRIX = (
         "fixture": "filter_containers.xml",
         "output_file": "filters.tf",
         "emitter": ("generate_filter_containers",),
-        # F7.8: the emitter prints the fields the entry row states, so the properties are the
+        # The emitter prints the fields the entry row states, so the properties are the
         # entry row's fields without the entry name, and the scan measures them through the fixture.
         "properties": ("bgp", "connected_static", "description", "ospf", "ospfv3", "rip"),
     },
-    # F15.1: the six security profile containers. The emitter prints the fields the entry row of
+    # The six security profile containers. The emitter prints the fields the entry row of
     # `PROFILE_SHAPE` states, so each row's properties are that row's fields without the entry
     # name, in the sorted order `captured_fields` reads, and the pin grounds them through the table.
     # `xml_name` is the entry the kitchen-sink fixture names for the container.
@@ -8138,7 +8138,7 @@ COVERAGE_MATRIX = (
         "emitter": ("generate_security_profiles",),
         "properties": ("description", "disable_override", "rules"),
     },
-    # F16.1: the seventh container. The properties are the entry row's fields without the entry name, in the
+    # The seventh container. The properties are the entry row's fields without the entry name, in the
     # order the row states them, which is the order `captured_fields` reads.
     {
         "resource": "panos_zone_protection_profile",
@@ -8185,7 +8185,7 @@ COVERAGE_MATRIX = (
             "tcp_reject_non_syn",
         ),
     },
-    # Epic 18: the log forwarding container, read through `LOG_FORWARDING_SHAPE`. The row is the entry row's fields
+    # The log forwarding container, read through `LOG_FORWARDING_SHAPE`. The row is the entry row's fields
     # without the entry name, which is what the property scan measures for the entry the row covers. The levels
     # inside the entry are read through the table but hold entries of their own, so no row of this table covers an
     # entry inside `match-list`, and the scan measures nothing for it.

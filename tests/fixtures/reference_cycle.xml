@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F6.3: the cycle fixture for the edge list between units.
+<!-- The cycle fixture for the edge list between units.
 
      Each unit declares one interface name and references the name the other unit declares, so the edge
      graph has one cycle. Both references stay plain strings, so both are recorded for the referrer's

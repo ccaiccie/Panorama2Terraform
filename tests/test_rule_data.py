@@ -1,14 +1,14 @@
-"""Epic 9 Piece 17 and Piece 18: the rule row shape, the two forms of the same rows, and the write path.
+"""The rule row shape, the two forms of the same rows, and the write path.
 
 Ten pins, in the order the rules in `src/rule_data.py` state them:
 
-1. The row shape, and `rulebase` not being in it while the parse records no rulebase fact (F3.5).
+1. The row shape, and `rulebase` not being in it while the parse records no rulebase fact.
 2. `parse_rows` refusing a shape it does not declare, including the printed CSV read as data.
 3. The properties columns reading the fields they name through the recorded object, so the data file is an
    output and the honesty rule in `docs/COVERAGE_MATRIX.md` §1 holds for every column.
 4. The key as the §2.1 identity read through `state_coverage.ownership_key` and the digest read through
    `unit_manifest.identity_digest`, so one name in two contexts is two rows with two digests.
-5. The chain grouping as the F2.5 and F3.2 rule, measured on the multi-device-group fixture.
+5. The chain grouping as the device group and vsys rule, measured on the multi-device-group fixture.
 6. The generator reading that grouping through `rule_data`, so no module states the group a second time.
 7. The printed CSV stating the same rows as the data.
 8. The module stating no second rule and holding no writer of its own, so the run writes the pair through
@@ -67,10 +67,10 @@ def recorded_rules(resource: str, fixture: str, path=None):
 
 
 def test_the_row_shape_is_the_declared_field_set():
-    """AC-1: the shape is the six fields in order, and `rulebase` is not one of them.
+    """The shape is the six fields in order, and `rulebase` is not one of them.
 
     `rulebase` is the field `LOCATION_SCHEMA` declares for the four rule rows, but the parse records no rulebase
-    fact, so a column naming it would name a field the parse cannot capture (F3.5), which is the honesty rule
+    fact, so a column naming it would name a field the parse cannot capture, which is the honesty rule
     `docs/COVERAGE_MATRIX.md` §1 holds for every properties column. The column enters the shape when the live
     fact lands, so the pin holds both the shape and the absence.
     """
@@ -98,7 +98,7 @@ def test_the_row_shape_is_the_declared_field_set():
 
 
 def test_parse_rows_refuses_a_shape_it_does_not_declare():
-    """AC-2: a row that is not the declared shape is a refusal, the way `site_data.parse_rows` refuses."""
+    """A row that is not the declared shape is a refusal, the way `site_data.parse_rows` refuses."""
     good = rule_data.build_rows(
         "panos_security_policy_rules",
         recorded_rules("panos_security_policy_rules", "security_rules.xml")[1],
@@ -155,7 +155,7 @@ def test_parse_rows_refuses_a_shape_it_does_not_declare():
 
 
 def test_build_rows_names_only_captured_fields_and_reads_through_the_recorded_object():
-    """AC-3: every properties column is a captured field, read through the recorded object (rule 4).
+    """Every properties column is a captured field, read through the recorded object (rule 4).
 
     The recorded object lists the fields the row names as keys the output read, because `build_rows` reads each
     declared field through it. A field the recorded object holds with no value prints no column, the way the
@@ -187,7 +187,7 @@ def test_build_rows_names_only_captured_fields_and_reads_through_the_recorded_ob
 
 
 def test_the_key_is_the_ordinal_and_the_digest_read_through_the_one_identity_rule(tmp_path):
-    """AC-4: the key is the chain ordinal joined to the digest, both read through their owners (rules 1 and 2).
+    """The key is the chain ordinal joined to the digest, both read through their owners (rules 1 and 2).
 
     `state_coverage.ownership_key` is the one place that answers an identity key and `unit_manifest.identity_digest`
     is the one place that answers a digest, so the pin recomputes each key through the two owners instead of
@@ -245,9 +245,9 @@ def test_the_key_is_the_ordinal_and_the_digest_read_through_the_one_identity_rul
 
 
 def test_the_chain_grouping_and_order_are_the_f2_5_rule_read_through_rule_data():
-    """AC-5: chains per (device group, vsys), document order inside a chain, first-seen order across chains.
+    """Chains per (device group, vsys), document order inside a chain, first-seen order across chains.
 
-    Measured on `tests/fixtures/policy_order.xml`, the fixture the F2.5 pins read: three device groups, so three
+    Measured on `tests/fixtures/policy_order.xml`, the fixture the pins read: three device groups, so three
     chains, and `pivot` names the entry before each rule, the empty string for the first rule of a chain. The
     sorted key order is the XML order inside a chain, which is the apply order the single object reads.
     """
@@ -287,10 +287,10 @@ def test_the_chain_grouping_and_order_are_the_f2_5_rule_read_through_rule_data()
 
 
 def test_the_generator_reads_the_chain_grouping_through_rule_data():
-    """AC-6: the group is stated once, so the generator delegates to `rule_data.chains` (rule 3).
+    """The group is stated once, so the generator delegates to `rule_data.chains` (rule 3).
 
     Measured 2026-11-19: the per-instance position block is gone, because the instances inside one iterated block
-    create in the key order (Epic 9 decision 4), so the helper's method ends at the next rule method. The print site
+    create in the key order (decision 4), so the helper's method ends at the next rule method. The print site
     pairs each chain with the rows built for it, so it reads the grouping through the helper and states none of its
     own; the `setdefault` it writes is the unit join, not a grouping.
     """
@@ -314,7 +314,7 @@ def test_the_generator_reads_the_chain_grouping_through_rule_data():
 
 
 def test_the_printed_csv_states_the_same_rows_as_the_data():
-    """AC-7: the header in field order, one line per row in row order, every value as its JSON text (rule 5)."""
+    """The header in field order, one line per row in row order, every value as its JSON text (rule 5)."""
     _, rules = recorded_rules("panos_security_policy_rules", "security_rules.xml")
     rows = rule_data.build_rows("panos_security_policy_rules", rules, naming.sanitize)
     printed = rule_data.render_csv(rows)
@@ -344,7 +344,7 @@ def test_the_printed_csv_states_the_same_rows_as_the_data():
 
 
 def test_the_rule_data_layer_states_no_second_rule_and_writes_no_file():
-    """AC-8: the module states the row shape, the two file names, and the chain grouping, and reads every other
+    """The module states the row shape, the two file names, and the chain grouping, and reads every other
     rule through an owner.
 
     It defines no naming rule, no identity key, no unit rule, no path, no console line, no environment name, and
@@ -386,7 +386,7 @@ def test_the_rule_data_layer_states_no_second_rule_and_writes_no_file():
 
 
 def test_the_two_file_forms_are_unit_set_files_named_through_the_matrix_row(tmp_path):
-    """AC-9: the two names are one stem with the two suffixes, and the pair names the unit file set (rule 5).
+    """The two names are one stem with the two suffixes, and the pair names the unit file set (rule 5).
 
     `data_file`, `printed_file` and `locals_name` read the same matrix row, so the module states one name rule and
     not three: the stem is the row's `output_file` without its `.tf` suffix, the two files are that stem with `.json`
@@ -444,7 +444,7 @@ def test_the_two_file_forms_are_unit_set_files_named_through_the_matrix_row(tmp_
 
 
 def test_the_run_writes_one_pair_per_rule_type_per_unit_through_the_write_path(tmp_path):
-    """AC-10: one pair per rule type per unit, inside the directory the `directory` column names (rule 5).
+    """One pair per rule type per unit, inside the directory the `directory` column names (rule 5).
 
     Measured 2026-11-18 on the two fixtures the chain pins read. On `tests/fixtures/policy_order.xml` the manifest
     names five units and the three chains name three of them, so `panos_security_policy_rules` writes one pair in
@@ -486,7 +486,7 @@ def test_the_run_writes_one_pair_per_rule_type_per_unit_through_the_write_path(t
 
 
 def test_the_printed_map_reads_back_as_the_same_row_keys(tmp_path):
-    """AC-11: the map the `.tf` file prints is the third form of the same rows, and `printed_entries` names its
+    """The map the `.tf` file prints is the third form of the same rows, and `printed_entries` names its
     entries through the shape rule the module owns (rule 5).
 
     Measured 2026-11-19 on the kitchen-sink run: the file prints the unit's rows as the map, in the sorted key order,

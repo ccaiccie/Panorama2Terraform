@@ -1,4 +1,4 @@
-"""F4.3 per-entry coverage: the ledger, the report rows, and the report file.
+"""Per-entry coverage: the ledger, the report rows, and the report file.
 
 Five groups of checks:
 
@@ -11,10 +11,10 @@ Five groups of checks:
    parse methods, so it checks the marks the parse actually made. The entry-name
    guard is part of this rule: a guard that skips a nameless entry must record it,
    and a nameless entry reaches the report line or the parent row count.
-3. The row rules. Object type is the F4.2 `section_path`, destination is answered in
+3. The row rules. Object type is the `section_path`, destination is answered in
    one place, in the order: the per-entry fact on the recorded object, the destination
    `mark` recorded, the container table row. A scope entry takes the destination its
-   table row states (F6.5), a property entry is counted on the parent row, a
+   table row states, a property entry is counted on the parent row, a
    `predefined` entry is not a row, and an entry at a level the table states no row
    for still holds a record.
 4. Captured fields. The names a report line prints, without the identity and scope
@@ -65,9 +65,9 @@ def _ledger(fixture_name: str, folder: Path = FIXTURES_DIR) -> entry_coverage.En
 def _parse_every(parser) -> None:
     """Run every parse method, so the ledger holds the marks the parse made.
 
-    `parse_bgp`, `parse_ospf`, `parse_ospfv3` and `parse_rip` take the router element (F7.1, F7.2, F7.5), so
-    they are called for each router the fixture names; every other parse method takes no argument. F7.10 added
-    the two methods the `protocol` row names for the redistribution profile lists, which take the router element
+    `parse_bgp`, `parse_ospf`, `parse_ospfv3` and `parse_rip` take the router element, so
+    they are called for each router the fixture names; every other parse method takes no argument. The two
+    methods the `protocol` row names for the redistribution profile lists take the router element
     for the same reason.
     """
     for name in [n for n in dir(parser) if n.startswith("parse_")]:
@@ -110,7 +110,7 @@ def _convert(fixture_name: str, out_dir: Path) -> dict:
 def test_mark_records_the_entry_and_returns_the_recorded_object(converter_module):
     """A parse method marks at the point it builds the object, so `mark` returns it.
 
-    F4.4: the stored object is the `RecordingDict` that carries the read record, so a
+    The stored object is the `RecordingDict` that carries the read record, so a
     parse method must work through the object `mark` returns. Identity that matters is
     the ledger's object and the returned object, not the dict the caller passed in.
     """
@@ -268,13 +268,13 @@ def _records_in_branch(statements) -> bool:
 
 
 def test_every_name_guard_records_the_entry_it_reads(converter_module):
-    """Every entry-name guard records the entry it skips (F4.3 rule 1, `GAP_RULE`).
+    """Every entry-name guard records the entry it skips (rule 1, `GAP_RULE`).
 
     Measured 2026-12-01: 64 guards, 63 of them call `mark_skipped` in the branch that skips. `_list_names`
     is the one the rule does not reach: its name can come from a `member` child, which is not an entry, and
-    it marks every `entry` child before the guard, so a nameless entry there still has a record. F15.1 read the
-    six profile containers through `PROFILE_PATHS` with one guard for all six, which replaced the six guards
-    that named one container each, and F16.1 read the seventh container through that same guard, which removed
+    it marks every `entry` child before the guard, so a nameless entry there still has a record. The six
+    profile containers read through `PROFILE_PATHS` with one guard for all six, which replaced the six guards
+    that named one container each, and the seventh container reads through that same guard, which removed
     the guard that named it, so the count the 2026-11-30 measurement held is no longer the fact.
     """
     cls = converter_module.PanoramaParser
@@ -359,7 +359,7 @@ def test_a_nameless_entry_reaches_the_record_and_the_report(converter_module, tm
 
 
 def test_every_parse_method_that_reads_entries_marks_them(converter_module):
-    """Every parse method that reads config-object entries marks them (AC-1.5)."""
+    """Every parse method that reads config-object entries marks them."""
     cls = converter_module.PanoramaParser
     parse_methods = [name for name in dir(cls) if name.startswith("parse_")]
     assert parse_methods, "no parse methods found"
@@ -403,7 +403,7 @@ def test_corpus_entries_in_a_covered_container_are_all_marked(converter_module):
                 continue
             section = container_coverage.section_path(container, ledger.parents)
             if entry_coverage.covering_row(section) is None:
-                continue  # an uncovered container is the F4.2 finding, not a mark gap
+                continue  # an uncovered container is the finding, not a mark gap
             if container_coverage.is_scope_entry(entry, ledger.parents):
                 continue  # a scope entry defines a scope; it is not read as an object
             assert ledger.marked(entry), (path.name, parser.line_of(entry), section, entry.get("name"))
@@ -413,7 +413,7 @@ def test_corpus_entries_in_a_covered_container_are_all_marked(converter_module):
 
 
 def test_destination_kinds_are_the_documented_seven():
-    """F4.3 added `skipped` and `unaccounted` to the six F4.2 kinds; F15.1 removed `inventory`, because the six
+    """`skipped` and `unaccounted` join the six table kinds, and `inventory` is gone, because the six
     profile rows became `emitted` and the profile comment was the only output that kind printed.
     """
     assert entry_coverage.DESTINATION_KINDS == container_coverage.DESTINATION_KINDS
@@ -430,7 +430,7 @@ def test_destination_kinds_are_the_documented_seven():
 
 
 def test_object_type_is_the_f4_2_section_path():
-    """The report names the object type with the same rule F4.2 pinned."""
+    """The report names the object type with the section-path rule."""
     ledger = _ledger(GAP_FIXTURE)
     types = sorted({row["container"] for row in ledger.rows()})
     assert types == ["address", "device-group", "device-group/entry/address", "region"], types
@@ -439,8 +439,8 @@ def test_object_type_is_the_f4_2_section_path():
 
 
 def test_every_row_names_the_source_that_holds_the_entry():
-    """F5.4: `source` is row data for the cross-source scan, and it is the report value of
-    the source (F5.1), so a file row names the file name only."""
+    """`source` is row data for the cross-source scan, and it is the report value of
+    the source, so a file row names the file name only."""
     ledger = _ledger(GAP_FIXTURE)
     assert ledger.rows(), "the rule needs rows to read"
     assert all(row["source"] == ledger.source.name for row in ledger.rows()), ledger.rows()
@@ -449,7 +449,7 @@ def test_every_row_names_the_source_that_holds_the_entry():
 
 
 def test_the_entry_line_prints_no_source():
-    """F5.4: `source` is row data, not a printed field, so a row and the same row without
+    """`source` is row data, not a printed field, so a row and the same row without
     it write the same bytes: the entry-line bytes are unchanged for a one-source run."""
     ledger = _ledger(GAP_FIXTURE)
     for row in ledger.rows():
@@ -530,10 +530,10 @@ def test_skipped_entry_destination_beats_the_table_row():
 
 
 def test_scope_entry_destination_comes_from_the_table_row():
-    """F6.5: a scope entry is an object, so its destination is the table row's.
+    """A scope entry is an object, so its destination is the table row's.
 
-    F4.3 rule 3 says the container table row gives the destination. F6.5 makes the scope
-    containers `emitted` rows, so `EntryLedger.destination` has no scope exception left and the row
+    The container table rule says the table row gives the destination. The scope containers are
+    `emitted` rows, so `EntryLedger.destination` has no scope exception left and the row
     alone decides. `is_scope_entry` stays, because the report row still names the scope an entry
     reaches the output through.
     """
@@ -554,7 +554,7 @@ def test_parse_device_groups_row_is_emitted():
 
 
 def test_property_entries_are_counted_on_the_parent_row():
-    """An entry inside a config-object entry is a property level (F4.2 AC-3.2)."""
+    """An entry inside a config-object entry is a property level."""
     ledger = _ledger("kitchen_sink.xml")
     names = {row["name"] for row in ledger.rows()}
     parent = next(row for row in ledger.rows() if row["name"] == "threat-ips")
@@ -754,7 +754,7 @@ def test_report_line_fields_are_in_report_order(converter_module):
 
 
 def test_report_names_the_source_not_the_path(tmp_path):
-    """The report body names the source name, never the path (F4.2 rule 6)."""
+    """The report body names the source name, never the path (rule 6)."""
     report = _convert(GAP_FIXTURE, tmp_path)["report"]
     file_line = [line for line in report.splitlines() if line.startswith(container_coverage.SOURCE_LABEL)]
     assert file_line == [f"Source: {GAP_FIXTURE}"], file_line
@@ -794,9 +794,9 @@ def test_report_groups_rows_by_the_f3_9_scope_rule(tmp_path, converter_module):
     for header in sections:
         assert header in report, header
     # The scope facts must come from the entry that defines each scope, so a row inside
-    # a device group is not printed as the shared section (F3.9).
+    # a device group is not printed as the shared section.
     assert {"DEVICE GROUP: Datacenter-FW", "DEVICE GROUP: Office-FW"} <= set(sections)
-    # The F3.9 point, pinned on the report itself: one name, two sections.
+    # the point, pinned on the report itself: one name, two sections.
     same_name = sorted(
         {
             tf_gen._report_section_header(path)
@@ -837,7 +837,7 @@ def test_console_reports_the_gaps_and_prints_nothing_extra(tmp_path, converter_m
 
     The counts must come from the run the console prints, so the ledger here is a
     pipeline run: the property scan counts what the outputs read, and a parse-only
-    ledger has no reads to count (F4.4).
+    ledger has no reads to count.
     """
     parser = run_pipeline(converter_module, GAP_FIXTURE, tmp_path / "run")
     assert parser is not None

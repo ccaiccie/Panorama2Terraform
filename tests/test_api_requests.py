@@ -1,4 +1,4 @@
-"""F8.2: the scope index (`docs/API_CONVERSION_PATH.md` §2.2 and §8).
+"""The scope index (`docs/API_CONVERSION_PATH.md` §2.2 and §8).
 
 Eight groups, one per rule the module states, plus the group that reads the module through its owners and the group
 that reads the committed response set:
@@ -14,19 +14,19 @@ that reads the committed response set:
    containers name.
 4. Order: the set is read in sorted order, one entry per scope.
 5. The rules the module reads through their owners: the one scope path definition, the request
-   shape, and the module table. The selection shape (F11.1) is read through the same definition, so the
+   shape, and the module table. The selection shape is read through the same definition, so the
    argument rule for a selection states no path shape of its own.
-6. The response-to-request join (F8.3): each response is read against the index entry whose request made
+6. The response-to-request join: each response is read against the index entry whose request made
    it, so the element it holds is the element that request names, and the entry name inside it agrees with
    the index. The shape rule is read through `source_fetch.py`, so this file states no shape rule of its own.
-7. The offline harness (F8.4): one committed response per request the pins read, each named by the request identity
+7. The offline harness: one committed response per request the pins read, each named by the request identity
    that produced it, read through the injected producer, and read as data by the record. The set has three parts,
    because the pins read all three: the shape pair this file states, the doc-derived rows
    `tests/conftest.py::doc_derived_rows`, and the refusal rows `tests/conftest.py::refusal_rows`. The answered part
    holds the doc-derived reads, whose content is the documented shape with doc-derived names, so the pins that read
    those files read the shape only and name the live condition. The response set is not corpus material, so the scan
    and the fixture assembler never read it.
-8. The targeted read set (F11.2): the read set for a selection is the selected scope plus the membership facts a
+8. The targeted read set: the read set for a selection is the selected scope plus the membership facts a
    unit identity cannot state on its own, so no list is dropped, and the names narrow to the names inside the place
    the selection names or the names the tables hold for it. A name the selection excludes is not an index entry, so
    the join reports no finding for it.
@@ -64,7 +64,7 @@ from conftest import (
 
 HOST = "panorama.test"
 
-# One membership response per membership container, in the per-scope shape F5.4 states: `result`
+# One membership response per membership container, in the per-scope shape the path rule states: `result`
 # holds the element the path names. A name inside a membership list is what the index reads. The
 # names are deliberately unrelated, so a test cannot pass by matching one kind against another.
 DEVICE_GROUP = (
@@ -94,7 +94,7 @@ DEVICE_GROUP_REORDERED = (
     '<entry name="Unassigned-DG" />'
 )
 
-# The content the selection pins read the places through (F11.1): the three membership responses this module
+# The content the selection pins read the places through: the three membership responses this module
 # holds, the built-in read from `tests/conftest.py`, and one entry inside the shared place. `devices` and `vsys`
 # name no membership entry, so no content is held for them here and no pin measures a unit for them: the selection
 # for a device unit needs the live-target fact, which is recorded in `backlog.md`.
@@ -147,7 +147,7 @@ def _index(read, cache_dir, bodies=None):
 
 
 def _selection_answer(shape: str, tmp_path) -> bool:
-    """What the argument rule for a selection answers for one shape: True when it accepts it (F11.1).
+    """What the argument rule for a selection answers for one shape: True when it accepts it.
 
     The answer is read through `panorama_to_terraform.shared_checks`, so the pin states no path shape and no error
     shape of its own. The exit code and the no-file fact are read from a run in `tests/test_api_path.py`.
@@ -182,7 +182,7 @@ def _ledger_for(place: str, tmp_path):
 
 
 def _units_read(place: str, tmp_path) -> list:
-    """The unit set `unit_manifest.units` names for the read of one place (F11.1), read through the rows above."""
+    """The unit set `unit_manifest.units` names for the read of one place, read through the rows above."""
     return unit_manifest.units(_ledger_for(place, tmp_path))
 
 
@@ -357,7 +357,7 @@ def test_every_index_path_is_a_path_the_one_scope_path_definition_validates(tmp_
 
 
 def test_each_entry_names_the_request_the_fetch_layer_reads(tmp_path):
-    """Each entry names the request that reads its response, so the join (F8.3) reads the entry name
+    """Each entry names the request that reads its response, so the join reads the entry name
     and the request against the response. The request is the per-scope shape, and the module states no
     request shape, no cache rule, and no identity rule of its own.
     """
@@ -373,7 +373,7 @@ def test_each_entry_names_the_request_the_fetch_layer_reads(tmp_path):
 def test_the_module_reads_the_layout_rules_through_their_owners():
     """The module owns the join between a name and a request, so it defines no naming rule, builds no
     console line, writes no file, states no environment name, and reads no source or membership of its
-    own. The pins that scan the `src/` set read it with the other modules. F8.7: the unit join reads the fact
+    own. The pins that scan the `src/` set read it with the other modules. The unit join reads the fact
     order through `unit_manifest` and the field name for the row's source through `ownership`, so it names no
     field of its own.
     """
@@ -425,7 +425,7 @@ def test_the_module_reads_the_layout_rules_through_their_owners():
 
 
 def test_a_selection_shape_is_read_through_the_one_scope_path_definition(tmp_path):
-    """F11.1 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 2): the shape a run names as its read set is the shape `--path`
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 2): the shape a run names as its read set is the shape `--path`
     already states, so the argument rule for a selection states no path shape of its own. Measured on the two shapes
     the definition validates for each place this module holds content for, built through `api_requests.scope_path`,
     and on the table paths outside the shape: the argument rule accepts exactly the shapes the definition validates,
@@ -447,7 +447,7 @@ def test_a_selection_shape_is_read_through_the_one_scope_path_definition(tmp_pat
 
 
 def test_the_selection_argument_states_no_rule_an_owner_states(tmp_path):
-    """F11.1 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): the vocabulary lives in `shared_arguments` and
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): the vocabulary lives in `shared_arguments` and
     `shared_checks`, and it decides nothing an owner decides. It reads the shape through
     `container_coverage.is_scope_path`, the place through `container_coverage.path_place`, and the built-in place
     through `container_coverage.PREDEFINED_PLACE`, so it states no path shape, no unit rule, no naming rule, no
@@ -544,7 +544,7 @@ def _place(index, container: str):
 
 
 def test_the_join_accepts_only_the_response_for_the_request_that_made_it(tmp_path):
-    """AC-1.1 and AC-2.1: the response the injected producer hands for an entry's own request is accepted,
+    """The response the injected producer hands for an entry's own request is accepted,
     and the entry names inside it agree with the index.
     """
     lists = api_requests.membership_lists()
@@ -564,7 +564,7 @@ def test_the_join_accepts_only_the_response_for_the_request_that_made_it(tmp_pat
 
 
 def test_the_entry_name_inside_a_response_agrees_with_the_index(tmp_path):
-    """AC-2.1, AC-2.2 and AC-2.3: the join reads the index, so a response that holds the names the index
+    """The join reads the index, so a response that holds the names the index
     read for another container is refused even when the shape rule passes: the shape rule reads the path,
     and only the join reads the index.
     """
@@ -589,7 +589,7 @@ def test_the_entry_name_inside_a_response_agrees_with_the_index(tmp_path):
 
 
 def test_the_join_refuses_a_response_whose_element_is_not_the_element_its_request_names(tmp_path):
-    """AC-1.2 and AC-1.3: the join runs the fetch layer's wrapper decision, so bytes that came from another
+    """The join runs the fetch layer's wrapper decision, so bytes that came from another
     entry's request are refused through the same rule and the same error type, and the refusal names the
     path the entry states.
 
@@ -625,7 +625,7 @@ def test_the_join_refuses_a_response_whose_element_is_not_the_element_its_reques
 
 
 def test_the_join_refuses_a_response_the_index_made_no_request_for(tmp_path):
-    """AC-1.4: the index makes only per-scope requests, so the join has no index entry to read a device
+    """The index makes only per-scope requests, so the join has no index entry to read a device
     fact against, and a whole-config response holds no scope entry.
     """
     index = _index(api_requests.membership_lists(), tmp_path)
@@ -649,7 +649,7 @@ def test_the_join_refuses_a_response_the_index_made_no_request_for(tmp_path):
 
 
 def test_an_entry_that_lists_no_name_names_no_entry_for_the_join(tmp_path):
-    """AC-2.4: an entry that lists no name gains no entry in the index, so the join compares no name for it
+    """An entry that lists no name gains no entry in the index, so the join compares no name for it
     and accepts the response. No association is better than a guessed one, and the join states no rule of
     its own for that case.
     """
@@ -663,7 +663,7 @@ def test_an_entry_that_lists_no_name_names_no_entry_for_the_join(tmp_path):
 
 
 def test_an_entry_inside_a_response_with_no_name_is_refused(tmp_path):
-    """AC-2.5: an entry inside a response that carries no name gives the join nothing to compare with the
+    """An entry inside a response that carries no name gives the join nothing to compare with the
     index, so it is refused rather than guessed.
     """
     index = _index(api_requests.membership_lists(), tmp_path)
@@ -676,7 +676,7 @@ def test_an_entry_inside_a_response_with_no_name_is_refused(tmp_path):
 
 
 def test_the_join_returns_the_entry_names_inside_the_response_in_sorted_order(tmp_path):
-    """AC-3.2: the names the run (F8.5) keys its parse on, in the same order for another document order."""
+    """The names the run keys its parse on, in the same order for another document order."""
     index = _index(api_requests.membership_lists(), tmp_path)
     place = _place(index, "device-group")
     ordered = api_requests.join_response(_read_by_join(place, DEVICE_GROUP, tmp_path / "ordered"), place, index)
@@ -689,7 +689,7 @@ def test_the_join_returns_the_entry_names_inside_the_response_in_sorted_order(tm
 
 
 def test_the_join_reads_the_same_response_the_door_parsed(tmp_path):
-    """AC-1.5: the join builds no second tree and calls no producer, so the origin and the line map are the
+    """The join builds no second tree and calls no producer, so the origin and the line map are the
     ones the door recorded, and a cached response reads through the join the same way.
     """
     index = _index(api_requests.membership_lists(), tmp_path)
@@ -717,7 +717,7 @@ def test_the_join_reads_the_same_response_the_door_parsed(tmp_path):
 
 
 def test_the_join_states_no_second_shape_rule_or_wrapper_rule():
-    """AC-1.2, AC-1.4 and AC-1.5: the join reads the shape through `source_fetch.py`, states no
+    """The join reads the shape through `source_fetch.py`, states no
     command-to-element table, reads the entry rule through `xml_input.py`, and owns only the index
     agreement.
     """
@@ -743,7 +743,7 @@ def test_the_join_states_no_second_shape_rule_or_wrapper_rule():
     )
 
 
-# --- 7. the offline harness (F8.4) --------------------------------------------
+# --- 7. the offline harness --------------------------------------------
 
 # One committed response per accepted request shape, in the set the layout rule names for responses
 # (`tests/responses/`, `docs/ARCHITECTURE.md` §1.1). Each file is named by the key-free request identity that
@@ -751,11 +751,11 @@ def test_the_join_states_no_second_shape_rule_or_wrapper_rule():
 # identity in its prolog comment. The identity is the words the request's shape states plus the part the
 # request declares, so the three requests below find three different entries.
 # The requests the pins read for a response the wrapper decision accepts, each naming the committed file it reads:
-# one per accepted shape the table states, plus the two per-scope requests the F5.4 pair answers, plus the doc-derived
+# one per accepted shape the table states, plus the two per-scope requests the pair answers, plus the doc-derived
 # rows. The requests the pins read for a refusal are the rows `tests/conftest.py` states once (§1.1), because two
 # modules read them, so this file holds no refusal row of its own.
 #
-# The two doc-derived reads (piece 17C) are the part of the answered set whose content is the documented shape with
+# The two doc-derived reads are the part of the answered set whose content is the documented shape with
 # doc-derived names, so a pin reads them for the shape only and never for a value a live target states
 # (`docs/API_DOCUMENTATION_AND_MOCKS.md` §2). Their rows are the ones `tests/conftest.py::doc_derived_rows` states
 # once (§1.1), because two modules read them, so this file holds no doc-derived row of its own: each row states the
@@ -778,12 +778,12 @@ HARNESS = (
         "panorama.test?cmd=show system info&type=op",
     ),
     (
-        "per-scope read, the F5.4 child",
+        "per-scope read, the child",
         source_fetch.ApiRequest(host=HOST, path="device-group/entry/Production-DG"),
         "panorama.test?action=get&path=device-group/entry/Production-DG&type=config",
     ),
     (
-        "per-scope read, the F5.4 parent",
+        "per-scope read, the parent",
         source_fetch.ApiRequest(host=HOST, path="shared"),
         "panorama.test?action=get&path=shared&type=config",
     ),
@@ -810,7 +810,7 @@ def _doc_derived_request(shape: str):
 
 
 def test_one_committed_response_per_request_shape_names_the_request_identity_that_produced_it():
-    """AC-2.1 to AC-2.3: the response set is the files the pins read, and each file is named by the identity that
+    """The response set is the files the pins read, and each file is named by the identity that
     produced it, in the shape the record reads as `cache_entry`. The identity is key-free, so no file name can carry a
     credential. The set is read as data in three parts, because the pins read all three: the shape pair this file
     states, the doc-derived rows `tests/conftest.py` states once (§1.1), and the refusal rows there. One request
@@ -849,7 +849,7 @@ def test_one_committed_response_per_request_shape_names_the_request_identity_tha
         assert request.canonical() == identity, (label, request.canonical())
         assert identity in text, (label, "the fixture names the request identity that produced it")
         assert "key=" not in identity and "key=" not in text, (label, "the identity is the key-free shape")
-        assert "F8.4 offline harness" in text, (label, "the fixture names itself as harness bytes")
+        assert "offline harness" in text, (label, "the fixture names itself as harness bytes")
         # Each param the table states for this shape is inside the identity, so the identity is the shape the
         # table states plus the part the request declares.
         for key, value in source_fetch.SHAPE_PARAMS[shape]:
@@ -876,7 +876,7 @@ def test_each_refusal_prolog_names_the_shape_it_shows_the_request_that_produced_
             label,
             "the content is labelled doc-derived, not a measurement",
         )
-        assert "F8.4 offline harness" in text, (label, "the file names itself as harness bytes")
+        assert "offline harness" in text, (label, "the file names itself as harness bytes")
         assert "key=" not in text, (label, "the identity the prolog states is key-free")
         # A response is not corpus material, so each file says so in its own prolog.
         assert "not corpus material" in text, (label, "the file names itself as test material")
@@ -906,7 +906,7 @@ def test_each_refusal_response_is_refused_for_its_request_and_writes_no_cache_en
 def test_a_committed_response_reads_through_the_injected_producer_and_the_record_names_the_same_bytes(
     tmp_path, monkeypatch
 ):
-    """AC-3.1 to AC-3.3: `fetch()` reads a committed response through the door with an injected producer, so
+    """`fetch()` reads a committed response through the door with an injected producer, so
     no test calls a network, and the record names the same bytes the fixture holds. The pin reads the answered part of
     the set, because a response the wrapper decision refuses writes no cache entry and no record, which the pin below
     holds for the refusal part.
@@ -957,7 +957,7 @@ def test_a_committed_response_reads_through_the_injected_producer_and_the_record
 
 
 def test_the_committed_responses_are_not_corpus_material():
-    """AC-1.1 to AC-1.3 (`docs/ARCHITECTURE.md` §1.1): the rule is a content property of each file, so the pin
+    """`docs/ARCHITECTURE.md` §1.1: the rule is a content property of each file, so the pin
     reads the root element of every file in both sets. A file in the response set is a response, so its root is
     `response` and it is read through the injected producer for the request that produced it; a file in the corpus
     is a Panorama export, so its root is not `response`, and the scan and the fixture assembler read the corpus. A
@@ -989,7 +989,7 @@ def test_the_committed_responses_are_not_corpus_material():
 
 
 def test_the_join_reads_the_committed_per_scope_response_through_the_injected_producer(tmp_path):
-    """AC-4.1: the committed per-scope response is the membership read the index is built from, so the index
+    """The committed per-scope response is the membership read the index is built from, so the index
     and the join read the same committed bytes, and the join accepts the response for the entry whose request
     made it. The join pins above are unchanged, so this reads the harness without weakening them."""
     request = HARNESS[1][1]
@@ -1005,12 +1005,12 @@ def test_the_join_reads_the_committed_per_scope_response_through_the_injected_pr
     assert api_requests.names_in_index(index, "device-group") == ("Office-FW",), (
         "the entry that lists no name is inside the response but gains no index entry"
     )
-    assert inside == tuple(sorted(inside)), "the names the run (F8.5) keys its parse on"
+    assert inside == tuple(sorted(inside)), "the names the run keys its parse on"
     assert source.origin.name == request.cache_name(), "the join reads the response the door parsed"
 
 
 def test_the_committed_op_response_shows_one_shape_and_names_no_live_fact(tmp_path):
-    """AC-4.2: the committed device fact response shows the shape one command gives, and names no fact the
+    """The committed device fact response shows the shape one command gives, and names no fact the
     tool can read offline. The fetch layer states no command-to-element table, so the shape stays an
     illustration. That `docs/API_CONVERSION_PATH.md` §4 keeps the live facts blocked is a document claim, so
     `tools/check_documents.py` reads it and this pin does not.
@@ -1040,7 +1040,7 @@ def test_the_committed_op_response_shows_one_shape_and_names_no_live_fact(tmp_pa
 
 
 def test_each_doc_derived_prolog_names_the_shape_it_shows_the_request_that_produced_it_and_its_content_source():
-    """F8.4: each committed doc-derived response states six things in its prolog: the shape it shows, the
+    """Each committed doc-derived response states six things in its prolog: the shape it shows, the
     request identity that names the file, the entry name the file is held under, the content source labelled
     doc-derived and pending live verification rather than a measurement, the condition its content cannot close, and
     itself as harness bytes and test material rather than corpus material. The rows are the ones `tests/conftest.py`
@@ -1061,13 +1061,13 @@ def test_each_doc_derived_prolog_names_the_shape_it_shows_the_request_that_produ
             for line in lines
         ), (label, "the content is labelled doc-derived and pending live verification")
         assert "live target" in text, (label, "the prolog names the condition its content cannot close")
-        assert "F8.4 offline harness" in text, (label, "the file names itself as harness bytes")
+        assert "offline harness" in text, (label, "the file names itself as harness bytes")
         assert "key=" not in text, (label, "the identity the prolog states is key-free")
         assert "not corpus material" in text, (label, "the file names itself as test material")
 
 
 def test_the_committed_predefined_read_shows_the_read_shape_and_names_no_live_fact(tmp_path):
-    """F8.4: the committed built-in place read gives the name table a home and closes the shape half only.
+    """The committed built-in place read gives the name table a home and closes the shape half only.
 
     Read through the existing read path for the request that names the file: the envelope is the documented success
     shape, `result` holds the one element the path names, the element is the built-in place, and `result` becomes the
@@ -1105,7 +1105,7 @@ def test_the_committed_predefined_read_shows_the_read_shape_and_names_no_live_fa
 
 
 def test_the_committed_rulebase_read_shows_the_read_shape_and_names_the_live_condition(tmp_path):
-    """F8.4: the committed rulebase response closes the shape half and names the live condition.
+    """The committed rulebase response closes the shape half and names the live condition.
 
     Read through the existing read path for the request that names the file: the envelope is the documented success
     shape, `result` holds the one element the path names, and the element is the element the path names, so the shape
@@ -1114,7 +1114,7 @@ def test_the_committed_rulebase_read_shows_the_read_shape_and_names_the_live_con
     definition validates no place for the path, so the join has no index entry to read the response against and no
     path 2 run reads this file, and the definitions rule answers False, so the read is neither a scope read nor a
     definitions read. The value half stays gated, and this pin states no value: the accepted rulebase string is
-    unverified (F3.5), the rule row shape declares no rulebase column while the parse records no rulebase fact, held
+    unverified, the rule row shape declares no rulebase column while the parse records no rulebase fact, held
     by `tests/test_rule_data.py::test_the_row_shape_is_the_declared_field_set`, and the prolog labels the path
     segment as one doc-derived instance, which this pin reads from the file rather than states.
     """
@@ -1136,7 +1136,7 @@ def test_the_committed_rulebase_read_shows_the_read_shape_and_names_the_live_con
 
 
 def test_the_committed_rulebase_read_holds_its_entries_in_the_order_the_file_lists_them(tmp_path):
-    """F8.4, the shape half of the rule position fact: the response holds entries in document order, so the
+    """The shape half of the rule position fact: the response holds entries in document order, so the
     order is the order the file lists and not an order the names decide.
 
     The order is read through `entry_coverage.EntryLedger.entries()`, the one definition that reads entries in
@@ -1158,7 +1158,7 @@ def test_the_committed_rulebase_read_holds_its_entries_in_the_order_the_file_lis
     assert names != sorted(names), (names, "the order the file lists is not the order the names decide")
 
 
-# --- 8. the targeted read set (F11.2) -----------------------------------------
+# --- 8. the targeted read set -----------------------------------------
 
 # The read set and the name set are the module's rules, so the pins build the index through `api_requests` and read
 # the names through the join, and this file states no read rule and no name rule of its own.
@@ -1170,7 +1170,7 @@ def _targeted_index(selection, membership) -> tuple:
 
 
 def test_the_targeted_read_set_keeps_every_list_a_single_read_cannot_state(tmp_path):
-    """F11.2 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the read set for a selection is the selected scope plus the
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the read set for a selection is the selected scope plus the
     lists that state the facts the selected unit cannot state on its own, so no list is dropped.
 
     Measured on the committed entry response, read through the injected producer: `parse_associations` answers no
@@ -1199,7 +1199,7 @@ def test_the_targeted_read_set_keeps_every_list_a_single_read_cannot_state(tmp_p
 
 
 def test_the_targeted_name_set_is_the_names_inside_the_place_or_the_names_the_selection_owns(tmp_path):
-    """F11.2 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the names a targeted run reads are the names inside the place
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the names a targeted run reads are the names inside the place
     the selection names, or the entry the selection names plus the names the membership tables hold for it. A name the
     selection excludes is not in the set, and a table key names no entry, so the device that owns a list is never in
     the set. The names come from the responses read through the injected producer, and the join is `LIST_JOIN`, so the
@@ -1234,7 +1234,7 @@ def test_the_targeted_name_set_is_the_names_inside_the_place_or_the_names_the_se
 
 
 def test_a_name_the_selection_excludes_gains_no_index_entry(tmp_path):
-    """F11.2 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): a name the selection excludes is not an index entry. The
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): a name the selection excludes is not an index entry. The
     targeted index keeps the place entries its read set names and the names it states, and holds no entry for a name
     the selection excludes, so the join has nothing to read for it.
     """
@@ -1254,7 +1254,7 @@ def test_a_name_the_selection_excludes_gains_no_index_entry(tmp_path):
 
 
 def test_the_join_reports_no_finding_for_a_name_the_selection_excludes(tmp_path):
-    """F11.2 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the join reports no finding for a name the selection excludes,
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the join reports no finding for a name the selection excludes,
     because that name is not an index entry. The unit set stays `unit_manifest.units`, so the pin reads the same row
     set both ways: the rule does not drop a unit, it drops the entry the unit could be read against.
     """
@@ -1282,7 +1282,7 @@ def test_the_join_reports_no_finding_for_a_name_the_selection_excludes(tmp_path)
 
 
 def test_a_place_read_that_holds_an_excluded_name_is_not_refused(tmp_path):
-    """F11.2 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3), read on the committed bytes: the join checks a place read
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 3), read on the committed bytes: the join checks a place read
     against the names the targeted index read for its container, so a name inside that the selection excludes gains no
     entry and the response is not refused. The refusal for a name the index read and the response does not hold is the
     rule group 6 pins, and it is measured here on the same committed response, where the committed bytes hold only one
@@ -1305,7 +1305,7 @@ def test_a_place_read_that_holds_an_excluded_name_is_not_refused(tmp_path):
 
 
 def test_the_entry_the_selection_names_enters_the_index_through_the_one_path_definition(tmp_path):
-    """F11.2 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the selected entry enters the targeted index because the run
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the selected entry enters the targeted index because the run
     read the response for it, even when no membership list read it, so the run can read its own scope as a scope. The
     path is built through `api_requests.scope_path`, so the pin states no path shape of its own.
     """

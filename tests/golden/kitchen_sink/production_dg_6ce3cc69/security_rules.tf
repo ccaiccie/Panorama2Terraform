@@ -1,7 +1,7 @@
 # Security Policy Rules
 
 # One iterated block per rule type per unit; the map is the printed form of the unit's rows,
-# and the key order is the XML order inside the chain (F2.5).
+# and the key order is the XML order inside the chain.
 
 locals {
   security_rules = {

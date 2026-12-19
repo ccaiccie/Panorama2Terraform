@@ -1,13 +1,13 @@
-"""Edge-case fixture tests (F1.6 corpus).
+"""Edge-case fixture tests (corpus).
 
 Pins parser behavior for edge cases:
 
-- duplicate names across device groups or vsys: F3.1 keys objects by
+- duplicate names across device groups or vsys: objects key by
   (device group, vsys, type, name), so all definitions survive.
-- IPv6 address objects: parsed from the <ipv6> element (F2.4).
-- multi-port / dual-protocol services: F3.4 keeps both protocol
+- IPv6 address objects: parsed from the <ipv6> element.
+- multi-port / dual-protocol services: both protocol
   sub-blocks plus source port, override timeouts and tags.
-- F3.2 emit-side vsys identity: same-named objects in two vsys emit as
+- emit-side vsys identity: same-named objects in two vsys emit as
   distinct digest-named resources, the identity-to-name assignment is
   stable under entry-order flips, references resolve in the referrer's
   own vsys, and rule chains never cross a vsys boundary.
@@ -39,7 +39,7 @@ def _fixture(name: str):
 
 
 def _fixture_source(name: str):
-    """A fixture read through the door, so the splitter pins read the line map the reports read (F4.2)."""
+    """A fixture read through the door, so the splitter pins read the line map the reports read."""
     return xml_input.parse_xml(FIXTURES_DIR / name)
 
 
@@ -94,12 +94,12 @@ def test_quoted_dg_objects_parse(make_parser):
 
 
 def test_dup_names_across_dgs_both_survive(make_parser):
-    """Same-named objects in different DGs both survive (F3.1 keyed identity).
+    """Same-named objects in different DGs both survive (keyed identity).
 
     Each object carries its identity fields: the defining device group and
     the vsys. The key is (device group, vsys, type, name). A device group
     entry declares no virtual system, so the vsys stays empty instead of
-    defaulting to vsys1 (F3.5).
+    defaulting to vsys1.
     """
     parser = make_parser("edge_dup_names_across_dgs.xml")
     objects = parser.parse_address_objects()
@@ -113,7 +113,7 @@ def test_dup_names_across_dgs_both_survive(make_parser):
 
 
 def test_dup_names_across_vsys_both_survive(make_parser):
-    """Same-named objects in different vsys both survive (F3.1 keyed identity)."""
+    """Same-named objects in different vsys both survive (keyed identity)."""
     parser = make_parser("edge_dup_names_across_vsys.xml")
     objects = parser.parse_address_objects()
     assert len(objects) == 2
@@ -183,7 +183,7 @@ def test_ipv6_object_keeps_value(make_parser):
 
 
 def test_multi_port_service_keeps_full_protocol_block(make_parser):
-    """F3.4: port list, source port and override timeouts all survive."""
+    """Port list, source port and override timeouts all survive."""
     parser = make_parser("edge_multi_port_services.xml")
     services = {s["name"]: s for s in parser.parse_service_objects()}
     tcp = services["svc-multi-port"]["protocols"]["tcp"]
@@ -198,7 +198,7 @@ def test_multi_port_service_keeps_full_protocol_block(make_parser):
 
 
 def test_dual_protocol_service_keeps_both_protocols(make_parser):
-    """F3.4: tcp and udp on one object are both kept (the F1.2 gap is closed)."""
+    """Tcp and udp on one object are both kept (the gap is closed)."""
     parser = make_parser("edge_multi_port_services.xml")
     services = {s["name"]: s for s in parser.parse_service_objects()}
     protocols = services["svc-dual"]["protocols"]
@@ -207,7 +207,7 @@ def test_dual_protocol_service_keeps_both_protocols(make_parser):
     assert protocols["udp"]["override"] == {"timeout": 120}
 
 
-# --- 7. F3.2: vsys identity on the emit side --------------------------------
+# --- 7. vsys identity on the emit side --------------------------------
 
 # The generated format is fixed, so small structural regexes are enough.
 # A resource block ends at the first newline followed by a column-0 brace.
@@ -256,7 +256,8 @@ def _rule_assignment(text: str) -> dict[str, str]:
 
     The rule-shape parser is the one shared implementation (§1.1), so this pin reads the same shape the policy pins
     read. The name is the map entry's name field, and the digest half is the identity part of the key: the ordinal
-    half is the position in the chain, so an entry-order flip moves it, while the identity half is what F3.2 pins.
+    half is the position in the chain, so an entry-order flip moves it, while the identity half is what the
+    emit-side identity rule pins.
     """
     resource_type = "panos_security_policy_rules"
     name_field = entry_coverage.name_field(resource_type)
@@ -268,7 +269,7 @@ def _rule_assignment(text: str) -> dict[str, str]:
 
 
 def test_dup_names_across_vsys_emit_distinct_digests(emitted_vsys):
-    """F3.2: both web objects emit as distinct digest-named resources.
+    """Both web objects emit as distinct digest-named resources.
 
     The taken-name counter must not decide which object gets the name:
     every local name is the sanitized base plus the 8-hex identity digest,
@@ -283,7 +284,7 @@ def test_dup_names_across_vsys_emit_distinct_digests(emitted_vsys):
 
 
 def test_identity_to_name_assignment_survives_entry_order_flip(emitted_vsys):
-    """F3.2: flipping the XML entry order does not change the assignment.
+    """Flipping the XML entry order does not change the assignment.
 
     The digest is computed from the object identity, so the same object
     keeps the same local name in both fixture orderings.
@@ -297,7 +298,7 @@ def test_identity_to_name_assignment_survives_entry_order_flip(emitted_vsys):
 
 
 def test_rule_resolves_name_in_its_own_vsys(emitted_vsys):
-    """F3.2: a rule wires to the same-vsys object, not the other vsys's copy."""
+    """A rule wires to the same-vsys object, not the other vsys's copy."""
     text = file_text(emitted_vsys["vsys1_first"], "security_rules.tf")
     addr = _addr_assignment(file_text(emitted_vsys["vsys1_first"], "address_objects.tf"))
     vs1_local = addr["10.1.0.1/32"]  # the vsys1 web object
@@ -316,10 +317,10 @@ def test_rule_resolves_name_in_its_own_vsys(emitted_vsys):
 
 
 def test_rule_chains_do_not_cross_vsys(emitted_vsys):
-    """F3.2: each vsys keeps its own rule chain, so the fixture prints one block per vsys unit.
+    """Each vsys keeps its own rule chain, so the fixture prints one block per vsys unit.
 
     The chain restarts at the vsys boundary, and the instances inside one block create in key order, so the block
-    prints the same anchor for every instance and no per-instance pivot or `depends_on` appears (Epic 9 decision 4).
+    prints the same anchor for every instance and no per-instance pivot or `depends_on` appears (decision 4).
     The two blocks are written in two unit directories, so the chain group is the join the row names: the key's
     digest half is the digest the directory names, and one block holds one unit's rows.
     """
@@ -342,7 +343,7 @@ def test_rule_chains_do_not_cross_vsys(emitted_vsys):
     )
 
 
-# --- 8. F3.4: full object types on the emit side -----------------------------
+# --- 8. full object types on the emit side -----------------------------
 
 
 def test_address_emit_covers_v2_types_and_reports_the_rest(tmp_path):
@@ -378,14 +379,14 @@ def test_service_emit_keeps_one_protocol_leg(tmp_path):
     assert 'source_port = "1024-65535"' in multi
     assert "halfclose_timeout = 120" in multi
     assert "timewait_timeout = 120" in multi
-    # F2.6: this fixture declares no "web" tag, so the reference falls back
+    # This fixture declares no "web" tag, so the reference falls back
     # to the literal name (the declared case is covered by the kitchen-sink
     # golden and tests/test_dependency_wiring.py).
     assert 'tags = ["web"]' in multi
 
 
 def test_edl_emit_skips_fields_the_subshape_lacks(tmp_path):
-    """expand_domain is domain-only: an ip list must not emit it (F3.4)."""
+    """expand_domain is domain-only: an ip list must not emit it."""
     files = _generate("external_lists.xml", tmp_path)
     blocks = {
         b["local"]: b["body"]

@@ -1,4 +1,4 @@
-"""F4.4 property-level coverage: what a matrix row reads, and what no output read.
+"""Property-level coverage: what a matrix row reads, and what no output read.
 
 Six groups:
 
@@ -17,9 +17,9 @@ Six groups:
    scan rows carry the pair for every entry in the scope, the findings are the difference subset of that set, and the
    answer inherits the blind side above. The fact is a coverage fact, so it cannot move the exit code, and it prints
    in the report only, so the console keeps the kinds `docs/ARCHITECTURE.md` §3.2 states.
-4. The report section. The findings print in their own section, grouped by the F3.9 scope
+4. The report section. The findings print in their own section, grouped by the scope
    rule, byte-identical between runs. A finding is an operator action, so it does not
-   change the exit code, which the F4.1 gate still decides.
+   change the exit code, which the gate still decides.
 5. The console block. One line per finding in the shape `container_coverage.console_line` states
    (`docs/ARCHITECTURE.md` §3.2): the scope, the position, the entry, the fact. No matrix row, because
    a console line has no room for a column. The fact names the properties as the parsed-object key
@@ -37,7 +37,7 @@ Six groups:
 
 The scan scope is the entries a matrix row covers. A report, bookkeeping,
 count-only, or nested-block container has no matrix row, so the scan does not report it;
-`docs/COVERAGE_MATRIX.md` §1 names the output that reads the field for each shape. F7.11: an entry the
+`docs/COVERAGE_MATRIX.md` §1 names the output that reads the field for each shape. An entry the
 parse reaches through a field the parent row names is
 not measured either, such as an interface entry inside an area entry, so the fields its row declares are grounded
 by `PROTOCOL_SHAPE` instead of by the row.
@@ -221,7 +221,7 @@ def test_measured_reads_equal_the_declared_properties(converter_module, tmp_path
     """For each matrix row, the properties the outputs read equal the row's declared list.
 
     One row has no read of its own to measure: `panos_device_group_parent`, because the entry that
-    feeds the parent record is covered by the device group row (F6.5 decision 4: one entry can feed two
+    feeds the parent record is covered by the device group row (one entry can feed two
     blocks, and the scan measures an entry against the row that covers its container). It is grounded by
     the emitter test in tests/test_coverage_matrix.py.
 
@@ -299,7 +299,7 @@ def test_the_scan_measures_an_aggregate_subinterface_through_the_aggregate_row(c
 
 
 def test_the_scan_measures_an_export_rule_and_not_a_scalar_level(converter_module, tmp_path):
-    """F7.3: an export-rule entry is in the scan scope, and a single-object level is not.
+    """An export-rule entry is in the scan scope, and a single-object level is not.
 
     `mark` wraps the object it stores, so only a marked object can record a read. `_protocol_level` builds the
     three single-object levels as plain dicts inside the router's `protocol` field, so nothing is measured for
@@ -326,7 +326,7 @@ def test_the_scan_measures_an_export_rule_and_not_a_scalar_level(converter_modul
 
 
 def test_the_scan_measures_an_ospf_export_rule_and_not_a_scalar_level(converter_module, tmp_path):
-    """F7.9: the `ospf` export rule is in the scan scope, and the three single-object levels are not.
+    """The `ospf` export rule is in the scan scope, and the three single-object levels are not.
 
     `CONTAINER_TABLE` names `protocol/ospf/export-rules`, so the export rule the fixture states is measured
     against the router row, and the properties the row declares are the fields the emitter reads from it. The
@@ -356,7 +356,7 @@ def test_the_scan_measures_an_ospf_export_rule_and_not_a_scalar_level(converter_
 
 
 def test_the_scan_measures_the_area_level_and_not_an_entry_inside_an_entry(converter_module, tmp_path):
-    """F7.4: the area dict is in the scan scope, and the entries inside a property level are not.
+    """The area dict is in the scan scope, and the entries inside a property level are not.
 
     The area entry is an entry whose container the container table covers, so the scan measures the fields
     the row for `protocol/ospf/area` states, and `virtual_link` joins the measured set through the emitter
@@ -389,7 +389,7 @@ def test_the_scan_measures_the_area_level_and_not_an_entry_inside_an_entry(conve
 
 
 def test_the_scan_measures_a_rip_entry_and_not_a_level_inside_it(converter_module, tmp_path):
-    """F7.5: an interface entry is in the scan scope, and the levels inside it are not.
+    """An interface entry is in the scan scope, and the levels inside it are not.
 
     `protocol/rip/interfaces` is a `string_list` level, so its entries are marked and the scan measures the
     fields the row states for them against the router row. `bfd` is measured as the field of the entry, not as
@@ -424,7 +424,7 @@ def test_the_scan_measures_a_rip_entry_and_not_a_level_inside_it(converter_modul
 
 
 def test_the_scan_measures_a_policy_entry_and_not_a_level_inside_it(converter_module, tmp_path):
-    """F7.6: an entry at one of the four policy levels is in the scan scope, and a level inside it is not.
+    """An entry at one of the four policy levels is in the scan scope, and a level inside it is not.
 
     The four entry levels the container table names are measured against the router row, so the properties their
     rows declare join the measured set. A filter entry lives inside an address entry, so its section path holds
@@ -453,7 +453,7 @@ def test_the_scan_measures_a_policy_entry_and_not_a_level_inside_it(converter_mo
     inner = next(e for e in ledger.entries() if e.get("name") == "agg-advertises")
     path = container_coverage.section_path(ledger.parents[inner], ledger.parents, ledger.source)
     assert entry_coverage.matrix_row_for(path) is None, path
-    # F7.6: the policy `address` level is covered by the policy row and not by the address row, so the address
+    # The policy `address` level is covered by the policy row and not by the address row, so the address
     # rule reads no object for it, and the mark the protocol walk wrote is the one the scan reads.
     assert ledger.destination(entry) == "emitted", ledger.destination(entry)
     router_row = next(r for r in ROWS if r["resource"] == "panos_virtual_router")
@@ -477,7 +477,7 @@ def test_the_scan_measures_a_policy_entry_and_not_a_level_inside_it(converter_mo
 
 
 def test_the_scan_measures_an_auth_profile_entry_and_not_the_entry_inside_it(converter_module, tmp_path):
-    """F7.7: the four auth profile entries are in the scan scope, and the `md5` entry inside one is not.
+    """The four auth profile entries are in the scan scope, and the `md5` entry inside one is not.
 
     The four container rows the parse reads are the four levels, so the scan measures the fields each row
     declares against the router row. The `md5` entry sits inside the profile entry, so its section path holds an
@@ -514,7 +514,7 @@ def test_the_scan_measures_an_auth_profile_entry_and_not_the_entry_inside_it(con
 
 
 def test_the_scan_measures_a_redist_profile_entry_and_a_dampening_entry(converter_module, tmp_path):
-    """F7.10: the three entry levels the shape table added are in the scan scope, and the levels inside them
+    """The three entry levels the shape table added are in the scan scope, and the levels inside them
     are not.
 
     The `protocol` row states the two redistribution profile lists as `string_list` fields and the `bgp` row
@@ -592,7 +592,7 @@ def test_the_scan_measures_a_redist_profile_entry_and_a_dampening_entry(converte
 
 
 def test_the_scan_measures_the_six_rows_and_not_a_level_inside_an_entry(converter_module, tmp_path):
-    """F7.11: the entry levels the six rows completed are in the scan scope, and a level inside an entry is not.
+    """The entry levels the six rows completed are in the scan scope, and a level inside an entry is not.
 
     The peer group entry, the peer entry, and the redist rule entry are entries whose container a row covers, so
     the fields their rows gained join the measured set. `bfd`, `connection_options` and
@@ -786,7 +786,7 @@ def test_scan_scope_is_the_entries_a_matrix_row_covers(converter_module, tmp_pat
 
 
 def test_the_scan_cannot_see_a_field_the_parse_stored_empty(converter_module, tmp_path):
-    """F4.4 rule 4 blind side: the scan reads the set the parse kept, not the row's declared properties.
+    """Rule 4 blind side: the scan reads the set the parse kept, not the row's declared properties.
 
     Measured 2026-11-13 on `tests/fixtures/tags.xml`, the entry `web`: the parse kept `color` with a value
     and stored `comments` and `disable_override` as `None`. All three are declared properties of the
@@ -959,7 +959,7 @@ def test_report_prints_the_property_section_for_a_finding(tmp_path):
     report = _report(tmp_path / "a", FINDING_FIXTURE)
     assert entry_coverage.PROPERTY_HEADING in report
     assert entry_coverage.PROPERTY_RULE in report
-    # The section is grouped by the F3.9 scope rule, so it names the scope the finding
+    # The section is grouped by the scope rule, so it names the scope the finding
     # came from, not just the entry.
     section = report[report.index(entry_coverage.PROPERTY_HEADING) :]
     assert "DEVICE GROUP: Production-DG" in section, section
@@ -969,7 +969,7 @@ def test_report_prints_the_property_section_for_a_finding(tmp_path):
 
 
 def test_property_section_prints_after_the_gap_section(tmp_path):
-    """The two report sections keep a fixed order (F4.3 rule 3)."""
+    """The two report sections keep a fixed order (rule 3)."""
     report = _report(tmp_path / "b", BOTH_FIXTURE)
     assert entry_coverage.GAP_HEADING in report
     assert entry_coverage.PROPERTY_HEADING in report
@@ -1059,7 +1059,7 @@ def _console(fixture, tmp_path, extra_args: tuple = ()):
 
 
 def test_the_console_prints_the_property_findings(converter_module, tmp_path):
-    """AC-3 and AC-5: one console line per finding, in the shape `container_coverage.console_line` states.
+    """One console line per finding, in the shape `container_coverage.console_line` states.
 
     The line keys on the entry's source line, the position the report row keys on, and it names the fact,
     not the matrix row, because a console line has no room for the report's fixed-width column. The block
@@ -1073,7 +1073,7 @@ def test_the_console_prints_the_property_findings(converter_module, tmp_path):
     assert rows, "the fixture must trip a property finding"
     block = entry_coverage.property_console_lines(rows, generator._report_scope_path)
     code, console = _console(FINDING_FIXTURE, tmp_path / "out")
-    assert code == 0, "a property finding is an operator action, so the F4.1 gate decides the exit code"
+    assert code == 0, "a property finding is an operator action, so the gate decides the exit code"
     for line in block:
         assert line in console, line
     # One line per finding row, after the header the block shape states.
@@ -1089,7 +1089,7 @@ def test_the_console_prints_the_property_findings(converter_module, tmp_path):
 
 
 def test_the_console_fact_names_the_parsed_object_key_and_not_the_xml_tag(converter_module, tmp_path):
-    """AC-4: captured fields are the keys of the object the parse method built (F4.3 rule 5), so the
+    """Captured fields are the keys of the object the parse method built (rule 5), so the
     console line names a key name, not the XML spelling the value came from.
 
     `address_objects.xml` trips a finding on `declared_type`, the key the parse built from the XML
@@ -1112,7 +1112,7 @@ def test_the_console_fact_names_the_parsed_object_key_and_not_the_xml_tag(conver
 
 
 def test_the_console_prints_no_property_block_for_a_run_with_no_finding(tmp_path):
-    """AC-5: a run with no finding in this kind prints nothing new, and the exit code is unchanged."""
+    """A run with no finding in this kind prints nothing new, and the exit code is unchanged."""
     code, console = _console("tags.xml", tmp_path)
     assert code == 0
     assert "Property findings" not in console, console
@@ -1212,7 +1212,7 @@ def test_the_report_reads_the_schedule_description_it_prints(converter_module, t
     `name` and `schedule_type` only, so no emitter can print a description and the `schedule` container stays
     a `report` row. `parse_schedules` reads the field through `_get_text`, and the report line prints it
     through the captured object, so the read record names it as a property an output used. An entry with no
-    value prints no field, and the captured set keeps such a field out (F4.3 rule 3).
+    value prints no field, and the captured set keeps such a field out (rule 3).
     """
     ledger, report, _tf = _gap_run(converter_module, tmp_path, "schedules.xml")
     entry, mark = _gap_mark(ledger, "Business-Hours")
@@ -1223,7 +1223,7 @@ def test_the_report_reads_the_schedule_description_it_prints(converter_module, t
     path = container_coverage.section_path(ledger.parents[entry], ledger.parents, ledger.source)
     assert entry_coverage.matrix_row_for(path) is None, path
     _entry, plain_mark = _gap_mark(ledger, "One-Time")
-    # No value, so no captured field (F4.3 rule 3), and the line prints none
+    # No value, so no captured field (rule 3), and the line prints none
     assert "description" not in ledger.captured_fields(plain_mark), ledger.captured_fields(plain_mark)
     plain_line = next(line for line in report.splitlines() if "One-Time" in line)
     assert plain_line == "  One-Time: type=non-recurring, entries=-", plain_line
@@ -1302,7 +1302,7 @@ def test_the_report_reads_the_application_override_fields_it_prints(converter_mo
     `panorama_to_terraform.OVERRIDE_REPORT_FIELDS`.
 
     The fixture holds one entry that carries neither field, so the pin covers both sides: a field the entry
-    carries no value for is not a captured field (F4.3 rule 3), and the line prints neither. Measured
+    carries no value for is not a captured field (rule 3), and the line prints neither. Measured
     2026-11-04, this closed the last `report` container in the corpus with a captured field no output read.
     """
     ledger, report, _tf = _gap_run(converter_module, tmp_path, "application_override_rules.xml")
@@ -1321,7 +1321,7 @@ def test_the_report_reads_the_application_override_fields_it_prints(converter_mo
     assert entry_coverage.matrix_row_for(path) is None, path
 
     # The other side: an entry that carries neither field prints neither, and names neither as a captured
-    # field. The entry is still marked, because `mark` stores the captured object by reference (F4.3 rule 4).
+    # field. The entry is still marked, because `mark` stores the captured object by reference (rule 4).
     plain_entry, plain_mark = _gap_mark(ledger, "Override-RDP")
     plain_fields = ledger.captured_fields(plain_mark)
     assert "description" not in plain_fields and "destination_addresses" not in plain_fields, plain_fields
@@ -1586,7 +1586,7 @@ def test_a_nameless_recurring_child_reaches_the_record_and_not_the_join(converte
 
 
 def test_the_console_shape_moves_no_report_bytes(converter_module, tmp_path):
-    """AC-7: the report keeps the fixed-width line shape with the matrix row, so the console change moves
+    """The report keeps the fixed-width line shape with the matrix row, so the console change moves
     no report bytes and the goldens stay.
     """
     parser = run_pipeline(converter_module, FINDING_FIXTURE, tmp_path / "run")

@@ -1,4 +1,4 @@
-"""F5.6 state producer: the Terraform state document, read as a reference source.
+"""State producer: the Terraform state document, read as a reference source.
 
 Six rules, stated once here.
 
@@ -105,7 +105,7 @@ class StateSource:
 
     @property
     def name(self) -> str:
-        """Source name, no directory. A report line must not depend on the path (F4.2 rule 6)."""
+        """Source name, no directory. A report line must not depend on the path (rule 6)."""
         return self.origin.name
 
 
@@ -134,11 +134,11 @@ def _attributes(resource: dict) -> Iterator[dict]:
 def parse_state(
     data: bytes, origin: SourceOrigin, workspace: str = "", max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES
 ) -> StateSource:
-    """The state door (F5.6): check the bytes, then read them as one JSON document.
+    """The state door: check the bytes, then read them as one JSON document.
 
     The two door checks run through `xml_input.check_bytes`, so the size check applies to a JSON
     source exactly as it applies to a file or an api response. The size and the SHA-256 hex are
-    measured on these bytes, so the F5.3 record names the bytes the door checked.
+    measured on these bytes, so the record names the bytes the door checked.
 
     Raises UnsafeInputError for a size, DTD, or document-shape refusal.
     """
@@ -189,7 +189,7 @@ def parse_state(
 
 
 def read_state(path, workspace: str = "", max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES) -> StateSource:
-    """The state producer (F5.6): read the file, then check and read the bytes.
+    """The state producer: read the file, then check and read the bytes.
 
     The size is checked before the read, so an over-limit file is never allocated, exactly as
     the file producer does. A state read is a file read, so `--offline` needs no rule here: the

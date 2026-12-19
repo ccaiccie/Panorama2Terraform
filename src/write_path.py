@@ -1,4 +1,4 @@
-"""F6.10.3 the write path: the two file sets, and the one place that forces LF.
+"""The write path: the two file sets, and the one place that forces LF.
 
 `docs/CODEBASE_ASSEMBLY.md` §14 decides which set each file belongs to. Seven rules, stated once here.
 

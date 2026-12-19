@@ -1,4 +1,4 @@
-"""F6.5 scope objects: the emitter, the placement rule, the device member rule, and the gate rule.
+"""Scope objects: the emitter, the placement rule, the device member rule, and the gate rule.
 
 `docs/CODEBASE_ASSEMBLY.md` §8 states the decisions; these tests pin them:
 
@@ -67,7 +67,7 @@ BLOCK_ORDER = [
 def _generate(fixture: str, out_dir: Path) -> dict:
     """Run the converter on one fixture and return the `.tf` file set as the gate reads it.
 
-    F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the run writes one directory per unit, so the key is the
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The run writes one directory per unit, so the key is the
     path from the output directory and a per-unit file names its unit only by its directory.
     """
     result = run_script(CONVERTER, str(FIXTURES_DIR / fixture), "--output-dir", str(out_dir))
@@ -76,7 +76,7 @@ def _generate(fixture: str, out_dir: Path) -> dict:
 
 
 def _parts(files: dict, name: str) -> dict:
-    """One file shape across the unit set, keyed by the path the reader names (F6.10.3, §14)."""
+    """One file shape across the unit set, keyed by the path the reader names (§14)."""
     return {key: text for key, text in files.items() if Path(key).name == name}
 
 
@@ -122,7 +122,7 @@ def test_one_block_per_scope_entry(scope_parts):
     """Eight blocks: the fixture carries one entry of each of the six types, and one device-group
     entry feeds two blocks (the scope object and the parent record).
 
-    F6.10.3 (section 14): the run writes the file per unit, so the set holds one file for each unit
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The run writes the file per unit, so the set holds one file for each unit
     that has a scope entry, and the block count is the sum across the files.
     """
     blocks = [match.group(1) for key in sorted(scope_parts) for match in RESOURCE_RE.finditer(scope_parts[key])]
@@ -134,7 +134,7 @@ def test_blocks_print_in_the_level_order_the_table_states(scope_parts):
     """The order one unit's file prints is the order `SCOPE_LEVEL_ORDER` states, read through the
     block types that file holds, so the emitter cannot print a level out of order.
 
-    F6.10.3 (section 14): the level order is a rule about one file, and the file is one unit's, so
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The level order is a rule about one file, and the file is one unit's, so
     the order is read per unit. A unit's file states only the levels that unit declares.
     """
     for key in sorted(scope_parts):
@@ -149,7 +149,7 @@ def test_blocks_print_in_the_level_order_the_table_states(scope_parts):
 
 def test_entries_print_in_document_order_within_a_type(scope_parts):
     """Within one unit's file the entries of one type print in the order the export holds them, so
-    the file is stable. F6.10.3 (section 14): the fixture places the three device-group entries in
+    the file is stable. (`docs/CODEBASE_ASSEMBLY.md` §14): The fixture places the three device-group entries in
     three units, so each file holds one entry's block and the set holds one block per entry.
     """
     entries = ET.parse(FIXTURES_DIR / FIXTURE).getroot().findall(".//device-group/entry")
@@ -168,7 +168,7 @@ def test_the_scope_file_is_written_before_the_config_inside_it(converter_module)
     """The order rule (`docs/CODEBASE_ASSEMBLY.md` §6): the run sequence writes the scope file after
     `provider.tf` and before the object files.
 
-    F6.6 moves `variables.tf` after the emitters, because the declaration set is the site values the
+    `variables.tf` sits after the emitters, because the declaration set is the site values the
     emitters printed. The scope-file-before-the-config rule is unchanged.
     """
     calls = re.findall(r"tf_gen\.(\w+)\(", inspect.getsource(converter_module.generate_run))
@@ -185,13 +185,13 @@ def test_the_file_is_written_only_when_it_has_content(tmp_path):
 
 
 def test_emission_is_default_and_no_flag_names_it(tmp_path):
-    """Decision 1: F6.5 is not a flag, so no argument turns it on and an unknown argument is still
+    """Emission is the default, not a flag: no argument turns it on, and an unknown argument is still
     the argument error the exit code states.
     """
     out = tmp_path / "default"
     files = _generate(FIXTURE, out)
     assert file_text(files, SCOPE_FILE) != "", "a run must write the scope blocks by default"
-    # F6.10.3 (section 14): the codebase root set holds no `.tf` file, so the reader names the unit
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The codebase root set holds no `.tf` file, so the reader names the unit
     # directory for every `.tf` file the run wrote.
     assert all(Path(key).parent.name for key in files), sorted(files)
     refused = run_script(CONVERTER, str(FIXTURES_DIR / FIXTURE), "--output-dir", str(tmp_path), "--scope-blocks")
@@ -292,7 +292,7 @@ def test_a_device_membership_prints_as_the_objects_the_provider_takes(scope_text
 
 
 def test_the_template_variable_value_prints_as_the_object_the_provider_takes(scope_text):
-    """Decision 3: the value stays a literal, because the value-to-variable mapping is F6.6."""
+    """The value stays a literal, because the value-to-variable mapping is a site rule."""
     variable = _block(scope_text, "panos_template_variable", "edge-tag")
     assert 'type = {\n    ip_netmask = "10.0.0.50/32"\n  }' in variable
     assert "var." not in variable

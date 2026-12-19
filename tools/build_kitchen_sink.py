@@ -10,7 +10,7 @@ well-defined:
 - leaf elements (text content, e.g. <member>): always append
 - other elements: merge with an existing child of the same tag, else append
 
-The read rule is the F3.8 input rule (`docs/ARCHITECTURE.md` §3) read on committed bytes: a fixture that
+The read rule is the input rule (`docs/ARCHITECTURE.md` §3) read on committed bytes: a fixture that
 declares a DTD, or that the parse cannot read, is hostile input. A hostile fixture exists to trip the
 refusal, so it is not material for the corpus, and the tool skips it by rule, not by name. The tool names no
 fixture in its source except its own record, and `tests/test_build_kitchen_sink.py` pins that the tool's
@@ -45,7 +45,7 @@ class _PrologDone(Exception):
 def refusal_reason(path: Path) -> str | None:
     """Why the tool does not read one fixture, or None when its read rule accepts it.
 
-    The two F3.8 checks, read on the committed bytes. The size check has nothing to protect on a committed
+    The two byte checks, read on the committed bytes. The size check has nothing to protect on a committed
     fixture, so the tool states the DTD check and the parse. The DTD check asks the parser, so a `<!DOCTYPE`
     inside a comment is not a refusal, and the tool cannot import `xml_input` (`docs/ARCHITECTURE.md` §1.1).
     """

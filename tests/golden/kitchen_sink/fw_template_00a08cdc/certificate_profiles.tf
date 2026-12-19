@@ -1,4 +1,4 @@
-# Certificate profiles (F7.14)
+# Certificate profiles
 
 resource "panos_certificate_profile" "t_profile_bf27c284" {
   location = {

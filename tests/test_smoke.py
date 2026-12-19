@@ -31,7 +31,7 @@ def test_converter_runs_on_sample(converter_module, tmp_path):
         "security_rules.tf",
         "nat_rules.tf",
     ]
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the run writes one file per unit, so the core files are
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The run writes one file per unit, so the core files are
     # the parts it wrote, keyed by path, and each part has content.
     files = tf_files(out_dir)
     for name in expected:

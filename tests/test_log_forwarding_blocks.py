@@ -131,8 +131,8 @@ def _entry_level(entry, path: str):
 
     None when the entry does not state the level, so a pin can tell which fixture entry carries which choice. The
     walk takes the level it is reading as the key for the spelling rule, which is the key the parse takes, and it
-    follows the same rule the parse follows for a `string_list` field: the entries it holds are its own children
-    (F7.6), so the next part is read from the entry inside the element the field names.
+    follows the same rule the parse follows for a `string_list` field: the entries it holds are its own
+    children, so the next part is read from the entry inside the element the field names.
     """
     table = resource_mapping.LOG_FORWARDING_TABLE
     node = entry
@@ -458,7 +458,7 @@ def test_the_matrix_row_is_the_entry_row():
     """The matrix row reads the same container as the table, and its properties are the entry row's fields.
 
     The print writes the fields the entry row declares, so the properties the scan measures are that row's fields
-    without the entry name (F4.4 scan shape). The file the row names is the one file the print writes for the run,
+    without the entry name (scan shape). The file the row names is the one file the print writes for the run,
     because `write_path.py` states no file shape of its own (`docs/CODEBASE_ASSEMBLY.md` §14). The placement is the
     shape the pinned data source declares for the type, and the entry the row names is the fixture entry the read
     reaches. The type gained its `LOCATION_SCHEMA` row with the print, because the pin that reads every emitted type
@@ -513,7 +513,7 @@ def test_the_table_object_is_the_route_the_owners_read():
 
 def test_the_parse_method_states_no_path_of_its_own(converter_module):
     """The parse method reads the one container path through the table, so it states no path of its own
-    (F7.1 rule, `docs/ARCHITECTURE.md` §4.9).
+    (rule, `docs/ARCHITECTURE.md` §4.9).
 
     `LOG_FORWARDING_PATHS` is the one statement of the path, so a path written as a string constant inside the method
     would be a second shape owner. The two words the method states are the ones the walk must name: `name`, the
@@ -536,7 +536,7 @@ def test_the_parse_method_states_no_path_of_its_own(converter_module):
 
 
 def test_the_parse_reads_the_path_the_table_states(converter_module, xml_input_module):
-    """The container key the parse answers is `LOG_FORWARDING_PATHS`, in the order the table states it (F7.1 rule).
+    """The container key the parse answers is `LOG_FORWARDING_PATHS`, in the order the table states it (rule).
 
     The return order is what `tests/test_multi_vsys_location.py` reads, so the order the method answers is the order
     the one statement of the path states, not an order the method wrote of its own. The list the method returns is the
@@ -559,12 +559,12 @@ def test_the_parse_reads_the_path_the_table_states(converter_module, xml_input_m
 
 
 def test_the_parse_marks_every_entry_it_reads(converter_module, xml_input_module):
-    """One mark per entry, each carrying the five scope facts and its row's fields (F4.3 rule 1).
+    """One mark per entry, each carrying the five scope facts and its row's fields (rule 1).
 
     The entry sits in the shared section, so the mark holds the scope facts the print reads to choose the sub-block,
     and the recorded object holds every field the row states, empty where the input states none.
     `captured_fields` is the scan's view of that object: the fields that hold a value, because a field the parse
-    stored empty is not a property an output read (F4.3 rule 3). An entry inside an entry list is a property level, so
+    stored empty is not a property an output read (rule 3). An entry inside an entry list is a property level, so
     the scan measures it against the row that covers its section, which is the entry row, and no row covers the level
     inside the entry.
     """

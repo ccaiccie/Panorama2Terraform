@@ -1,15 +1,15 @@
-"""F5.6 state coverage: the ownership fact, the drift fact, and the device fact for a bound unit.
+"""State coverage: the ownership fact, the drift fact, and the device fact for a bound unit.
 
 Seven rules, stated once here.
 
 1. The state entry shape. A state entry is one instance object the producer read
    (`state_input.StateEntry`). Its matrix row is the row keyed by its resource type, through
    `entry_coverage.MATRIX_BY_RESOURCE`: the same table, the same key, no second naming rule. Its
-   properties are the attribute keys it holds, read with the F4.3 rule (the entry name and the
+   properties are the attribute keys it holds, read with the rule (the entry name and the
    scope facts are identity, not content, and an empty value is not a property). A state entry has
    no source line, because only the expat handler path records one, so its position is its
    resource address.
-2. The ownership key is §2.1 identity as the F3.9 rule reads it: the matrix row, the entry name,
+2. The ownership key is §2.1 identity as the rule reads it: the matrix row, the entry name,
    and the five declared scope facts (§2.2). `Shared` is the parse fallback, so the key uses the
    facts each source declares, never the fallback. The state declares its scope through its
    `location` block, through the block names `LOCATION_SCHEMA` declares. A nested block is read
@@ -27,13 +27,13 @@ Seven rules, stated once here.
    side does not hold is not compared. A value is compared as the two sides hold it, so member order
    is part of the value.
 4. A drift fact needs an ownership fact, so the drift section is a subset of the ownership
-   section. The scan scope is the F4.4 rule on both sides: an entry no matrix row covers is not a
+   section. The scan scope is the rule on both sides: an entry no matrix row covers is not a
    finding, and a state resource whose type has no matrix row is not in the index. A run with no
    declared state source has no state to read, so it reports neither fact.
 5. The state scan is not an output, so it reads a captured value through the non-recording read
    (`entry_coverage.RecordingDict.value`), and the property section is unchanged by it. Report
    order is fixed: findings are sorted by line, then object type, then name. A finding is an
-   operator action, not a broken output, so it does not change the exit code, which the F4.1 gate
+   operator action, not a broken output, so it does not change the exit code, which the gate
    decides. The console prints no state line.
 6. The existing codebase records are a reference source, read as data, so the read reaches this module
    as the two rules it states: `ownership_key` and `STATE_PROPERTY_NAMES`. The module states no reader,
@@ -98,7 +98,7 @@ OWNERSHIP_RULE = (
     "entry in it. The key is the entry identity (device group, vsys, type, name), read from "
     "the location the state document holds, so an entry in a different scope is a different "
     "object and is not listed. A finding is an operator action, not a broken output: it does "
-    "not change the exit code, which the F4.1 gate still decides."
+    "not change the exit code, which the gate still decides."
 )
 
 DRIFT_RULE = (
@@ -108,7 +108,7 @@ DRIFT_RULE = (
     "by the same name, and a property one side does not hold is not compared. A property the table "
     "maps prints both names. The values are printed as JSON text, so one finding stays on one line. "
     "A finding is an operator action, not a broken output, so it does not change the exit code, "
-    "which the F4.1 gate still decides."
+    "which the gate still decides."
 )
 
 SERIAL_RULE = (
@@ -118,7 +118,7 @@ SERIAL_RULE = (
     "when the location the state document holds for it places it in a sub-block that declares the field, and the "
     "serial is not the entry's content, so no property line compares it. The entry is named by the identity key the "
     "ownership section reads it with. A finding is an operator action, not a broken output, so it does not change "
-    "the exit code, which the F4.1 gate still decides, and it prints in the report only."
+    "the exit code, which the gate still decides, and it prints in the report only."
 )
 
 # Which §2.2 fact each `location` sub-block fills. The sub-block names and the field names
@@ -126,8 +126,8 @@ SERIAL_RULE = (
 # same shape `entry_coverage.REPORT_SCOPE_KEYS` holds for containers. `shared` names the
 # shared section, which states no name, so it fills no fact. A sub-block the table does not
 # declare for the row (`template_stack_vsys`, `template_vsys`) names a scope this converter
-# never emits, so an entry placed there is not keyed. `template_stack` is the fifth fact
-# (F6.10.5), so an entry placed inside a stack is keyed by its stack
+# never emits, so an entry placed there is not keyed. `template_stack` is the fifth fact, so an entry
+# placed inside a stack is keyed by its stack
 # (`tests/test_state_coverage.py::test_a_stack_sub_block_keys_the_fact_it_names`). The `ngfw` row fills the serial
 # fact for the field `STATE_SERIAL_KEY` names, the name rule 7 states once.
 STATE_SCOPE_KEYS = {
@@ -140,7 +140,7 @@ STATE_SCOPE_KEYS = {
 }
 
 # A state entry is an entry, so its identity keys are the entry name and the location. Every
-# other attribute key is a property the scan can read (F4.3 rule 3).
+# other attribute key is a property the scan can read (rule 3).
 STATE_IDENTITY_KEYS = frozenset({"name", "location"})
 
 # The one mapping the drift scan reads: a parse key the matrix row declares, and the attribute name the
@@ -172,7 +172,7 @@ STATE_PROPERTY_NAMES = {
 
 
 def nested_block(value) -> dict:
-    """A nested block, read as the provider writes it: an object, or a one-element list (F5.6)."""
+    """A nested block, read as the provider writes it: an object, or a one-element list."""
     if isinstance(value, dict):
         return value
     if isinstance(value, list) and len(value) == 1 and isinstance(value[0], dict):
@@ -209,7 +209,7 @@ def state_facts(entry: StateEntry) -> dict | None:
                 facts[fact] = name
             elif field == "vsys":
                 facts["vsys"] = name
-            # The PAN-OS "this device" placeholder names no firewall (F3.5).
+            # The PAN-OS "this device" placeholder names no firewall.
             elif field == STATE_SERIAL_KEY and name != container_coverage.PLACEHOLDER_DEVICE:
                 # The serial the state document declares for the entry (rule 7), read through the same walk.
                 facts[STATE_SERIAL_FACT] = name
@@ -227,7 +227,7 @@ def state_name_for(resource_type: str, key: str) -> str | frozenset[str]:
 
 
 def state_properties(entry: StateEntry) -> dict:
-    """The attribute values a state entry holds, as the scan reads them (F4.3 rule 3)."""
+    """The attribute values a state entry holds, as the scan reads them (rule 3)."""
     return {
         key: value
         for key, value in entry.attributes.items()
@@ -236,14 +236,14 @@ def state_properties(entry: StateEntry) -> dict:
 
 
 def ownership_key(matrix_row: str, name: str, facts: dict) -> tuple:
-    """The key one entry is found by: §2.1 identity as the F3.9 rule reads it."""
+    """The key one entry is found by: §2.1 identity as the rule reads it."""
     return (matrix_row, name) + tuple(facts[key] for key in container_coverage.SCOPE_FACT_KEYS)
 
 
 def state_index(source: StateSource | None) -> dict:
     """The state entries a matrix row covers, keyed by identity, in document order.
 
-    The first entry for a key wins, because one run entry is one finding (the F5.4 rule). An
+    The first entry for a key wins, because one run entry is one finding (the rule). An
     entry with no name, no row, or a location this converter cannot state is not in the index.
     """
     if source is None:
@@ -263,7 +263,7 @@ def state_findings(ledger, source: StateSource | None) -> list:
 
     Each finding is the run row, plus the matrix row that covers it, the state source by its
     report value, the state resource address, and the properties the two sides hold with
-    different values. The run side is read with the F4.4 row rule, and the state side with the
+    different values. The run side is read with the row rule, and the state side with the
     same table, so no second naming rule exists.
     """
     if source is None:
@@ -271,7 +271,7 @@ def state_findings(ledger, source: StateSource | None) -> list:
     index = state_index(source)
     findings = []
     for entry in ledger.entries():
-        # The scan scope is the F4.4 row rule, so the report-row rule decides which entries
+        # The scan scope is the row rule, so the report-row rule decides which entries
         # can be findings.
         if not ledger.is_report_entry(entry):
             continue
@@ -334,8 +334,8 @@ def ownership_line(finding: dict) -> str:
 
     The line names the run entry's source line, the same line the entry rows print, and the state
     entry by its resource address, because a JSON document records no source line. The shape is
-    fixed (F5.6 AC-4.2), and the section prints no path: a source is named by its report value,
-    the same rule the other report bodies follow (F4.2 rule 6).
+    fixed, and the section prints no path: a source is named by its report value,
+    the same rule the other report bodies follow (rule 6).
     """
     name = f"{finding['container']}/{finding['name']}"
     line = f"{finding['line'] if finding['line'] is not None else 0}"
@@ -414,9 +414,9 @@ def serial_line(finding: dict) -> str:
     """One serial line: the entry the state document holds, the unit it sits in, the mode the run declared, the fact.
 
     The entry is named by the two parts `ownership_key` reads, the matrix row and the entry name, so a reader can
-    match a line to the ownership section, and the group header the report prints for it is the F3.9 scope rule.
+    match a line to the ownership section, and the group header the report prints for it is the scope rule.
     The line names no source line, because a state entry has none (rule 1), and no path, the rule the other report
-    bodies follow (F4.2 rule 6). The unit and the mode are read through `unit_manifest`, so this shape states no
+    bodies follow (rule 6). The unit and the mode are read through `unit_manifest`, so this shape states no
     unit rule, no field and no value of the pair. The report prints this line only, and the console prints no line
     for the fact, so no sixth console kind appears.
     """

@@ -1,4 +1,4 @@
-"""F7.8: the six routing-profile filter containers as output.
+"""The six routing-profile filter containers as output.
 
 `resource_mapping.FILTER_SHAPE` is the one table that states the shape of a filter container, because a filter
 container sits outside the `protocol` object. The parse method (`PanoramaParser.parse_filter_containers`), the
@@ -58,7 +58,7 @@ ENTRIES = {
     "network/routing-profile/filters/route-maps/redistribution/redist-entry": "Redist-Filter",
 }
 
-# F7.13: the filter rows `terraform validate` (provider 2.0.14, Terraform 1.16.2, measured 2026-11-03) reads as
+# The filter rows `terraform validate` (provider 2.0.14, Terraform 1.16.2, measured 2026-11-03) reads as
 # exactly one attribute. Each row is written as `FILTER_SHAPE` names it, and the names are the fields the row
 # states that form the choice. The schema states no word for a choice, because it declares every alternative as
 # an optional attribute of a `single` level, so the choice is what `terraform validate` enforces.
@@ -123,7 +123,7 @@ def _entry_level(entry, path: str):
     None when the entry does not state the level, so a pin can tell which fixture entry carries which
     spelling. The walk takes the level it is reading as the key for the spelling rule, which is the key the
     parse method takes, and it follows the same rule the parse follows for a `string_list` field: the entries
-    it holds are its own children (F7.6), so the next part is read from the entry inside the element the
+    it holds are its own children, so the next part is read from the entry inside the element the
     field names.
     """
     table = resource_mapping.FILTER_TABLE
@@ -253,7 +253,7 @@ def _field_value(level: str, field: str, indent: int) -> str:
 
 
 def _choice_block_body(path: str, keys: tuple) -> str:
-    """A hand-written filter block body that states `keys` at the level `path` names (F7.13).
+    """A hand-written filter block body that states `keys` at the level `path` names.
 
     Each level is written at its own indent, which is the one rule `fields_at` reads, so the block can trip the
     choice finding at `path` and nothing else.
@@ -373,7 +373,7 @@ def test_the_row_scope_is_the_decision_acceptance_states():
 
 
 def test_the_choice_rows_are_the_levels_the_provider_reads_as_exactly_one(provider_schema):
-    """F7.13: the filter rows that state `selects` are the choice rows the measurement names, and no others.
+    """The filter rows that state `selects` are the choice rows the measurement names, and no others.
 
     Measured 2026-11-03 with `terraform validate` (provider 2.0.14, Terraform 1.16.2): each of the 14 refuses
     more than one of its alternatives and also refuses none, so the provider reads the level as exactly one.
@@ -438,7 +438,7 @@ def test_the_matrix_rows_are_the_entry_rows():
     """The six matrix rows read the same six containers, and their properties are the entry row's fields.
 
     The emitter prints the fields the entry row declares, so the properties the scan measures are that row's
-    fields without the entry name (F4.4 scan scope). The file the row names is the one file the emitter writes
+    fields without the entry name (scan scope). The file the row names is the one file the emitter writes
     for the run, and the placement is the shape the pinned data source declares for a filter type.
     """
     rows = [
@@ -468,7 +468,7 @@ def test_the_matrix_rows_are_the_entry_rows():
 
 def test_the_parse_method_states_no_path_of_its_own(converter_module):
     """The parse method reads the six container paths through the table, so it states no path of its own
-    (F7.1 rule, `docs/ARCHITECTURE.md` §4.9).
+    (rule, `docs/ARCHITECTURE.md` §4.9).
 
     `FILTER_PATHS` is the one statement of the six paths, so a path written as a string constant inside the
     method would be a second shape owner. The two words the method states are the ones the walk must name:
@@ -496,7 +496,7 @@ def test_the_parse_method_states_no_path_of_its_own(converter_module):
 
 
 def test_the_parse_reads_the_paths_the_table_states(converter_module, xml_input_module):
-    """The container keys the parse returns are `FILTER_PATHS`, in the order the table states them (F7.1 rule).
+    """The container keys the parse returns are `FILTER_PATHS`, in the order the table states them (rule).
 
     The return order is what `tests/test_multi_vsys_location.py` reads, so the order the method answers is the
     order the one statement of the six paths states, not an order the method wrote of its own.
@@ -508,7 +508,7 @@ def test_the_parse_reads_the_paths_the_table_states(converter_module, xml_input_
 
 
 def test_the_parse_marks_every_entry_it_reads(converter_module, xml_input_module):
-    """One mark per entry, each carrying the five scope facts and its entry row's properties (F4.3 rule 1).
+    """One mark per entry, each carrying the five scope facts and its entry row's properties (rule 1).
 
     The entry sits inside a template, so the mark holds the scope facts the emitter reads to choose the
     sub-block, and the captured fields are the entry row's fields without the entry name, which is what the
@@ -693,13 +693,13 @@ def test_the_gate_refuses_a_value_read_as_another_shape():
 
 
 def test_the_gate_reads_the_choice_at_the_level_the_walk_enters():
-    """Rule 2 for the filter table: the choice a row states as `selects` is read at the level it states (F7.13).
+    """Rule 2 for the filter table: the choice a row states as `selects` is read at the level it states.
 
     For a filter block the block's own level is the entry row the walk enters, so `check_filter_blocks` reads
     the choice there before the field rule, as `_shape_level_findings` does at every level below. One helper
-    (`_shape_choice_findings`) serves both tables, so the finding wording is the one F7.12 states, read through
-    the table object. Every one of the 14 measured rows is read for the number the provider refuses: more than
-    one alternative, and none. A level that states one alternative is not a finding.
+    (`_shape_choice_findings`) serves both tables, so the finding wording is the one the shape table states,
+    read through the table object. Every one of the 14 measured rows is read for the number the provider
+    refuses: more than one alternative, and none. A level that states one alternative is not a finding.
     """
     for path, alternatives in sorted(CHOICE_ROWS.items()):
         findings = _findings(path, _choice_block_body(path, alternatives))

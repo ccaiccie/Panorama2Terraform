@@ -1,18 +1,18 @@
-"""F5.6 state coverage: the ownership fact, the drift fact, and the device serial fact for a bound unit.
+"""State coverage: the ownership fact, the drift fact, and the device serial fact for a bound unit.
 
 Nine groups, one per acceptance rule:
 
 1. The state entry shape the scan reads: the matrix row is the row keyed by the resource type
-   through the same table, the properties are read with the F4.3 rule, and the position is the
+   through the same table, the properties are read with the rule, and the position is the
    resource address.
-2. The ownership fact: §2.1 identity as the F3.9 rule reads it, the declared facts only, the
-   first entry for a key wins in document order, the scan scope is the F4.4 rule on both sides,
+2. The ownership fact: §2.1 identity as the rule reads it, the declared facts only, the
+   first entry for a key wins in document order, the scan scope is the rule on both sides,
    and a run with no state source reports nothing.
 3. The drift fact: a declared property the state reads under the name the comparison table gives it,
    or under the same name where the table has no row, the value compared as held, order part of the
    value, and a drift fact needs an ownership fact.
-4. The two report sections, the fixed line shapes, the F3.9 grouping, no console line, and the
-   exit code the F4.1 gate still decides.
+4. The two report sections, the fixed line shapes, the grouping, no console line, and the
+   exit code the gate still decides.
 5. The state scan is not an output, so it cannot move a property finding.
 6. Determinism, and the record: two runs on the same arguments and the same bytes write the same
    bytes, and a state record reads back through `parse_records` with no new field.
@@ -24,7 +24,7 @@ Nine groups, one per acceptance rule:
 9. The device serial fact for a bound unit (decision 6 of `docs/IMPORT_BINDING.md` §2, taken 2026-11-26): the
    value the state document holds for the entry through the location it holds, the one name the module states,
    the block and the id as one fact through the shape table, no serial for a run that reads no state document,
-   the report-only finding for a bound unit, the exit code the F4.1 gate still decides, and the owner shape that
+   the report-only finding for a bound unit, the exit code the gate still decides, and the owner shape that
    states no reader, no path rule, no row shape, no unit rule, no severity rule, no value of the pair and no name
    list of its own.
 
@@ -132,7 +132,7 @@ def _report(out) -> str:
 
 
 def test_the_matrix_row_is_the_same_table_the_property_scan_uses(state):
-    """AC-1.3: the row is keyed by the resource type through `MATRIX_BY_RESOURCE`, so the scan
+    """The row is keyed by the resource type through `MATRIX_BY_RESOURCE`, so the scan
     holds no second naming rule for a state entry."""
     entry = _entry(state, OWNED_NAME)
     assert entry.resource_type in entry_coverage.MATRIX_BY_RESOURCE, entry.resource_type
@@ -140,7 +140,7 @@ def test_the_matrix_row_is_the_same_table_the_property_scan_uses(state):
 
 
 def test_the_identity_keys_are_not_properties(state):
-    """AC-1.3, F4.3 rule 3: the entry name and the location are identity, not content, and an
+    """Rule 3: the entry name and the location are identity, not content, and an
     empty value is not a property."""
     properties = state_coverage.state_properties(_entry(state, OWNED_NAME))
     assert "name" not in properties and "location" not in properties, properties
@@ -152,14 +152,14 @@ def test_the_identity_keys_are_not_properties(state):
 
 
 def test_the_position_is_the_resource_address(state):
-    """AC-1.4: a state entry has no source line, so its position is its resource address."""
+    """A state entry has no source line, so its position is its resource address."""
     assert _entry(state, "Module-Only").address == "network:panos_address.module_only_66666666"
     assert _entry(state, OWNED_NAME).address == STATE_ADDRESS, _entry(state, OWNED_NAME)
     assert not hasattr(state.entries[0], "line"), "the producer records no source line"
 
 
 def test_a_nested_block_reads_as_an_object_or_a_one_element_list(state):
-    """AC-1.6: the provider writes a nested block either way, so both shapes read."""
+    """The provider writes a nested block either way, so both shapes read."""
     assert state_coverage.nested_block({"shared": {}}) == {"shared": {}}
     assert state_coverage.nested_block([{"shared": [{}]}]) == {"shared": [{}]}
     assert state_coverage.nested_block("not a block") == {}, "a value that is not a block fills nothing"
@@ -173,7 +173,7 @@ def test_a_nested_block_reads_as_an_object_or_a_one_element_list(state):
 
 
 def test_the_key_is_identity_as_the_f3_9_rule_reads_it(converter_module, tmp_path, state):
-    """AC-2.1: the matrix row, the entry name, and the five declared facts, read from the run.
+    """The matrix row, the entry name, and the five declared facts, read from the run.
     A shared run entry is keyed with empty facts, never with the `Shared` fallback."""
     findings = _findings(converter_module, RUN_FIXTURE, tmp_path / "out", state)
     row = next(f for f in findings if f["name"] == OWNED_NAME)
@@ -187,7 +187,7 @@ def test_the_key_is_identity_as_the_f3_9_rule_reads_it(converter_module, tmp_pat
 
 
 def test_a_declared_fact_makes_a_different_object(state):
-    """AC-2.2: the same name in a different scope is a different object, so a shared run entry is
+    """The same name in a different scope is a different object, so a shared run entry is
     not keyed against the state entry in `Production-DG`."""
     index = state_coverage.state_index(state)
     shared_key = ("panos_address", "Web-Range", "", "", "", "", "")
@@ -197,14 +197,14 @@ def test_a_declared_fact_makes_a_different_object(state):
 
 
 def test_the_shared_block_fills_no_fact(state):
-    """AC-2.2: `shared` names the shared section, which states no name, so it fills no fact."""
+    """`shared` names the shared section, which states no name, so it fills no fact."""
     assert state_coverage.state_facts(_entry(state, OWNED_NAME)) == NO_FACTS, state_coverage.state_facts(
         _entry(state, OWNED_NAME)
     )
 
 
 def test_the_placeholder_device_names_no_device(state):
-    """AC-2.2, F3.5: `localhost.localdomain` names no firewall, so it is never a `vsys_device`
+    """`localhost.localdomain` names no firewall, so it is never a `vsys_device`
     fact, and `container_coverage.PLACEHOLDER_DEVICE` is the one definition both paths read."""
     facts = state_coverage.state_facts(_entry(state, "Placeholder-Device"))
     assert facts["vsys_device"] == "", facts
@@ -213,15 +213,15 @@ def test_the_placeholder_device_names_no_device(state):
 
 
 def test_a_block_the_row_does_not_declare_is_not_keyed(state):
-    """AC-2.2: `panos_address` declares no `template_stack` sub-block, so an entry placed there is not
-    keyed. The fact the sub-block names is `template_stack` (F6.10.5), so the refusal is the row's
+    """`panos_address` declares no `template_stack` sub-block, so an entry placed there is not
+    keyed. The fact the sub-block names is `template_stack`, so the refusal is the row's
     schema, not the fact set."""
     entry = next(e for e in state.entries if e.resource_name == "web_server_1_55555555")
     assert state_coverage.state_facts(entry) is None, state_coverage.state_facts(entry)
 
 
 def test_a_stack_sub_block_keys_the_fact_it_names(state):
-    """F6.10.5: `template_stack` is a fact, so a state entry the provider places inside a stack is
+    """`template_stack` is a fact, so a state entry the provider places inside a stack is
     keyed by its stack. The entry is built here, because no committed fixture holds a state entry of a
     type that declares the `template_stack` sub-block.
     """
@@ -235,7 +235,7 @@ def test_a_stack_sub_block_keys_the_fact_it_names(state):
 
 
 def test_the_first_entry_for_a_key_wins_in_document_order(state):
-    """AC-2.3: one run entry is one finding, so the first state entry that carries the key wins."""
+    """One run entry is one finding, so the first state entry that carries the key wins."""
     index = state_coverage.state_index(state)
     key = ("panos_address", OWNED_NAME, "", "", "", "", "")
     assert index[key].resource_name == "web_server_1_11f477f4", index[key]
@@ -251,7 +251,7 @@ def test_the_first_entry_for_a_key_wins_in_document_order(state):
 
 
 def test_the_scan_scope_is_the_f4_4_rule_on_both_sides(state):
-    """AC-2.4: a state resource whose type has no matrix row is not in the index, and a run entry
+    """A state resource whose type has no matrix row is not in the index, and a run entry
     no matrix row covers is not a finding."""
     index = state_coverage.state_index(state)
     assert not any(key[0] == "panos_schedule" for key in index), index
@@ -265,7 +265,7 @@ def test_the_scan_scope_is_the_f4_4_rule_on_both_sides(state):
 
 
 def test_a_run_with_no_declared_state_reports_nothing(converter_module, tmp_path):
-    """AC-2.5: no state source, no state to read, no ownership fact and no drift fact."""
+    """No state source, no state to read, no ownership fact and no drift fact."""
     out = tmp_path / "out"
     parser = run_pipeline(converter_module, RUN_FIXTURE, out)
     assert state_coverage.state_findings(parser.ledger, None) == []
@@ -278,7 +278,7 @@ def test_a_run_with_no_declared_state_reports_nothing(converter_module, tmp_path
 
 
 def test_only_a_declared_property_both_sides_hold_is_compared(converter_module, tmp_path):
-    """AC-3.1 and AC-3.2: a property the row does not declare is not compared, and a property one side
+    """A property the row does not declare is not compared, and a property one side
     does not hold is not compared. The state side is read under the name `STATE_PROPERTY_NAMES` gives
     the key, which for these properties is the name both sides hold."""
     findings = _findings(
@@ -319,7 +319,7 @@ def test_the_value_row_compares_against_whichever_name_the_state_entry_holds(con
 
 
 def test_member_order_is_part_of_the_value(converter_module, tmp_path):
-    """AC-3.3: the same members in a different order is a drift finding."""
+    """The same members in a different order is a drift finding."""
     state = state_input.read_state(FIXTURES_DIR / STATE_FIXTURE, workspace=WORKSPACE)
     findings = _findings(converter_module, SERVICE_FIXTURE, tmp_path / "out", state)
     finding = next(f for f in findings if f["name"] == ORDER_NAME)
@@ -329,7 +329,7 @@ def test_member_order_is_part_of_the_value(converter_module, tmp_path):
 
 
 def test_a_drift_fact_needs_an_ownership_fact(converter_module, tmp_path):
-    """AC-3.4: an entry the state does not own cannot drift, so the drift section is a subset of
+    """An entry the state does not own cannot drift, so the drift section is a subset of
     the ownership section: every drift line is an ownership line with the values added."""
     out = tmp_path / "out"
     state = state_input.read_state(FIXTURES_DIR / STATE_FIXTURE, workspace=WORKSPACE)
@@ -350,7 +350,7 @@ def test_a_drift_fact_needs_an_ownership_fact(converter_module, tmp_path):
 
 
 def test_the_two_sections_print_after_the_property_section(converter_module, tmp_path):
-    """AC-4.1: ownership, then drift, both after the property section, and each prints only when
+    """Ownership, then drift, both after the property section, and each prints only when
     it has a finding."""
     out = tmp_path / "out"
     run_pipeline(converter_module, RUN_FIXTURE, out, _state_args())
@@ -366,7 +366,7 @@ def test_the_two_sections_print_after_the_property_section(converter_module, tmp
 
 
 def test_the_ownership_line_shape_is_fixed(converter_module, tmp_path):
-    """AC-4.2: line, object type, name, matrix row, state source, resource address."""
+    """Line, object type, name, matrix row, state source, resource address."""
     out = tmp_path / "out"
     state = state_input.read_state(FIXTURES_DIR / STATE_FIXTURE, workspace=WORKSPACE)
     findings = _findings(converter_module, RUN_FIXTURE, out, state)
@@ -381,13 +381,13 @@ def test_the_ownership_line_shape_is_fixed(converter_module, tmp_path):
     assert state_coverage.ownership_line(finding) == expected, state_coverage.ownership_line(finding)
     report = _report(out)
     assert expected in _section(report, state_coverage.OWNERSHIP_HEADING), report
-    # The section names the source by its report value, never by its path (F4.2 rule 6).
+    # The section names the source by its report value, never by its path (rule 6).
     assert "/" not in STATE_FIXTURE, STATE_FIXTURE
     assert str(FIXTURES_DIR) not in _section(report, state_coverage.OWNERSHIP_HEADING), report
 
 
 def test_the_drift_line_shape_is_fixed(converter_module, tmp_path):
-    """AC-4.2: the ownership shape, then the properties in sorted order, values as JSON text so
+    """The ownership shape, then the properties in sorted order, values as JSON text so
     one finding stays on one line."""
     out = tmp_path / "out"
     findings = _findings(
@@ -405,7 +405,7 @@ def test_the_drift_line_shape_is_fixed(converter_module, tmp_path):
 
 
 def test_the_lines_are_grouped_by_the_f3_9_scope_rule(converter_module, tmp_path):
-    """AC-4.3: the same grouping function the other report sections use."""
+    """The same grouping function the other report sections use."""
     out = tmp_path / "out"
     state = state_input.read_state(FIXTURES_DIR / STATE_FIXTURE, workspace=WORKSPACE)
     findings = _findings(converter_module, RUN_FIXTURE, out, state)
@@ -419,7 +419,7 @@ def test_the_lines_are_grouped_by_the_f3_9_scope_rule(converter_module, tmp_path
 
 
 def test_the_console_prints_no_state_line_and_the_exit_code_is_unchanged(converter_module, tmp_path):
-    """AC-4.4: a state fact is an operator action, so the F4.1 gate still decides the exit code,
+    """A state fact is an operator action, so the gate still decides the exit code,
     and the console prints no state line."""
     out = tmp_path / "out"
     saved_argv = list(sys.argv)
@@ -429,7 +429,7 @@ def test_the_console_prints_no_state_line_and_the_exit_code_is_unchanged(convert
             code = converter_module.main()
     finally:
         sys.argv = saved_argv
-    assert code == 0, "a state fact does not change the exit code (AC-4.4)"
+    assert code == 0, "a state fact does not change the exit code"
     value = console.getvalue()
     assert "state source" not in value and "value differs" not in value, value
     assert not hasattr(state_coverage, "console_line"), "the state scan owns no console wording"
@@ -442,7 +442,7 @@ def test_the_console_prints_no_state_line_and_the_exit_code_is_unchanged(convert
 
 
 def test_the_state_scan_read_does_not_count_as_a_property_read(converter_module, tmp_path):
-    """AC-3.5: the state scan is not an output, so it reads through `RecordingDict.value` and the
+    """The state scan is not an output, so it reads through `RecordingDict.value` and the
     property section is unchanged by it."""
     before_out = tmp_path / "without_state"
     after_out = tmp_path / "with_state"
@@ -462,13 +462,13 @@ def test_the_state_scan_read_does_not_count_as_a_property_read(converter_module,
 
 
 def test_two_runs_on_the_same_bytes_write_the_same_bytes(converter_module, tmp_path):
-    """AC-8: the index keeps the first entry for a key in document order and the findings are
+    """The index keeps the first entry for a key in document order and the findings are
     sorted by line, then object type, then name, so two runs write the same bytes."""
     first = tmp_path / "first"
     second = tmp_path / "second"
     run_pipeline(converter_module, RUN_FIXTURE, first, _state_args())
     run_pipeline(converter_module, RUN_FIXTURE, second, _state_args())
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the layout is the root set plus one directory per unit,
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The layout is the root set plus one directory per unit,
     # so two runs are compared on the whole shape they wrote, keyed by path.
     assert written_bytes(first) == written_bytes(second)
     lines = [
@@ -481,7 +481,7 @@ def test_two_runs_on_the_same_bytes_write_the_same_bytes(converter_module, tmp_p
 
 
 def test_the_state_record_reads_back_with_no_new_field(converter_module, tmp_path):
-    """AC-6.1, AC-6.3 and AC-6.4: one record per source read, in read order, and the byte facts
+    """One record per source read, in read order, and the byte facts
     name the file a reader can reopen."""
     out = tmp_path / "out"
     assert run_main(converter_module, [str(FIXTURES_DIR / RUN_FIXTURE), "--output-dir", str(out), *_state_args()]) == 0
@@ -511,10 +511,10 @@ GROUP_ADDRESS = "panos_address_group.web_servers_group_c3c3c3c3"
 # names differ and the one parse key the run prints under more than one name. Measured on the 16 rows that
 # reach no field: 10 print none of their properties at the block's own level, 4 print one there as a
 # reference, a nested object, or a number text rather than as the same data the parse key holds, and 2 hold
-# no report entry in the run, so nothing pairs with them. F15.1 added the six profile rows, and each of the
-# six reaches a pair through the `description` field the entry row declares; F16.1 added the seventh profile
-# row, which reaches a pair through the same field, so the two counts read 48 and 33. Epic 18 added the log
-# forwarding row, which reaches a pair through the `name` and `description` fields the entry row declares,
+# no report entry in the run, so nothing pairs with them. The six profile rows each reach a pair
+# through the `description` field the entry row declares; the seventh profile
+# row reaches a pair through the same field, so the two counts read 48 and 33. The log
+# forwarding row reaches a pair through the `name` and `description` fields the entry row declares,
 # measured 2026-12-04, so the pair count reads 34. The virtual wire object added the wire row, which reaches
 # a pair through the `tag_allowed` field the entry row declares, measured 2026-12-16, so the row count reads
 # 49 and the pair count reads 35. The address `value` row landed the same day: the run prints the `value`
@@ -546,7 +546,7 @@ def _measured_pairs(converter_module, out, provider_schema) -> tuple:
 
     A pair is kept when the printed name is an attribute the pinned schema declares at the block's top
     level for the row's type, when the printed value is the data the parse key holds, and when one
-    printed field answers for exactly one parse key. An empty value is not a property (F4.3 rule 3), so a
+    printed field answers for exactly one parse key. An empty value is not a property (rule 3), so a
     field that reads as nothing pairs with nothing. `reached` names the rows with no field read at the
     block's own level. The measurement is what the table states, so a pin that reads it cannot pass by
     naming a pair a person picked.
@@ -789,9 +789,9 @@ def test_the_reference_source_is_read_as_data_through_the_readers_the_shape_owne
 
     Measured 2026-12-04 on the committed pair through `tests/conftest.py`: the kitchen-sink run is the codebase and
     `address_objects.xml` is the second run, so the read answers 11, 70, 9 and 3 rows through `parse_rows` and the
-    merge answers 11, 71, 9 and 3; F15.1 added the six ownership rows the six profile entries write, F16.1 added the
-    row the seventh profile entry writes, Epic 18 added the row the log forwarding entry writes, and the virtual
-    wire object added the row the wire entry writes. Read through
+    merge answers 11, 71, 9 and 3; the six ownership rows the six profile entries write, the row the
+    seventh profile entry writes, the row the log forwarding entry writes, and the row the wire entry
+    write join the set. Read through
     `ast`, `state_coverage.py` defines no reader, writer, path rule, row shape or unit rule of its own, so the entry
     point is the only reader and it reads through the owners.
     """
@@ -888,7 +888,7 @@ def test_the_serial_is_read_through_the_entry_shape_and_the_one_name(state):
     pin measures the fact as content on committed material. The sub-block is read through `LOCATION_SCHEMA` and the
     fact through `STATE_SCOPE_KEYS`, so the pin states no name list. An entry the document places in `shared` sits
     in no sub-block that declares the field, so it needs no serial, and the property scan reads no property for the
-    field, because the location is identity and not content (F4.3 rule 3).
+    field, because the location is identity and not content (rule 3).
     """
     entry = _state_entry(state, SERIAL_ADDRESS)
     row = resource_mapping.LOCATION_SCHEMA[entry.resource_type]
@@ -984,13 +984,13 @@ def test_a_run_that_reads_no_state_document_declares_no_serial_and_writes_the_by
 def test_a_bound_unit_with_an_entry_that_needs_a_serial_and_has_none_reports_one_line(converter_module, tmp_path):
     """Rule 7, decision 6 answer 4: one line per entry that needs a serial and has none, inside its own section, with
     the entry named through `ownership_key`, the bound answer read through `unit_manifest.mode_of`, and the group
-    read through the F3.9 rule.
+    read through the rule.
 
     Measured 2026-11-27 on the content `tests/conftest.py::serial_content` writes, because the committed corpus holds
     no state entry that needs a serial inside a unit a declaration can mark: the export places the entry inside
     `Vsys1` in `Production-DG`, the state document holds the same entry with no value for the field, and the
     declaration names the unit the run's own rows show. The section holds one line, and the group header names the
-    device group the F3.9 rule reads for the entry.
+    device group the rule reads for the entry.
     """
     _source, _plain, _state_only, declared, _pairs, document = serial_run(converter_module, tmp_path)
     marked = unit_manifest.marked_units(record_rows(declared)[unit_manifest])
@@ -1020,7 +1020,7 @@ def test_a_bound_unit_with_an_entry_that_needs_a_serial_and_has_none_reports_one
 
 
 def test_the_serial_finding_does_not_move_the_exit_code_and_prints_no_console_line(converter_module, tmp_path):
-    """Rule 7, decision 6 answer 4, the half the gate decides: the fact names an operator action, so the F4.1 gate
+    """Rule 7, decision 6 answer 4, the half the gate decides: the fact names an operator action, so the gate
     still decides the exit code, the gate rule reads nothing for it, and the console prints no line for it. The
     console shape has one owner, `container_coverage.console_line`, and the piece changed no kind list, so
     `tests/test_container_coverage.py::test_the_console_line_shape_is_stated_in_one_place` is unchanged.

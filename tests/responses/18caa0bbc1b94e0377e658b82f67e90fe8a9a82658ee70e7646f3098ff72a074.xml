@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<!-- F8.4 offline harness: one committed response, for the per-scope read of the parent scope, the shared
-     section, the other half of the F5.4 shadow pair.
+<!-- offline harness: one committed response, for the per-scope read of the parent scope, the shared
+     section, the other half of the shadow pair.
      Request identity: panorama.test?action=get&path=shared&type=config
      The file name is the key-free identity hash, which is the cache entry the record reads as `cache_entry`.
      `result` holds the container the path names. The entry name repeats the name the child response carries, so

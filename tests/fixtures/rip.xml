@@ -8,7 +8,7 @@
             <virtual-router>
               <entry name="default">
                 <protocol>
-                  <!-- F7.5: the `rip` levels `PROTOCOL_SHAPE` states. `rip` declares no router id, no area
+                  <!-- The `rip` levels `PROTOCOL_SHAPE` states. `rip` declares no router id, no area
                        and no neighbor, so the level prints no field for them -->
                   <rip>
                     <enable>yes</enable>
@@ -23,7 +23,7 @@
                     <global-bfd>
                       <profile>BFD-RIP</profile>
                     </global-bfd>
-                    <!-- F7.5: the export states a name-keyed list as an entry, so an interface and an export
+                    <!-- The export states a name-keyed list as an entry, so an interface and an export
                          rule are entries the ledger records -->
                     <interfaces>
                       <entry name="ethernet1/2">
@@ -40,7 +40,7 @@
                           </advertise>
                         </default-route>
                       </entry>
-                      <!-- F7.5: the export states this alternative as `no`, and the key the print states for
+                      <!-- The export states this alternative as `no`, and the key the print states for
                            it is `disable` -->
                       <entry name="ethernet1/3">
                         <enable>no</enable>
@@ -49,7 +49,7 @@
                           <no/>
                         </default-route>
                       </entry>
-                      <!-- F7.5: a choice element that states none of the alternatives the provider requires
+                      <!-- A choice element that states none of the alternatives the provider requires
                            has no `.tf` shape, so the report names the entry that holds it -->
                       <entry name="ethernet1/4">
                         <mode>v2</mode>

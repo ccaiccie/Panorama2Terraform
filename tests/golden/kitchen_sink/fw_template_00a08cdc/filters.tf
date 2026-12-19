@@ -1,4 +1,4 @@
-# Routing-profile filter containers (F7.8)
+# Routing-profile filter containers
 
 resource "panos_filters_access_list_routing_profile" "acl_kitchen_b56ca7e4" {
   location = {

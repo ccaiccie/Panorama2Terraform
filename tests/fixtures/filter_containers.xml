@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
-<!-- F7.8: one entry per filter container, and each entry states every field the entry row of
+<!-- One entry per filter container, and each entry states every field the entry row of
      FILTER_SHAPE declares, so the property scan measures the whole row. The entry sits inside a
      template, so the block prints a location.
 
      Each choice level FILTER_SHAPE states as `selects` holds one element here, because the provider reads
      that level as exactly one attribute, so the run prints the one alternative the input states and the gate
-     reports no finding for it (F7.13).
+     reports no finding for it.
 
      Each pair FILTER_XML_NAME_EXCEPTIONS holds is stated by one entry here, so the run reads the input
      spelling through the exception rule and prints the spelling the row declares. One entry states one

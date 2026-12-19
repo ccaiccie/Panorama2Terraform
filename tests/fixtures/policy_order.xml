@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F2.5 order-preserving policy fixture: three device groups with rules in a
+<!-- order-preserving policy fixture: three device groups with rules in a
      known XML order. Alpha-DG has three security rules and two NAT rules,
      Beta-DG has two security rules, Gamma-DG has a single security rule
      (anchor-only chain). The converter must emit each device group's rules as

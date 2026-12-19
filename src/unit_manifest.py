@@ -1,4 +1,4 @@
-"""F6.1 the unit as data: one manifest row per declared scope, as `CODEBASE_MANIFEST.json`.
+"""The unit as data: one manifest row per declared scope, as `CODEBASE_MANIFEST.json`.
 
 A unit is one declared scope (`docs/CODEBASE_ASSEMBLY.md` §1). The manifest is the shape a
 codebase needs before a directory, an owner, or a reference edge can be named. Six rules,
@@ -9,13 +9,13 @@ stated once here.
    `entry_coverage.EntryLedger`, so the manifest adds no parse data. An entry inside a
    config-object entry is a property level (§3.1), so the parent row's count covers it.
 2. The directory name. `sanitize(unit name) + '_' + 8-hex digest of the unit identity`, read through
-   the §5 rule in `naming.py` (F6.6). The digest is always present, not only on a collision: a
+   the §5 rule in `naming.py`. The digest is always present, not only on a collision: a
    collision-only rule makes one unit's name depend on the other units in the run, so adding an
    unrelated scope would move an existing directory. The name depends on the unit alone, which is
    the same reason §5 puts the digest in a local name. The unit name is the deepest scope the
-   export declares, in the level order the F3.9 rule states; `Shared` names the shared section,
-   and `localhost.localdomain` names no device (F3.5), so the placeholder never names a unit. The level rule is read as
-   `(fact key, name)` through `named_fact`, so the commit action (F6.7) takes the fact
+   export declares, in the level order the rule states; `Shared` names the shared section,
+   and `localhost.localdomain` names no device, so the placeholder never names a unit. The level rule is read as
+   `(fact key, name)` through `named_fact`, so the commit action takes the fact
    without stating the level order a second time.
 3. The row shape. The row is data, so a document describes its fields and never restates a row
    (`docs/README.md` rule). The fields print in the declared order, the rows are in identity
@@ -31,7 +31,7 @@ stated once here.
    value of the pair or the empty answer.
 4. One file per codebase. A reader cannot find a per-unit file before it knows the directory
    name, and the directory name is the fact this module decides. The set of units is a run fact, and
-   the edge list (F6.3) needs the whole set, so one file holds one row per unit. The file is written
+   the edge list needs the whole set, so one file holds one row per unit. The file is written
    only when it has content, following the existing rule for the report files. `units` is that run
    fact, so the directories a run writes are the units this rule names (`docs/CODEBASE_ASSEMBLY.md`
    §14), and no module counts units a second way. The same rule reads the codebase's unit set, so the
@@ -75,10 +75,10 @@ stated once here.
 
 The reference names are recorded by the reference rule (`TerraformGenerator.name_ref`) at the site
 that applies it and arrive here as `references`; this module resolves no name. The sanitizing rule is
-`naming.py` (`ARCHITECTURE.md` §5, F6.6), which `TerraformGenerator.sanitize_name` delegates to, so this
+`naming.py` (`ARCHITECTURE.md` §5), which `TerraformGenerator.sanitize_name` delegates to, so this
 module takes it as an argument and defines no second rule.
 
-The gate rule `data_files` (F6.8, `ARCHITECTURE.md` §4.6) reads the written file back through `parse_rows`
+The gate rule `data_files` (`ARCHITECTURE.md` §4.6) reads the written file back through `parse_rows`
 here, so no second shape rule appears, and reports a `unit` or `directory` that is not the name the rules
 above state, or a `rank` and `after` that are not what the order rule produces. A row whose `mode` is not a
 value of the pair or the empty answer reaches the gate as its finding 1 through this module, because the gate
@@ -113,7 +113,7 @@ MANIFEST_FILE = "CODEBASE_MANIFEST.json"
 # The field names are the printed keys, so `parse_rows` reads a row back as itself.
 # `mode` prints next to `unit`, because `import_blocks.MODE_LEVEL` names the unit as the level the
 # values apply to and `unit` is the field that states that level on the row.
-# `rank` and `after` are the unit order (rule 5), so they print after the F6.1 fields.
+# `rank` and `after` are the unit order (rule 5), so they print after the fields.
 FIELD_ORDER = (
     "unit",
     "mode",
@@ -129,11 +129,11 @@ FIELD_ORDER = (
     "after",
 )
 
-# The five scope facts (F3.1, F3.2, F6.10.5), read through `container_coverage`, so the identity
+# The five scope facts, read through `container_coverage`, so the identity
 # order is the order the state scan keys on (`state_coverage.ownership_key`).
 FACT_KEYS = container_coverage.SCOPE_FACT_KEYS
 
-# The level order the F3.9 rule states (device group, then template, then template stack, then
+# The level order the rule states (device group, then template, then template stack, then
 # device), read from the deepest level inward, so the deepest declared scope names the unit. The
 # virtual system is the innermost scope the export declares, so it is first here. A template entry and
 # a stack entry name no container, so a row carries at most one of the `template` and `template_stack`
@@ -142,7 +142,7 @@ NAME_LEVELS = ("vsys", "vsys_device", "template", "template_stack", "device_grou
 
 DIGEST_HEX = 8
 
-# The shared section, as the F3.9 rule names it. `Shared` in `device_group` is the parse fallback
+# The shared section, as the rule names it. `Shared` in `device_group` is the parse fallback
 # for an entry the parse cannot place (§2.2), so it is the name of the shared unit and never a
 # fact value: the shared unit is the unit whose five facts are empty.
 SHARED_UNIT = "Shared"
@@ -178,10 +178,10 @@ def fact(facts: tuple, key: str) -> str:
 
 
 def named_fact(facts: tuple) -> tuple:
-    """The fact the deepest declared scope names, as (fact key, name) (F6.7).
+    """The fact the deepest declared scope names, as (fact key, name).
 
-    The same rule `unit_name` states: the deepest scope the export declares, in the F3.9 level
-    order, and the placeholder device never names anything (F3.5). The commit action needs the key
+    The same rule `unit_name` states: the deepest scope the export declares, in the level
+    order, and the placeholder device never names anything. The commit action needs the key
     as well as the name, so the rule is read through this one function and `unit_name` is a
     delegate; no module states the level order a second time. A unit whose five facts are empty
     names no fact, so the pair is empty, and `Shared` is the name of the shared section, not a fact.
@@ -212,7 +212,7 @@ def directory_name(facts: tuple, sanitize: Callable[[str], str]) -> str:
 def units(source) -> list:
     """The units the source shows, in identity order (rule 1).
 
-    F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the run's unit set is this list, because a unit exists
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The run's unit set is this list, because a unit exists
     only when the ledger has a row in it, so the set that names the directories the run writes is read
     through this one rule and no module counts units a second way. `build_rows` reads it here. A reader
     that has no ledger names no unit, so it gets the empty set.

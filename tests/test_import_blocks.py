@@ -1,4 +1,4 @@
-"""F6.4: import blocks, one block per entry, as `imports.tf`.
+"""Import blocks, one block per entry, as `imports.tf`.
 
 Nine groups, one per rule set here:
 
@@ -8,7 +8,7 @@ Nine groups, one per rule set here:
    block reader (`sanity_checks.blocks`).
 3. No false positive: the corpus writes no finding for this rule.
 4. The four `*_policy_rules` types write no block and one WARN finding each, because their import object
-   names the rulebase, the position, and a list of names (F3.5).
+   names the rulebase, the position, and a list of names.
 5. The block comes from the same data the resource block uses: `location_data` and the name the naming rule
    recorded. No second location rule and no second naming rule.
 6. Determinism and the no-change rule: two runs write the same bytes, and a run that declares nothing writes
@@ -89,7 +89,7 @@ def _files(out_dir: Path) -> dict:
 
 
 def _bytes(out_dir: Path) -> dict:
-    """The `.tf` bytes the run wrote, keyed by the same path the text reader keys by (F6.10.3, §14)."""
+    """The `.tf` bytes the run wrote, keyed by the same path the text reader keys by (§14)."""
     return {key: text.encode("utf-8") for key, text in _files(out_dir).items()}
 
 
@@ -346,7 +346,7 @@ def test_the_file_names_no_timestamp_and_no_path(tmp_path):
 
 
 def test_two_runs_write_the_same_bytes(tmp_path):
-    """Two runs on the same input write the same bytes, including the per-unit layout (F6.10.3, §14). The second run
+    """Two runs on the same input write the same bytes, including the per-unit layout (§14). The second run
     declares the same pairs in the reverse order, so the bytes cannot depend on the order the pairs were declared.
     """
     first, pairs = _declared(SAMPLE_CONFIG, tmp_path / "first")
@@ -364,7 +364,7 @@ def test_a_run_that_declares_no_pair_writes_the_golden_bytes(tmp_path):
     for row in record_rows(tmp_path)[unit_manifest]:
         assert row["mode"] == unit_manifest.EMPTY_ANSWER, row
     for path in sorted((GOLDEN_DIR / "sample").rglob("*.tf")):
-        # F6.10.3 (§14): the golden case holds the same per-unit layout the run writes, so the byte
+        # (`docs/CODEBASE_ASSEMBLY.md` §14): The golden case holds the same per-unit layout the run writes, so the byte
         # comparison reads the path inside the case.
         assert (tmp_path / path.relative_to(GOLDEN_DIR / "sample")).read_bytes() == path.read_bytes()
 

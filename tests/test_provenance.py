@@ -1,4 +1,4 @@
-"""F5.3 provenance record: what one run read, and the report label that names it.
+"""Provenance record: what one run read, and the report label that names it.
 
 Seven groups, one per acceptance rule:
 
@@ -18,7 +18,7 @@ Seven groups, one per acceptance rule:
    through `parse_rows` is a data read, so an update run names none of the codebase's records and gains
    no source kind, no field and no record entry.
 
-The path 2 case (F8.6) is pinned inside groups 1, 2 and 6: the record names the request that made each
+The path 2 case is pinned inside groups 1, 2 and 6: the record names the request that made each
 response, the record file holds one record per request the run read, and the action protects every entry a
 path 2 run read.
 
@@ -65,7 +65,7 @@ PARENT_RESPONSE = "18caa0bbc1b94e0377e658b82f67e90fe8a9a82658ee70e7646f3098ff72a
 FETCH_FIXTURE = "export_config.xml"
 UNKNOWN_FIXTURE = "unknown_containers.xml"
 
-# The F5.4 pair: the child scope the run reads, and the parent scope it declares.
+# the pair: the child scope the run reads, and the parent scope it declares.
 CHILD_PATH = "device-group/entry/Production-DG"
 PARENT_PATH = "shared"
 
@@ -73,7 +73,7 @@ PARENT_PATH = "shared"
 SECRET_KEY = "SECRET-KEY-9f3"
 HOST = "panorama.test"
 
-# The path 2 reads (F8.6, `docs/API_CONVERSION_PATH.md` §2.5): one response per request the run read.
+# The path 2 reads (`docs/API_CONVERSION_PATH.md` §2.5): one response per request the run read.
 # `device-group` is the committed response the offline harness holds (`tests/responses/`), read through the
 # injected producer, so the record names the bytes the fixture holds. `templates` is the other membership
 # read, and the two entry paths are the requests the scope index names for the entries those containers read.
@@ -103,7 +103,7 @@ def _run_file(fixture_name: str, out_dir) -> dict:
     """Run the converter on one fixture through the CLI. Return {file name: text}."""
     proc = run_script("panorama_to_terraform.py", str(FIXTURES_DIR / fixture_name), "--output-dir", str(out_dir))
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the `.tf` set is read as the gate reads it, so a `.tf`
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The `.tf` set is read as the gate reads it, so a `.tf`
     # entry holds the parts the run wrote for every unit, in path order. A report and a record are codebase
     # root-set files, so they stay at the root and are keyed by their name.
     tf = tf_files(out_dir)
@@ -137,7 +137,7 @@ def _record(out_dir) -> provenance.ProvenanceRecord:
 
 
 def _run_pair(converter_module, fetch_module, tmp_path, monkeypatch):
-    """Run the converter for a child scope and its declared parent (F5.4), reading both
+    """Run the converter for a child scope and its declared parent, reading both
     from a seeded cache so no test opens a connection. Returns (cache, out)."""
     monkeypatch.setenv(fetch_module.API_KEY_ENV, SECRET_KEY)
     cache = tmp_path / "cache"
@@ -194,7 +194,7 @@ def _path_2_run(converter_module, fetch_module, cache, out, monkeypatch):
     record per request the run read.
 
     The record order is the read order. Which order a path 2 run reads is the run order's decision (the entry
-    point, F8.9), so `provenance.py` states no read rule for it, and this helper states the read order only for
+    point), so `provenance.py` states no read rule for it, and this helper states the read order only for
     the pin.
     """
     monkeypatch.setattr(
@@ -230,7 +230,7 @@ def _path_2_run(converter_module, fetch_module, cache, out, monkeypatch):
 
 
 def test_an_archive_record_names_the_archive_the_member_and_the_decompressed_bytes(tmp_path):
-    """Piece 13B.3, decision 5 read through its owner (`docs/INPUT_SHAPES.md` §2 rule 5): for an archive read the
+    """Decision 5 read through its owner (`docs/INPUT_SHAPES.md` §2 rule 5): for an archive read the
     record names the decompressed bytes, because the byte facts come from the door and the door checks the bytes the
     producer handed it, which for an accepted shape are the expanded bytes. `kind` names the archive through the kind
     the producer states, and `member` names the member the stream states, read through the origin, which is the one
@@ -327,7 +327,7 @@ def test_the_record_never_names_the_key(converter_module, fetch_module, tmp_path
 def test_the_path_2_record_names_the_request_that_made_each_response(
     converter_module, fetch_module, tmp_path, monkeypatch
 ):
-    """AC-1.3, AC-1.5 and AC-3.1: for each request the run read, `scope` names the path that request declared
+    """For each request the run read, `scope` names the path that request declared
     and `request` names the key-free identity of that request, which is the shape the cache entry is hashed
     from. Every response is handed by an injected producer, so the two byte facts are the door's, and the
     record for the committed response names the same bytes the fixture holds.
@@ -373,7 +373,7 @@ def test_the_record_round_trips_as_data(tmp_path):
 
 
 def test_one_record_writes_the_same_bytes_as_the_f5_3_rule(fetch_module):
-    """F5.4 adds records, not a new record shape: a one-record file is `render`."""
+    """Adds records, not a new record shape: a one-record file is `render`."""
     request = fetch_module.ApiRequest(host=HOST)
     origin = xml_input.SourceOrigin(kind="api", name=request.cache_name())
     source = fetch_module.unwrap_config_root(xml_input.parse_bytes(_bytes(), origin), request)
@@ -384,7 +384,7 @@ def test_one_record_writes_the_same_bytes_as_the_f5_3_rule(fetch_module):
 
 
 def test_the_record_file_holds_one_record_per_source_read(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-1.1 and AC-1.2: the main source, then the declared parent, in read order, with
+    """The main source, then the declared parent, in read order, with
     each record stating its own scope; and the path 2 case, where one response is one source, so a run
     that read N requests writes N records in the order it read them.
     """
@@ -394,13 +394,13 @@ def test_the_record_file_holds_one_record_per_source_read(converter_module, fetc
     assert [record.scope for record in records] == [CHILD_PATH, PARENT_PATH], records
     assert len(text.split("\n\n")) == 2, text
     assert text == provenance.render_records(records), "the record file reads back as itself"
-    # F8.1: the record names the whole sorted identity, so the path is one part of it and no
+    # The record names the whole sorted identity, so the path is one part of it and no
     # longer the last part. The pin keeps the fact it pins: the record names the request identity.
     assert f"path={CHILD_PATH}" in records[0].request, records[0].request
-    assert "key=" not in records[1].request, "the key rule holds for the second request (AC-5.5)"
+    assert "key=" not in records[1].request, "the key rule holds for the second request"
     assert records[0].cache_entry != records[1].cache_entry, "one cache entry per request identity"
 
-    # The path 2 case (F8.6): N requests, read through the injected producer, so N records, in the order the
+    # The path 2 case: N requests, read through the injected producer, so N records, in the order the
     # run read them. The record module states no read rule for a path 2 run, so the file order is the order
     # the run read them, which is what the helper read them in.
     cache, path2 = tmp_path / "cache", tmp_path / "path2"
@@ -416,7 +416,7 @@ def test_the_record_file_holds_one_record_per_source_read(converter_module, fetc
 
 
 def test_a_path_2_record_file_reads_back_with_no_new_field(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-1.2: the nine fields and the fixed order are unchanged, so `parse_records` reads a path 2 record
+    """The nine fields and the fixed order are unchanged, so `parse_records` reads a path 2 record
     file back as itself, with no field outside the declared shape, and a second run that read the same
     requests writes the same record bytes.
     """
@@ -538,7 +538,7 @@ def test_the_reference_is_data_not_a_printed_line(converter_module, fetch_module
 
 
 def test_a_printed_parent_source_is_not_a_reference(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-6.4: the shadow section prints a source name, and that printed line is not a
+    """The shadow section prints a source name, and that printed line is not a
     reference. The reference is the `cache_entry` field of a parsed record."""
     cache, out = _run_pair(converter_module, fetch_module, tmp_path, monkeypatch)
     records = provenance.parse_records((out / provenance.PROVENANCE_FILE).read_text(encoding="utf-8"))
@@ -555,7 +555,7 @@ def test_a_printed_parent_source_is_not_a_reference(converter_module, fetch_modu
 
 
 def test_an_archive_record_references_no_cache_entry(tmp_path, fetch_module):
-    """Piece 13B.3, the cache rule read through the owner that states it, `source_fetch.py` (`docs/ARCHITECTURE.md`
+    """The cache rule read through the owner that states it, `source_fetch.py` (`docs/ARCHITECTURE.md`
     §3.3): an archive record comes through the file producer, so it states `-` for the cache field,
     `cache_reference` answers None, and `prunable_entries` prunes nothing for it, the same way a state record does.
     The rule needs no archive branch, because the condition that differs is a measurement and not a rule: the api
@@ -628,7 +628,7 @@ def test_the_record_is_written_on_every_completed_run(tmp_path):
 
 
 def test_a_refusal_writes_no_record(converter_module, fetch_module, tmp_path):
-    """A refusal writes no output, so it writes no record either (F5.2 AC-6.3)."""
+    """A refusal writes no output, so it writes no record either."""
     cache = tmp_path / "cache"
     out = tmp_path / "out"
     result = run_script(
@@ -649,7 +649,7 @@ def test_a_refusal_writes_no_record(converter_module, fetch_module, tmp_path):
 
 def test_the_record_is_not_a_gate_input_and_the_exit_code_is_unchanged(tmp_path):
     """The gate reads the `.tf` files for the block rules and the data files the count names for the data rule
-    (F6.8) — the four records at the codebase root plus the rule data pair's data member inside each unit
+    — the four records at the codebase root plus the rule data pair's data member inside each unit
     directory its own rows name — and `SOURCE.txt` is neither, so the record cannot change what the gate counts
     or decides.
     """
@@ -703,7 +703,7 @@ def _prune_run(converter_module, fetch_module, cache, out, monkeypatch, extra_ar
 
 
 def test_the_prune_keeps_an_entry_a_written_record_references(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-9: the action removes nothing that a written record references.
+    """The action removes nothing that a written record references.
 
     The entry the run reads is the entry its own record references, so a run on a cache that holds
     only that entry removes nothing.
@@ -717,7 +717,7 @@ def test_the_prune_keeps_an_entry_a_written_record_references(converter_module, 
 
 
 def test_the_prune_removes_an_entry_no_written_record_references(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-9: the action removes what `prunable_entries` names, and nothing else."""
+    """The action removes what `prunable_entries` names, and nothing else."""
     cache, out = tmp_path / "cache", tmp_path / "out"
     stale = _stale_entry(cache)
     assert _prune_run(converter_module, fetch_module, cache, out, monkeypatch) == 0
@@ -794,7 +794,7 @@ def test_the_prune_reads_a_record_file_with_two_records(converter_module, fetch_
 
 
 def test_the_prune_protects_every_entry_a_path_2_run_read(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-2.1 and AC-2.2: the record is a codebase root-set file, so the action reads the record file the path
+    """The record is a codebase root-set file, so the action reads the record file the path
     2 run wrote at the codebase root, and the reference is the `cache_entry` field of each parsed record, so a
     run that read N requests protects the N entries its own record names and prunes an entry none references.
     """
@@ -818,7 +818,7 @@ def test_the_prune_protects_every_entry_a_path_2_run_read(converter_module, fetc
 
 
 def test_a_record_the_prune_cannot_read_is_refused(tmp_path):
-    """AC-6: the record is data, so a record file that is not the declared shape, or no record file, is a
+    """The record is data, so a record file that is not the declared shape, or no record file, is a
     refusal, and the refusal names the record file rather than an input file. A refusal prunes nothing.
     """
     out = tmp_path / "out"
@@ -848,7 +848,7 @@ def test_a_record_the_prune_cannot_read_is_refused(tmp_path):
 def test_a_refused_record_exits_one_and_a_prune_that_removes_nothing_changes_nothing(
     converter_module, fetch_module, tmp_path, monkeypatch
 ):
-    """AC-6: the gate decides the exit code, and the prune cannot move it. A record the action cannot read
+    """The gate decides the exit code, and the prune cannot move it. A record the action cannot read
     is a refusal, so the run exits 1.
     """
     cache, clean = tmp_path / "cache", tmp_path / "clean"
@@ -871,7 +871,7 @@ def test_a_refused_record_exits_one_and_a_prune_that_removes_nothing_changes_not
 def test_a_run_that_does_not_declare_the_action_keeps_the_cache_and_writes_the_same_bytes(
     converter_module, fetch_module, tmp_path, monkeypatch
 ):
-    """AC-5 and AC-7: the action is opt-in. A run that declares nothing keeps its cache and prints nothing
+    """The action is opt-in. A run that declares nothing keeps its cache and prints nothing
     new, and the cache is no output, so the same run with the action writes the same bytes.
     """
     monkeypatch.setenv(fetch_module.API_KEY_ENV, SECRET_KEY)
@@ -916,7 +916,7 @@ def test_a_run_that_does_not_declare_the_action_keeps_the_cache_and_writes_the_s
 def test_the_console_prints_the_pruned_entries_only_when_it_removed_something(
     converter_module, fetch_module, tmp_path, monkeypatch
 ):
-    """AC-7: one line per pruned entry, and no line when the action removed nothing or was not declared.
+    """One line per pruned entry, and no line when the action removed nothing or was not declared.
     The run is offline on a seeded cache, so no test calls the network.
     """
     cache = tmp_path / "cache"
@@ -942,7 +942,7 @@ def test_the_console_prints_the_pruned_entries_only_when_it_removed_something(
 
 
 def test_the_prune_flag_applies_to_the_api_source_only(tmp_path):
-    """AC-4: a file record states `-` for the cache field, so a file run has nothing to prune and the flag
+    """A file record states `-` for the cache field, so a file run has nothing to prune and the flag
     is an argument error (exit 2). The flag names no part of the layout, so the no-flag scan is unchanged.
     """
     out = tmp_path / "out"
@@ -958,7 +958,7 @@ def test_the_prune_flag_applies_to_the_api_source_only(tmp_path):
 
 
 def test_a_state_record_protects_no_entry_when_the_action_runs(converter_module, fetch_module, tmp_path, monkeypatch):
-    """F5.6 read through the action: the state record states `-` for its two request fields, so it
+    """Read through the action: the state record states `-` for its two request fields, so it
     references nothing and protects nothing, and the entry the api record references stays.
     """
     cache, out = tmp_path / "cache", tmp_path / "out"

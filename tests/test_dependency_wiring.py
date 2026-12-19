@@ -1,4 +1,4 @@
-"""F2.6 dependency wiring.
+"""Dependency wiring.
 
 A name attribute that points at an object exported by the same run must
 be a Terraform ``.name`` reference so apply order is deterministic. A
@@ -10,7 +10,7 @@ Pins on the dedicated fixture:
 
 - group member lists, rule zone/address/service lists, zone and virtual
   router interface lists, subinterface parents, and the VPN reference
-  chain all reference declared objects. F6.10.2 decides which of these are
+  chain all reference declared objects. The reference rule decides which of these are
   references: the name the referrer's own unit declared. The rules live in
   Wire-DG and the zones and interfaces live in the vsys unit, so the rule
   lists that name them stay plain strings.
@@ -18,7 +18,7 @@ Pins on the dedicated fixture:
 - undeclared names stay plain strings;
 - invariant: every emitted ``.name`` reference resolves to a resource
   declared in the same output. The rule lives in ``sanity_checks.py``, so the
-  conversion gate and this test share it (F4.1);
+  conversion gate and this test share it;
 - the output passes ``terraform init`` + ``terraform validate``.
 """
 
@@ -46,7 +46,7 @@ def out_dir(tmp_path_factory) -> Path:
 
 
 def _read(out_dir: Path, name: str) -> str:
-    """One file shape across the unit set, in path order (F6.10.3, `docs/CODEBASE_ASSEMBLY.md` §14)."""
+    """One file shape across the unit set, in path order (`docs/CODEBASE_ASSEMBLY.md` §14)."""
     return file_text(tf_files(out_dir), name)
 
 
@@ -118,7 +118,7 @@ def test_address_tag_wired_and_ghost_plain(out_dir):
 
 def test_security_rule_zone_address_service_refs(out_dir):
     text = _read(out_dir, "security_rules.tf")
-    # F6.10.2: the rule wires the names its own unit declared, and keeps the plain name for a name
+    # The rule wires the names its own unit declared, and keeps the plain name for a name
     # another unit declared. The rule is in Wire-DG, and the zones live in the vsys unit, so the
     # zone list stays plain here and the address and service lists are references.
     both = _local_of(_read(out_dir, "address_objects.tf"), "panos_address", "both")
@@ -146,7 +146,7 @@ def test_nat_rule_refs_and_translation_interface(out_dir):
     text = _read(out_dir, "nat_rules.tf")
     both = _local_of(_read(out_dir, "address_objects.tf"), "panos_address", "both")
     svc_both = _local_of(_read(out_dir, "service_objects.tf"), "panos_service", "svc-both")
-    # F6.10.2: the rule names no object its own unit declared for the zone list, so the zones stay
+    # The rule names no object its own unit declared for the zone list, so the zones stay
     # plain, and the translation interface the vsys declared stays plain too.
     assert '"zone-in"' in text
     m = re.search(r"destination_zone = \[([^\]]*)\]", text)
@@ -228,11 +228,11 @@ def test_vpn_references_and_brown_field_fallback(out_dir):
     assert gateways == [gw_local]
 
 
-# --- F2.7 naming -----------------------------------------------------------------
+# --- naming -----------------------------------------------------------------
 
 
 def test_local_names_are_sanitized_name_plus_digest(out_dir):
-    """Every local name is the sanitized name plus an 8-hex digest (F2.7), and no resource address is declared twice.
+    """Every local name is the sanitized name plus an 8-hex digest, and no resource address is declared twice.
 
     The four `*_policy_rules` types are the exception the iterated block states: one block per rule type per unit
     carries the name the coverage matrix row's `output_file` stem names, read through `rule_data.locals_name`,
@@ -246,7 +246,7 @@ def test_local_names_are_sanitized_name_plus_digest(out_dir):
             assert local == rule_data.locals_name(rtype), f"{rtype}.{local} is not the matrix row's stem"
             continue
         assert re.fullmatch(r"[a-z0-9_]+_[0-9a-f]{8}(?:_\d+)?", local), (
-            f"{rtype}.{local} does not match the F2.7 naming shape"
+            f"{rtype}.{local} does not match the naming shape"
         )
 
 
@@ -257,7 +257,7 @@ def test_every_emitted_reference_resolves_to_a_declared_resource(out_dir):
     """No dangling references anywhere in the generated output.
 
     The rule is the one the conversion gate runs on every conversion, so the
-    test calls the same function the CLI calls (F4.1).
+    test calls the same function the CLI calls.
     """
     files = tf_files(out_dir)
     findings = sanity_checks.check_references(files)

@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!-- Same content as edge_dup_names_across_vsys.xml with the vsys entries
-     swapped (vsys2 first). F2.7/F3.2 naming is identity-based, so the
+     swapped (vsys2 first). The naming rule is identity-based, so the
      identity-to-name assignment must be identical for both files: the
      taken-name counter must not decide which object gets the base name. -->
 <config version="10.0.0" urldb="paloaltonetworks">

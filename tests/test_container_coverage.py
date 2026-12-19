@@ -1,4 +1,4 @@
-"""F4.2 entry coverage: the container table, the scan, and the report.
+"""Entry coverage: the container table, the scan, and the report.
 
 Five groups of checks:
 
@@ -9,12 +9,12 @@ Five groups of checks:
    these tests keep the table and the code in step.
 2. The section rule. A container is a section when no config-object entry lies
    between it and a config root. A container inside a config-object entry is a
-   property level, so this module does not report it (the property-level scan, F4.4,
-   covers it). F5.4 adds the envelope rule and the per-scope place rule: `response`
+   property level, so this module does not report it (the property-level scan
+   covers it). The envelope rule and the per-scope place rule: `response`
    and `result` are never scanned containers, and for a per-scope source `result` is
-   read as the place the declared path names. F8.1 adds the built-in section to the one scope path
+   read as the place the declared path names. The built-in section joins the one scope path
    definition: `predefined` is a place a scope path may read, and it stays out of the five scope
-   containers, so a built-in entry answers no scope fact. F8.1 also states the definitions rule through
+   containers, so a built-in entry answers no scope fact. The definitions rule states through
    that place, so a read inside the built-in place is answered in both shapes the shape rule accepts.
 3. The report. A section the table does not cover produces one finding, sorted
    by tag chain then line, naming the file name only. An absent container is not
@@ -74,7 +74,7 @@ UNKNOWN_FIXTURE = "unknown_containers.xml"
 # The host the pins read a request against.
 HOST = "panorama.test"
 
-# The committed response for the F5.4 child scope, named by the key-free identity of the request that produced it
+# The committed response for the child scope, named by the key-free identity of the request that produced it
 # (`docs/ARCHITECTURE.md` §1.1), so it is read as a response and not as corpus material.
 CHILD_RESPONSE = "4d5f78d78ee8898b238ff3b4b6b2bda6658590c49a27d7173372bfa429f4904e.xml"
 
@@ -90,7 +90,7 @@ EXPECTED_FINDINGS = [
 def _segments_of_method(cls, method_name: str) -> set[str]:
     """Tag segments the method names, including the ones it hands to a helper.
 
-    F7.6: a row path is the input's spelling of a level the method states as a table path, so each segment is
+    A row path is the input's spelling of a level the method states as a table path, so each segment is
     also read through `_protocol_xml_name`, the one rule that turns a table name into the tag the input spells.
 
     A method that reads the paths through a table constant states no path literal, so the scan reads the
@@ -215,7 +215,7 @@ def test_emitted_rows_name_a_provider_resource():
 
 
 def test_scope_walk_rows_are_the_scope_containers(converter_module):
-    """The read-by-walk rows are the five scope facts over the scope containers (F6.10.5)."""
+    """The read-by-walk rows are the five scope facts over the scope containers."""
     facts = {"device_group_of", "vsys_of", "template_of", "device_of", "template_stack_of"}
     for row in container_coverage.CONTAINER_TABLE:
         if row.read_via != "scope walk":
@@ -293,7 +293,7 @@ def test_predefined_entries_are_not_findings():
 
 
 def test_the_definitions_rule_reads_the_place_the_declared_path_names(tmp_path):
-    """F8.1 AC-1 and AC-2: `is_predefined` answers a definitions read through the place the declared path names,
+    """`is_predefined` answers a definitions read through the place the declared path names,
     as well as through the walk, so the fact is answered in both shapes the shape rule accepts and the entry name
     decides nothing.
 
@@ -339,7 +339,7 @@ def test_the_definitions_rule_reads_the_place_the_declared_path_names(tmp_path):
 
 
 def test_property_level_entries_are_not_findings():
-    """A config-object entry is a property level, so F4.2 does not report it."""
+    """A config-object entry is a property level, so this module reports no finding for it."""
     _, _, findings = _scan("kitchen_sink.xml")
     assert findings == [], findings
 
@@ -351,14 +351,14 @@ def test_absent_container_is_not_a_finding():
 
 
 def test_the_envelope_is_never_a_scanned_container():
-    """F4.2 and F5.4: `response` and `result` are the wrapper, not a container name."""
+    """`response` and `result` are the wrapper, not a container name."""
     assert frozenset({"response", "result"}) == container_coverage.ENVELOPE
     assert not ({"response", "result"} & {row.path for row in container_coverage.CONTAINER_TABLE})
     assert not {"response", "result"} & container_coverage.PATH_ROOTS
 
 
 def test_the_scan_reads_a_per_scope_root_as_the_place_the_path_names():
-    """F5.4: for a per-scope source the root `result` is the place the path names, so the
+    """For a per-scope source the root `result` is the place the path names, so the
     entry under it is the declared scope entry and the container inside it is a section."""
     origin = xml_input.SourceOrigin(kind="api", name=CHILD_RESPONSE)
     parsed = xml_input.parse_bytes((RESPONSES_DIR / CHILD_RESPONSE).read_bytes(), origin)
@@ -390,7 +390,7 @@ def test_the_scan_reads_a_per_scope_root_as_the_place_the_path_names():
 
 
 def test_a_predefined_path_is_read_by_the_one_scope_path_definition(tmp_path):
-    """F8.1 AC-4.1 and AC-4.2: `predefined` is a place the one definition validates, so a
+    """`predefined` is a place the one definition validates, so a
     built-in path is a scope path, and the run can read it. It is read as a place, not as a
     scope: no scope fact comes from a built-in entry."""
     assert "predefined" in container_coverage.SCOPE_PATH_ROOTS
@@ -482,9 +482,9 @@ def _convert(fixture_name: str, out_dir: Path) -> dict:
 
 
 def test_report_names_the_source_not_the_path(tmp_path):
-    """The report section names the source name, never the path (F4.2 rule 6).
+    """The report section names the source name, never the path (rule 6).
 
-    The path is in the provenance record (F5.3), which is not a report body.
+    The path is in the provenance record, which is not a report body.
     """
     result = _convert(UNKNOWN_FIXTURE, tmp_path)
     lines = result["report"].splitlines()
@@ -532,7 +532,7 @@ def test_console_lists_the_findings(tmp_path):
 
 
 def test_the_console_line_shape_is_stated_in_one_place():
-    """AC-1 and AC-2: one function states the shape, so no module defines a second one.
+    """One function states the shape, so no module defines a second one.
 
     The shape is the four parts, in order: scope, position, identity, fact. A scan module states its
     fact phrase and its block header and calls the shape. The scans whose fact names two identities, or a

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- External dynamic lists (F3.4): the v2.0.14 sub-shape set and fields. -->
+<!-- External dynamic lists: the v2.0.14 sub-shape set and fields. -->
 <config version="10.0.0" urldb="paloaltonetworks">
   <shared>
     <external-list>
@@ -40,9 +40,9 @@
           </domain>
         </type>
       </entry>
-      <!-- F3.4: expand_domain is a domain-only field; on an ip list the
+      <!-- Expand_domain is a domain-only field; on an ip list the
            emitter must not write it (the v2 ip sub-shape has no such field).
-           F4.4: this entry also carries the flag, so the emitter prints it after
+           This entry also carries the flag, so the emitter prints it after
            the name, because the entry has no descriptive field of its own -->
       <entry name="ip-with-expand">
         <type>

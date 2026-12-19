@@ -108,7 +108,7 @@
   </shared>
   <templates>
     <entry name="FW-Template">
-      <!-- F16.1: the seventh container, which the export holds outside the `profiles` group, so the row for the entry
+      <!-- The seventh container, which the export holds outside the `profiles` group, so the row for the entry
            is the element itself. `panos_zone_protection_profile` declares no `shared` sub-block, so the entry that
            prints a block is placed in a template, which is a placement the provider declares for it. The content
            states one alternative for each choice row the table holds, and it states none of the four

@@ -1,4 +1,4 @@
-"""F5.4 cross-source shadow report: a child entry name that repeats a parent entry name.
+"""Cross-source shadow report: a child entry name that repeats a parent entry name.
 
 Six groups, one per acceptance rule:
 
@@ -7,7 +7,7 @@ Six groups, one per acceptance rule:
    the declared scope as its scope fact instead of the `Shared` fallback.
 2. The shadow fact. A child entry whose name repeats a parent entry name within the same
    matrix row is a finding; the key is `state_coverage.ownership_key` read with the facts the parent
-   row declares, so it names the parent scope, the scan scope is the F4.4 rule, the parent source
+   row declares, so it names the parent scope, the scan scope is the rule, the parent source
    is read with the same container helpers, and a run with no declared parent reports nothing. One
    finding names one parent entry, so a child entry that matches parent entries in two scopes is two
    findings, and the report order tie-break for them is the parent entry in the parent report order.
@@ -15,7 +15,7 @@ Six groups, one per acceptance rule:
    print it, so the entry-line bytes are unchanged for a one-source run.
 4. The shadow section in `CONVERSION_REPORT.txt`: its own section after the property
    section, the fixed line shape, the parent entry field that names which parent entry the child
-   repeats, the F3.9 grouping, no exit-code change. And the console line: the shape
+   repeats, the grouping, no exit-code change. And the console line: the shape
    `container_coverage.console_line` states, with the parent source named by its report value, the
    minimum actionable field, while the parent entry and the parent line stay in the report.
 5. Determinism: two runs on the same two sources write the same bytes. The record rule
@@ -67,7 +67,7 @@ REPEATED_NAME = "Printer-Pool"
 SHAPE_CHILD_LINE = 4
 PARENT_SCOPE_LINES = (18, 26)
 
-# The scope part the F3.9 grouping rule answers for the parent fixture, whose entry the export places
+# The scope part the grouping rule answers for the parent fixture, whose entry the export places
 # in no device group, template or device.
 SHARED_SCOPE = "SHARED SECTION"
 
@@ -172,7 +172,7 @@ def test_result_is_read_as_the_place_the_declared_path_names(fetch_module):
 
 
 def test_the_declared_scope_fact_replaces_the_shared_fallback(converter_module, fetch_module):
-    """AC-1.4: the parser scope walk reads the same rule, so a per-scope entry names the
+    """The parser scope walk reads the same rule, so a per-scope entry names the
     declared group instead of falling back to Shared."""
     source = _source(fetch_module, CHILD_PATH, _bytes(CHILD_RESPONSE), CHILD_RESPONSE)
     parser = converter_module.PanoramaParser(source)
@@ -237,7 +237,7 @@ def test_the_parent_is_read_with_the_same_row_rule(fetch_module):
 
 
 def test_the_key_names_the_parent_scope(converter_module, tmp_path):
-    """F5.4 decision: the key is §2.1 identity read through `state_coverage.ownership_key`, with the facts
+    """Decision: the key is §2.1 identity read through `state_coverage.ownership_key`, with the facts
     the parent row declares, so one key names one parent entry and the parent scope is in the key. Read
     through data, not through a printed line.
 
@@ -249,14 +249,14 @@ def test_the_key_names_the_parent_scope(converter_module, tmp_path):
     index = shadow_coverage.parent_index(parent.ledger)
     keys = sorted(key for key in index if key[0] == MATRIX_ROW)
     assert len(keys) == 2, index
-    # The device group is the third position of the key, in the F3.9 fact order.
+    # The device group is the third position of the key, in the fact order.
     assert [key[2] for key in keys] == ["Child-DG", "Parent-DG"], keys
     for key in keys:
         assert key == state_coverage.ownership_key(MATRIX_ROW, index[key]["name"], index[key]), key
 
 
 def test_one_child_entry_against_two_parent_entries_is_two_findings(converter_module, fetch_module, tmp_path):
-    """F5.4 decision: identity is unique per entry, so two parent entries that carry the same name in two
+    """Decision: identity is unique per entry, so two parent entries that carry the same name in two
     scopes are two keys, and one child entry against them is one finding per parent entry. The scan
     compares the first two positions of the key, because the child names its own scope. Report order puts
     the findings for one child entry in the parent report order, which replaces the rule that the first
@@ -274,7 +274,7 @@ def test_one_child_entry_against_two_parent_entries_is_two_findings(converter_mo
 
 
 def test_a_run_with_no_declared_parent_reports_no_shadow(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-2.3: no second source, no parent to read, no shadow section."""
+    """No second source, no parent to read, no shadow section."""
     monkeypatch.setenv(fetch_module.API_KEY_ENV, "test-key")
     monkeypatch.setattr(fetch_module, "network_producer", lambda request, key, insecure=False: _bytes(CHILD_RESPONSE))
     out = tmp_path / "out"
@@ -293,7 +293,7 @@ def test_a_run_with_no_declared_parent_reports_no_shadow(converter_module, fetch
 
 
 def test_every_row_names_the_source_that_holds_the_entry(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-3.1: `source` is row data, the report value of the source, with no directory."""
+    """`source` is row data, the report value of the source, with no directory."""
     parser = _run_pair(converter_module, fetch_module, tmp_path / "out", tmp_path / "cache", monkeypatch)
     rows = parser.ledger.rows()
     assert rows, "the per-scope run read rows to name"
@@ -302,7 +302,7 @@ def test_every_row_names_the_source_that_holds_the_entry(converter_module, fetch
 
 
 def test_the_entry_line_prints_no_source(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-3.2: `source` is row data, not a printed field, so the entry-line bytes are
+    """`source` is row data, not a printed field, so the entry-line bytes are
     unchanged for a one-source run."""
     parser = _run_pair(converter_module, fetch_module, tmp_path / "out", tmp_path / "cache", monkeypatch)
     for row in parser.ledger.rows():
@@ -320,7 +320,7 @@ def _shadow_block(report: str) -> str:
 
 
 def test_the_shadow_section_prints_after_the_property_section(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-4.1: header, summary, gaps, property findings, shadows, then the entry lines.
+    """Header, summary, gaps, property findings, shadows, then the entry lines.
 
     This run has no property finding, so the property section prints nothing, and the
     shadow section is the section that comes before the entry lines.
@@ -336,7 +336,7 @@ def test_the_shadow_section_prints_after_the_property_section(converter_module, 
 
 
 def test_the_shadow_line_shape_is_fixed(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-4.2: line, object type, name, matrix row, parent entry, parent source, parent line."""
+    """Line, object type, name, matrix row, parent entry, parent source, parent line."""
     cache = tmp_path / "cache"
     out = tmp_path / "out"
     parser = _run_pair(converter_module, fetch_module, out, cache, monkeypatch)
@@ -359,11 +359,11 @@ def test_the_shadow_line_shape_is_fixed(converter_module, fetch_module, tmp_path
 
 def test_the_report_line_names_which_parent_entry_the_child_repeats(converter_module, fetch_module, tmp_path):
     """The child entry name and the parent entry name are the same text, so the parent entry field is what
-    says which entry the line is about: the parent scope the key names, read through the F3.9 grouping rule.
+    says which entry the line is about: the parent scope the key names, read through the grouping rule.
 
     The parent that carries `Printer-Pool` in two device groups gives two lines, and each names its own
     group. The device fact the whole-config export declares for those rows is the placeholder, which the
-    grouping rule prints as the device it is (F3.5), so the pin reads the group part.
+    grouping rule prints as the device it is, so the pin reads the group part.
     """
     out = tmp_path / "out"
     parent = run_pipeline(converter_module, TWO_SCOPE_PARENT, out)
@@ -386,7 +386,7 @@ def test_the_report_line_names_which_parent_entry_the_child_repeats(converter_mo
 
 
 def test_the_shadow_lines_are_grouped_by_the_f3_9_scope_rule(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-4.3: the section names the scope the child entry sits in, through the same
+    """The section names the scope the child entry sits in, through the same
     grouping function the other report sections use."""
     cache = tmp_path / "cache"
     out = tmp_path / "out"
@@ -405,7 +405,7 @@ def _run_and_console(converter_module, fetch_module, argv, monkeypatch):
 
     `conftest.run_pipeline` redirects the console, so a console pin needs the run here. The parser is
     hooked the same way `run_pipeline` hooks it, so the console text and the ledger come from one run
-    (F4.4: the scan measures the reads that run made).
+    (the scan measures the reads that run made).
     """
     captured = {}
     original_init = converter_module.PanoramaParser.__init__
@@ -430,18 +430,18 @@ def test_the_console_prints_the_shadow_line_and_the_exit_code_is_unchanged(
     converter_module, fetch_module, tmp_path, monkeypatch
 ):
     """The console prints one line per shadow, in the shape `container_coverage.console_line` states,
-    and a shadow is an operator action, so the F4.1 gate still decides the exit code.
+    and a shadow is an operator action, so the gate still decides the exit code.
 
     The source field a console line may name is the minimum actionable part of the provenance record: the
     source name. The operator's action for a shadow is to open the source that holds the parent entry, and
     the name identifies it. The path, the kind, the request, the cache entry, the size and the hash stay in
-    `SOURCE.txt` (F5.3): a printed line protects nothing. The parent line stays in the report, because the
+    `SOURCE.txt`: a printed line protects nothing. The parent line stays in the report, because the
     shape names one position.
     """
     cache = _seed_cache(fetch_module, tmp_path / "cache", (CHILD_PATH, PARENT_PATH))
     out = tmp_path / "out"
     code, console, parser = _run_and_console(converter_module, fetch_module, _argv(out, cache), monkeypatch)
-    assert code == 0, "a shadow does not change the exit code (AC-2.4)"
+    assert code == 0, "a shadow does not change the exit code"
     findings = shadow_coverage.shadow_findings(parser.ledger, _parent_ledger(fetch_module, cache))
     assert findings, "the pair must trip a shadow"
     generator = converter_module.TerraformGenerator(str(out), {})
@@ -480,7 +480,7 @@ def test_the_console_prints_the_shadow_line_and_the_exit_code_is_unchanged(
 def test_the_console_prints_no_shadow_block_for_a_run_with_no_parent(
     converter_module, fetch_module, tmp_path, monkeypatch
 ):
-    """AC-5: a run with no declared parent has no shadow, so it prints nothing new, and the exit code is
+    """A run with no declared parent has no shadow, so it prints nothing new, and the exit code is
     unchanged. An empty block prints no header."""
     cache = _seed_cache(fetch_module, tmp_path / "cache", (CHILD_PATH,))
     out = tmp_path / "out"
@@ -516,14 +516,14 @@ def test_the_console_prints_no_shadow_block_for_a_run_with_no_parent(
 
 
 def test_two_runs_on_the_same_sources_write_the_same_bytes(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-6.1: the report, the record, and the shadow section are byte-identical between
+    """The report, the record, and the shadow section are byte-identical between
     two runs with the same arguments on the same bytes."""
     cache = _seed_cache(fetch_module, tmp_path / "cache", (CHILD_PATH, PARENT_PATH))
     first = tmp_path / "first"
     second = tmp_path / "second"
     _run_pair(converter_module, fetch_module, first, cache, monkeypatch, offline=True)
     _run_pair(converter_module, fetch_module, second, cache, monkeypatch, offline=True)
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the layout is the root set plus one directory per unit,
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The layout is the root set plus one directory per unit,
     # so two runs are compared on the whole shape they wrote, keyed by path.
     assert written_bytes(first) == written_bytes(second)
     assert shadow_coverage.SHADOW_HEADING in (first / entry_coverage.REPORT_FILE).read_text(encoding="utf-8")
@@ -549,7 +549,7 @@ def test_path_and_parent_apply_to_the_api_source_only(tmp_path):
 
 
 def test_a_selection_applies_to_the_api_source_only(tmp_path):
-    """F11.1 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): a selection names a read set inside a source that holds more
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): a selection names a read set inside a source that holds more
     than one scope, so a file source has nothing to select from: for a file source, targeted conversion is the
     splitter's one file per device group plus `--parent`. The selection reads the same source shape as `--path`, so
     a file run that declares one is an argument error, exit 2, and writes no file. `--source` is path 1's argument,
@@ -626,7 +626,7 @@ def test_a_path_must_name_a_scope_path(tmp_path):
 
 
 def test_the_offline_run_reads_the_second_entry_from_the_cache(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-7.3: the second run reads both cache entries the first run wrote, and finds the
+    """The second run reads both cache entries the first run wrote, and finds the
     same shadows from the same bytes."""
     cache = _seed_cache(fetch_module, tmp_path / "cache", (CHILD_PATH, PARENT_PATH))
     first = tmp_path / "first"

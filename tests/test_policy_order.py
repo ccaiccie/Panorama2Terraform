@@ -1,4 +1,4 @@
-"""F2.5 order-preserving policy emission, read through the iterated block (Epic 9 Piece 19).
+"""Order-preserving policy emission, read through the iterated block.
 
 Pins the chain semantics on the dedicated multi-DG fixture and on the committed goldens:
 
@@ -8,12 +8,12 @@ Pins the chain semantics on the dedicated multi-DG fixture and on the committed 
   `rule_data.locals_name`, so the block, the map, the `.json` form and the `.csv` form read one name;
 - the apply order comes from the key order: the ordinals run 1..N inside a chain in the order the export lists the
   rules, the printed entry order is the sorted key order, and `position` anchors every instance at the end of the
-  rulebase, so the per-instance pivot and `depends_on` dropped (Epic 9 decision 4);
+  rulebase, so the per-instance pivot and `depends_on` dropped (decision 4);
 - a chain never crosses a unit, because the chain group (device group, virtual system) is two of the five unit
   facts and the row's `directory` is the join, so the key's digest half is the digest the directory names;
 - the same order contract across the accepted corpus, read through the pipeline: the printed entry order is the
   key order, the key order is the XML order, and no unit in the corpus holds more than one chain per rule type,
-  which is the case the two orders could differ on (Epic 9, Piece 21).
+  which is the case the two orders could differ on.
 
 The rule-shape parser and the chain check are read through `tests/conftest.py` (§1.1), the one place the shape is
 read, so this module and `tests/test_real_or_report.py` share one implementation of the chain semantics.
@@ -107,7 +107,7 @@ def test_a_single_rule_unit_prints_one_entry(generated):
 
 
 def test_a_chain_never_crosses_a_unit(generated):
-    """F3.2: the chain group (device group, virtual system) is two of the five unit facts, so a chain lands in one
+    """The chain group (device group, virtual system) is two of the five unit facts, so a chain lands in one
     unit and the block written for that unit holds exactly that chain's rows.
 
     The rows are read through `rule_data`, so the key, the ordinal and the unit join are the rule that owns them,
@@ -158,7 +158,7 @@ def test_nat_chains_follow_the_same_semantics(generated):
 def test_goldens_print_the_rows_in_the_chain_order(fixture_file):
     """The committed goldens already follow the chain contract.
 
-    F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the case holds one part per unit, so the pin reads the parts as
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The case holds one part per unit, so the pin reads the parts as
     paths from the case directory. One part is one unit, so the pin reads one block per part and compares the
     printed entry order with the order the rule names for that unit, read through `rule_data`.
     """
@@ -188,7 +188,7 @@ def test_goldens_print_the_rows_in_the_chain_order(fixture_file):
 
 
 def test_the_key_order_is_the_xml_order_across_the_corpus(tmp_path):
-    """F2.5, read across the accepted corpus: the apply order is the key order and the key order is the XML order.
+    """Read across the accepted corpus: the apply order is the key order and the key order is the XML order.
 
     Inside one iterated block the apply order is the order the printed map holds its entries, so the pin compares
     the printed order with the order the parse listed the rules for that unit. The two orders can only differ

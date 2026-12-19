@@ -1,4 +1,4 @@
-"""F8.9 the path 2 entry point: the run order, the arguments, and the exit codes
+"""The path 2 entry point: the run order, the arguments, and the exit codes
 (`docs/API_CONVERSION_PATH.md` §6).
 
 Four rules, stated once here.
@@ -19,10 +19,10 @@ Four rules, stated once here.
    gives one fact, and read as two per-scope responses gives two.
 3. The arguments are read through `panorama_to_terraform.shared_arguments`, and this entry point adds none of
    its own: the request set is the scope set, so there is no input file, no `--source`, no `--path`, and no
-   `--parent`, because the parent walk stays inside one response (F8.5). The checks that apply to both entry
+   `--parent`, because the parent walk stays inside one response. The checks that apply to both entry
    points are read through `panorama_to_terraform.shared_checks`.
 4. The exit codes. An argument error exits 2, a refused input exits 1 and writes no file, and the gate decides
-   the run's exit code (F4.1). The gate gets the index this entry point built, so `request_set` reports as a
+   the run's exit code. The gate gets the index this entry point built, so `request_set` reports as a
    rule that ran for a path 2 run, and the join findings print through the gate: this entry point prints no
    join block of its own.
 
@@ -79,7 +79,7 @@ def lists_read(parts, selection: str | None = None) -> tuple:
 
 def read_part(args, path: str, producer=None):
     """One response, as the run holds it: the request that reads it, the source the door returned, and the
-    parser built on that source (F8.5, so the line map and the parent walk are this response's only).
+    parser built on that source (so the line map and the parent walk are this response's only).
     """
     request = source_fetch.ApiRequest(host=args.host, path=path)
     source = source_fetch.fetch(
@@ -121,7 +121,7 @@ def run_order(args, producer=None) -> tuple:
 
     # Rule 2: the four tables stay per response in `api_requests`, so the join is applied here, in run order,
     # through the one join rule, and the index reads its set from the joined tables. The read set and the name set
-    # are `api_requests`' rules (F11.2, `docs/MULTI_RUN_CODEBASE.md` §2 rule 3), so the entry point reads them
+    # are `api_requests`' rules (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3), so the entry point reads them
     # through their owner and states no name rule of its own.
     tables = panorama_to_terraform.join_results([part.parser.parse_associations() for part in parts])
     index = api_requests.scope_index(args.host, tables, lists_read(parts, args.selection), args.selection)
@@ -155,7 +155,7 @@ def run(argv, producer=None) -> int:
     try:
         parts, index = run_order(args, producer)
 
-        # F5.6: the state document is a reference source, read last, so its record is last. It is read as a
+        # The state document is a reference source, read last, so its record is last. It is read as a
         # file, so no producer is called for it and no part enters the run order.
         state_source = None
         if args.state:

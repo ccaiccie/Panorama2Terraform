@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F6.5 ownership fixture: the case F6.2 rule 4 could not decide before the parse captured the
+<!-- ownership fixture: the case the owner rule could not decide before the parse captured the
      device-group `parent`. Two device groups repeat one name, and the export states which one is the
      ancestor, so the rule names the owner and the repeat is not a finding.
 

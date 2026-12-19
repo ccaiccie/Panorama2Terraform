@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F8.4 offline harness, piece 17B: one committed response, the bytes the response rule refuses.
+<!-- offline harness: one committed response, the bytes the response rule refuses.
      Shape shown: the response with no result element
      Request identity: panorama.test?cmd=show interface summary&type=op
      Entry name: b1c71a455237033ff99fcc080c95980d9b8b6dd74fe35d1ffc7949f621987b0d.xml

@@ -1,6 +1,5 @@
-"""F5.3 provenance record: what one run read, written as `SOURCE.txt`. F5.4 makes the
-file one record per source the run read, so a two-source run writes the main record and
-the parent record.
+"""Provenance record: what one run read, written as `SOURCE.txt`. The file is one record
+per source the run read, so a two-source run writes the main record and the parent record.
 
 Seven rules, stated once here.
 
@@ -13,7 +12,7 @@ Seven rules, stated once here.
    which the determinism rule does not allow. `parse_record` reads one record and
    `parse_records` reads a record file, so a tool can act on a record instead of reading
    it. Records are separated by one blank line; a one-record file writes the same bytes as
-   the F5.3 rule.
+   the rule.
 3. The byte facts come from the door. `xml_input.ParsedSource` records the size and the
    hash of the bytes it parsed, and `state_input.StateSource` records the same two facts for
    the bytes its door checked, so the record names the bytes the door checked, not a file that
@@ -27,7 +26,7 @@ Seven rules, stated once here.
    `write_path.root_path` (`docs/CODEBASE_ASSEMBLY.md` §14). One record file per run: the prune action reads
    the record file the same run wrote, and this module states no path rule of its own.
 6. Records are in read order: the order the run read them. For a path 1 run that is the main source,
-   then the declared parent, then the state source (F5.6). For a path 2 run it is one record per request the
+   then the declared parent, then the state source. For a path 2 run it is one record per request the
    run read (`docs/API_CONVERSION_PATH.md` §2.5), because one response is one source. Which order a path 2 run
    reads is the run order's decision, so this module states no read rule for it. `scope` is the fact the door
    records, so the record does not state a naming rule of its own; the one definition is
@@ -40,10 +39,10 @@ Seven rules, stated once here.
    Pinned by `tests/test_provenance.py::test_an_update_run_names_only_the_sources_the_door_read`.
 
 The record is a run output, not a report body. The report bodies name the source name and
-never the path (F4.2 rule 6), so the path field here does not touch the report byte rule.
+never the path (rule 6), so the path field here does not touch the report byte rule.
 
 The record never names the API key. It names the request identity, which is the key-free
-shape the cache entry is hashed from (F5.2 AC-5.4).
+shape the cache entry is hashed from.
 
 Usage:
     from provenance import record_for, render, render_records, parse_record, parse_records, prune
@@ -97,7 +96,7 @@ def record_for(
     read took, so the record restates no naming rule and reads no shape of its own. The request
     carries the identity and the entry name; a file source and a state source have no request, so
     those two fields are `-`. `scope` is the fact the door records: `whole-config`, the declared
-    path of a per-scope source (F5.4), or the declared workspace of a state source (F5.6). Both
+    path of a per-scope source, or the declared workspace of a state source. Both
     door shapes state the same four record facts, so no new field is needed for them, and an origin
     that names no member writes `-` through the rule this module states.
     """
@@ -164,7 +163,7 @@ def cache_reference(record: ProvenanceRecord) -> str | None:
 
 
 def prunable_entries(cache_dir, records: Iterable[ProvenanceRecord]) -> list[Path]:
-    """The cache entries no record references (F5.3 AC-4).
+    """The cache entries no record references.
 
     A prune action decides through this function, so the reference stays data. An entry a
     record references is not prunable. A record for a source with no cache entry references

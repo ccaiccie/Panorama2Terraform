@@ -1,4 +1,4 @@
-"""F5.4 cross-source shadow scan: a child entry name that repeats a parent entry name.
+"""Cross-source shadow scan: a child entry name that repeats a parent entry name.
 
 Three rules, stated once here.
 
@@ -10,7 +10,7 @@ Three rules, stated once here.
    fact is that one name sits in two scopes. So an address named Web-Server-1 that repeats
    a shared address of the same name is a shadow, and a service group with the same name
    is not.
-2. The scan scope is the F4.4 rule, unchanged: only an entry a matrix row covers is a
+2. The scan scope is the rule, unchanged: only an entry a matrix row covers is a
    finding. The parent source is read with the same container helpers and the same row
    rule, so there is no second naming rule here. A run with no declared parent source has
    no parent to read, so it reports no shadow.
@@ -20,7 +20,7 @@ Three rules, stated once here.
    fixed: findings are sorted by line, then object type, then name, then the parent entry
    the finding names in the parent report order, so the same two sources produce the same
    bytes. A finding is an operator action, not a broken output, so it does not change the
-   exit code, which the F4.1 gate decides.
+   exit code, which the gate decides.
 
 Why the parent source is needed: a per-device-group run cannot see the parent, so an
 inherited name stays a plain string in the child object and the parent entry is
@@ -46,7 +46,7 @@ import state_coverage
 SHADOW_HEADING = "Entries That Repeat a Parent Entry Name"
 
 # The fact phrases a shadow line states, on the report and on the console, so the two cannot disagree.
-# The source is named by its report value, never by its path (F4.2 rule 6): the path is in the record.
+# The source is named by its report value, never by its path (rule 6): the path is in the record.
 PARENT_SOURCE_LABEL = "parent source"
 PARENT_ENTRY_LABEL = "parent entry"
 
@@ -55,7 +55,7 @@ SHADOW_RULE = (
     "listed here. A per-device-group run cannot see its parent, so the parent source "
     "the run declares is what makes the inherited name visible. A finding is an "
     "operator action, not a broken output: it does not change the exit code, which the "
-    "F4.1 gate still decides."
+    "sanity gate still decides."
 )
 
 
@@ -68,7 +68,7 @@ def parent_index(parent_ledger) -> dict:
     compares a child entry with the first two positions of the key, which is the part the shadow fact
     reads: the matrix row and the entry name. Insertion order is the parent report order, so the findings
     for one child entry follow the order the parent report reads. A parent entry no matrix row covers is
-    not in the index, because the scan scope is the F4.4 rule.
+    not in the index, because the scan scope is the rule.
     """
     index = {}
     for row in parent_ledger.rows():
@@ -125,8 +125,8 @@ def parent_position(finding: dict) -> tuple:
 def parent_entry_part(finding: dict, scope_path) -> str:
     """Which parent entry the child repeats: the parent scope, then the parent entry identity.
 
-    The scope is read through the F3.9 grouping rule, the same rule the report section header and the
-    console line use, so no second scope rule, and the identity is the F4.3 row identity. Both come from
+    The scope is read through the grouping rule, the same rule the report section header and the
+    console line use, so no second scope rule, and the identity is the row identity. Both come from
     the parent row the finding names, which is the key read as data. A finding the report does not group
     prints the identity alone.
     """
@@ -141,7 +141,7 @@ def shadow_fact(finding: dict) -> str:
 
     The minimum actionable field, because the operator's action for a shadow is to open the source that
     holds the parent entry, and the name is what identifies it. A console line cannot carry the
-    provenance record (F5.3), so the path, the kind, the request, the cache entry, the size and the hash
+    provenance record, so the path, the kind, the request, the cache entry, the size and the hash
     stay in `SOURCE.txt`, and the parent entry and the parent line stay in the report, because the shape
     names one position and one identity. Pinned by `tests/test_shadow_coverage.py`.
     """
@@ -151,8 +151,8 @@ def shadow_fact(finding: dict) -> str:
 def shadow_line(finding: dict, scope_path) -> str:
     """One shadow line: the child entry, the matrix row that covers it, the parent entry, the parent source.
 
-    The shape is fixed (F5.4 AC-4.2), and the section prints no path: a source is named
-    by its report value, the same rule the other report bodies follow (F4.2 rule 6). The parent entry
+    The shape is fixed, and the section prints no path: a source is named
+    by its report value, the same rule the other report bodies follow (rule 6). The parent entry
     field names which parent entry the child repeats, because the child identity and the parent identity
     are the same text when the name repeats: only the parent scope tells them apart.
     """

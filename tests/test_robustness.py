@@ -1,4 +1,4 @@
-"""F1.7: security and robustness tests.
+"""Security and robustness tests.
 
 Hostile input must fail cleanly (non-zero exit, no traceback, no data leak).
 Degenerate input must produce valid output or skip safely.
@@ -46,7 +46,7 @@ def _assert_clean_failure(proc: subprocess.CompletedProcess) -> None:
 
 
 def test_a_parsed_secret_never_reaches_a_generated_file(tmp_path):
-    """F7.7: a `sensitive` value the parse read is printed as the reference, so no file holds the value.
+    """A `sensitive` value the parse read is printed as the reference, so no file holds the value.
 
     `tests/fixtures/auth_profile.xml` states one distinct value per level, so the pin names each one. The block
     prints `var.<the §5 name of the entry that holds the field>`, `site_data.py` rule 2 writes no row for a name
@@ -128,7 +128,7 @@ def test_splitter_rejects_dtd(tmp_path):
 def test_tab_cr_names_produce_valid_tf(tmp_path):
     """Names with tabs/CRs generate .tf files free of raw control chars.
 
-    The rule lives in `sanity_checks.py` (F4.1), so the conversion gate and this
+    The rule lives in `sanity_checks.py`, so the conversion gate and this
     test share it: LF is the only legal raw control byte, and a tab or a CR
     means an escape was missed.
     """
@@ -155,10 +155,10 @@ def test_entry_without_name_is_skipped(tmp_path):
         CONVERTER, str(FIXTURES_DIR / "robust_empty_names.xml"), "--output-dir", str(tmp_path / "out"), workdir=tmp_path
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the file is read as the gate reads it, so the parts the
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The file is read as the gate reads it, so the parts the
     # run wrote for every unit are read in path order.
     text = file_text(tf_files(tmp_path / "out"), "address_objects.tf")
-    # F2.7 naming: sanitized name plus an 8-hex digest of the source identity.
+    # The naming rule: sanitized name plus an 8-hex digest of the source identity.
     assert re.search(r'resource "panos_address" "named_host_[0-9a-f]{8}"', text)
     # Exactly one resource: the unnamed entry must not produce a block.
     assert len(re.findall(r'resource "panos_address"', text)) == 1
@@ -217,7 +217,8 @@ def test_escape_string_prints_the_shapes_it_escapes(generator):
 
 
 def test_a_static_route_block_digests_the_route_name_once(generator):
-    """§5, F2.7: a static-route block name digests the route's own name, not a name the emitter built for it.
+    """`docs/ARCHITECTURE.md` §5: a static-route block name digests the route's own name, not a
+    name the emitter built for it.
 
     An emitter cannot digest a name before §5 digests one, so the name a prefix built was a second digest of the
     same fact, and `_declaration_index` held a key no reference by the route's name could read. The router is not
@@ -261,7 +262,7 @@ def test_declare_resource_name_avoids_collisions(generator):
     import panorama_to_terraform
 
     scope = "panos_address"
-    # F6.10.2: the naming site takes the object, so the unit the name belongs to is the
+    # The naming site takes the object, so the unit the name belongs to is the
     # object's five facts, read through `unit_manifest.facts_of`.
     objs = {raw: {"name": raw} for raw in ("a-b", "a_b", "A-B")}
     first = generator.declare_resource_name("a-b", scope, objs["a-b"])
@@ -270,7 +271,7 @@ def test_declare_resource_name_avoids_collisions(generator):
     names = (first, second, third)
     # Three distinct resource addresses (duplicates would be invalid HCL).
     assert len(set(names)) == 3
-    # F2.7: each is the shared sanitized base plus a distinct 8-hex digest
+    # Each is the shared sanitized base plus a distinct 8-hex digest
     # of the raw name, so 'a-b' and 'a_b' stay apart deterministically.
     for n in names:
         assert re.fullmatch(r"a_b_[0-9a-f]{8}", n)
@@ -286,7 +287,7 @@ def test_declare_resource_name_avoids_collisions(generator):
 
 
 def test_declare_resource_name_is_order_independent(tmp_path):
-    """F2.7: the local name depends on the object identity, not emission order."""
+    """The local name depends on the object identity, not emission order."""
     import panorama_to_terraform
 
     scope = "panos_address"
@@ -303,7 +304,7 @@ def test_declare_resource_name_is_order_independent(tmp_path):
 
 
 def test_declare_empty_name_gets_a_stable_name(generator):
-    """F2.7: an empty name yields a valid, digest-based resource name."""
+    """An empty name yields a valid, digest-based resource name."""
     entry = {"name": ""}
     first = generator.declare_resource_name("", "panos_zone", entry)
     assert re.fullmatch(r"unnamed_[0-9a-f]{8}", first)
@@ -311,7 +312,7 @@ def test_declare_empty_name_gets_a_stable_name(generator):
     # so two resources never share one address (the output stays valid HCL).
     second = generator.declare_resource_name("", "panos_zone", entry)
     assert second == f"{first}_2"
-    # The counter does not split the unit: the index still names one local name for it (F6.10.2).
+    # The counter does not split the unit: the index still names one local name for it.
     assert generator._declaration_index[("panos_zone", "")][unit_manifest.facts_of(entry)] == first
 
 
@@ -331,11 +332,11 @@ def test_declare_same_name_in_two_contexts_gets_unique_names(generator):
     entry_b = {"name": "default", "device_group": "DG-B"}
     first = generator.declare_resource_name("default", "panos_virtual_router", entry_a, context="DG-A")
     second = generator.declare_resource_name("default", "panos_virtual_router", entry_b, context="DG-B")
-    # F2.7: both are the sanitized base plus a digest that differs by context.
+    # Both are the sanitized base plus a digest that differs by context.
     assert re.fullmatch(r"default_[0-9a-f]{8}", first)
     assert re.fullmatch(r"default_[0-9a-f]{8}", second)
     assert first != second
-    # F6.10.2: each unit keeps its own name, so the reference rule resolves each one inside its own unit.
+    # Each unit keeps its own name, so the reference rule resolves each one inside its own unit.
     assert generator.name_ref("default", ("panos_virtual_router",), entry_a).expr == (
         f"panos_virtual_router.{first}.name"
     )
@@ -345,7 +346,7 @@ def test_declare_same_name_in_two_contexts_gets_unique_names(generator):
 
 
 def test_name_ref_resolves_inside_the_referrers_own_unit(generator):
-    """F3.1, F6.10.2: a referrer resolves a same-named object declared by its own unit."""
+    """A referrer resolves a same-named object declared by its own unit."""
     scope = "panos_address"
     entries = {dg: {"name": "web", "device_group": dg} for dg in ("DG-A", "DG-B")}
     dg_a = generator.declare_resource_name("web", scope, entries["DG-A"], context="DG-A")
@@ -356,7 +357,7 @@ def test_name_ref_resolves_inside_the_referrers_own_unit(generator):
 
 
 def test_a_name_another_unit_declares_stays_a_plain_name(generator):
-    """F6.10.2, `docs/CODEBASE_ASSEMBLY.md` §5 rule 5: a name is reachable only inside its own unit.
+    """`docs/CODEBASE_ASSEMBLY.md` §5 rule 5: a name is reachable only inside its own unit.
 
     The shared section is the unit with the empty facts (`unit_manifest.facts_of` maps the parse
     fallback to ''), so a rule in a device group cannot name an address the shared unit declares: one
@@ -375,11 +376,11 @@ def test_a_name_another_unit_declares_stays_a_plain_name(generator):
     assert generator._declaration_index.get((scope, "no-such-name")) is None
 
 
-# --- F3.2: vsys completes the identity key -----------------------------------
+# --- vsys completes the identity key -----------------------------------
 
 
 def test_declare_same_name_in_two_vsys_gets_unique_names(generator):
-    """F3.2: the same name in two vsys gets two digest-based names.
+    """The same name in two vsys gets two digest-based names.
 
     The digest covers (scope, context, vsys, name), so the taken-name
     counter never decides which object keeps the base name.
@@ -394,13 +395,13 @@ def test_declare_same_name_in_two_vsys_gets_unique_names(generator):
     assert vs1 != vs2
     # No counter suffix: the digest, not the guard, keeps them apart.
     assert not vs1.endswith("_2") and not vs2.endswith("_2")
-    # F6.10.2: the two vsys are two units, so each unit resolves its own copy.
+    # The two vsys are two units, so each unit resolves its own copy.
     assert generator.name_ref("web", (scope,), entry1).expr == f"{scope}.{vs1}.name"
     assert generator.name_ref("web", (scope,), entry2).expr == f"{scope}.{vs2}.name"
 
 
 def test_name_ref_resolves_inside_the_referrers_own_vsys(generator):
-    """F3.2, F6.10.2: a referrer resolves a name its own unit declares, not another vsys's copy.
+    """A referrer resolves a name its own unit declares, not another vsys's copy.
 
     The device group alone is not a unit: the five facts decide, so a rule in vsys2 reaches vsys2's
     object and keeps the plain name for the copy vsys1 declared.
@@ -416,13 +417,13 @@ def test_name_ref_resolves_inside_the_referrers_own_vsys(generator):
     # A referrer in a third unit keeps the plain name for both.
     other = {"name": "rule-1", "device_group": "DG-A", "vsys": "vsys3"}
     assert generator.name_ref("web2", (scope,), other) == "web2"
-    # The same name in one unit resolves to the first declaration of that identity (F2.6).
+    # The same name in one unit resolves to the first declaration of that identity.
     same_unit = {"name": "web2", "device_group": "DG-A", "vsys": "vsys1"}
     assert generator.name_ref("web2", (scope,), same_unit).expr == f"{scope}.{vs1}.name"
 
 
 def test_name_ref_vsys_resolution_is_declaration_order_independent(tmp_path):
-    """F3.2, F6.10.2: which unit's copy wins does not depend on which unit was declared first."""
+    """Which unit's copy wins does not depend on which unit was declared first."""
     import panorama_to_terraform
 
     scope = "panos_address"

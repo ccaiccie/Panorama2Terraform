@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F7.1: the protocol report section names the scope and the router.
+<!-- The protocol report section names the scope and the router.
 
      Two routers, in two scopes, so a flat report cannot tell them apart:
 

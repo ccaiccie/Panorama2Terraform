@@ -1,4 +1,4 @@
-"""F4.6 (`docs/ARCHITECTURE.md` §4.6): the round-trip cross-check (`sanity_checks.check_round_trip`).
+"""(`docs/ARCHITECTURE.md` §4.6): the round-trip cross-check (`sanity_checks.check_round_trip`).
 
 The rule compares two sets, each read through the module that owns it: the `.tf` block set through the one
 block reader (`sanity_checks.blocks`, at the two kinds the count reads: the `resource` kind for every unit the run
@@ -418,8 +418,8 @@ def test_the_rule_reports_not_run_when_the_caller_passes_no_ledger(tmp_path):
 
 
 def test_a_second_source_adds_no_count(tmp_path):
-    """1.6: the rule reads the ledger for the source the run wrote output from, so a state source (F5.6) adds
-    no count. The declared parent source half (F5.4) is held by `tests/test_ownership.py`.
+    """1.6: the rule reads the ledger for the source the run wrote output from, so a state source adds
+    no count. The declared parent source half is held by `tests/test_ownership.py`.
     """
     files, ledger, out = _run(KIND_FIXTURE, tmp_path / "plain")
     state_files, state_ledger, state_out = _run(KIND_FIXTURE, tmp_path / "state", STATE_ARGS)
@@ -771,7 +771,7 @@ def test_the_no_block_position_names_the_file_the_kinds_owner_states(tmp_path):
 def test_the_count_scope_is_the_scan_scope_read_through_one_rule(tmp_path):
     """3.1: the count scope is the property-scan scope, so the rule states no kind list of its own.
 
-    Measured 2026-12-04 on the corpus: Epic 18 put the log forwarding row in the scan scope, and the
+    Measured 2026-12-04 on the corpus: the log forwarding row sits in the scan scope, and the
     virtual wire's container row and matrix row put its type in the scan scope, so the count reads 50.
     """
     count_rows = _count_rows()
@@ -859,7 +859,7 @@ def test_a_kind_that_writes_no_block_is_not_counted(tmp_path):
     """3.5: `count-only`, `skipped` and `unaccounted` write no block, so they enter no count; the
     report section and the console line are the output for those entries. The destination is read per entry,
     so a `skipped` entry inside a container row the scope rule answers is still not counted. `inventory` is no
-    longer in the set: F15.1 made the six profile rows `emitted`, so the run that names all the kinds names no
+    longer in the set: the six profile rows are `emitted`, so the run that names all the kinds names no
     inventory row.
     """
     files, ledger, out = _run(KIND_FIXTURE, tmp_path)
@@ -1141,7 +1141,7 @@ def test_the_rule_reports_the_gaps_the_corpus_contains(tmp_path):
     join and is recorded in `backlog.md`.
 
     Restated 2026-11-18 as the derivation, because the pin held the total and the category split as counts of its
-    own table. The F5.4 pair's fact left the table when the pair moved to the response set: the corpus is the set
+    own table. the pair's fact left the table when the pair moved to the response set: the corpus is the set
     the pins read through the file producer, and a committed response is not corpus material
     (`docs/ARCHITECTURE.md` §1.1). The pair's facts are still read through the injected producer in
     `tests/test_shadow_coverage.py` and `tests/test_ownership.py`.
@@ -1270,9 +1270,9 @@ def test_the_block_side_is_read_inside_the_run_s_unit_set(tmp_path):
     Measured 2026-12-04 on the committed pair, read through `tests/conftest.py`: the kitchen-sink run is the
     codebase (11 units) and `address_objects.xml` is the second run (1 unit, `shared_45ca31c3`). The rule reports
     16 findings for the second run, all naming the run's own unit, and no finding names one of the 10 units the
-    second run read only through the record, because a unit the run read no rows for enters no count. F15.1 added
-    the six findings the six profile rows reach inside the run's own unit, F16.1 added the seventh, and Epic 18
-    added the eight with the log forwarding row, because the second run read no profile entries while the reader
+    second run read only through the record, because a unit the run read no rows for enters no count. The six
+    findings the six profile rows reach inside the run's own unit, the seventh, and the eight with the log
+    forwarding row are part of the count, because the second run read no profile entries while the reader
     reads the profile blocks the first run wrote. The count inside the run's own unit
     still disagrees, because the reader reads the `.tf` files that unit holds, and those are the bytes the first
     run wrote.
@@ -1309,8 +1309,8 @@ def test_the_import_count_is_read_inside_the_run_s_unit_set(tmp_path):
     marks 10, and the second run's own unit is the one row that states no value of the pair. The reader reads the
     42 `import` blocks, all 42 in marked units outside the second run's set, and the rule reports 16 facts, all at
     the `resource` kind and all naming the second run's own unit, because its ledger holds no entries and its own
-    unit holds no `import` block, the seven profile facts F15.1 and F16.1 added and the log forwarding fact Epic 18
-    added among them. The data rule reads the merged record clean, so the record this pin reads is the record as the
+    unit holds no `import` block, the seven profile facts and the log forwarding fact sit among them.
+    The data rule reads the merged record clean, so the record this pin reads is the record as the
     tool wrote it.
     """
     rule = _rule_source()

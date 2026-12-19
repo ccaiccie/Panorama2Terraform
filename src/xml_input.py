@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Safe XML input for both entry points (F3.8), through one producer boundary (F5.1).
+Safe XML input for both entry points, through one producer boundary.
 
 Copyright (c) 2026 Ryan Brown
 
@@ -36,19 +36,19 @@ Two risks, two checks:
    encoding the parser accepts: a UTF-16 export hides the ``<!DOCTYPE``
    bytes from a UTF-8 text search, but not from the parser.
 
-F4.2 adds one job: record the source line of every element. ``ElementTree``
+One more job joins the read: record the source line of every element. ``ElementTree``
 does not keep a line number, so ``parse_xml`` builds the tree through expat
 handlers that read ``CurrentLineNumber`` at the moment an opening tag is
 decoded. The tree is the same tree ``ET.fromstring`` returns for the pinned
 shapes (tag, ``name`` attribute, child order, comment, namespace).
 
-F5.1 adds the producer boundary. ``parse_bytes`` is the door: it runs both checks on
+The producer boundary: ``parse_bytes`` is the door, and it runs both checks on
 the bytes it is handed, so no producer can bypass them. ``parse_xml`` is the file
 producer and keeps the size check before the read. A producer that hands bytes with no
 file behind it gets the same refusal as a file. The tree shape does not change, so the
 container table, the entry ledger, the parent walk and the line map are unchanged.
 
-F5.1 also holds the archive producer, `parse_archive`. The shape is read from the bytes
+The boundary also holds the archive producer, `parse_archive`. The shape is read from the bytes
 and not from a name, and one accepted member is expanded: a single-member gzip, and a gzip
 stream that holds a tar archive with exactly one member. The two checks run on the bytes the
 producer hands the door, which for an accepted shape are the expanded bytes. The read cap is
@@ -56,7 +56,7 @@ applied while the bytes expand, so a bundle that expands past the cap is refused
 is built. The producer adds no check: a shape it does not accept is handed to the door
 unchanged, and the parse answers it with the line the shape table holds.
 
-Piece 13B.4 lands the member rule, `read_member` (`docs/INPUT_SHAPES.md` §2 rule 4, taken
+The member rule, `read_member` (`docs/INPUT_SHAPES.md` §2 rule 4, taken
 2026-11-24). A bundle that holds more than one member is read only when the operator declares
 which member, so with no declaration the rule answers with its own refusal, which the shape
 table mirrors as data. The declaration is the operator's argument, held by the CLI and not by
@@ -65,16 +65,16 @@ is applied while the declared member expands. A declared member the bundle does 
 no member, so the producer hands the bytes to the door unchanged and the parse answers them with
 the line the table already holds for them.
 
-Piece 13B.3 adds what the producer states for an accepted read: `ARCHIVE_KIND` as the source
+The producer states, for an accepted read: `ARCHIVE_KIND` as the source
 kind, and the member name it read from the shape, as `SourceOrigin.member`. The producer states
 no naming rule and no `-` rule; the record reads both through the origin, and the record module
 states the value for a member the shape does not name.
 
-F5.3 records the size and the SHA-256 hex of the bytes the door parsed, so the
+The door records the size and the SHA-256 hex of the bytes it parsed, so the
 provenance record names the bytes it checked, not whatever file stands at the origin
 path now. The door is the only place that can know which bytes were parsed.
 
-F5.4 adds the `scope` field: the scope the source holds. `whole-config` is the default;
+The `scope` field: the scope the source holds. `whole-config` is the default;
 a per-scope source names its own declared path. The field is a fact the producer records,
 so `container_coverage` and `entry_coverage` read it through the contract, and the
 provenance record states it.
@@ -128,10 +128,10 @@ import zlib
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-# Refuse an input larger than this before reading it (F3.8).
+# Refuse an input larger than this before reading it.
 DEFAULT_MAX_INPUT_BYTES = 64 * 1024 * 1024
 
-# The scope vocabulary a source states (F5.4). One definition, read by `provenance.py`, by
+# The scope vocabulary a source states. One definition, read by `provenance.py`, by
 # the per-scope rule in `container_coverage.py`, and by the request-shape check in
 # `source_fetch.py`, which may import only this module.
 DEFAULT_SCOPE = "whole-config"
@@ -208,8 +208,8 @@ class _DtdFound(Exception):
 class SourceOrigin:
     """Where the bytes a producer handed came from, as a report states it.
 
-    ``kind`` is ``file`` for the file producer. F5.2 adds ``api`` and F5.6 adds
-    ``state``. Piece 13B.3 adds ``archive``, the kind the archive producer states for a read
+    ``kind`` is ``file`` for the file producer, ``api`` for a network read, and ``state``
+    for a state document. ``archive`` is the kind the archive producer states for a read
     of an accepted shape, through `ARCHIVE_KIND`.
 
     ``name`` is the value a report prints. For a file it is the file name with no
@@ -332,7 +332,7 @@ def reject_dtd(data: bytes, origin: SourceOrigin) -> None:
 class ParsedSource:
     """A parsed input: the source it came from, the tree, and the source line of each element.
 
-    ``line_of`` answers the F4.2 question a report needs: which line of the
+    ``line_of`` answers the question a report needs: which line of the
     input defined this entry. Only the opening tag has a position, because
     that is the tag the parser was reading.
 
@@ -343,11 +343,11 @@ class ParsedSource:
     and gets none for a copy: the entry a split file holds is a copy, not the
     entry the input stated.
 
-    ``size`` and ``sha256`` are the facts the F5.3 provenance record states: measured on
+    ``size`` and ``sha256`` are the facts the provenance record states: measured on
     the bytes the door parsed, so the record names the bytes it checked, not a file that
     may have changed since the run.
 
-    ``scope`` is the fact the F5.4 rule reads: ``whole-config`` for a source that declares
+    ``scope`` is the fact the rule reads: ``whole-config`` for a source that declares
     no scope, and the declared path (no leading slash) for a per-scope source. The producer
     records it, so the scan and the record read it through the contract.
     """
@@ -399,7 +399,7 @@ def _parse_with_lines(data: bytes, origin: SourceOrigin) -> ParsedSource:
     Namespace processing is enabled the way ``xml.etree`` enables it, so the
     tree is the tree ``ET.fromstring`` builds from the same bytes.
 
-    The size and the SHA-256 hex are measured on these bytes, so the F5.3 record names
+    The size and the SHA-256 hex are measured on these bytes, so the record names
     the bytes the door checked. A caller that hashes a file instead can name bytes the
     parse never saw.
     """
@@ -444,7 +444,7 @@ def _parse_with_lines(data: bytes, origin: SourceOrigin) -> ParsedSource:
     try:
         parser.Parse(data)
     except expat.ExpatError as exc:
-        # Keep the F3.8 error type: both entry points catch ET.ParseError.
+        # Keep the error type: both entry points catch ET.ParseError.
         raise ET.ParseError(str(exc)) from exc
 
     return ParsedSource(
@@ -457,13 +457,13 @@ def _parse_with_lines(data: bytes, origin: SourceOrigin) -> ParsedSource:
 
 
 def check_bytes(data: bytes, origin: SourceOrigin, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES) -> None:
-    """The two F3.8 checks, run on the bytes a producer handed (F5.1, F5.6).
+    """The two byte checks, run on the bytes a producer handed.
 
     Both checks are byte checks, so they run for every source kind. The size check is
     kind-independent. The DTD check asks the parser, and only XML has a prolog, so a JSON
     source reaches no DOCTYPE and is refused by it only for its size.
 
-    This is the fact F5.6 depends on: the checks are one definition, and only the parse step
+    This is the fact a state read depends on: the checks are one definition, and only the parse step
     is chosen by the source kind.
     """
     if max_input_bytes <= 0:
@@ -474,16 +474,16 @@ def check_bytes(data: bytes, origin: SourceOrigin, max_input_bytes: int = DEFAUL
 
 
 def parse_bytes(data: bytes, origin: SourceOrigin, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES) -> ParsedSource:
-    """The producer boundary (F5.1): check the bytes a producer handed, then parse them.
+    """The producer boundary: check the bytes a producer handed, then parse them.
 
-    Both F3.8 checks run through `check_bytes`, so no producer can bypass them. The tree is
+    Both byte checks run through `check_bytes`, so no producer can bypass them. The tree is
     parsed from the bytes that passed both checks.
 
     A producer that hands bytes with no file behind it is refused the same way a file
-    is, and the refusal names the origin. This is the fact F5.2 depends on: adding a
+    is, and the refusal names the origin. This is the fact a network read depends on: adding a
     source means adding a producer, not adding a check.
 
-    The bytes that passed both checks are the bytes recorded in the F5.3 provenance
+    The bytes that passed both checks are the bytes recorded in the provenance
     record, so the record names the bytes the door checked.
 
     Raises UnsafeInputError for a size or DTD refusal, and
@@ -632,7 +632,7 @@ def parse_archive(
     max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
     member: str | None = None,
 ) -> ParsedSource:
-    """The archive producer (F5.1): read the shape from the bytes, expand one member, hand the bytes to the door.
+    """The archive producer: read the shape from the bytes, expand one member, hand the bytes to the door.
 
     Adding a source means adding a producer, not a check, so this function runs no check: the two checks stay
     `check_bytes`, run by the door on the bytes the producer hands it, which for an accepted shape are the expanded
@@ -658,7 +658,7 @@ def parse_archive(
 
 
 def parse_xml(path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES, member: str | None = None) -> ParsedSource:
-    """The file producer (F5.1): read the file, hand the bytes to the producer, and parse what the door checks.
+    """The file producer: read the file, hand the bytes to the producer, and parse what the door checks.
 
     The size is checked before the read, so an over-limit file is never allocated. The shape is read from the bytes
     the read returned, and the bytes that passed both checks are the bytes that are parsed, so the input is read
@@ -696,7 +696,7 @@ def add_max_input_argument(parser: argparse.ArgumentParser) -> None:
 
 
 def add_member_argument(parser: argparse.ArgumentParser) -> None:
-    """Add the shared --member flag so both CLIs behave the same (Piece 13B.4, `docs/INPUT_SHAPES.md` §2 rule 4).
+    """Add the shared --member flag so both CLIs behave the same (`docs/INPUT_SHAPES.md` §2 rule 4).
 
     The flag states no path rule and no naming rule of its own: it names one member of a bundle that holds more than
     one, and the run reads the shape through the producer. A run that declares nothing reads the one member a bundle

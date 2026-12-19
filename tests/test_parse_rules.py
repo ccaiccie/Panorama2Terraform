@@ -33,7 +33,7 @@ def test_parse_security_rules(make_parser):
 
     block = by_name["Block-Risky-Apps"]
     assert block["action"] == "deny"
-    # F4.4: the profile group reference is a captured field, read through `_get_members`
+    # The profile group reference is a captured field, read through `_get_members`
     # and printed by the emitter as `profile_setting.group`
     assert block["profile_group"] == ["Strict-Profile"]
     assert block["disabled"] is True
@@ -63,7 +63,7 @@ def test_parse_nat_rules(make_parser):
     assert inbound["destination_translation_address"] == "10.1.1.10"
     assert inbound["destination_translation_port"] == "80"
 
-    # F4.4: the service field in both export forms. One member is the value the v2 string
+    # The service field in both export forms. One member is the value the v2 string
     # field can hold; two members are the set it cannot hold, so the parse keeps the list and
     # the emitter prints the `# NOTE:` line that names it.
     member = by_name["Member-Form-NAT"]
@@ -80,7 +80,7 @@ def test_parse_schedules(make_parser):
     biz = by_name["Business-Hours"]
     assert biz["schedule_type"] == "recurring"
     assert [e["name"] for e in biz["recurring"]] == ["Weekdays"]
-    # F4.4: `panos_schedule` declares no description, so the manual report is the output that
+    # `panos_schedule` declares no description, so the manual report is the output that
     # reads this field
     assert biz["description"] == "Business hours"
 
@@ -97,7 +97,7 @@ def test_parse_decryption_rules(make_parser):
 
     https = rules[0]
     assert https["uuid"] == "abc-123"
-    # F2.9: the device group scopes the v2 resource location and chain
+    # The device group scopes the v2 resource location and chain
     assert https["device_group"] == "Production-DG"
     assert https["source_zones"] == ["Trust"]
     assert https["destination_zones"] == ["Untrust"]
@@ -109,7 +109,7 @@ def test_parse_decryption_rules(make_parser):
     assert https["profile"] == "ssl-decrypt-policy"
     assert https["log_setting"] == "default"
     assert https["disabled"] is False
-    # F2.9: log-start/log-end map to the v2 log_success/log_fail attributes
+    # Log-start/log-end map to the v2 log_success/log_fail attributes
     assert https["log_start"] is True
     assert https["log_end"] is False
 
@@ -130,7 +130,7 @@ def test_parse_pbf_rules(make_parser):
     assert len(by_name) == len(rules), "the fixture names each rule once, so the name-keyed read holds one row"
     assert list(by_name) == ["PBF-Forward", "PBF-ForwardVsys", "PBF-Discard", "PBF-NoPBF"]
 
-    # F2.9: the device group scopes the v2 resource location and chain
+    # The device group scopes the v2 resource location and chain
     assert by_name["PBF-Forward"]["device_group"] == "Production-DG"
 
     fwd = by_name["PBF-Forward"]
@@ -140,7 +140,7 @@ def test_parse_pbf_rules(make_parser):
         "type": "forward",
         "nexthop_ip": "10.0.0.1",
         "egress_interface": "ethernet1/1",
-        # F2.9: path monitoring on the forward action; the profile name
+        # Path monitoring on the forward action; the profile name
         # references a panos_monitor_profile resource
         "monitor": {
             "ip_address": "10.1.1.1",
@@ -149,10 +149,10 @@ def test_parse_pbf_rules(make_parser):
         },
     }
     assert fwd["enforce_symmetric_return"] is True
-    # F2.9: optional schedule name
+    # Optional schedule name
     assert fwd["schedule"] == "Business-Hours"
 
-    # F2.9: forward-to-vsys is a plain vsys name
+    # Forward-to-vsys is a plain vsys name
     fwd_vsys = by_name["PBF-ForwardVsys"]
     assert fwd_vsys["action"] == {"type": "forward_to_vsys", "vsys": "vsys2"}
     assert "schedule" not in fwd_vsys or fwd_vsys["schedule"] is None
@@ -176,7 +176,7 @@ def test_parse_application_override_rules(make_parser):
     assert rule["source_zones"] == ["Trust"]
     assert rule["destination_zones"] == ["Untrust"]
     assert rule["source_addresses"] == ["Internal-Network"]
-    # F4.4: the two fields the report line reads through the captured object
+    # The two fields the report line reads through the captured object
     assert rule["destination_addresses"] == ["any"]
     assert rule["description"] == "Override 8443 as HTTPS"
     assert rule["port"] == "8443"
@@ -184,8 +184,8 @@ def test_parse_application_override_rules(make_parser):
     assert rule["application"] == "https"
     assert rule["disabled"] is False
 
-    # F4.4: the entry that carries neither field, so the report pin covers both sides. The parse keeps the
-    # empty shape for it, which `captured_fields` keeps out of the captured set (F4.3 rule 3).
+    # The entry that carries neither field, so the report pin covers both sides. The parse keeps the
+    # empty shape for it, which `captured_fields` keeps out of the captured set (rule 3).
     plain = by_name["Override-RDP"]
     assert plain["destination_addresses"] == []
     assert plain["description"] is None

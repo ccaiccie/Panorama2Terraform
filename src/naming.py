@@ -1,10 +1,10 @@
-"""F6.6: the `ARCHITECTURE.md` §5 sanitizing rule, stated in one module.
+"""The `ARCHITECTURE.md` §5 sanitizing rule, stated in one module.
 
 The rule is the shape a PAN-OS name takes when it becomes a Terraform name. Three names read it:
 
 1. the local name of a block (§5),
-2. the unit directory name (`unit_manifest.py`, F6.1 rule 2),
-3. the variable name of a site value (`site_data.py`, F6.6).
+2. the unit directory name (`unit_manifest.py`, rule 2),
+3. the variable name of a site value (`site_data.py`).
 
 It lives in a module, and not only in `TerraformGenerator`, because the post-run gate must read it
 without the generator: `sanity_checks.check_import_blocks` compares the variable name a block prints
@@ -48,7 +48,7 @@ def variable_name(value: str) -> str:
 
 
 def variable_text(value: str) -> str:
-    """The text a block prints for a site value: `var.` plus the §5 name of the value (F6.6).
+    """The text a block prints for a site value: `var.` plus the §5 name of the value.
 
     The emitter prints this, the gate compares against it, and the tests read it through this function,
     so the three cannot give one value two shapes.

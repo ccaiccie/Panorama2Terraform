@@ -47,7 +47,7 @@ def test_parse_security_profile_groups(make_parser):
 
 
 def test_parse_profiles_reads_the_seventh_container_through_the_table(make_parser):
-    """The seventh container is read by the same table rule as the six, so the method states no path for it (F16.1).
+    """The seventh container is read by the same table rule as the six, so the method states no path for it.
 
     `zone_protection_profiles.xml` holds one shared entry, which is the shape the export has for the seventh
     container: it sits outside the `profiles` group, so the entry row is the element name the export holds for it,
@@ -115,7 +115,7 @@ def test_parse_tunnel_monitor_profiles(make_parser):
 
 
 def test_parse_pbf_monitor_profiles(make_parser):
-    """PBF path monitoring profiles (F2.9): the panos_monitor_profile source.
+    """PBF path monitoring profiles: the panos_monitor_profile source.
 
     A different PAN-OS object from the IPsec tunnel monitor profile; the v2
     action is an enum (wait-recover | fail-over).

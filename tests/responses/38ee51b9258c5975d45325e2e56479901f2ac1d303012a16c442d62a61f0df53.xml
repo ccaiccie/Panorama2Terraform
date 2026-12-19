@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F8.4 offline harness: one committed response, for the device fact request `show system info`.
+<!-- offline harness: one committed response, for the device fact request `show system info`.
      Request identity: panorama.test?cmd=show system info&type=op
      The file name is the key-free identity hash, which is the cache entry the record reads as `cache_entry`.
      This response shows one shape for one command: `result` holds exactly one element, and `result` becomes
