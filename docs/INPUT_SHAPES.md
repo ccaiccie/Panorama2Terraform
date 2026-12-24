@@ -196,8 +196,14 @@ when it has a finding. The exit code does not change: the exit code stays with t
 
 ## 5. Facts only a live target states
 
-Recorded in `backlog.md`, under Design Decisions (input sources): the file form the UI download
-writes, whether a backup XML declares a DOCTYPE, whether a bundle can hold more than one XML
-member, and the condition that the 10.2 leg can only be read from a stored capture, because its live
-page address answers a redirect. No document states these as facts: §1 fact 4 states the measurement
-the piece made, and `backlog.md` states the redirect finding with the address that answered.
+Recorded in `backlog.md`, under Design Decisions (input sources). Three of the four facts this
+section used to name — the file form the UI download writes, whether a backup XML declares a
+DOCTYPE, and whether a bundle can hold more than one XML member — were answered 2026-12-23 from
+the Palo Alto Networks administration documentation and are recorded there with the source: the
+snapshot export writes one XML file, a bundle download is an archive that holds a configuration per
+device and so reaches the member rule of §1 in the ordinary case, and no documentation or committed
+export shows a `DOCTYPE`, so the door's prolog refusal refuses no real export. What stays a live
+fact is the condition that the 10.2 leg can only be read from a stored capture, because its live
+page address answers a redirect, and a committed sample bundle that turns the three answers into
+measurements read through the fixture rules. No document states these as facts: §1 fact 4 states the
+measurement the piece made, and `backlog.md` states the redirect finding with the address that answered.

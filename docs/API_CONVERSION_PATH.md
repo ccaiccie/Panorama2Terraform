@@ -316,11 +316,13 @@ offline, so each one stays blocked until a live target states the fact itself. E
 gives it, and each is recorded in `backlog.md` while it is blocked. A committed response shows the shape for the
 device fact row, the rulebase rows, and the built-in name table row (§5), so those rows need the live fact only;
 the names inside the built-in place response are doc-derived, so that row needs the names themselves.
+The rulebase row carries one exception, recorded with the row: an export does name a rule's rulebase by nesting,
+so the row's offline half is recording that nesting, and only which rulebases a fleet uses stays here.
 
 | Fact | Request shape | What it unlocks | Blocked on |
 |---|---|---|---|
-| rulebase per rule | per-scope read under a `pre-rulebase` or `post-rulebase` path | the four `*_policy_rules` types, and the import block for a rule entry | the accepted value string, verified against a live target (F3.5) |
-| rule position | the same request, read in document order | the import position for a rule entry | the rulebase value above |
+| rulebase per rule | per-scope read under a `pre-rulebase` or `post-rulebase` path | the four `*_policy_rules` types, and the import block for a rule entry | the value string no longer blocks it: closed offline 2026-12-23 at the provider source (`backlog.md`, the rulebase entry); what stays is recording the rulebase per rule from an export (offline work) and which rulebases a fleet uses (live) |
+| rule position | the same request, read in document order | the import position for a rule entry | the ordered name list a live rulebase holds, which answers as pivot names, because the provider `position` field is a movement instruction, not an ordinal (`docs/IMPORT_BINDING.md` §2 decision 7) |
 | device serial | the device fact shape | `target`, and `ngfw_device` as a value the run can print | the element a command names for a command, and the serial |
 | per-device template variable override | the device fact shape | the per-serial value `panos_template_variable` cannot carry | a response that shows how a device states it |
 | built-in name table | a `predefined` read | the read-through rule can skip a built-in name such as `any` | the names themselves; the shape half is the committed response, and the entry names inside it are doc-derived |

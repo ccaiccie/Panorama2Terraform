@@ -50,12 +50,25 @@ Completed work is not recorded here; the git history and the owner document hold
   rulebase but mixes rulebases when a device group has both pre- and post-rules. F3.5 confirmed the
   provider can express it: `panos_security_policy_rules`, `panos_nat_policy_rules`,
   `panos_decryption_policy_rules` and `panos_pbf_policy_rules` all declare
-  `location.device_group.rulebase` and `location.shared.rulebase` (v2.0.14 schema). F3.5 decision
-  (2026-10-08): do not emit it. The parser does not record the rulebase, and the accepted value
-  string is unverified — the provider binary carries the literal `pre-rulebase` and no
-  `post-rulebase` literal, so the omitted-attribute default is the only safe output. Verify the
-  value against a live target, then record the rulebase per rule, chain within one rulebase, and
-  emit `rulebase` for the four rule types. Note that `location.vsys` declares no `rulebase` field,
+  `location.device_group.rulebase` and `location.shared.rulebase` (v2.0.14 schema, re-read at the
+  v2.0.15 provider source 2026-12-23). F3.5 decision
+  (2026-10-08): do not emit it. The parser does not record the rulebase. The accepted value
+  string, which the decision gated on a live target, is closed offline 2026-12-23 by reading the
+  provider source at the pinned release (the checkout at tag `v2.0.15`, one CI-only commit past the
+  tag) and the pango module its `go.mod` pins: the schema declares both rulebase fields as free
+  strings defaulting to `pre-rulebase`, the provider interpolates the value straight into the API
+  path, and the pango module names the path elements as the constants `pre-rulebase` and
+  `post-rulebase` (it also names `rulebase`, which its validator accepts only for a `shared`
+  location). The earlier reading — the provider binary carries the literal `pre-rulebase` and no
+  `post-rulebase` literal — is superseded: both literals are in the pinned pango module, and a
+  value outside them is refused by the API, not the provider. An export names the same strings by
+  nesting rules under a `<pre-rulebase>` or `<post-rulebase>` element; the committed fixtures read
+  only the `pre-rulebase` nesting, so a `post-rulebase` fixture shape is material a piece can write
+  offline. What stays a live fact is which rulebase a fleet actually uses and the position a live
+  rulebase holds for an entry. The rest of the decision can now be worked offline: record the rulebase per
+  rule, chain within one rulebase, and emit `rulebase` for the four rule types. Note that
+  `location.vsys` declares no `rulebase` field (the pango path builder uses the fixed element `rulebase`
+  under a vsys),
   so a vsys-scoped rule cannot carry it at all and must be reported instead. The rule row shape declares no
   rulebase column while the fact is unrecorded (`src/rule_data.py`, measured 2026-11-18): the column enters the
   shape with the fact, not before, because a column that names a field the parse cannot capture is a finding under
@@ -696,15 +709,30 @@ restated here; the current figures are in `agent-status.md`. The gate was green 
   reason: `docs/API_CONVERSION_PATH.md` §3.
 
 - Open facts for Epic 13, recorded here because no offline measurement reads them (the rules are
-  in `docs/INPUT_SHAPES.md`):
-  1. Whether the Panorama UI download writes a `.tar.gz` or a plain XML file for a configuration
-     download. The UI per-device export and the Panorama-level export are different files, and
-     which one a bundle holds is a live fact.
-  2. Whether a PAN-OS backup XML declares a DOCTYPE. If it does, the door refuses every backup
-     file, and the archive piece needs a documented way in rather than a second check.
-  3. Whether a backup bundle can hold more than one XML member (HA Panorama, multi-tenant), which states how often
-     the refusal the member rule prints is reached in practice. The rule is decided, so this fact no longer gates it.
-  4. A committed sample bundle, if one can be redacted, turns facts 1 to 3 from live facts into
+  in `docs/INPUT_SHAPES.md`). Facts 1 to 3 were answered 2026-12-23 from the Palo Alto Networks
+  administration documentation ("Save and Export Panorama and Firewall Configurations" and KCS
+  article 120392, "How to Export Device State of Managed Firewalls from Panorama"), and the corpus
+  backs fact 2; they stay here until a committed sample (fact 4) turns the answers into
+  measurements read through the fixture rules.
+  1. Answered: the UI writes both, through two different Operations options. "Export named Panorama
+     configuration snapshot" writes one XML file (the running configuration, a named candidate
+     snapshot, or a previously imported file), and "Export Panorama and devices config bundle"
+     generates the running configuration backup of Panorama and of each managed firewall as an
+     archive; the device-level artifacts the docs name are `.tgz` files (`<firewall_name>_import.tgz`
+     for an imported device bundle, `device_state_cfg.tgz` for a device-state export). The
+     single-XML input the door reads is the snapshot option; a bundle download reaches the
+     member rule.
+  2. Answered as far as documentation goes: no doc or example shows a `DOCTYPE` in an exported
+     configuration file, and the committed corpus (73 export fixtures, read 2026-12-23) holds none:
+     every fixture starts with the `<?xml` prolog, and the only fixtures carrying `<!DOCTYPE` are
+     the two hostile inputs that pin the door's refusal. The door rule therefore refuses no real
+     export on this ground, and the refusal stays the documented policy for a file that does.
+  3. Answered: yes, and in the ordinary case — the Panorama-and-devices config bundle holds a
+     configuration per device by definition ("Panorama and of each managed firewall"), so the
+     refusal the member rule prints is the expected answer for a bundle download, not an edge
+     case. The single-member accepted shapes are the snapshot file and a one-member archive wrapper
+     around it.
+  4. A committed sample bundle, if one can be redacted, turns facts 1 to 3 from doc readings into
      measurements read through the fixture rules.
 
 - Finding, measured 2026-11-24 on Piece 13B.1: the two decisions settle shapes the pins cannot read today, so no
@@ -906,9 +934,15 @@ restated here; they are in the record and the git history. Only the open items a
   2. Whether `panorama_device` has to be stated in an id for a bound unit. The field is the finding above: the
      pinned schema declares it for `location.device_group` and the generator emits no device fact. The mode
      decision decides whether an id needs one.
-  3. The position a live rulebase holds for a rule entry, which the F3.5 rulebase value gates and which no
-     offline source states. `rule_data.RULE_ROW_FIELDS` states `key` as the position inside a chain, and a chain
-     groups across rulebases, so it is not the position a live rulebase holds.
+  3. The position a live rulebase holds for a rule entry. The F3.5 rulebase value no longer gates it: that
+     value closed offline 2026-12-23 at the provider source (`backlog.md`, the rulebase entry). What the same
+     reading narrowed is the shape of the fact. The provider resource declares a required `position` object of
+     `where` (one of `first`, `last`, `before`, `after`), `pivot` and `directly`
+     (`internal/provider/position.go` at the `v2.0.15` checkout): a movement instruction relative to a named
+     sibling, not an ordinal. So the live fact is the ordered name list a rulebase read answers in document
+     order, and a codebase that states positions states them as pivot names, not indices.
+     `rule_data.RULE_ROW_FIELDS` states `key` as the position inside a chain, and a chain groups across
+     rulebases, so it is not that list; an export's document order is the offline half of it.
   4. Whether a plan reports an `import` block for a resource that is already in state, and whether apply reads
      the live object through it a second time. Measured 2026-12-02 with no device, so the answer is recorded at its
      owner, `docs/IMPORT_BINDING.md` fact 10, and decision 9 is taken on that measurement. What stays here is the

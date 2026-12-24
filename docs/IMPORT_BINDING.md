@@ -358,8 +358,17 @@ written; decision 7 is untaken, so no piece can be written from it yet.
 7. **The rule types need a shape decision before an entry can be bound.** Either the emitter writes one object
    per rule, which moves the iterated block rule, the order rule, and the goldens, so it cannot be a
    print-only change, and `IMPORT_ROW_FIELDS` gains the instance half; or the rule set stays outside the
-   state and the report names it, which is the decision F6.4 wrote. Both halves need the F3.5 rulebase value,
-   and both need a source that states the position the live rulebase holds.
+   state and the report names it, which is the decision F6.4 wrote. The F3.5 rulebase value half both halves
+   needed is closed offline 2026-12-23 at the provider source (`backlog.md`, the rulebase entry): the accepted
+   strings are `pre-rulebase` and `post-rulebase`, the schema default is `pre-rulebase`, and an export names the
+   rulebase by nesting. What still gates the decision is a source that states the position the live rulebase holds.
+   Measured the same day at the same source, two shape facts the decision must read. The resource
+   `panos_security_policy_rules` declares a required `position` object of `where` (one of `first`, `last`,
+   `before`, `after`), `pivot` and `directly` — a movement instruction, not an ordinal, so the live position fact
+   answers as a pivot name, not an index. And the import id of these types is the base64 JSON the provider
+   documents, whose decoded object names the location, the position, and the full set of entry names: an import
+   row for a rule type therefore states the whole member set inside its id, and a row that named one rule would
+   bind an object the provider does not hold.
 
 8. **The read-through order. Taken 2026-12-02: no name carries both shapes, and the emitted set wins.** A name the
    run emits inside a bound unit writes the `resource` block and its `import` row, so the `data` block shape reaches

@@ -91,8 +91,10 @@ later run can read back, because a report is per run.
 Decisions 1, 2, 3, 4, 5, 6, 8 and 9 of `docs/IMPORT_BINDING.md` §2 are taken, so the pieces that read them are
 written or landed; decision 7 is untaken, so no piece can be written from it yet. What stays open in the epic:
 
-- The rulebase value, the position a live rulebase holds, the instance half of the import row shape, and the built-in
-  name table (14B.2, blocked on decision 7 and on a live target).
+- The position a live rulebase holds, the instance half of the import row shape, and the built-in name table
+  (14B.2, blocked on decision 7 and on a live target). The F3.5 rulebase value that gated decision 7 closed
+  offline 2026-12-23 at the provider source, together with the `position` and import id shapes
+  (`backlog.md`, the rulebase entry; `docs/IMPORT_BINDING.md` §2 decision 7).
 - The three populations the cross-check cannot join, recorded at `docs/IMPORT_BINDING.md` §2.
 
 Definition of done: every rule in `docs/IMPORT_BINDING.md` names its owner, each pending decision is recorded as a

@@ -113,8 +113,8 @@ mock work changes the condition for two of them, and leaves the rest on the live
 
 | §4 fact | What the mock work can close | What stays on the live target |
 |---|---|---|
-| rulebase per rule | closed by the committed response (`tests/conftest.py::doc_derived_rows`): the request shape and the response shape for a rulebase path | the accepted value string (F3.5) |
-| rule position | closed by the same committed response: the response shape that holds entries in document order, read through `entry_coverage.EntryLedger.entries()` | the rulebase value, so the position fact stays gated |
+| rulebase per rule | closed by the committed response (`tests/conftest.py::doc_derived_rows`): the request shape and the response shape for a rulebase path; the accepted value string closed offline 2026-12-23 at the provider source (`backlog.md`, the rulebase entry) | which rulebases a fleet uses |
+| rule position | closed by the same committed response: the response shape that holds entries in document order, read through `entry_coverage.EntryLedger.entries()` | the ordered name list a live rulebase holds, which answers as pivot names because the provider `position` field is a movement instruction (`docs/IMPORT_BINDING.md` §2 decision 7) |
 | device serial | — the command-to-element table is a live fact, so the mock can only show the shape | the element a command names, and the serial |
 | per-device template variable override | — | how a device states it |
 | built-in name table | closed by the committed response (`tests/conftest.py::doc_derived_rows`): the `predefined` place shape, so the read and its pin can be written from a committed response; the entry names inside it are doc-derived, so the file gives the table a home without naming a built-in name, which the shape rule cannot read for a container inside the place (`backlog.md`) | the names themselves |
