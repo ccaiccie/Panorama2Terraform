@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- E10.3: the shape a new site takes in an export, and the only fixture that shows it.
+<!-- The shape a new site takes in an export, and the only fixture that shows it.
 
      The device group lists a template as a member and names no device, and the template entry names no device
      inside it, so no device in the export names this template. The export states nothing about the device the

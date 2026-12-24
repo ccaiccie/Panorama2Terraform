@@ -28,7 +28,7 @@ The tool assembles content for the whole-config export shape, because a corpus f
 whole. The other two accepted shapes name content inside a response — the element a command names, which a live
 target states, and the one element a path names, which a fixture holds inside its tree rather than as a response — so
 the tool computes the entry name for all three shapes from the data and prints content for the export shape only.
-Pieces 17B and 17C are the pieces that decide what content a committed response file holds.
+The rule for what content a committed response file holds is stated in `docs/API_DOCUMENTATION_AND_MOCKS.md`.
 
 The run prints one block per accepted fixture, in the read order: the declaration, the prolog comment that states the
 request identity, the entry name, and where the content came from, then the response bytes. One line per skipped

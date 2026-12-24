@@ -517,7 +517,7 @@ def test_the_row_fields_are_the_declared_shape_in_order(tmp_path):
 
 
 def test_the_row_states_placement_through_the_fact_keys_it_already_reads(converter_module, tmp_path):
-    """Piece E10.2: the row needs no field for the scope a unit sits in, because the five fact keys are that
+    """The row needs no field for the scope a unit sits in, because the five fact keys are that
     fact. A template unit and a stack unit read with no container fact, so the placement answer is the fact
     key that names the entry itself plus the container keys left empty (`docs/TEMPLATE_STACK_DEPLOYMENT.md` §3).
 
@@ -547,8 +547,9 @@ def test_the_row_states_placement_through_the_fact_keys_it_already_reads(convert
 
 def test_no_row_carries_two_container_facts(converter_module, tmp_path):
     """The level order reads a row from the deepest declared scope inward, so a row that carried both the
-    `template` and the `template_stack` fact would be a template inside a stack. Piece E10.2 decides that a
-    template entry and a stack entry name no container, so no row can carry both. Measured across the fixture
+    `template` and the `template_stack` fact would be a template inside a stack. `docs/TEMPLATE_STACK_DEPLOYMENT.md`
+    §3 decides that a template entry and a stack entry name no container, so no row can carry both. Measured
+    across the fixture
     corpus, no run builds such a row.
     """
     for name in corpus_fixtures():

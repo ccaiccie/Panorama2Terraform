@@ -347,7 +347,7 @@ def test_a_scope_entry_the_export_places_nowhere_writes_no_block(converter_modul
 
 
 def test_a_placement_key_names_a_sub_block_that_can_hold_a_scope_name():
-    """Piece E10.2: a placement is a scope name written inside another block, so a placement key can only
+    """A placement is a scope name written inside another block, so a placement key can only
     name a sub-block that declares `name`. Every key `SCOPE_PLACEMENT` names is a sub-block its own row
     declares, and that sub-block declares `name`. The two template-chain rows state no key because their only
     sub-block is `panorama`, which declares no `name`: the empty set is the answer that the location has no
