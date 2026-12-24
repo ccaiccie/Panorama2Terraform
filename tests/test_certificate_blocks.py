@@ -1,4 +1,4 @@
-"""F7.14: the certificate gate rule (`sanity_checks.check_certificate_blocks`).
+"""The certificate gate rule (`sanity_checks.check_certificate_blocks`).
 
 `resource_mapping.CERTIFICATE_SHAPE` is the one table that states the shape of a certificate block, and
 `resource_mapping.CERTIFICATE_TABLE` is the object the emitter and the gate both read it through, so no second
@@ -272,7 +272,7 @@ def _find_block(path: str, body: str) -> str:
 
 
 def test_the_rule_reads_the_choice_at_the_level_the_walk_enters():
-    """Finding 3 (F7.12): `certificate/local` states exactly one of the keys `selects` names, so two keys or
+    """Finding 3: `certificate/local` states exactly one of the keys `selects` names, so two keys or
     none is a finding, and a key the row does not select is the choice finding. The choice is read before the
     field rule, so a selected key is not read twice."""
     path, level = "certificate", "certificate/local"

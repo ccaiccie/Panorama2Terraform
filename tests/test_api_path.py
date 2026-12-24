@@ -1,4 +1,4 @@
-"""F8.5 the run over many sources (`docs/API_CONVERSION_PATH.md` §2.4): one response is one source.
+"""The run over many sources (`docs/API_CONVERSION_PATH.md` §2.4): one response is one source.
 
 Eleven groups:
 
@@ -25,17 +25,17 @@ Eleven groups:
    index entry the run read no rows for, are findings the join reports as data rows.
 8. The entry point and the run view (`docs/API_CONVERSION_PATH.md` §6): the entry point decides the run order
    and the cross-response join, and the run view answers the entry protocol through the ledger that holds the
-   entry. Both entry points call the same run sequence. F11.1: the selection argument is the shared set, and a
+   entry. Both entry points call the same run sequence. The selection argument is the shared set, and a
    selection that names no unit is an argument error on a run, the shape `--path` already states.
 9. The entry a membership list names and the run read as its own scope: the run reads that entry twice and keeps
    both answers, so each response records its own rows and writes its own block, and the gate reads the two sets
    as agreeing.
-10. The targeted read set (F11.2, `docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the entry point reads the read set and
+10. The targeted read set (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the entry point reads the read set and
     the name set through `api_requests`, so a targeted run reads the same membership responses as a run that
     declares no selection and reads entries only for the names the name rule states for the selection. A name the
     selection excludes is not an index entry, so the join reports no finding for it, and the record names no
     response for it.
-11. The bytes a targeted run writes for the unit it selects (F11.3, `docs/MULTI_RUN_CODEBASE.md` §2 rule 6): for
+11. The bytes a targeted run writes for the unit it selects (`docs/MULTI_RUN_CODEBASE.md` §2 rule 6): for
    content that names no read-through name, the unit's `.tf` bytes and the printed form of its site row are the same
    for a targeted run and for a full run, measured on the committed response set for one unit both ways. The
    read-through exception is `tests/test_data_blocks.py`'s rule, so this group states no read-through rule of its
@@ -85,7 +85,7 @@ from conftest import (
 
 HOST = "panorama.test"
 
-# The two scope places the run read, in the per-scope shape F5.4 states: `result` holds the one element the
+# The two scope places the run read, in the per-scope shape the path rule states: `result` holds the one element the
 # path names. Each response holds one membership list, so the index reads its set from these responses, and
 # one address entry inside a scope entry, so a report row is read inside a response rather than in a tree
 # built from two responses. The same address name in both responses, at two different lines, is what the pin
@@ -231,7 +231,7 @@ def _row(ledger, name: str) -> dict:
 
 
 def test_each_response_keeps_its_own_line_map(tmp_path):
-    """AC-1.1: the door records one line map per response, so a report position can only name a line inside
+    """The door records one line map per response, so a report position can only name a line inside
     the response that holds the entry. An element of one response has no line in another's map, so the run
     would need a tree across responses to name one, and the rule is that it builds none.
     """
@@ -252,7 +252,7 @@ def test_each_response_keeps_its_own_line_map(tmp_path):
 
 
 def test_the_parent_walk_answers_within_one_response(tmp_path):
-    """AC-1.2: the parent walk, the entry ledger, and the scope walk are keyed on one tree, so each response
+    """The parent walk, the entry ledger, and the scope walk are keyed on one tree, so each response
     gets its own. A walk built for one response holds no element of another.
     """
     source_a, parser_a = _run(source_fetch.ApiRequest(host=HOST, path="device-group"), DEVICE_GROUP, tmp_path / "a")
@@ -270,7 +270,7 @@ def test_the_parent_walk_answers_within_one_response(tmp_path):
 
 
 def test_the_join_answers_one_response_per_section(tmp_path):
-    """AC-1.3 and AC-2.1: the join answers one index entry per section, so no section needs a tree built
+    """The join answers one index entry per section, so no section needs a tree built
     across responses, and `api_requests.py` keeps no parser of its own.
     """
     index = _index(tmp_path)
@@ -295,7 +295,7 @@ def test_the_join_answers_one_response_per_section(tmp_path):
 
 
 def test_a_section_that_names_no_scope_is_refused(tmp_path):
-    """AC-2.3: a table row that names only a container names no scope, so the run reads it inside the
+    """A table row that names only a container names no scope, so the run reads it inside the
     response for the scope that holds it, and the join has no scope to answer.
     """
     index = _index(tmp_path)
@@ -308,7 +308,7 @@ def test_a_section_that_names_no_scope_is_refused(tmp_path):
 
 
 def test_the_join_refuses_a_section_inside_an_entry_the_run_read_no_response_for(tmp_path):
-    """AC-2.3: the index reads its set from the membership responses, so an entry that lists no name gains no
+    """The index reads its set from the membership responses, so an entry that lists no name gains no
     entry and the run read no response for it. The join refuses the section inside it rather than guessing a
     response, and answers the same section through the place the run did read.
     """
@@ -324,7 +324,7 @@ def test_the_join_refuses_a_section_inside_an_entry_the_run_read_no_response_for
 
 
 def test_the_join_names_the_response_the_parse_method_runs_over(tmp_path):
-    """AC-2.1, AC-2.2 and AC-2.4: the join answers the response for the scope that holds the container a row
+    """The join answers the response for the scope that holds the container a row
     names, so the method named by that row runs over that response, and the report row names the same
     response. `name` is the entry the run read for the row's scope, which the run order states.
     """
@@ -369,7 +369,7 @@ def test_the_join_names_the_response_the_parse_method_runs_over(tmp_path):
 
 
 def test_a_parse_method_marks_only_the_entries_in_its_own_response(tmp_path):
-    """AC-2.4: a method run over one response marks only the entries inside it, because the mark key is the
+    """A method run over one response marks only the entries inside it, because the mark key is the
     element of the tree that was parsed, so a row from another response cannot be read through this ledger.
     """
     source_a, parser_a = _run(source_fetch.ApiRequest(host=HOST, path="device-group"), DEVICE_GROUP, tmp_path / "a")
@@ -394,7 +394,7 @@ def test_a_parse_method_marks_only_the_entries_in_its_own_response(tmp_path):
 
 
 def test_the_same_name_in_two_responses_gives_two_rows_naming_two_sources(tmp_path):
-    """AC-3.3: one name in two responses is two entries, so the run holds two rows, each naming the response
+    """One name in two responses is two entries, so the run holds two rows, each naming the response
     that holds it with the line inside it. A merged tree would name one source and one line for both.
     """
     source_a, parser_a = _run(source_fetch.ApiRequest(host=HOST, path="device-group"), DEVICE_GROUP, tmp_path / "a")
@@ -422,7 +422,7 @@ def test_the_same_name_in_two_responses_gives_two_rows_naming_two_sources(tmp_pa
 
 
 def test_the_report_position_is_the_line_inside_the_response(tmp_path):
-    """AC-3.2: the position a report line names is the line inside the response that holds the entry, read
+    """The position a report line names is the line inside the response that holds the entry, read
     through that response's own map, in the shape `container_coverage.position_part` states.
     """
     source, parser = _run(source_fetch.ApiRequest(host=HOST, path="device-group"), DEVICE_GROUP, tmp_path / "run")
@@ -447,7 +447,7 @@ def test_the_report_position_is_the_line_inside_the_response(tmp_path):
 
 
 def test_a_path_2_report_row_names_the_response_by_name_only(tmp_path):
-    """AC-3.1: the row's source is the response name, which is the key-free request identity, and it holds no
+    """The row's source is the response name, which is the key-free request identity, and it holds no
     path. The printed entry line names the position and the identity, so the source stays row data and the
     report value, which `tests/test_entry_coverage.py::test_every_row_names_the_source_that_holds_the_entry`
     already pins.
@@ -469,7 +469,7 @@ def test_a_path_2_report_row_names_the_response_by_name_only(tmp_path):
 
 
 def test_the_same_content_agrees_with_path_1_except_for_the_source(tmp_path):
-    """AC-3.4: the report names the place a section names once, so the same content read as a per-scope place
+    """The report names the place a section names once, so the same content read as a per-scope place
     response and as a whole-config export names the same container path. The two reports disagree only on the
     source they name, which is the rule `docs/API_CONVERSION_PATH.md` §5 states.
     """
@@ -638,7 +638,7 @@ def test_content_with_no_live_only_fact_writes_the_same_tf_bytes_as_path_1(tmp_p
 
 
 def test_no_table_row_names_a_builtin_container(tmp_path):
-    """AC-4.1: no container table row names a built-in container, so the run runs no parse method over a
+    """No container table row names a built-in container, so the run runs no parse method over a
     predefined response, and the entry report names no row for a built-in entry.
     """
     assert not [
@@ -656,7 +656,7 @@ def test_no_table_row_names_a_builtin_container(tmp_path):
 
 
 def test_the_join_answers_no_response_for_a_builtin_place(tmp_path):
-    """AC-4.3: the index reads its set from the membership responses, and no membership row reads
+    """The index reads its set from the membership responses, and no membership row reads
     `predefined`, so the join answers no response for a built-in place. The run can read a predefined scope as
     its declared scope, and the fact the built-in name table needs stays a live fact
     (`docs/API_CONVERSION_PATH.md` §4, `backlog.md`).
@@ -671,7 +671,7 @@ def test_the_join_answers_no_response_for_a_builtin_place(tmp_path):
 
 
 def test_a_predefined_entry_read_names_no_finding(tmp_path):
-    """F8.1 AC-3: `is_predefined` answers a definitions read through the place the declared path names, so an
+    """`is_predefined` answers a definitions read through the place the declared path names, so an
     entry read inside the built-in place names no finding and the report names no coverage section for it. The
     pin that holds the walk for a file source is unchanged, and the place read is answered by the walk because
     its response holds the element.
@@ -686,7 +686,7 @@ def test_a_predefined_entry_read_names_no_finding(tmp_path):
 
 
 def test_a_predefined_entry_read_names_no_row_and_the_header_counts_it(tmp_path):
-    """F8.1 AC-4: the entry report rule names no row for a definitions entry, so an entry read inside the
+    """The entry report rule names no row for a definitions entry, so an entry read inside the
     built-in place names no row, the header counts it through `predefined_total`, and it enters no gap count.
     The destination kinds are unchanged: `unaccounted` is the answer for an entry no row covers, and a
     definitions entry names no row, so it never reaches that answer.
@@ -703,7 +703,7 @@ def test_a_predefined_entry_read_names_no_row_and_the_header_counts_it(tmp_path)
 
 
 def test_the_join_reports_nothing_for_a_definitions_read(tmp_path):
-    """F8.1 AC-6: the join states no rule that a source is definitions, so it reports nothing for a definitions
+    """The join states no rule that a source is definitions, so it reports nothing for a definitions
     read: the join reads the row set, and a definitions read names no row, so it gains no unit, the join answers
     no pair for it, and no finding names its response. The pin that holds the direction,
     `test_a_unit_the_index_made_no_request_for_is_a_finding`, keeps the whole-config instance.
@@ -729,7 +729,7 @@ def test_the_join_reports_nothing_for_a_definitions_read(tmp_path):
 
 
 def test_the_committed_response_is_one_source_and_names_itself_in_the_report(tmp_path):
-    """AC-5.2: the committed per-scope response is one source, read through the injected producer, and the
+    """The committed per-scope response is one source, read through the injected producer, and the
     report rows for it name that response with the line inside it. The response name is the key-free request
     identity the file is named by, so the report names no path and no credential.
     """
@@ -757,7 +757,7 @@ def test_the_committed_response_is_one_source_and_names_itself_in_the_report(tmp
 
 
 def test_no_test_in_this_file_calls_a_network_producer(tmp_path, monkeypatch):
-    """AC-5.1: every response in this file is handed by an injected producer, so Goal 1 holds for the run over
+    """Every response in this file is handed by an injected producer, so Goal 1 holds for the run over
     many sources.
     """
     monkeypatch.setattr(
@@ -786,7 +786,7 @@ def test_no_test_in_this_file_calls_a_network_producer(tmp_path, monkeypatch):
 def _rows_for(parser, methods: tuple) -> list:
     """Run the parse methods named by the run, over the response that holds its container, and return the rows.
 
-    The join reads the row set through one ledger, because the join is per response (F8.5), so a pin reads the
+    The join reads the row set through one ledger, because the join is per response, so a pin reads the
     join against one run's ledger.
     """
     for method in methods:
@@ -795,7 +795,7 @@ def _rows_for(parser, methods: tuple) -> list:
 
 
 def test_the_unit_join_answers_the_scope_the_run_read_for_a_unit(tmp_path):
-    """AC-1.3, AC-2.1, AC-2.2 and AC-2.3: the join reads the unit set through `unit_manifest.units` and
+    """The join reads the unit set through `unit_manifest.units` and
     answers, for each unit, the index entry whose request made the response that unit's rows name. The same
     content read as a place and as an entry gives two answers for the same unit, because the fact path 2 adds
     is the scope the run read, not the scope the unit sits in.
@@ -852,7 +852,7 @@ def test_the_unit_join_answers_the_scope_the_run_read_for_a_unit(tmp_path):
 
 
 def test_a_unit_the_index_made_no_request_for_is_a_finding(tmp_path):
-    """AC-3.1, the first direction: a unit the join answers no entry for, because the response its rows name
+    """The first direction: a unit the join answers no entry for, because the response its rows name
     is one the index made no request for. A whole-config response holds no scope entry, so the run read the
     unit through a response the index has no entry for. A definitions read is no longer an instance: the join
     reads the row set and a definitions read names no row, so the join reports nothing for it, which the pin
@@ -885,7 +885,7 @@ def test_a_unit_the_index_made_no_request_for_is_a_finding(tmp_path):
 
 
 def test_an_index_entry_the_run_read_no_rows_for_is_a_finding(tmp_path):
-    """AC-3.2, the second direction: an index entry the run read no rows for, so no unit answers it. The set
+    """The second direction: an index entry the run read no rows for, so no unit answers it. The set
     is read from the membership responses, so an entry the index names can exist while the run read no row for
     it.
     """
@@ -907,7 +907,7 @@ def test_an_index_entry_the_run_read_no_rows_for_is_a_finding(tmp_path):
     ], findings
 
     # The join reads the name rule for each entry, so a finding names the entry whose response name the run
-    # read no row for. The row set is this run's rows, because the join is per response (F8.5).
+    # read no row for. The row set is this run's rows, because the join is per response.
     read = {row[ownership.SOURCE_FIELD] for row in rows}
     assert all(entry.request.cache_name() not in read for _facts, entry in findings), findings
     assert read == {entry.request.cache_name() for entry in index if entry.path == "device-group"}, (
@@ -916,7 +916,7 @@ def test_an_index_entry_the_run_read_no_rows_for_is_a_finding(tmp_path):
 
 
 def test_the_join_reports_the_findings_as_data_through_the_owners_names():
-    """AC-1.2 and AC-3.3: the join names no field of its own and reports no shape of its own. It reads the
+    """The join names no field of its own and reports no shape of its own. It reads the
     fact order through `unit_manifest` and the field name for the row's source through `ownership`, and it
     builds no row, so the declared row shape and the declared record shape are unchanged by the join.
     """
@@ -949,7 +949,7 @@ def test_the_join_reports_the_findings_as_data_through_the_owners_names():
         assert word not in source, (word, "the join prints nothing and writes nothing")
 
 
-# --- 8. the entry point and the run view (F8.9, `docs/API_CONVERSION_PATH.md` §6) ---
+# --- 8. the entry point and the run view (`docs/API_CONVERSION_PATH.md` §6) ---
 
 
 def _read_order() -> tuple:
@@ -1285,9 +1285,9 @@ def test_the_entry_point_accepts_the_arguments_of_one_run_and_refuses_the_ones_t
         "state",
         "workspace",
         "prune_cache",
-        # F11.1 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): the selection names the read set, not a source, so it
-        # sits in the shared set and the entry point adds none of its own. Piece 13B.4 (`docs/INPUT_SHAPES.md` §2
-        # rule 4): the member declaration names one member of a bundle, so it names no source either and sits in the
+        # (`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): The selection names the read set, not a source, so it
+        # sits in the shared set and the entry point adds none of its own. (`docs/INPUT_SHAPES.md` §2
+        # rule 4): The member declaration names one member of a bundle, so it names no source either and sits in the
         # same set.
         "selection",
         "member",
@@ -1295,7 +1295,7 @@ def test_the_entry_point_accepts_the_arguments_of_one_run_and_refuses_the_ones_t
         assert name in accepted, (name, "the argument one run reads")
 
     # The words that name one source are refused: the request set is the scope set, and the parent walk stays
-    # inside one response (F8.5), so no argument names one source.
+    # inside one response, so no argument names one source.
     for word in ("input_file", "--source", "--path", "--parent"):
         with pytest.raises(SystemExit) as raised:
             entry.parse_args([word, "--host", HOST, "--output-dir", str(tmp_path / "out")])
@@ -1336,7 +1336,7 @@ def _methods_for(place: str) -> tuple:
 
 
 def test_a_selection_that_names_no_unit_is_an_argument_error_on_a_run(tmp_path):
-    """F11.1 (`docs/MULTI_RUN_CODEBASE.md` §2 rules 1 and 2): a selection that names no unit in the run's read set
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rules 1 and 2): a selection that names no unit in the run's read set
     is an argument error, exit 2, and writes no file, read through the shape `--path` already states, so no second
     error shape appears. The no-unit fact is read through `unit_manifest.units` on the reads the run makes for the
     places: the run runs the parse methods the container table rows name for a place, so a place a row names builds
@@ -1754,7 +1754,7 @@ def test_the_double_read_agrees_with_the_gate(tmp_path, monkeypatch):
     assert len([b for b in counted if b.rtype == row["resource"]]) == 2, (unit, counted)
 
 
-# --- 10. the targeted read set (F11.2, `docs/MULTI_RUN_CODEBASE.md` §2 rule 3) ---------------
+# --- 10. the targeted read set (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3) ---------------
 
 # The read set and the name set are `api_requests`' rules, so these pins read a targeted run through the entry point
 # and read both sets through their owner, and this file states no read set, no name rule, and no path shape of its
@@ -1784,7 +1784,7 @@ def _targeted_index(tmp_path, selection: str) -> tuple:
 
 
 def test_a_targeted_run_reads_the_lists_and_the_names_the_selection_states(tmp_path):
-    """F11.2 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): a targeted run reads the same membership responses as a run
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): a targeted run reads the same membership responses as a run
     that declares no selection, because no list states a fact a single read can state on its own, and its entry part
     holds only the names the name rule states for the selection. The entry point states no read set and no name rule,
     so both are read here through `api_requests`.
@@ -1828,7 +1828,7 @@ def test_a_targeted_run_reads_the_lists_and_the_names_the_selection_states(tmp_p
 
 
 def test_the_join_reports_no_finding_for_a_name_the_selection_excludes(tmp_path):
-    """F11.2 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the gate reads the join, and a name the selection excludes is
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the gate reads the join, and a name the selection excludes is
     not an index entry, so the join has no entry to report a finding against. The unit set is still
     `unit_manifest.units`, so the join answers a pair for a unit whose name the selection excludes, and the pair
     names the place entry, because the read set keeps every list and the run read the response that holds the name.
@@ -1856,7 +1856,7 @@ def test_the_join_reports_no_finding_for_a_name_the_selection_excludes(tmp_path)
 
 
 def test_the_record_names_the_read_set_in_run_order_for_a_targeted_run(tmp_path):
-    """F11.2 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the record file a targeted run wrote names the responses in the
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 3): the record file a targeted run wrote names the responses in the
     order the run read them, and names only the read set, so it holds no row for a name the selection excludes. The
     record shape is `provenance`'s rule and the read set is `api_requests`' rule, so this pin reads the rows as data
     and states no shape of its own.
@@ -1889,7 +1889,7 @@ def test_the_record_names_the_read_set_in_run_order_for_a_targeted_run(tmp_path)
     assert api_requests.scope_path("templates", "HQ-Networks") not in scopes, "no row for a name the selection excludes"
 
 
-# --- 11. the bytes a targeted run writes for the unit it selects (F11.3, `docs/MULTI_RUN_CODEBASE.md` §2 rule 6) ---
+# --- 11. the bytes a targeted run writes for the unit it selects (`docs/MULTI_RUN_CODEBASE.md` §2 rule 6) ---
 
 # One unit, read both ways on the committed response set: the run that declares no selection, and the run that
 # selects `device-group/entry/Office-FW`. Both read through `conftest.api_producer`, so no pin calls a network, and
@@ -1933,7 +1933,7 @@ def _agreement_unit(parts, index) -> str:
 
 
 def test_a_targeted_run_writes_the_same_tf_bytes_as_the_full_run_for_the_unit_it_selects(tmp_path):
-    """F11.3 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 6): for content that names no read-through name, the `.tf` bytes a
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 6): for content that names no read-through name, the `.tf` bytes a
     targeted run writes for one unit are the bytes a full run writes for that unit, read as paths from the unit
     directory (`docs/CODEBASE_ASSEMBLY.md` §14).
     """
@@ -1947,7 +1947,7 @@ def test_a_targeted_run_writes_the_same_tf_bytes_as_the_full_run_for_the_unit_it
 
 
 def test_the_printed_form_of_the_unit_agrees_between_the_two_runs(tmp_path):
-    """F11.3 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 6): the printed form of the site row is a unit-set file inside the
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 6): the printed form of the site row is a unit-set file inside the
     directory the row names, so the two runs are compared through `write_path.unit_path` and the names `site_data`
     states. On the committed response set no unit names a value, so both runs write no record row and no printed
     form: the half is measured as agreement on absence. The condition that would make it measure content is content
@@ -1973,12 +1973,12 @@ def test_the_printed_form_of_the_unit_agrees_between_the_two_runs(tmp_path):
 
 
 def test_neither_run_writes_a_read_through_block_for_content_that_names_no_read_through_name(tmp_path):
-    """F11.3 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 6): the agreement is stated for content that names no read-through
+    """(`docs/MULTI_RUN_CODEBASE.md` §2 rule 6): the agreement is stated for content that names no read-through
     name, because the read-through branch answers a name the codebase owns and the run read no unit for. That branch
-    is F5.5's rule, pinned in `tests/test_data_blocks.py`, so this pin states no read-through rule of its own: it
-    reads the block set through `sanity_checks.blocks` and the read-through file name through its owner, and holds
-    that the committed content answers nothing for either run, which is what lets the byte agreement cover the unit's
-    whole file set.
+    is the read-through rule, pinned in `tests/test_data_blocks.py`, so this pin states no read-through rule of
+    its own: it reads the block set through `sanity_checks.blocks` and the read-through file name through its
+    owner, and holds that the committed content answers nothing for either run, which is what lets the byte
+    agreement cover the unit's whole file set.
     """
     full, _parts_full, _index_full = _agreement_run(tmp_path, "full")
     targeted, parts_targeted, index_targeted = _agreement_run(tmp_path, "targeted", SELECTION)
@@ -1992,5 +1992,5 @@ def test_neither_run_writes_a_read_through_block_for_content_that_names_no_read_
         unit_file = write_path.unit_path(out, directory, read_through)
         assert not unit_file.is_file(), (
             unit_file,
-            "a run that names no read-through name writes no read-through file (F5.5)",
+            "a run that names no read-through name writes no read-through file",
         )

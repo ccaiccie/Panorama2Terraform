@@ -1,4 +1,4 @@
-"""F6.4 the import block: one block per entry, as `imports.tf`.
+"""The import block: one block per entry, as `imports.tf`.
 
 An import block binds a resource block to the object the provider already has. Seven rules, stated once here.
 
@@ -15,12 +15,12 @@ An import block binds a resource block to the object the provider already has. S
 4. **One naming rule.** The local name is the name `declare_block_name` recorded at the site that applied the
    rule, and the entry name is the name the block states through `entry_coverage.name_field`, the one rule for
    the field that carries it: `name` for a type that declares one, and the field that names the scope for a type
-   that declares none (`device_group` for `panos_device_group_parent`, F6.5). The gate reads the block through
+   that declares none (`device_group` for `panos_device_group_parent`). The gate reads the block through
    the same rule. This module defines no sanitizing rule and resolves no name. The field readers here also serve
-   the action rule (F6.7): `sub_block_body` is the one reader for the level a field is read at
+   the action rule: `sub_block_body` is the one reader for the level a field is read at
    (`location` for a resource, `config` for an action), `block_list` reads a list field element by
    element with the same stop-at-the-quote rule, `fields` reads every field at a level, and
-   `unescape` is the one escape set. F7.1 adds two shapes of these same readers, and no new reader:
+   `unescape` is the one escape set. Two shapes of these same readers join them, and no new reader:
    `sub_block_body` takes a level path, so a field inside an object value is read at that object's level,
    and `container_elements` reads the elements of a `[` value with the same stop-at-the-close rule.
    `field_at` is the one match all of them share.
@@ -67,8 +67,7 @@ IMPORT_ROW_FIELDS = ("unit", "resource_type", "local_name", "entry_name", "impor
 
 # The rule decision for a type this module cannot write a block for, as the gate line states it.
 RULE_DECISION = (
-    "the import object names the rulebase, the position, and a list of names, "
-    "so no per-entry import object exists (F3.5)"
+    "the import object names the rulebase, the position, and a list of names, so no per-entry import object exists"
 )
 
 # Decision 1 (`docs/IMPORT_BINDING.md` §2, taken 2026-11-25): the mode as data, at the unit. Two values, each
@@ -153,7 +152,7 @@ def row(unit: str, resource_type: str, local_name: str, entry_name: str, locatio
 def render(rows: list) -> str:
     """The import file as text: one block per row, in the order a reader can reproduce."""
     lines = [
-        "# Import blocks (F6.4): one block per entry, built from the same identity data the "
+        "# Import blocks: one block per entry, built from the same identity data the "
         "resource block uses.\n"
         "# The id is base64 of the location object and the entry name, the provider shape (§12).\n\n"
     ]
@@ -185,14 +184,14 @@ def read_block(block) -> dict:
 
 
 def sub_block_body(block, name: str) -> str:
-    """The text inside one named sub-block of a block, as the one block reader reads it (F6.7).
+    """The text inside one named sub-block of a block, as the one block reader reads it.
 
     A sub-block is `name = { ... }` (the `location` shape) or `name { ... }`, which is the shape the
     Terraform 1.14 grammar uses for an action's `config`. One reader serves both, so a rule that reads
     a field inside a sub-block reads the same text the block states. A block with no such sub-block is
     read as `''`, because a reader cannot guess a level that is not there.
 
-    F7.1: `name` may be a level path (`protocol.bgp.peer_group`), which the same reader walks one level
+    `name` may be a level path (`protocol.bgp.peer_group`), which the same reader walks one level
     at a time. Each level is read at the indent the level before it states, so a field inside an object
     value is not read at the block's own level. A `[` container is walked too: its elements are read by
     `container_elements`.
@@ -204,7 +203,7 @@ def sub_block_body(block, name: str) -> str:
 
 
 def level_path(name: str) -> tuple:
-    """The level names a path states, in order (F7.1).
+    """The level names a path states, in order.
 
     A path is the level names joined by `/`, which is the form `PROTOCOL_SHAPE` and `CONTAINER_TABLE`
     use, or by `.`, which is the form the reader's callers have used. One rule reads both, so a rule that
@@ -229,7 +228,7 @@ def field_at(text: str, key: str) -> str:
 
 
 def container_body(raw: str) -> str:
-    """The text inside one container value, without the braces or brackets that hold it (F7.1).
+    """The text inside one container value, without the braces or brackets that hold it.
 
     A leaf value is not a container, so it is returned as it was read. This is the one place the
     reader steps down one level, so a path walk and a single sub-block name read the same text.
@@ -240,7 +239,7 @@ def container_body(raw: str) -> str:
 
 
 def container_elements(block, name: str) -> tuple:
-    """The elements of a `[` container value, element by element, through the same reader (F7.1).
+    """The elements of a `[` container value, element by element, through the same reader.
 
     The same stop-at-the-close rule as `block_list`, so an object element and a quoted name are read by
     one rule. A `[` value the reader cannot walk is read as no elements, the way `sub_block_body` reads
@@ -253,7 +252,7 @@ def container_elements(block, name: str) -> tuple:
 
 
 def elements_of(value: str) -> tuple:
-    """The elements of a `[` value, as the one value reader reads them (F7.1).
+    """The elements of a `[` value, as the one value reader reads them.
 
     This is the rule `block_list` and `container_elements` share, so a rule that walks a level and a rule
     that reads a list field count the same elements. The walk reads an element inside a list from the text
@@ -290,7 +289,7 @@ def block_value(block, key: str, sub_block: str = "") -> str:
 
 
 def block_list(block, key: str, sub_block: str = "") -> tuple:
-    """One list field of a block, element by element, through the same field reader (F6.7).
+    """One list field of a block, element by element, through the same field reader.
 
     The reader keeps the rule: read at the level `sub_block` names, stop at the closing quote. An
     element that is not a quoted string is not a name, so it is not read, and the shape check in
@@ -303,11 +302,11 @@ def block_list(block, key: str, sub_block: str = "") -> tuple:
 
 
 def fields(block, sub_block: str = "") -> dict:
-    """Every field of a block, as the raw value text, in the block's order (F6.7).
+    """Every field of a block, as the raw value text, in the block's order.
 
     `sub_block` names the level the fields are read at: the action rule reads the fields inside
     `config`, which is the grammar Terraform 1.14 requires for an action block (measured with
-    `terraform validate`: a field at the block's own level is refused), and the protocol rule (F7.1) reads
+    `terraform validate`: a field at the block's own level is refused), and the protocol rule reads
     the fields inside a level path such as `protocol.bgp.peer_group`. Without it the reader reads the
     block's own level, so the value shapes the row declares can be checked against the value the block
     states: quoted string, `true` or `false`, a number, `[ ... ]`, or `{ ... }`.
@@ -316,7 +315,7 @@ def fields(block, sub_block: str = "") -> dict:
 
 
 def fields_at(text: str) -> dict:
-    """Every field at the level `text` states, as the raw value text, in the file's order (F7.1).
+    """Every field at the level `text` states, as the raw value text, in the file's order.
 
     One rule for a block's own level and for the level inside a container, so the action rule and the
     protocol rule read fields the same way. A field of an inline container is not at a level, so it is

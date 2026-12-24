@@ -1,4 +1,4 @@
-"""F8.2 the scope index, and F8.3 the response-to-request join: the set of scopes path 2 reads, as one
+"""The scope index, and the response-to-request join: the set of scopes path 2 reads, as one
 entry per scope, and each response read against the request that made it.
 
 Six rules, stated once here (`docs/API_CONVERSION_PATH.md` §2.2, §2.3, §2.4 and §3):
@@ -60,16 +60,16 @@ Usage:
         for table, names in parser.parse_associations().items():
             for owner, value in names.items():
                 membership.setdefault(table, {}).setdefault(owner, []).extend(value)
-    # F11.2: the read set is the four lists for a run that declares no selection, and the targeted read set for a
+    # The read set is the four lists for a run that declares no selection, and the targeted read set for a
     # run that names one. The index holds no entry for a name the selection excludes.
     read_set = api_requests.targeted_read_set(selection)
     index = scope_index('panorama.example.com', membership, read_set, selection)
     for entry in index:
         source = fetch(entry.request, 'panorama_cache')   # one response per entry
-        # F8.5: the run parses each response on its own, so the join names the response for a section.
+        # The run parses each response on its own, so the join names the response for a section.
         # `name` is the entry the run read for the row's scope, which the run order states.
         response = response_for_section(section, index, name=entry.name)
-    # F8.7: the unit join reads the unit set through `unit_manifest`, and reports the two directions as data.
+    # The unit join reads the unit set through `unit_manifest`, and reports the two directions as data.
     pairs = join_units(index, ledger)
     findings = unit_findings(index, ledger)
 """
@@ -109,7 +109,7 @@ ENTRY_LEVEL = 2
 class ScopeIndexEntry:
     """One scope the run read, and the request that reads the response for it.
 
-    `name` is the entry name the response-to-request join (F8.3) compares with the response, and
+    `name` is the entry name the response-to-request join compares with the response, and
     `request` is the request that made it. `path` is the scope path as the record states it, with no
     leading slash, so the index, the request identity, and `SOURCE.txt` name the same string.
     """
@@ -456,10 +456,10 @@ def join_units(index, ledger) -> list:
 
     The fact path 2 adds is the scope the run read for a unit. A row names the response its entry came from, so
     the join answers the index entry whose request produced that name: the place response for a place read, and
-    the entry response for an entry read (F8.5). The same content read two ways gives two answers, which is the
+    the entry response for an entry read. The same content read two ways gives two answers, which is the
     fact path 1 cannot state.
 
-    The join reads the row set through one ledger, because the join is per response (F8.5), so for a run that
+    The join reads the row set through one ledger, because the join is per response, so for a run that
     read one response the row set is that response's rows. A run that read more than one response holds its
     row set in `entry_coverage.RunView`, whose `rows()` method answers the cross-response set, so this module
     states no merge rule here.

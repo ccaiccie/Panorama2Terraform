@@ -1,4 +1,4 @@
-"""Piece 6: the splitter reads the owners' rules (`docs/DEVICE_GROUP_SPLITTING.md`, `docs/ARCHITECTURE.md`
+"""The splitter reads the owners' rules (`docs/DEVICE_GROUP_SPLITTING.md`, `docs/ARCHITECTURE.md`
 §2.3 and §6).
 
 Four rules, each stated by its owner and read by the splitter:
@@ -9,7 +9,7 @@ Four rules, each stated by its owner and read by the splitter:
    read the same shape name one file, and that is a refusal: a numbering would depend on the order the entries
    appear in, which §6 says is not a rule a run may depend on.
 3. §2.3 says one entry produces one object and no method keeps a name-keyed dict, so the splitter's tables are
-   keyed by the source line the read layer records (F4.2), and the join answers the devices of the entry that
+   keyed by the source line the read layer records, and the join answers the devices of the entry that
    lists them.
 4. The shared merge dedupes the pair (path, name) at its own level and keeps each entry at the path it sits at.
 5. The printed fact reads the run's own row set and the path an entry sits at, and the line shape comes from

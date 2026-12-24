@@ -1,4 +1,4 @@
-"""Resource mapping tests (Epic 2).
+"""Resource mapping tests.
 
 resource_mapping.py is the single source of truth for what the converter
 produces against the panos provider v2:
@@ -9,11 +9,11 @@ produces against the panos provider v2:
   goes to the manual setup report. A false report-only decision would
   hide a real resource, so every entry must be absent from the schema.
 - NOT_EMITTED_TYPES: v2 resource types that exist but the converter
-  intentionally does not emit (the body is not parsed, F2.9). A
+  intentionally does not emit (the body is not parsed). A
   not-emitted row must correspond to a type that really exists, so the
   report entry can name the real resource.
 - the `disable_override` rows, read as the derivation from the `COVERAGE_MATRIX` rows that name the property
-  (F4.4) and held against the live provider schema in both directions.
+  and held against the live provider schema in both directions.
 """
 
 import pytest
@@ -49,7 +49,7 @@ def test_report_only_is_genuinely_absent(rtype, provider_schema):
 
 @pytest.mark.parametrize("rtype", sorted(NOT_EMITTED_TYPES))
 def test_not_emitted_is_genuinely_present(rtype, provider_schema):
-    """A not-emitted row must name a real provider v2 resource (F2.9).
+    """A not-emitted row must name a real provider v2 resource.
 
     The inverse of the report-only absence guard: these types DO exist in
     v2, and the manual setup report names them as the target to configure
@@ -61,7 +61,7 @@ def test_not_emitted_is_genuinely_present(rtype, provider_schema):
     )
 
 
-# F4.4: the matrix rows that name `disable_override`, read as the derivation from the table's own rows. Measured
+# The matrix rows that name `disable_override`, read as the derivation from the table's own rows. Measured
 # 2026-11-04 against the pinned provider (`PaloAltoNetworks/panos ~> 2.0.14`, terraform v1.16.2): 128 resources,
 # 25 of them declare the flag, and 9 of those are emitted — `panos_address`, `panos_address_group`,
 # `panos_administrative_tag`, `panos_application_group`, `panos_custom_url_category`,
@@ -69,7 +69,7 @@ def test_not_emitted_is_genuinely_present(rtype, provider_schema):
 
 
 def test_the_flag_rows_are_the_types_the_provider_declares_it_for(provider_schema):
-    """F4.4: a row may name `disable_override` only for a type the pinned provider declares it for.
+    """A row may name `disable_override` only for a type the pinned provider declares it for.
 
     The pin is the set in both directions: no row names a property the provider does not have, and an
     emitted type the provider declares the flag for is not a row that omits it. A row that does not name

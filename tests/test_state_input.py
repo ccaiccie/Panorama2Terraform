@@ -1,4 +1,4 @@
-"""F5.6 state producer: the Terraform state document, read as a declared reference source.
+"""State producer: the Terraform state document, read as a declared reference source.
 
 Seven groups, one per acceptance rule:
 
@@ -87,7 +87,7 @@ def _run(extra_args: tuple, tmp_path) -> tuple:
 
 
 def test_the_size_check_runs_on_the_state_bytes():
-    """AC-1.1: the size check is kind-independent, so a JSON source is refused by it exactly as
+    """The size check is kind-independent, so a JSON source is refused by it exactly as
     a file is, and the refusal names the origin."""
     data = _bytes()
     with pytest.raises(xml_input.UnsafeInputError) as refused:
@@ -98,7 +98,7 @@ def test_the_size_check_runs_on_the_state_bytes():
 
 
 def test_the_dtd_check_refuses_nothing_for_a_json_document():
-    """AC-1.1: only XML has a prolog, so `<!DOCTYPE` inside a JSON value is not a refusal. The
+    """Only XML has a prolog, so `<!DOCTYPE` inside a JSON value is not a refusal. The
     door keeps the same definition, so a DTD in XML bytes is still refused."""
     source = state_input.parse_state(_document([_entry("x", {"note": "<!DOCTYPE html>"})]), _origin())
     assert source.entries[0].attributes["note"] == "<!DOCTYPE html>", source.entries
@@ -111,7 +111,7 @@ def test_the_dtd_check_refuses_nothing_for_a_json_document():
 
 
 def test_one_entry_is_one_instance_object():
-    """AC-1.3: two instances are two entries, and an older document holds the same values in
+    """Two instances are two entries, and an older document holds the same values in
     `values`."""
     source = state_input.parse_state(
         _document(
@@ -131,7 +131,7 @@ def test_one_entry_is_one_instance_object():
 
 
 def test_the_position_is_the_resource_address():
-    """AC-1.4: the root module names no path, so an entry in it is `type.name`, and a module
+    """The root module names no path, so an entry in it is `type.name`, and a module
     instance is `module.path:type.name`. A state entry has no source line, because only the expat
     handler path records one."""
     source = state_input.parse_state(
@@ -149,7 +149,7 @@ def test_the_position_is_the_resource_address():
 
 
 def test_the_producer_keeps_both_nested_block_shapes():
-    """AC-1.6: the provider writes a nested block as an object or as a one-element list, so the
+    """The provider writes a nested block as an object or as a one-element list, so the
     producer keeps the bytes as the document states them and the scan reads either shape."""
     object_shape = state_input.parse_state(_document([_entry("x", {"location": {"shared": {}}})]), _origin())
     list_shape = state_input.parse_state(_document([_entry("x", {"location": [{"shared": [{}]}]})]), _origin())
@@ -172,7 +172,7 @@ def test_the_producer_keeps_both_nested_block_shapes():
     ],
 )
 def test_a_document_the_scan_cannot_key_is_an_input_refusal(document: bytes, phrase: str):
-    """AC-1.5: every document-shape refusal is an input refusal, so the CLI exits 1 and writes no
+    """Every document-shape refusal is an input refusal, so the CLI exits 1 and writes no
     record."""
     with pytest.raises(xml_input.UnsafeInputError) as refused:
         state_input.parse_state(document, _origin())
@@ -244,7 +244,7 @@ def test_a_refusal_names_the_origin_and_exits_1(tmp_path):
 
 
 def test_the_producer_states_the_record_facts(tmp_path):
-    """AC-6.1 and AC-6.4: the origin kind is `state`, and the size and the SHA-256 hex are the
+    """The origin kind is `state`, and the size and the SHA-256 hex are the
     bytes the door checked."""
     source = state_input.read_state(FIXTURES_DIR / STATE_FIXTURE, workspace=WORKSPACE)
     data = _bytes()
@@ -263,7 +263,7 @@ def test_the_producer_states_the_record_facts(tmp_path):
 
 
 def test_a_state_record_declares_no_workspace_when_the_run_does_not(tmp_path):
-    """AC-6.1: the default scope is `xml_input.DEFAULT_SCOPE`, so a run that declares no workspace
+    """The default scope is `xml_input.DEFAULT_SCOPE`, so a run that declares no workspace
     keeps it."""
     source = state_input.read_state(FIXTURES_DIR / STATE_FIXTURE)
     assert source.scope == xml_input.DEFAULT_SCOPE, source
@@ -271,8 +271,8 @@ def test_a_state_record_declares_no_workspace_when_the_run_does_not(tmp_path):
 
 
 def test_a_state_record_references_nothing_so_it_prunes_nothing(tmp_path):
-    """AC-6.2: a state source has no request and no cache entry, so the record references nothing.
-    An entry no record references is still prunable through the F5.3 rule, so the state record
+    """A state source has no request and no cache entry, so the record references nothing.
+    An entry no record references is still prunable through the rule, so the state record
     cannot protect one."""
     record = provenance.record_for(state_input.read_state(FIXTURES_DIR / STATE_FIXTURE))
     assert record.request == provenance.ABSENT, record
@@ -289,7 +289,7 @@ def test_a_state_record_references_nothing_so_it_prunes_nothing(tmp_path):
 
 
 def test_the_state_source_applies_to_a_file_run(tmp_path):
-    """AC-7.1: the state source is a reference source, so a file run accepts it and the record
+    """The state source is a reference source, so a file run accepts it and the record
     names it last, in read order."""
     code, console = _run(("--workspace", WORKSPACE), tmp_path)
     assert code == 0, console
@@ -300,7 +300,7 @@ def test_the_state_source_applies_to_a_file_run(tmp_path):
 
 
 def test_the_state_source_applies_to_an_api_run(tmp_path):
-    """AC-7.1: the reference position is the same one the declared parent holds, so an api run
+    """The reference position is the same one the declared parent holds, so an api run
     reads the state after its source and the record keeps both."""
     cache = tmp_path / "cache"
     cache.mkdir()
@@ -330,7 +330,7 @@ def test_the_state_source_applies_to_an_api_run(tmp_path):
 
 
 def test_workspace_needs_a_state_document(tmp_path):
-    """AC-7.2: `--workspace` applies to the state source only, so it is an argument error."""
+    """`--workspace` applies to the state source only, so it is an argument error."""
     result = run_script(
         "panorama_to_terraform.py",
         str(FIXTURES_DIR / RUN_FIXTURE),
@@ -344,7 +344,7 @@ def test_workspace_needs_a_state_document(tmp_path):
 
 
 def test_a_missing_state_file_is_an_input_refusal(tmp_path):
-    """AC-7.1: a state file that is not there is an input refusal, not an argument error."""
+    """A state file that is not there is an input refusal, not an argument error."""
     result = run_script(
         "panorama_to_terraform.py",
         str(FIXTURES_DIR / RUN_FIXTURE),
@@ -358,7 +358,7 @@ def test_a_missing_state_file_is_an_input_refusal(tmp_path):
 
 
 def test_an_over_limit_state_file_is_refused_before_the_read(tmp_path):
-    """AC-1.1 through the CLI: the size is checked before the read, so an over-limit file is
+    """Through the CLI: the size is checked before the read, so an over-limit file is
     never allocated, exactly as the file producer does."""
     result = run_script(
         "panorama_to_terraform.py",
@@ -378,7 +378,7 @@ def test_an_over_limit_state_file_is_refused_before_the_read(tmp_path):
 
 
 def test_a_state_read_calls_no_producer(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-5.1 and AC-5.2: a state read is a file read. `--offline` still means the api producer
+    """A state read is a file read. `--offline` still means the api producer
     reads the cache entry only, and a state read calls no producer even when a producer that
     raises stands in for the network."""
     cache = tmp_path / "cache"

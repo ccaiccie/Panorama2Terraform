@@ -1,4 +1,4 @@
-"""F4.2 entry coverage: the container table and the unknown-container report.
+"""Entry coverage: the container table and the unknown-container report.
 
 Five rules, stated once here:
 
@@ -9,13 +9,13 @@ Five rules, stated once here:
    entry lies between it and a config root. A config root is the `config`
    element or an entry that defines a scope (see `SCOPE_CONTAINERS`). A
    container inside a config-object entry is a property level, not a section: the
-   property-level scan (F4.4) reports it, so this module reports the section level.
+   property-level scan reports it, so this module reports the section level.
 
 The scan reports a section that no row covers. A section that is absent from
 the input is not a finding: an export does not have to contain every container
 this converter knows. An entry container under `predefined` is not a finding
 either: those entries are PAN-OS built-in definitions, not operator objects, so
-no parse method is expected to read them. F8.1 states the same fact for a read,
+no parse method is expected to read them. The definitions rule states the same fact for a read,
 through the place the declared path names, so a predefined source is answered the
 same in both shapes the path rule accepts, and the pin that holds the walk for a
 file source is unchanged.
@@ -24,7 +24,7 @@ Matching is by suffix on the tag chain from the config root, because a parse
 method reads a container with a relative pattern (`findall('.//address/entry')`)
 and the same container can sit under a scope entry or under a rulebase prefix.
 
-F5.4 adds the per-scope shape rule: `response` and `result` are the envelope, never a
+The per-scope shape rule: `response` and `result` are the envelope, never a
 container name. For a per-scope source, `result` is the place the declared path names,
 and the scan reads the element under it as an entry inside the container the path names
 first, so the entry under the root is the declared scope entry. `container_tag` is the
@@ -33,7 +33,7 @@ read it.
 
 Report order is fixed: findings are sorted by tag chain, then line, so the same
 input produces the same bytes. A report body names the source name only, never the
-path (`SOURCE_LABEL`); the path is in the provenance record (`provenance.py`, F5.3).
+path (`SOURCE_LABEL`); the path is in the provenance record (`provenance.py`).
 
 The console line shape is the third rule stated here, and the only place it is stated:
 `console_line` joins the four parts (`docs/ARCHITECTURE.md` §3.2). A scan states its own
@@ -65,9 +65,9 @@ from dataclasses import dataclass
 from xml_input import ENTRY_SEGMENT, ParsedSource
 
 # Where the entries of a container go. Five destinations match
-# docs/ARCHITECTURE.md §2.4. F4.3 adds two entry kinds: `skipped` is an entry a
+# docs/ARCHITECTURE.md §2.4. Two entry kinds join them: `skipped` is an entry a
 # parse method visited and did not model, and `unaccounted` is an entry no parse
-# method read. F15.4 removes `inventory`: the six profile containers were the only
+# method read. `inventory` is gone: the six profile containers were the only
 # rows that used it and the profile comment was the only output that kind printed, so
 # when the six rows became `emitted` the kind had no row and no printing module.
 DESTINATION_KINDS = (
@@ -76,28 +76,28 @@ DESTINATION_KINDS = (
     "count-only",  # counted, nothing written (a gap)
     "bookkeeping",  # a table or a scope fact, no object
     "nested-block",  # lines inside a parent resource block, not a resource
-    "skipped",  # F4.3: an entry a parse method visited and did not model
-    "unaccounted",  # F4.3: an entry no parse method read
+    "skipped",  # An entry a parse method visited and did not model
+    "unaccounted",  # An entry no parse method read
 )
 
 # How a method reaches the container: a findall/find pattern, or the parent
-# walk that answers the five scope facts (F3.5, F6.10.5).
+# walk that answers the five scope facts.
 READ_VIAS = ("pattern", "scope walk")
 
 # Containers whose entry defines a scope. This is the set the five scope facts
 # walk, so the section rule and the identity keys agree.
 SCOPE_CONTAINERS = frozenset({"device-group", "templates", "template-stack", "devices", "vsys"})
 
-# The envelope of an API response (F4.2, F5.4). Never a container name: the wrapper
+# The envelope of an API response. Never a container name: the wrapper
 # decision reads `result` as the place a per-scope path names, not as a scanned container.
 ENVELOPE = frozenset({"response", "result"})
 
-# The built-in place a scope path may read (F5.4 AC-1), stated once as one name so the one definition that
+# The built-in place a scope path may read, stated once as one name so the one definition that
 # validates a scope path and the scan rule that a predefined source is definitions read the same place.
 PREDEFINED_PLACE = "predefined"
 
-# The first path segment a scope path may name (F5.4 AC-1), and the one definition that validates a
-# scope path (F8.1). The set names the places a path may read: the five scope containers, the shared
+# The first path segment a scope path may name, and the one definition that validates a
+# scope path. The set names the places a path may read: the five scope containers, the shared
 # section, and the built-in section. `predefined` joins it as a place, not as a scope container: no
 # scope fact comes from a built-in entry, so `SCOPE_CONTAINERS` keeps the five and `is_scope_entry`
 # answers False for an entry whose container is `predefined`. The decision is stated inside this set
@@ -108,15 +108,15 @@ PREDEFINED_PLACE = "predefined"
 # never decides the answer for the definitions rule.
 SCOPE_PATH_ROOTS = SCOPE_CONTAINERS | frozenset({"shared"}) | {PREDEFINED_PLACE}
 
-# The five scope facts (F3.1, F3.2, F6.10.5) in report order. F4.3 uses these keys for
-# the captured-field rule, so the facts are named in one place. `template_stack` is the scope a
+# The five scope facts in report order. The captured-field rule uses these keys,
+# so the facts are named in one place. `template_stack` is the scope a
 # stack names, so the set covers every container in SCOPE_CONTAINERS. A new fact is appended,
 # because this order is the unit identity join (`docs/ARCHITECTURE.md` §5).
 SCOPE_FACT_KEYS = ("device_group", "vsys", "template", "vsys_device", "template_stack")
 
-# The PAN-OS "this device" placeholder (F3.5). It names no firewall, so it is never a
+# The PAN-OS "this device" placeholder. It names no firewall, so it is never a
 # `vsys_device` fact, never an `ngfw_device`, and never joins two scopes. One definition,
-# read by the generator and by the state scan (F5.6).
+# read by the generator and by the state scan.
 PLACEHOLDER_DEVICE = "localhost.localdomain"
 
 # Segments dropped from a section path: the config root and the two Panorama
@@ -139,7 +139,7 @@ class ContainerRow:
 # One row per parse method. A new parse method needs a row here, and
 # tests/test_container_coverage.py fails when it does not have one.
 CONTAINER_TABLE: tuple[ContainerRow, ...] = (
-    # F6.5: the scope entries are objects now, so their rows read `emitted` and name the
+    # The scope entries are objects now, so their rows read `emitted` and name the
     # resource the scope block writes. The row that reads the entries comes first, so the
     # destination for a scope entry comes from it and not from the association rows below.
     ContainerRow("parse_device_groups", "device-group", "emitted", "panos_device_group"),
@@ -220,7 +220,7 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
     # The virtual-wire object: the pair of interfaces the provider writes panos_virtual_wire for,
     # at the container beside the interface kinds.
     ContainerRow("parse_virtual_wires", "network/virtual-wire", "emitted", "panos_virtual_wire"),
-    # F7.8: the six filter containers. Each entry is one resource block, and the type is the provider
+    # The six filter containers. Each entry is one resource block, and the type is the provider
     # resource the pinned schema declares for that container (`resource_mapping.FILTER_SHAPE`).
     ContainerRow(
         "parse_filter_containers",
@@ -267,7 +267,7 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         "emitted",
         "panos_virtual_router, labelled router_type = logical",
     ),
-    # F15.1: the six security profile containers. Each row is an entry row of the shape table
+    # The six security profile containers. Each row is an entry row of the shape table
     # (`resource_mapping.PROFILE_SHAPE`), so the parse reads the container through the table and the emitter
     # prints one block per entry. The row note names the provider type the shape table names for the row.
     ContainerRow(
@@ -307,10 +307,10 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         "panos_wildfire_analysis_security_profile",
     ),
     ContainerRow("parse_security_profile_groups", "profile-group", "emitted", "panos_security_profile_group"),
-    # F16.1: the seventh container, read through the same table as the six. It is the entry row whose path is the
+    # The seventh container, read through the same table as the six. It is the entry row whose path is the
     # element itself, because the export holds this category outside the `profiles` group.
     ContainerRow("parse_security_profiles", "zone-protection-profile", "emitted", "panos_zone_protection_profile"),
-    # Epic 18: the log forwarding container, read through `LOG_FORWARDING_SHAPE` like the seven profile rows.
+    # The log forwarding container, read through `LOG_FORWARDING_SHAPE` like the seven profile rows.
     # The row moved from `report` to `emitted` in the same commit as the table, the matrix row and the print site,
     # so the manual setup report prints nothing for it.
     ContainerRow("parse_log_settings", "log-settings/profiles", "emitted", "panos_log_forwarding_profile"),
@@ -323,13 +323,13 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
     ),
     ContainerRow("parse_tunnel_monitor_profiles", "network/tunnel-monitor/monitor-profile", "report", "no v2 resource"),
     ContainerRow("parse_pbf_monitor_profiles", "network/profiles/monitor-profile", "emitted", "panos_monitor_profile"),
-    # F7.14: the two certificate containers. `certificate` is a section, and `certificate_profile` is a
+    # The two certificate containers. `certificate` is a section, and `certificate_profile` is a
     # section of its own, because the export spells it as `certificate/profile/entry`: no config-object entry
     # lies between it and a config root, so the entry is the object one resource block prints. The row path is
-    # the input's spelling of the level the method states as a table path (F7.6).
+    # the input's spelling of the level the method states as a table path.
     ContainerRow("parse_certificates", "certificate", "emitted", "panos_certificate_import"),
     ContainerRow("parse_certificate_profiles", "certificate-profile", "emitted", "panos_certificate_profile"),
-    # F7.14: the profile's `certificate` level holds one entry per object the provider declares, and each
+    # The profile's `certificate` level holds one entry per object the provider declares, and each
     # object prints inside the profile block as a list element, so it is a nested block: the parent row records
     # it, and the object prints the name plus the four fields the provider declares for it. The row path holds
     # the `entry` segment the profile entry is, so the scan measures the object against this row and not against
@@ -341,7 +341,7 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         "nested block inside panos_certificate_profile",
         level="sub-shape",
     ),
-    # F7.1: the routing levels are printed as the `protocol` object attribute on `panos_virtual_router`, so
+    # The routing levels are printed as the `protocol` object attribute on `panos_virtual_router`, so
     # every row that holds an entry the emitter prints is an emitted row naming that type. A row must be
     # emitted for the property scan to read it, because `matrix_row_for` returns a matrix row only for an
     # emitted row.
@@ -366,7 +366,7 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         "panos_ipsec_crypto_profile",
     ),
     # Sub-shape entries: read by a parse method, but inside a config-object
-    # entry, so they are property levels. The property-level scan (F4.4) reports
+    # entry, so they are property levels. The property-level scan reports
     # the ones a matrix row covers.
     ContainerRow("parse_interfaces", "units", "emitted", "panos_ethernet_layer3_subinterface", level="sub-shape"),
     ContainerRow(
@@ -398,12 +398,12 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         level="sub-shape",
     ),
     ContainerRow("parse_qos_profiles", "class", "report", "no v2 resource", level="sub-shape"),
-    # F7.1: the routing sub-shape rows name the same type as the level that holds them, because the entries
+    # The routing sub-shape rows name the same type as the level that holds them, because the entries
     # inside them are printed inside the router's `protocol` object. `PROTOCOL_SHAPE` states these levels
     # with the provider field spelling (`peer_group`), which is the spelling the `.tf` file states; this
     # table names the same level with the XML tag spelling, which is what the scan reads off the input.
     # A range entry prints inside the area, so it is a nested block: the parent row records it, and the
-    # entry itself states the name plus the `advertise` or `suppress` block the provider requires (F7.1).
+    # entry itself states the name plus the `advertise` or `suppress` block the provider requires.
     # An interface the export places outside an area has no provider field, so it stays a report row.
     ContainerRow("parse_bgp", "protocol/bgp/peer-group", "emitted", "panos_virtual_router", level="sub-shape"),
     ContainerRow("parse_bgp", "protocol/bgp/peer", "emitted", "panos_virtual_router", level="sub-shape"),
@@ -424,7 +424,7 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         "no provider field for an interface outside an area",
         level="sub-shape",
     ),
-    # F7.4: the area sub-levels that hold entries. An entry inside a config-object entry is a property
+    # The area sub-levels that hold entries. An entry inside a config-object entry is a property
     # level, so the scan never measures it, and `PROTOCOL_SHAPE` grounds these levels instead. No row names
     # `nssa-ext-range`, because the parse reaches that level through the `nssa` body row: the code states no
     # path for it, so the table cannot state one.
@@ -432,11 +432,11 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         "parse_ospf", "protocol/ospf/area/interface/neighbor", "emitted", "panos_virtual_router", level="sub-shape"
     ),
     ContainerRow("parse_ospf", "protocol/ospf/area/virtual-link", "emitted", "panos_virtual_router", level="sub-shape"),
-    # F7.9: an export rule is an entry, so the scan reads it as a property level of the router. The three
+    # An export rule is an entry, so the scan reads it as a property level of the router. The three
     # single-object levels `parse_ospf` reads hold no entry, so they need no row: `PROTOCOL_SHAPE` states
     # their fields and the parse reads them through `_protocol_level`.
     ContainerRow("parse_ospf", "protocol/ospf/export-rules", "emitted", "panos_virtual_router", level="sub-shape"),
-    # F7.2: the `ospfv3` rows are the same shapes read by `parse_ospfv3`, which uses the area rule
+    # The `ospfv3` rows are the same shapes read by `parse_ospfv3`, which uses the area rule
     # `_protocol_areas`. A range entry prints inside the area, so it is a nested block, and an interface the
     # export places at the level has no provider field, so it stays a report row with the same note.
     ContainerRow("parse_ospfv3", "protocol/ospfv3/area", "emitted", "panos_virtual_router", level="sub-shape"),
@@ -450,7 +450,7 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
     ContainerRow(
         "parse_ospfv3", "protocol/ospfv3/area/interface", "emitted", "panos_virtual_router", level="sub-shape"
     ),
-    # F7.3: an export rule is an entry, so the scan reads it as a property level of the router. The three
+    # An export rule is an entry, so the scan reads it as a property level of the router. The three
     # single-object levels hold no entries, so they need no row: `PROTOCOL_SHAPE` states their fields and the
     # parse reads them through `_protocol_level`.
     ContainerRow("parse_ospfv3", "protocol/ospfv3/export-rules", "emitted", "panos_virtual_router", level="sub-shape"),
@@ -461,20 +461,20 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
         "no provider field for an interface outside an area",
         level="sub-shape",
     ),
-    # F7.4: the same two entry levels as the `ospf` rows, read by the same area rule.
+    # The same two entry levels as the `ospf` rows, read by the same area rule.
     ContainerRow(
         "parse_ospfv3", "protocol/ospfv3/area/interface/neighbor", "emitted", "panos_virtual_router", level="sub-shape"
     ),
     ContainerRow(
         "parse_ospfv3", "protocol/ospfv3/area/virtual-link", "emitted", "panos_virtual_router", level="sub-shape"
     ),
-    # F7.5: the two entry levels `rip` declares. `rip` has no area, so the interface entries are read at the
+    # The two entry levels `rip` declares. `rip` has no area, so the interface entries are read at the
     # level itself. The single-object levels (`timers`, `global_bfd`, `bfd`) hold no entry, so they need no
     # row, and no row names `protocol/rip/interfaces/bfd`, because the parse reaches it through the field the
     # interfaces row states.
     ContainerRow("parse_rip", "protocol/rip/interfaces", "emitted", "panos_virtual_router", level="sub-shape"),
     ContainerRow("parse_rip", "protocol/rip/export-rules", "emitted", "panos_virtual_router", level="sub-shape"),
-    # F7.6: the four entry levels `policy` declares. A policy level inside a policy entry is a property level
+    # The four entry levels `policy` declares. A policy level inside a policy entry is a property level
     # inside a property level, so the scan never measures it and `PROTOCOL_SHAPE` grounds it. `policy` itself
     # and its four object levels hold no entry, so they need no row. The row path is the input's spelling, so
     # `conditional-advertisement` is the path the scan reads, and the pin reads it through the same spelling
@@ -491,7 +491,7 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
     ),
     ContainerRow("parse_bgp", "protocol/bgp/policy/export/rules", "emitted", "panos_virtual_router", level="sub-shape"),
     ContainerRow("parse_bgp", "protocol/bgp/policy/import/rules", "emitted", "panos_virtual_router", level="sub-shape"),
-    # F7.7: the four auth profile levels, one per routing level. An auth profile entry is a property level of
+    # The four auth profile levels, one per routing level. An auth profile entry is a property level of
     # the router, so the scan measures the fields its row states against the router row. The row path is the
     # input's spelling of the level the parse states as a table path, the same rule as `protocol/rip/interfaces`,
     # because `covers` matches a row path against the tag chain the scan reads. No row names
@@ -502,7 +502,7 @@ CONTAINER_TABLE: tuple[ContainerRow, ...] = (
     ContainerRow("parse_ospf", "protocol/ospf/auth-profile", "emitted", "panos_virtual_router", level="sub-shape"),
     ContainerRow("parse_ospfv3", "protocol/ospfv3/auth-profile", "emitted", "panos_virtual_router", level="sub-shape"),
     ContainerRow("parse_rip", "protocol/rip/auth-profile", "emitted", "panos_virtual_router", level="sub-shape"),
-    # F7.10: the three entry levels the shape table states for the redistribution profile lists and for the
+    # The three entry levels the shape table states for the redistribution profile lists and for the
     # dampening profile. Each is inside the router entry, so the scan measures its entries against the router
     # row. The levels inside an entry (`action`, `filter`, `filter/bgp`, `filter/ospf`) hold no entry, so no row
     # names them, and the row path is the input's spelling of the path the parse states, the same rule as
@@ -561,7 +561,7 @@ def parent_map(root: ET.Element) -> dict:
 
 
 def container_tag(node: ET.Element, parents: dict, source: ParsedSource | None = None) -> str | None:
-    """The container name the scan reads node's parent as (F5.4).
+    """The container name the scan reads node's parent as.
 
     Normally the parent's tag. For a per-scope source, `result` is the place the path
     names, so the element directly under the root is read as an entry inside the container
@@ -581,7 +581,7 @@ def container_tag(node: ET.Element, parents: dict, source: ParsedSource | None =
 
 
 def is_scope_entry(elem: ET.Element, parents: dict, source: ParsedSource | None = None) -> bool:
-    """True when elem is an entry whose container defines a scope (F3.5, F5.4)."""
+    """True when elem is an entry whose container defines a scope."""
     return elem.tag == "entry" and container_tag(elem, parents, source) in SCOPE_CONTAINERS
 
 
@@ -591,7 +591,7 @@ def is_section(container: ET.Element, parents: dict, source: ParsedSource | None
     while node is not None:
         node = parents.get(node)
         if node is None:
-            return True  # reached the config root, or the per-scope place (F5.4)
+            return True  # reached the config root, or the per-scope place
         if node.tag == "entry" and not is_scope_entry(node, parents, source):
             return False
     return True
@@ -605,11 +605,11 @@ def section_path(container: ET.Element, parents: dict, source: ParsedSource | No
     A scope entry stays in the chain because it names the shape the operator
     sees in the file.
 
-    F5.4: for a per-scope source, `result` is the place the path names, never a segment
+    For a per-scope source, `result` is the place the path names, never a segment
     of a container name. When the path names an entry, `result` stands as the container
     the path names first, so the chain reads as it reads for the same shape in a
     whole-config export. When the path names a place, the element under `result` is that
-    place, so the chain states the place once (F8.5): a place read that repeated the place
+    place, so the chain states the place once: a place read that repeated the place
     as a segment would name a container that no path names.
     """
     parts = [container.tag]
@@ -652,7 +652,7 @@ def is_known(section: str) -> bool:
 
 
 def record_path(path: str) -> str:
-    """The declared path as the record states it: no leading slash (F5.4 AC-5.3).
+    """The declared path as the record states it: no leading slash.
 
     The CLI shows a scope path with a leading slash; the request identity, the record, and
     the scan read it without one, so the same path is the same string in all three. A run
@@ -685,7 +685,7 @@ def path_place(path: str) -> str:
 
 
 def is_scope_path(path: str) -> bool:
-    """True when a declared path names a scope place (F5.4 AC-6.2, F8.1).
+    """True when a declared path names a scope place.
 
     The shape is `/<container>` or `/<container>/entry/<name>`, and the first segment
     must name a place the one definition validates (SCOPE_PATH_ROOTS). The CLI validates
@@ -718,7 +718,7 @@ def fact_of_place(place: str) -> str | None:
 
 
 def is_predefined(container: ET.Element, parents: dict, source: ParsedSource | None = None) -> bool:
-    """True when the read is a definitions read (F4.2, F8.1).
+    """True when the read is a definitions read.
 
     The same fact, read two ways through one name:
 
@@ -745,7 +745,7 @@ def is_predefined(container: ET.Element, parents: dict, source: ParsedSource | N
 def entry_containers(root: ET.Element, parents: dict, source: ParsedSource | None = None) -> list[ET.Element]:
     """Every element that holds entries, in document order.
 
-    The envelope is never a scanned container (F4.2, F5.4). A per-scope source reads its
+    The envelope is never a scanned container. A per-scope source reads its
     root `result` as the container the path names, so the root is not skipped; the name
     comes from `section_path`.
     """
@@ -784,7 +784,7 @@ def scan(source: ParsedSource, parents: dict) -> list[Finding]:
 
 SECTION_TITLE = "Entry Coverage: Containers The Parser Does Not Read"
 
-# The label a report body uses for the source it read (F5.3). One label, stated here, so
+# The label a report body uses for the source it read. One label, stated here, so
 # the per-entry report and this section cannot disagree. It names the source name only:
 # the path belongs to the provenance record, because a report body must stay byte-identical
 # between runs that read the same bytes from different paths.
@@ -835,7 +835,7 @@ def finding_phrase(finding: Finding) -> str:
 
 
 def scope_part(row: dict, scope_path) -> str:
-    """The scope part of a console line, read through the F3.9 grouping rule.
+    """The scope part of a console line, read through the grouping rule.
 
     The same rule the report section header uses, so a console line names the scope the report groups
     the entry under. A finding the report does not group prints no scope part, so this answers ''.
@@ -846,13 +846,13 @@ def scope_part(row: dict, scope_path) -> str:
 def console_line(scope: str, position: str, identity: str, fact: str) -> str:
     """The console line shape, stated once here: `  - <scope>  <position>  <identity>  <fact>`.
 
-    What a console line may name, and nothing else: the scope the F3.9 rule groups the entry under,
+    What a console line may name, and nothing else: the scope the rule groups the entry under,
     one position, one identity, one fact. It has no room for the report's fixed-width matrix-row
     column, so a matrix row stays in the report; it names one position, so a second position (the
     parent line, a state resource address) stays in the report; and it names one identity, so a fact
     that compares two entries, or two units, stays in the report. A source is named by its report
-    value, the source name, never by its path (F4.2 rule 6): a printed line protects nothing
-    (`provenance.py`, F5.3), so the record's other fields are not on a console line. The fact is the
+    value, the source name, never by its path (rule 6): a printed line protects nothing
+    (`provenance.py`), so the record's other fields are not on a console line. The fact is the
     words the report line uses for the same finding, so the console and the report cannot disagree.
 
     A module states its own fact phrase and its block header and calls this function, so no module
@@ -895,6 +895,6 @@ def render_section(findings: list[Finding], source_name: str) -> str:
     lines.append(
         "  No parse method reads these containers, so their entries are "
         "not in the model and cannot be emitted. Property-level coverage "
-        "is F4.4, in the property section of CONVERSION_REPORT.txt."
+        "is the property scan, in the property section of CONVERSION_REPORT.txt."
     )
     return "\n".join(lines)

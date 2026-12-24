@@ -1,4 +1,4 @@
-"""F3.8: safe XML input.
+"""Safe XML input.
 
 Both entry points refuse input they cannot parse safely — a file over the
 size limit, or a file that declares a DTD — before they allocate for it
@@ -12,16 +12,16 @@ Two checks, one implementation (`xml_input.py`):
   search is encoding-blind: it misses the `<!DOCTYPE` bytes of a UTF-16
   export (the bypass that made this task worth finishing).
 
-F4.2 adds a third job to the same read: record the source line of every
+The read holds a third job: record the source line of every
 element, so a report can name the line an entry came from. The tests here pin
-that the extra job did not change the tree or the checks. F5.1 puts both checks
+that the extra job did not change the tree or the checks. Both checks sit
 behind one producer boundary, so a source that hands bytes is refused the same way a
 file is; the tests for that are at the end of this file.
 
-Piece 13B.2 adds the archive producer behind the same boundary. It adds no check, so
+The archive producer sits behind the same boundary. It adds no check, so
 the two checks run on the bytes it expands, and the read cap is applied while the bytes
-expand, so a bundle that expands past the cap is refused before a tree is built. Piece
-13B.4 lands the member rule for a bundle that holds more than one member, `xml_input.read_member`, and the operator's
+expand, so a bundle that expands past the cap is refused before a tree is built. The
+member rule for a bundle that holds more than one member, `xml_input.read_member`, and the operator's
 argument for the declaration, so the checks answer on the bytes a declared member expands to, and a bundle with no
 declaration is refused before the door is handed any bytes. The rows the tests read are read as data through
 `tests/conftest.py::shape_row`, so this module holds no archive bytes, no row line, and no member name of its own.
@@ -129,7 +129,7 @@ def test_at_limit_input_is_accepted(tmp_path):
         workdir=tmp_path,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): `provider.tf` is a unit-set file, so an accepted run
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): `provider.tf` is a unit-set file, so an accepted run
     # writes one for every unit it names.
     assert parts(tf_files(out_dir), "provider.tf"), "the run wrote the core files"
 
@@ -247,7 +247,7 @@ def test_default_limit_is_one_number_for_every_caller(xml_input_module):
 def test_utf16_dtd_is_refused(tmp_path):
     """A DTD the old UTF-8 text search could not see is still refused.
 
-    The F1.7 check searched the file read as UTF-8 for '<!DOCTYPE'. A
+    the check searched the file read as UTF-8 for '<!DOCTYPE'. A
     UTF-16 export hides those bytes, so the DTD reached the parser and
     expanded. The check now asks the parser, which decodes first.
     """
@@ -281,7 +281,7 @@ def test_dtd_in_a_prolog_comment_is_not_a_refusal(tmp_path):
     out_dir = tmp_path / "out"
     proc = _run(CONVERTER, str(source), "--output-dir", str(out_dir), workdir=tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): `provider.tf` is a unit-set file, so an accepted run
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): `provider.tf` is a unit-set file, so an accepted run
     # writes one for every unit it names.
     assert parts(tf_files(out_dir), "provider.tf"), "the run wrote the core files"
 
@@ -301,7 +301,7 @@ def test_external_id_dtd_is_refused(tmp_path):
 
 @pytest.mark.parametrize("fixture", ["hostile_billion_laughs.xml", "hostile_xxe.xml"])
 def test_hostile_fixtures_are_still_refused(fixture, tmp_path):
-    """The F1.7 hostile corpus still fails cleanly on both entry points."""
+    """the hostile corpus still fails cleanly on both entry points."""
     for script in (CONVERTER, SPLITTER):
         proc = _run(
             script, str(FIXTURES_DIR / fixture), "--output-dir", str(tmp_path / f"out_{script.stem}"), workdir=tmp_path
@@ -378,7 +378,7 @@ def test_parser_and_splitter_use_the_shared_default(
 ):
     """Neither entry point keeps its own limit or its own DTD check.
 
-    F5.2: the converter keeps no limit of its own any more, because the parser no
+    The converter keeps no limit of its own any more, because the parser no
     longer reads. The CLI default and the fetch default are the door's constant.
     """
     assert converter_module.parse_xml is xml_input_module.parse_xml
@@ -389,7 +389,7 @@ def test_parser_and_splitter_use_the_shared_default(
     assert splitter_module.DEFAULT_MAX_INPUT_BYTES == xml_input_module.DEFAULT_MAX_INPUT_BYTES
     assert fetch_module.DEFAULT_MAX_INPUT_BYTES == xml_input_module.DEFAULT_MAX_INPUT_BYTES
 
-    # Piece 13B.4 (`docs/INPUT_SHAPES.md` §2 rule 4): the declaration is plumbed through the producer, so neither
+    # (`docs/INPUT_SHAPES.md` §2 rule 4): The declaration is plumbed through the producer, so neither
     # entry point states a member rule of its own.
     for module in ("panorama_to_terraform.py", "split_device_groups.py"):
         text = (SRC_DIR / module).read_text(encoding="utf-8")
@@ -425,7 +425,7 @@ def test_the_refusal_kinds_name_only_the_input_layer_exceptions(converter_module
     )
 
 
-# --- F4.2: the same read records the source line ---------------------------
+# --- the same read records the source line ---------------------------
 
 
 def _shape(elem):
@@ -549,7 +549,7 @@ def test_a_copied_element_has_no_line(xml_input_module, tmp_path):
     assert parsed.line_of(duplicate) is None
 
 
-# --- F5.1: the producer boundary --------------------------------------------
+# --- the producer boundary --------------------------------------------
 
 
 def _api_origin(xml_input_module):
@@ -577,7 +577,7 @@ def test_boundary_refuses_producer_bytes_over_the_limit(xml_input_module):
 
     The file producer checks the size before it allocates. A producer has already
     handed the bytes, so the check applies to the bytes it hands. This is the class of
-    input F5.2 reads from a network.
+    input a network source hands.
     """
     data = f'<?xml version="1.0"?>\n{BODY}'.encode()
     with pytest.raises(xml_input_module.UnsafeInputError) as excinfo:
@@ -621,8 +621,8 @@ def test_boundary_gives_the_same_tree_and_the_same_lines(xml_input_module):
 def test_boundary_opened_no_file(xml_input_module, monkeypatch):
     """The boundary reads nothing, so a check cannot be handed different bytes.
 
-    The producer hands the bytes and the parse uses those same bytes. This is the F3.8
-    'read once' rule stated for a producer that has no file.
+    The producer hands the bytes and the parse uses those same bytes. This is the 'read once' rule stated
+    for a producer that has no file.
     """
     real_open = Path.open
     opened = []
@@ -640,8 +640,8 @@ def test_boundary_opened_no_file(xml_input_module, monkeypatch):
 def test_file_producer_runs_the_checks_through_the_boundary(xml_input_module, tmp_path, monkeypatch):
     """parse_xml is a producer, not a second copy of the two checks.
 
-    F3.8 pinned that no entry point keeps its own check. F5.1 pins that no producer
-    keeps its own check either: every producer hands its bytes to the boundary. An
+    No entry point keeps its own check, and no producer keeps its own check either:
+    every producer hands its bytes to the boundary. An
     accepted shape is handed to the boundary as the bytes the producer expanded, so the
     checks run on those bytes and not on the compressed stream. The origin the door gets
     for an accepted read names the archive, through the kind the producer states, so the
@@ -696,7 +696,7 @@ def test_file_producer_runs_the_checks_through_the_boundary(xml_input_module, tm
 
 
 def test_the_archive_producer_runs_the_checks_on_the_bytes_it_expands(xml_input_module, monkeypatch):
-    """Piece 13B.2: the archive producer states no check, so `check_bytes` stays the one definition and the door runs
+    """The archive producer states no check, so `check_bytes` stays the one definition and the door runs
     it on the expanded bytes. The pins record what the door is handed through the door's own reference, so the pins
     hold no reader and no size rule of their own. The tree the producer gets is the tree `xml.etree` builds from the
     same body, for both accepted shapes, so the producer changes no tree rule.
@@ -718,7 +718,7 @@ def test_the_archive_producer_runs_the_checks_on_the_bytes_it_expands(xml_input_
 
 
 def test_the_cap_stops_the_expansion_before_a_tree_is_built(xml_input_module, monkeypatch):
-    """Piece 13B.2 criterion 1: the size rule holds while the bytes expand, so a bundle that expands past the cap is
+    """Criterion 1: the size rule holds while the bytes expand, so a bundle that expands past the cap is
     refused before the parse builds a tree. The pins read the cap as the producer's own read step, the same
     `max_input_bytes + 1` the file read states, and hold that the bytes the door is handed stop there: the compressed
     bundle is under the limit, so the refusal can only answer for the expansion. The parse never runs, so no tree
@@ -753,7 +753,7 @@ def test_the_cap_stops_the_expansion_before_a_tree_is_built(xml_input_module, mo
 
 
 def test_the_archive_producer_opens_no_file(xml_input_module, monkeypatch):
-    """Piece 13B.2 criterion 5: the producer reads no file, so the read-once rule holds for an archive read exactly as
+    """Criterion 5: the producer reads no file, so the read-once rule holds for an archive read exactly as
     it holds for a producer with no file behind it. The tar member is read from the bytes the producer expanded, so
     the producer opens nothing and the door is handed the bytes it checks.
     """
@@ -774,7 +774,7 @@ def test_the_archive_producer_opens_no_file(xml_input_module, monkeypatch):
 
 
 def test_the_checks_answer_on_the_bytes_a_declared_member_expands(xml_input_module, monkeypatch):
-    """Piece 13B.4 (`docs/INPUT_SHAPES.md` §2 rule 4): the two checks answer on the bytes the declared member expands
+    """(`docs/INPUT_SHAPES.md` §2 rule 4): the two checks answer on the bytes the declared member expands
     to, so a bundle read through a declaration is checked the way a single-member stream is. The pins read the rows as
     data through `tests/conftest.py::shape_row` and fill only the parts they measure, so this module holds no archive
     bytes, no refusal wording and no member name of its own, and the door is recorded through its own reference. The
@@ -820,7 +820,7 @@ def test_the_checks_answer_on_the_bytes_a_declared_member_expands(xml_input_modu
 
 
 def test_the_member_rule_states_no_check_and_no_size_rule_of_its_own(xml_input_module):
-    """Piece 13B.4 (`docs/INPUT_SHAPES.md` §2 rule 4, read as an absence): the member rule decides which member a run
+    """(`docs/INPUT_SHAPES.md` §2 rule 4, read as an absence): the member rule decides which member a run
     reads and states no check, so `check_bytes` stays the one definition of the two checks and the read cap stays the
     count the read step already states. The rule reads the members by name, so it states no selection by order, which
     the determinism rule (`docs/ARCHITECTURE.md` §6) keeps refused, and it states no argument rule, because the
@@ -861,7 +861,7 @@ def _argument_rule(name: str) -> str:
 
 
 def test_the_member_argument_states_no_rule_an_owner_states(xml_input_module, tmp_path):
-    """Piece 13B.4 (`docs/INPUT_SHAPES.md` §2 rule 4): `--member` names one member of a bundle, so it states no path
+    """(`docs/INPUT_SHAPES.md` §2 rule 4): `--member` names one member of a bundle, so it states no path
     rule and no naming rule of its own, following the shape of the input limit's argument, and it decides nothing an
     owner decides: the run reads the shape through `xml_input.read_member`, the rule's owner. The flag is in the set
     both entry points read, so an entry point adds no argument rule of its own, and a run that declares nothing is

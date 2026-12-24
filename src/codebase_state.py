@@ -1,4 +1,4 @@
-"""Epic 11 the codebase as state: the merge between the rows a codebase already holds and the rows a run read.
+"""The codebase as state: the merge between the rows a codebase already holds and the rows a run read.
 
 Seven rules, stated once here. The four records are the codebase root set (`docs/CODEBASE_ASSEMBLY.md` §14), and
 the rule that reads them is `sanity_checks.DATA_FILES` (`docs/ARCHITECTURE.md` §3.2), so this module adds the join

@@ -1,5 +1,5 @@
-"""F6.3 the reference between units: the edge record, the acyclic rule, the unit order, and the
-outputs rule decision (F6.9).
+"""The reference between units: the edge record, the acyclic rule, the unit order, and the
+outputs rule decision.
 
 Eight groups over the eight rules in `reference_edges.py` (`docs/CODEBASE_ASSEMBLY.md` §5 and §6):
 
@@ -13,10 +13,10 @@ Eight groups over the eight rules in `reference_edges.py` (`docs/CODEBASE_ASSEMB
    including the stack unit ranked after the template units its membership names.
 5. The report section, the console, and the exit codes.
 6. The gates, determinism, and the rule that a file is written only when it has content.
-7. The outputs rule (F6.9, the decision): the mechanism for a name another unit in the codebase owns
+7. The outputs rule (the decision): the mechanism for a name another unit in the codebase owns
    is the plain name the reference rule already returns, so no module defines an outputs writer or
    reads remote state.
-8. The row sets read as a merged set (Piece 11B.3): the join, the walk and the order read the rows they are given,
+8. The row sets read as a merged set: the join, the walk and the order read the rows they are given,
    so an edge row and an `after` fact can name a unit another run wrote.
 
 Every test runs offline, and the module writes no `.tf` byte.
@@ -76,7 +76,7 @@ NEW_SITE = "template_no_device.xml"
 STATE_FIXTURE = "state_workspace.json"
 WORKSPACE = "production"
 
-# F6.9 pins an absence, so the scan is the test. It reads the tool's own modules, which `src/` holds
+# This rule pins an absence, so the scan is the test. It reads the tool's own modules, which `src/` holds
 # (`docs/ARCHITECTURE.md` §1.1), not the tests, because a source that names a forbidden word cannot be scanned
 # by the test that holds the rule, so the test name and the module docstring carry none of them.
 SRC_MODULES = sorted(SRC_DIR.glob("*.py"))
@@ -84,7 +84,7 @@ MECHANISM_TOKENS = ("outputs.tf", "remote_state", "terraform_remote_state")
 
 # The edge set across the fixture corpus, measured through the run, in the order the four fields sort
 # by. A fixture that starts producing an edge must be added here in the same change, so no fixture can
-# become a silent false positive (AC-1.1). The three `panos_template` rows are the membership fact
+# become a silent false positive. The three `panos_template` rows are the membership fact
 # (rule 8): one per fixture that lists a stack naming a template the run declares an entry for.
 CORPUS_EDGES = {
     "dependency_wiring.xml": [
@@ -237,7 +237,7 @@ def _section(report: str, heading: str) -> str:
 
 
 def test_the_record_is_one_row_per_edge_the_data_can_name(converter_module, tmp_path):
-    """AC-1.1: one row per pair, no repeated row. The pinned set is the measurement, so a fixture that
+    """One row per pair, no repeated row. The pinned set is the measurement, so a fixture that
     starts producing an edge must be added to it in the same change.
     """
     edges = {}
@@ -260,7 +260,7 @@ def test_the_record_is_one_row_per_edge_the_data_can_name(converter_module, tmp_
 
 
 def test_the_rows_are_the_declared_shape_in_field_order(tmp_path):
-    """AC-1.3: the record is data, so the field order is fixed and a document describes it without
+    """The record is data, so the field order is fixed and a document describes it without
     restating a row.
     """
     assert reference_edges.FIELD_ORDER == ("referrer", "target", "type", "entry")
@@ -275,8 +275,8 @@ def test_the_rows_are_the_declared_shape_in_field_order(tmp_path):
 
 
 def test_the_row_joins_to_the_manifest_and_to_the_ownership_record(converter_module, tmp_path):
-    """AC-1.2: `referrer` and `target` name units the manifest names, and (`type`, `entry`) names the
-    ownership row whose `owner` is the target. The join key is `directory`, the F6.2 rule.
+    """`referrer` and `target` name units the manifest names, and (`type`, `entry`) names the
+    ownership row whose `owner` is the target. The join key is `directory`, the rule.
     """
     owners, edge_rows, manifest_rows = _sets(converter_module, FIXTURES_DIR / CYCLE_FIXTURE, tmp_path)
     directories = {row["directory"] for row in manifest_rows}
@@ -291,7 +291,7 @@ def test_the_row_joins_to_the_manifest_and_to_the_ownership_record(converter_mod
 
 
 def test_a_name_no_unit_declares_writes_no_row_and_stays_in_the_manifest(converter_module, tmp_path):
-    """AC-1.3: the pair does not exist, so the record writes no row, and the name is still stated in
+    """The pair does not exist, so the record writes no row, and the name is still stated in
     the manifest's `references` field, the only place that states a reference name.
     """
     out = tmp_path / "out"
@@ -309,7 +309,7 @@ def test_a_name_no_unit_declares_writes_no_row_and_stays_in_the_manifest(convert
 def test_a_stack_that_names_a_template_records_one_row(converter_module, tmp_path):
     """Rule 8: the stack entry names its member templates, and the container that defines those entries is
     `templates`, outside the stack that names them, so the name cannot be placed inside the container that read
-    it and enters the edge set. The join is the F6.2 rule, unchanged: `type` is the row that answers the fact the
+    it and enters the edge set. The join is the rule, unchanged: `type` is the row that answers the fact the
     join container fills, `entry` is the membership name, the target is the unit that owns the row for that name,
     and the referrer is the unit that owns the row for the entry that names the membership, because a membership
     entry writes no ownership row of its own.
@@ -388,7 +388,7 @@ def test_a_device_group_that_lists_a_template_records_no_row(converter_module, t
 
 
 def test_the_record_round_trips_as_data(tmp_path):
-    """AC-1.4: a reader reads the record back as itself, the way `provenance.parse_record` reads a
+    """A reader reads the record back as itself, the way `provenance.parse_record` reads a
     record.
     """
     assert _run(FIXTURES_DIR / CYCLE_FIXTURE, tmp_path).returncode == 0
@@ -398,7 +398,7 @@ def test_the_record_round_trips_as_data(tmp_path):
 
 
 def test_a_row_that_is_not_the_declared_shape_is_refused():
-    """AC-1.4: the record is data, so a reader cannot fall back to reading prose, and a row that names
+    """The record is data, so a reader cannot fall back to reading prose, and a row that names
     one unit is not an edge.
     """
     good = {"referrer": UNIT_A, "target": UNIT_B, "type": "panos_ethernet_interface", "entry": "ethernet1/2"}
@@ -421,7 +421,7 @@ def test_a_row_that_is_not_the_declared_shape_is_refused():
 
 
 def test_the_module_resolves_no_name_and_records_no_name():
-    """AC-2.1: the edge set comes from the names `name_ref` recorded at the sites that applied the rule,
+    """The edge set comes from the names `name_ref` recorded at the sites that applied the rule,
     so this module owns the pair, the walk, and the order only.
     """
     assert not any(
@@ -460,7 +460,7 @@ def test_the_module_resolves_no_name_and_records_no_name():
 
 
 def test_a_self_reference_writes_no_row(converter_module, tmp_path):
-    """AC-2.2: an edge is a fact between two units, so a name a unit declares and references writes no
+    """An edge is a fact between two units, so a name a unit declares and references writes no
     row. No corpus fixture produces one, so the rule is pinned on its own input.
     """
     gen = converter_module.TerraformGenerator(str(tmp_path / "gen"))
@@ -485,7 +485,7 @@ def test_a_self_reference_writes_no_row(converter_module, tmp_path):
 
 
 def test_a_name_several_units_own_gives_one_row_per_owner(converter_module, tmp_path):
-    """AC-2.3 and `ownership.py` rule 5: the target is the owner, so a name several units declare as
+    """And `ownership.py` rule 5: the target is the owner, so a name several units declare as
     separate objects gives one row per owner, which is the ambiguous-device case.
     """
     gen = converter_module.TerraformGenerator(str(tmp_path / "gen"))
@@ -510,7 +510,7 @@ def test_a_name_several_units_own_gives_one_row_per_owner(converter_module, tmp_
 
 
 def test_the_golden_tf_bytes_are_unchanged(tmp_path):
-    """AC-2.4: F6.3 writes no `.tf` byte, so both golden sets are byte-identical."""
+    """Writes no `.tf` byte, so both golden sets are byte-identical."""
     for case, source in (("sample", SAMPLE_CONFIG), ("kitchen_sink", FIXTURES_DIR / KITCHEN)):
         out = tmp_path / case
         assert _run(source, out).returncode == 0
@@ -527,7 +527,7 @@ def test_the_golden_tf_bytes_are_unchanged(tmp_path):
 
 
 def test_the_cycle_fixture_produces_two_edges_and_one_finding(converter_module, tmp_path):
-    """AC-3.1: `tests/fixtures/reference_cycle.xml` is the fixture that pins the cycle, and it produces
+    """`tests/fixtures/reference_cycle.xml` is the fixture that pins the cycle, and it produces
     no ownership finding because every name in it is unique.
     """
     owners, edge_rows, manifest_rows = _sets(converter_module, FIXTURES_DIR / CYCLE_FIXTURE, tmp_path)
@@ -547,7 +547,7 @@ def test_the_cycle_fixture_produces_two_edges_and_one_finding(converter_module, 
 
 
 def test_no_corpus_fixture_produces_a_cycle_finding(converter_module, tmp_path):
-    """AC-3.2: no false positive. The cycle fixture is the only fixture the corpus produces a cycle from,
+    """No false positive. The cycle fixture is the only fixture the corpus produces a cycle from,
     so a fixture that starts producing one must be added here in the same change.
     """
     found = {}
@@ -562,7 +562,7 @@ def test_no_corpus_fixture_produces_a_cycle_finding(converter_module, tmp_path):
 
 
 def test_a_self_reference_cannot_be_a_cycle(converter_module, tmp_path):
-    """AC-3.4: rule 3 writes no self row, so the smallest cycle is two units."""
+    """Rule 3 writes no self row, so the smallest cycle is two units."""
     gen = converter_module.TerraformGenerator(str(tmp_path / "gen"))
     own = unit_manifest.directory_name(("", "", "", "fw-a.example.com", ""), gen.sanitize_name)
     other = unit_manifest.directory_name(("", "", "", "fw-b.example.com", ""), gen.sanitize_name)
@@ -577,7 +577,7 @@ def test_a_self_reference_cannot_be_a_cycle(converter_module, tmp_path):
 
 
 def test_the_cycle_line_shape_is_fixed(converter_module, tmp_path):
-    """AC-3.3: `cycle`, the units in walk order, the names in hop order, the reason. Units are named by
+    """`cycle`, the units in walk order, the names in hop order, the reason. Units are named by
     their directory, the join key, and the line names no path.
     """
     _owners, edge_rows, manifest_rows = _sets(converter_module, FIXTURES_DIR / CYCLE_FIXTURE, tmp_path)
@@ -589,14 +589,14 @@ def test_the_cycle_line_shape_is_fixed(converter_module, tmp_path):
     report = (out / entry_coverage.REPORT_FILE).read_text(encoding="utf-8")
     section = _section(report, reference_edges.CYCLE_HEADING)
     assert expected in section, section
-    # Grouped by the same F3.9 rule the other finding sections use, through the manifest row.
+    # Grouped by the same scope rule the other finding sections use, through the manifest row.
     generator = converter_module.TerraformGenerator(str(out))
     assert generator._report_section_header(generator._report_scope_path(finding)) in section, section
     assert str(FIXTURES_DIR) not in section, section
 
 
 def test_a_cycle_does_not_change_the_exit_code_and_the_console_prints_no_line(converter_module, tmp_path):
-    """AC-3.3 and AC-5.3: a cycle is an operator action, not a broken output, so the F4.1 gate still
+    """A cycle is an operator action, not a broken output, so the gate still
     decides the exit code, and the console prints no cycle line.
     """
     out = tmp_path / "out"
@@ -611,7 +611,7 @@ def test_a_cycle_does_not_change_the_exit_code_and_the_console_prints_no_line(co
 
 
 def test_a_unit_in_a_cycle_states_no_rank(converter_module, tmp_path):
-    """AC-3.4 and AC-4.5: a unit in a cycle cannot be ordered, so it states 0, and the cycle section
+    """A unit in a cycle cannot be ordered, so it states 0, and the cycle section
     names it.
     """
     out = tmp_path / "out"
@@ -627,7 +627,7 @@ def test_a_unit_in_a_cycle_states_no_rank(converter_module, tmp_path):
 
 
 def test_the_parent_unit_comes_before_the_unit_that_overrides_its_name(converter_module, tmp_path):
-    """AC-4.1: `ownership.py` rule 4, read through the ownership row."""
+    """`ownership.py` rule 4, read through the ownership row."""
     _owners, _edges, rows = _sets(converter_module, FIXTURES_DIR / OVERRIDE, tmp_path)
     child = _row(rows, "branch_dg_fd5f0e2a")
     parent = _row(rows, "shared_45ca31c3")
@@ -636,7 +636,7 @@ def test_the_parent_unit_comes_before_the_unit_that_overrides_its_name(converter
 
 
 def test_the_shallower_scope_comes_before_the_deeper_scope_inside_it(converter_module, tmp_path):
-    """AC-4.2: the level order, read from the outermost scope in: device group, then stack, then
+    """The level order, read from the outermost scope in: device group, then stack, then
     template, then device. A container the manifest does not name adds no dependency.
     """
     _owners, _edges, rows = _sets(converter_module, FIXTURES_DIR / MULTI, tmp_path)
@@ -649,14 +649,14 @@ def test_the_shallower_scope_comes_before_the_deeper_scope_inside_it(converter_m
     # `::test_the_level_basis_states_no_dependency_for_the_pair_the_membership_rule_names`.
     member = _row(rows, "hq_networks_8ada44b7")
     assert stack["after"] == [member["directory"]], stack
-    # F6.10.5: the stack is a level, so the device inside it depends on the unit that names the stack.
+    # The stack is a level, so the device inside it depends on the unit that names the stack.
     inside = _row(rows, "fw_3_example_com_a1c0f1a0")
     assert inside["after"] == [stack["directory"]], inside
     # The device the template names has no edge, so its `after` is the level chain read from the
     # outermost scope in. Its device group fact is empty, and no ledger row is in the shared unit, so
     # the chain names no container for that level.
     assert device["after"] == [template["directory"]], device
-    # F6.10.2: the template resolves nothing inside itself here, so its `after` is the level chain plus
+    # The template resolves nothing inside itself here, so its `after` is the level chain plus
     # the edge base, the two device units that own the interface name it uses.
     assert template["after"] == sorted(["fw_1_example_com_6a71771b", "fw_2_example_com_35aafbcf"])
     assert stack["rank"] < inside["rank"], (stack, inside)
@@ -698,7 +698,7 @@ def test_the_level_basis_states_no_dependency_for_the_pair_the_membership_rule_n
 
 
 def test_the_edge_target_comes_before_the_referrer(converter_module, tmp_path):
-    """AC-4.3: the order rule reads the edge, so the unit that owns the name comes before the unit that
+    """The order rule reads the edge, so the unit that owns the name comes before the unit that
     uses it.
     """
     _owners, edges, rows = _sets(converter_module, FIXTURES_DIR / KITCHEN, tmp_path)
@@ -711,7 +711,7 @@ def test_the_edge_target_comes_before_the_referrer(converter_module, tmp_path):
 
 
 def test_after_never_names_the_unit_itself(converter_module, tmp_path):
-    """AC-4.3 and AC-4.4: the same rule that excludes a self edge keeps a unit out of its own `after`,
+    """The same rule that excludes a self edge keeps a unit out of its own `after`,
     and `after` is sorted.
     """
     # The read rule's accepted set, so an accepted fixture cannot be refused here.
@@ -724,7 +724,7 @@ def test_after_never_names_the_unit_itself(converter_module, tmp_path):
 
 
 def test_rank_is_a_total_order_that_respects_every_dependency(converter_module, tmp_path):
-    """AC-4.5: `rank` is a position from 1, so for an acyclic graph every unit has a rank, each unit
+    """`rank` is a position from 1, so for an acyclic graph every unit has a rank, each unit
     comes after everything in its `after`, and a unit with no dependency states an empty list.
     """
     # The read rule's accepted set, so an accepted fixture cannot be refused here.
@@ -732,7 +732,7 @@ def test_rank_is_a_total_order_that_respects_every_dependency(converter_module, 
         sets = _sets(converter_module, path, tmp_path / path.stem)
         _owners, edges, rows = sets
         if not rows or reference_edges.cycles(edges):
-            continue  # the cycle fixture is pinned by AC-3.4
+            continue  # the cycle fixture has its own pin
         ranks = {row["directory"]: row["rank"] for row in rows}
         assert sorted(ranks.values()) == list(range(1, len(rows) + 1)), (path.name, ranks)
         for row in rows:
@@ -744,7 +744,7 @@ def test_rank_is_a_total_order_that_respects_every_dependency(converter_module, 
 
 
 def test_ties_follow_the_identity_order(converter_module, tmp_path):
-    """AC-4.5: the units with no dependency are ranked in the identity order, which is the order the
+    """The units with no dependency are ranked in the identity order, which is the order the
     manifest rows print, so `rank` does not depend on document order.
     """
     _owners, edges, rows = _sets(converter_module, FIXTURES_DIR / KITCHEN, tmp_path)
@@ -756,7 +756,7 @@ def test_ties_follow_the_identity_order(converter_module, tmp_path):
 
 
 def test_a_declared_parent_source_adds_no_dependency(converter_module, tmp_path):
-    """AC-4.6: a unit exists when the run's ledger has a row in it, so the order graph reads only units
+    """A unit exists when the run's ledger has a row in it, so the order graph reads only units
     the manifest names, and a parent source names no such unit.
     """
     gen = converter_module.TerraformGenerator(str(tmp_path / "gen"))
@@ -783,7 +783,7 @@ def test_a_declared_parent_source_adds_no_dependency(converter_module, tmp_path)
     )
     assert filled[0]["after"] == [], filled
     # The inheritance rule needs the same guard: an override row whose owner is a parent-source unit puts
-    # no directory into `after`, so the gate rule `data_files` (F6.8) can read the order back.
+    # no directory into `after`, so the gate rule `data_files` can read the order back.
     filled = reference_edges.order(
         rows, [{"type": "panos_address", "entry": "web", "directory": child, "owner": parent, "kind": "override"}], []
     )
@@ -794,7 +794,7 @@ def test_a_declared_parent_source_adds_no_dependency(converter_module, tmp_path)
 
 
 def test_the_section_prints_after_the_repeated_names_section_and_before_the_state_sections(converter_module, tmp_path):
-    """AC-5.1: header, summary, gaps, property findings, shadows, repeated names, reference cycles,
+    """Header, summary, gaps, property findings, shadows, repeated names, reference cycles,
     state ownership, drift, then the entry lines. No single fixture produces all of them, so the report
     writer is fed the results, each measured from its own run.
     """
@@ -839,7 +839,7 @@ def test_the_section_prints_after_the_repeated_names_section_and_before_the_stat
 
 
 def test_the_section_prints_only_when_it_has_a_finding(tmp_path):
-    """AC-5.1: a run that records reference names but produces no cycle prints no section, so the report
+    """A run that records reference names but produces no cycle prints no section, so the report
     bytes of a plain run are unchanged.
     """
     out = tmp_path / "finding"
@@ -857,7 +857,7 @@ def test_the_section_prints_only_when_it_has_a_finding(tmp_path):
 
 
 def test_no_report_names_the_record_or_a_field_it_states(tmp_path):
-    """AC-5.2: the record is a data file, not a report body, so no report names it or restates a row, and
+    """The record is a data file, not a report body, so no report names it or restates a row, and
     the cycle line names units by their directory instead of by a field name.
     """
     assert _run(FIXTURES_DIR / CYCLE_FIXTURE, tmp_path).returncode == 0
@@ -886,7 +886,7 @@ def test_no_report_names_the_record_or_a_field_it_states(tmp_path):
 
 
 def test_the_exit_codes_are_unchanged_and_a_refusal_writes_no_record(tmp_path):
-    """AC-5.4: 0 when the gate reports no FAIL finding, 1 for an input refusal, 2 for an argument error,
+    """0 when the gate reports no FAIL finding, 1 for an input refusal, 2 for an argument error,
     and a refusal writes no record.
     """
     assert _run(SAMPLE_CONFIG, tmp_path / "run").returncode == 0
@@ -901,7 +901,7 @@ def test_the_exit_codes_are_unchanged_and_a_refusal_writes_no_record(tmp_path):
 
 
 def test_two_runs_write_the_same_bytes(tmp_path):
-    """AC-6.1: the rows sort by the four fields in field order, so two runs on the same bytes write the
+    """The rows sort by the four fields in field order, so two runs on the same bytes write the
     same bytes, for the record, the manifest, and the reports.
     """
     first, second = tmp_path / "run1", tmp_path / "run2"
@@ -914,7 +914,7 @@ def test_two_runs_write_the_same_bytes(tmp_path):
 
 
 def test_the_record_names_no_path_and_no_timestamp(tmp_path):
-    """AC-6.1: two runs on the same bytes from different output directories write the same bytes, so no
+    """Two runs on the same bytes from different output directories write the same bytes, so no
     field states where the run wrote them or when.
     """
     first, second = tmp_path / "a" / "out", tmp_path / "b" / "out"
@@ -927,7 +927,7 @@ def test_the_record_names_no_path_and_no_timestamp(tmp_path):
 
 
 def test_the_gate_reads_the_record_through_reference_edges_and_check_order_pins_the_position(tmp_path):
-    """F6.8 changed the file set: the data rule reads this record through `reference_edges.parse_rows`, so
+    """Changed the file set: the data rule reads this record through `reference_edges.parse_rows`, so
     no second shape rule appears, and the block reader stays `.tf`-only. The rule sits after the block
     rules and before the byte rules, and it reports no finding on a record the tool wrote.
     """
@@ -949,7 +949,7 @@ def test_the_gate_reads_the_record_through_reference_edges_and_check_order_pins_
 
 
 def test_the_record_is_written_only_when_it_has_content(tmp_path):
-    """AC-6.3: a run that writes no edge writes no record; a run that writes edges writes it without a
+    """A run that writes no edge writes no record; a run that writes edges writes it without a
     flag, and the manifest is still written when it has rows.
     """
     out = tmp_path / "no_edges"
@@ -969,7 +969,7 @@ def test_the_record_is_written_only_when_it_has_content(tmp_path):
 
 
 def test_the_cli_takes_no_flag_for_the_record(tmp_path):
-    """AC-6.4: the tool writes data an orchestrator reads, so the record is not opt-in and `--help`
+    """The tool writes data an orchestrator reads, so the record is not opt-in and `--help`
     is unchanged.
     """
     help_text = run_script(CONVERTER, "--help").stdout
@@ -980,11 +980,11 @@ def test_the_cli_takes_no_flag_for_the_record(tmp_path):
     assert not hasattr(reference_edges, "add_arguments"), "the record owns no CLI flag"
 
 
-# --- 7. the outputs rule (F6.9, the decision) ---------------------------------
+# --- 7. the outputs rule (the decision) ---------------------------------
 
 
 def test_the_mechanism_defines_no_writer_and_no_reader(tmp_path):
-    """AC-3.1 (F6.9): the mechanism for a name another unit in the codebase owns is the plain name the
+    """The mechanism for a name another unit in the codebase owns is the plain name the
     reference rule already returns, so the tool writes no outputs block and reads no remote-state data
     source. The scan reads the tool's own modules, so a module cannot add the mechanism later without
     changing this test, and the test name carries no word the scan reads. The positive half is held by
@@ -1001,7 +1001,7 @@ def test_the_mechanism_defines_no_writer_and_no_reader(tmp_path):
     assert sanity_checks.blocks(files, ("output",)) == []
 
 
-# --- 8. the row sets read as a merged set (Piece 11B.3) ------------------------
+# --- 8. the row sets read as a merged set ------------------------
 
 
 def _merged(module, codebase_rows: list, run_rows: list) -> list:

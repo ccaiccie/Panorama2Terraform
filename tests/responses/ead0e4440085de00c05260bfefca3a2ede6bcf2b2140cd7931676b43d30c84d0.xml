@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F8.4 offline harness, piece 17B: one committed response, the bytes the response rule refuses.
+<!-- offline harness: one committed response, the bytes the response rule refuses.
      Shape shown: the result that holds more than one element
      Request identity: panorama.test?action=get&path=device-group/entry/Edge&type=config
      Entry name: ead0e4440085de00c05260bfefca3a2ede6bcf2b2140cd7931676b43d30c84d0.xml

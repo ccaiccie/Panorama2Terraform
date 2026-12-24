@@ -1,12 +1,12 @@
 <?xml version="1.0"?>
-<!-- F8.4 offline harness, piece 17C: one committed response, the read of a rulebase path.
+<!-- offline harness: one committed response, the read of a rulebase path.
      Shape shown: the rulebase path read, doc-derived
      Request identity: panorama.test?action=get&path=pre-rulebase&type=config
      Entry name: 66a426ed75a948d0f3bf7003c2212b9e2d0a3f83c1b6b8809d9c42b5cf40c85a.xml
      Content source: doc-derived, pending live verification, not a measurement. The envelope is the documented
      success shape. The rulebase word inside the identity is one doc-derived instance of the path segment a rulebase
-     read declares; it is not the accepted value string, which F3.5 keeps unverified against a live target, so this
-     file closes the shape half only and the value half stays gated (`docs/API_CONVERSION_PATH.md` §4,
+     read declares; it is not the accepted value string, which the value rule keeps unverified against a live
+     target, so this file closes the shape half only and the value half stays gated (`docs/API_CONVERSION_PATH.md` §4,
      `backlog.md`). The entries inside are the shape that holds entries in document order, and the file lists them in
      an order that is not the sorted order, so a pin can tell that the order it reads is the order the bytes list and
      not an order the names decide. No entry name here is a fact a live target states.

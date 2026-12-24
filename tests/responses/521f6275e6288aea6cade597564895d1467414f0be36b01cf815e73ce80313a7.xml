@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F8.4 offline harness, piece 17C: one committed response, the read of the built-in place.
+<!-- offline harness: one committed response, the read of the built-in place.
      Shape shown: the built-in place read, doc-derived
      Request identity: panorama.test?action=get&path=predefined&type=config
      Entry name: 521f6275e6288aea6cade597564895d1467414f0be36b01cf815e73ce80313a7.xml

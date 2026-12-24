@@ -87,7 +87,7 @@ def test_the_virtual_wire_entry_emits_one_resource_block(tmp_path):
 def test_the_wire_interface_references_resolve_inside_the_unit(tmp_path):
     """The pair resolves to the interface declarations the same run wrote, not to plain names.
 
-    F2.6: the wires emit after the interfaces, so the pair the wire names resolves inside the referrer's
+    The wires emit after the interfaces, so the pair the wire names resolves inside the referrer's
     unit and the emitter prints the reference, not the name. Both references are `panos_ethernet_interface`
     declarations the same run wrote in the unit's `interfaces.tf`, and no plain name stands in: neither
     interface line carries a quoted string.
@@ -130,7 +130,7 @@ def test_the_virtual_wire_vsys_entry_reaches_the_two_report_lines(tmp_path):
 def test_the_virtual_wire_file_is_written_only_for_the_wire_unit(tmp_path):
     """The file is one per-unit part in the unit the manifest names, and the header states the file's kind.
 
-    F6.10.3: a per-unit file names its unit only by its directory, so the run writes `virtual_wires.tf`
+    A per-unit file names its unit only by its directory, so the run writes `virtual_wires.tf`
     inside the one unit directory the manifest names for the wire's entry, and no other unit holds the
     file. The header states the file's kind: the virtual wire configurations, each wire naming the pair of
     interfaces it connects.

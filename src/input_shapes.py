@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Epic 13, the shapes an input can be: one table of byte shape, accepted entry point, and printed line.
+"""The shapes an input can be: one table of byte shape, accepted entry point, and printed line.
 
 Seven rules, stated once here. The table is data, so a document links to it and restates no row
 (`docs/INPUT_SHAPES.md` §3), and `tests/test_input_shapes.py` measures every held row against the door.
@@ -38,7 +38,7 @@ Seven rules, stated once here. The table is data, so a document links to it and 
    column names the owner function the pins read the row through, so a pin calls the owner instead of restating what
    the owner does.
 7. **The content is the smallest document that shows the shape**, so a pin can read a shape without a committed
-   fixture. The committed fixture pair is Piece 13A.3 and adds no row here. Each content is well under the input
+   fixture. The committed fixture pair adds no row here. Each content is well under the input
    limit, so the size half of a refusal reads as a plain byte count. An archive row shows its shape as the compressed
    stream, because the shape is the stream and not the text inside it, so its content is one literal stream and no
    call builds it. The decompression row's content is the smallest stream that shows the shape: it is under the limit

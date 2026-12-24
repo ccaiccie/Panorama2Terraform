@@ -33,7 +33,7 @@ Four rules the splitter reads from their owners, and one it states itself:
 2. The bytes are `write_path.py`'s: the splitter serializes the tree and hands the text to `write_file`, so
    `LF` and the final line come from the single writer. The splitter owns its own output path, because the split
    files are not the unit set or the codebase root set (§14).
-3. The tables are `docs/ARCHITECTURE.md` §2.3 rows, keyed by the source line the read layer records (F4.2), so
+3. The tables are `docs/ARCHITECTURE.md` §2.3 rows, keyed by the source line the read layer records, so
    one entry is one row and a repeated name is not answered by one entry. The join answers in source line order,
    because §6 preserves the order the input states.
 4. The shared merge is the pair (path, name) at the level the path names, and an entry keeps the path it sits at
@@ -192,7 +192,7 @@ def _entries_by_device(source: ParsedSource, container_tags: tuple) -> dict:
 
 
 def device_associations(source: ParsedSource) -> dict:
-    """Return the device membership the export declares (F3.6), as the §2.3 rows keyed by the source line.
+    """Return the device membership the export declares, as the §2.3 rows keyed by the source line.
 
     A Panorama export states the multi-device relationships in data:
 
@@ -318,7 +318,7 @@ def extract_device_group_config(source: ParsedSource, row: dict, join: dict) -> 
     if len(merged):
         config.append(merged)
 
-    # The network config the export associates with this device group (F3.6): the rows the join answers for
+    # The network config the export associates with this device group: the rows the join answers for
     # this row's own devices. The relationship comes from the device lists, never from a name.
     containers = {}
     for kind in ("templates", "template_stacks"):
@@ -339,8 +339,8 @@ def split_panorama_config(
     member: str | None = None,
 ):
     """Split Panorama configuration by device group"""
-    # F3.8: the same safe read as the converter - a capped input size and a
-    # parser-level DTD refusal. Nothing is written before it succeeds. F4.2: the read
+    # The same safe read as the converter - a capped input size and a
+    # parser-level DTD refusal. Nothing is written before it succeeds. The read
     # also records the source line, which is what the tables key by. The member declaration is read through the
     # producer, so this states no member rule of its own.
     try:
@@ -435,7 +435,7 @@ Use Case:
 
     parser.add_argument("input_file", help="Panorama XML export file")
     parser.add_argument("--output-dir", "-o", help="Output directory for split configs")
-    # F3.8: the same input limit on both entry points, and the same member declaration.
+    # The same input limit on both entry points, and the same member declaration.
     add_max_input_argument(parser)
     add_member_argument(parser)
 

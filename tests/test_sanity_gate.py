@@ -1,4 +1,4 @@
-"""F4.1: the post-run sanity gate.
+"""The post-run sanity gate.
 
 The gate runs on every conversion and checks the files the operator receives.
 Each rule is implemented once in `sanity_checks.py`; the tests call the same
@@ -31,12 +31,12 @@ Pins:
 - the committed tflint material reads as findings through the harness, one finding per rule, and one pin compares
   the committed answer with the live answer so a committed fact cannot drift; the pins that run the binary skip
   only for a missing binary and assert on a non-zero run;
-- the rule block check (`rule_blocks`, Epic 9 Phase 9D) reads the iterated rule block against the row set the data
+- the rule block check (`rule_blocks`) reads the iterated rule block against the row set the data
   rule reads, so a printed run reads clean, a hand-written entry that is not the row the data record holds for the
   unit is one FAIL finding, and a block for a unit no rule row names is one finding; the two report counts are read
   through `conftest.data_file_set`, so this module states no file set of its own;
 - the splitter writes XML, so the gate has nothing to check there;
-- the join rule (`check_request_set`, F8.8) reads the request set through the join's owners, so it pins the
+- the join rule (`check_request_set`) reads the request set through the join's owners, so it pins the
   join through `api_requests` and the report section through the gate;
 - a fact that the join and the ledger do not agree on prints as one finding, and the run-wide direction prints
   through the join;
@@ -46,7 +46,7 @@ Pins:
 - the join reports NOT RUN when the gate has no index, so a path 1 pin is unchanged;
 - the join reads the same files and reports the same findings on two runs;
 - a path 2 run and a path 1 run on the same corpus report the same findings except the join rule;
-- the gate for a partial run (Epic 11, Piece 11B.4, `docs/MULTI_RUN_CODEBASE.md` §5): the block rules read the
+- the gate for a partial run (`docs/MULTI_RUN_CODEBASE.md` §5): the block rules read the
   whole codebase, so a finding can name a unit the run did not write; the two rules that read two sets read the
   run's unit set, so a unit the run read no rows for enters no count; the plan check and the rule-set check run
   once per unit directory the run wrote, and each result names its directory; and the exit code still follows the
@@ -147,11 +147,11 @@ def test_gate_runs_and_writes_the_report(tmp_path):
 def test_console_summary_reports_the_result(tmp_path):
     """The console summary states the result, not only the file list."""
     result = _generate(SAMPLE_CONFIG, tmp_path)
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the count names the unit set the gate read, so the
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The count names the unit set the gate read, so the
     # sample run - two units, so two sets - measures 14 .tf files.
     summary = [line for line in result.stdout.split("\n") if line.startswith("Sanity gate:")]
     # Measured 2026-11-19: the resource count is 17, because the four `*_policy_rules` types print one iterated
-    # block per rule type per unit instead of one block per rule (Epic 9 Piece 19). The data count is read through
+    # block per rule type per unit instead of one block per rule. The data count is read through
     # the shared derivation, so the pin names no file set of its own: the 2 records at the root plus the pair's
     # data member for 2 rule types inside the unit its rows name, so 4.
     count = len(data_file_set(tmp_path))
@@ -240,7 +240,7 @@ def test_reference_check_reads_only_the_written_files():
 
 
 def test_variable_check_detects_an_unconsumed_variable():
-    """F2.10, the first direction: a declaration with no consumer."""
+    """The first direction: a declaration with no consumer."""
     files = {
         "variables.tf": 'variable "dead" {\n  description = "no consumer"\n}\n\n'
         'variable "used" {\n  description = "consumed"\n}\n',
@@ -254,7 +254,7 @@ def test_variable_check_detects_an_unconsumed_variable():
 
 
 def test_variable_check_detects_a_consumer_with_no_declaration():
-    """F6.6, the second direction: a `var.` reference that names no declaration this run writes.
+    """The second direction: a `var.` reference that names no declaration this run writes.
 
     The declaration set comes from the value-to-variable table, so the two directions are what make a
     generated declaration set checkable.
@@ -283,8 +283,8 @@ def test_the_report_counts_both_file_sets(tmp_path):
     """
     _generate(SAMPLE_CONFIG, tmp_path)
     report = sanity_checks.run_checks(tmp_path)
-    # F6.10.3 (§14): the reader reads the unit directories below the root, so the count names the parts it
-    # read by path, and every path names a unit directory.
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The reader reads the unit directories below the root, so the count
+    # names the parts it read by path, and every path names a unit directory.
     files = tf_files(tmp_path)
     assert report.file_count == len(files), report.render()
     assert all(Path(name).parent.name for name in files), "the count names the unit set"
@@ -298,7 +298,7 @@ def test_the_report_counts_both_file_sets(tmp_path):
 def test_data_file_check_detects_a_row_that_is_not_the_data_it_declares(tmp_path):
     """One negative test per rule: the data rule reports a row that does not read as its declared shape,
     a field that disagrees with `naming.py`, a row that joins to nothing, and a printed form that is not
-    the record rendered. Each finding names the file and the row ordinal (F6.8).
+    the record rendered. Each finding names the file and the row ordinal.
     """
     _generate(SAMPLE_CONFIG, tmp_path)
     assert sanity_checks.check_data_files(tmp_path) == []
@@ -495,7 +495,7 @@ def test_placeholder_check_warns_and_does_not_fail():
 
 
 def test_a_reference_only_field_with_no_value_prints_the_marker(tmp_path, make_parser, converter_module):
-    """F7.7: a `reference_only` field the export cannot carry has no value, so the block prints the marker.
+    """A `reference_only` field the export cannot carry has no value, so the block prints the marker.
 
     `VALUE_VARIABLES` is the only place that decides the shape of a field the provider marks `sensitive`, and the
     name rule has nothing to name for a field the run read no value for, because a value cannot name itself and a
@@ -562,8 +562,8 @@ def test_kitchen_sink_warns_about_the_placeholder_and_exits_zero(tmp_path):
     text = (tmp_path / "SANITY_REPORT.txt").read_text(encoding="utf-8")
     assert re.search(r"^placeholders\s+WARN \(\d+\)$", text, re.M)
     assert "Result: PASS" in text
-    # The WARN line names the file and the line the operator must edit. F6.10.3 (§14): a finding names
-    # the path from the codebase root, so the path names the unit directory the file is in.
+    # The WARN line names the file and the line the operator must edit. (`docs/CODEBASE_ASSEMBLY.md` §14):
+    # A finding names the path from the codebase root, so the path names the unit directory the file is in.
     line = sanity_checks.run_checks(tmp_path).findings("placeholders")
     assert line and Path(line[0].file).name == "vpn.tf", [f.render() for f in line]
     assert Path(line[0].file).parent.name, "the path names the unit directory the finding is in"
@@ -627,7 +627,7 @@ def test_validate_without_the_binary_is_skipped_not_failed(tmp_path):
 def test_terraform_check_failure_is_a_fail_finding(tmp_path):
     """A validate failure is reported as FAIL, so the gate does not hide it.
 
-    F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the plan check runs once per unit directory the record names,
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The plan check runs once per unit directory the record names,
     so the failure is the result of that directory, and every plan result names the directory it ran on: the
     finding names it, or the note names it when the plan passed. A run that names no unit runs the check on
     the codebase root, and that result names the root.
@@ -1037,7 +1037,7 @@ def test_splitter_output_has_no_tf_for_the_gate(tmp_path):
     assert report.resource_count == 0
 
 
-# --- The join rule reads the request set through the join's owners (F8.8) ------
+# --- The join rule reads the request set through the join's owners ------
 
 # The path 2 run these pins read: one committed response, the whole-config export, handed by the producer
 # `tests/conftest.py` builds, so no test calls a network. Each pin runs the pipeline in process, because a fact
@@ -1073,7 +1073,7 @@ def _path2_run(output_dir: Path, cache_dir: Path, monkeypatch) -> tuple:
 
 
 def test_the_gate_checks_the_join_through_the_owners(tmp_path, monkeypatch):
-    """F8.8 criteria 1 and 2: the gate calls the join and states no join rule, no membership rule, no unit
+    """Criteria 1 and 2: the gate calls the join and states no join rule, no membership rule, no unit
     rule, no naming rule, no cache rule and no reader of its own, and it is the only module that decides what
     the gate does with the join's rows.
     """
@@ -1113,7 +1113,7 @@ def test_the_gate_checks_the_join_through_the_owners(tmp_path, monkeypatch):
 
 
 def test_a_fact_that_the_join_and_the_ledger_do_not_agree_on_prints_in_the_report(tmp_path, monkeypatch):
-    """F8.8 criterion 3, the unit side: the join answers no entry for a unit the ledger has rows for, so the
+    """Criterion 3, the unit side: the join answers no entry for a unit the ledger has rows for, so the
     fact names the unit directory the owners answer and no position in a file.
     """
     parser, index = _path2_run(tmp_path, tmp_path / "cache", monkeypatch)
@@ -1140,7 +1140,7 @@ def test_a_fact_that_the_join_and_the_ledger_do_not_agree_on_prints_in_the_repor
 
 
 def test_the_run_wide_findings_print_through_the_join(tmp_path, monkeypatch):
-    """F8.8 criterion 4, the run-wide side: an index entry the run read no rows for names no unit, so the fact
+    """Criterion 4, the run-wide side: an index entry the run read no rows for names no unit, so the fact
     names no file and prints in the root shape.
     """
     parser, index = _path2_run(tmp_path, tmp_path / "cache", monkeypatch)
@@ -1160,7 +1160,7 @@ def test_the_run_wide_findings_print_through_the_join(tmp_path, monkeypatch):
     assert report.findings("request_set") == findings, report.render()
     assert all(f"  {finding.render()}" in report.render() for finding in run_wide), report.render()
     # The rule states no row set of its own, so the entry set is the join's own table read through the owner.
-    # F8.9 closed both halves of the cross-response join: the table half through the run order, and the row
+    # The cross-response join holds both halves: the table half through the run order, and the row
     # half through `entry_coverage.RunView`. This pin measures the single-response case, where the ledger is
     # one response's rows, so every index entry is a row.
     assert sorted(entry.path for entry in index) == sorted(entry.path for _, entry in entry_rows), index
@@ -1168,7 +1168,7 @@ def test_the_run_wide_findings_print_through_the_join(tmp_path, monkeypatch):
 
 
 def test_the_join_findings_sort_by_the_data_rule(tmp_path, monkeypatch):
-    """F8.8 criterion 5: the report section orders the findings by (file, line, detail), which is not the order
+    """Criterion 5: the report section orders the findings by (file, line, detail), which is not the order
     the join states its rows in.
     """
     parser, index = _path2_run(tmp_path, tmp_path / "cache", monkeypatch)
@@ -1187,7 +1187,7 @@ def test_the_join_findings_sort_by_the_data_rule(tmp_path, monkeypatch):
 
 
 def test_the_join_prints_no_console_line_and_stays_a_warn(tmp_path, monkeypatch):
-    """F8.8 criteria 6 and 7: the join states no console line, so the rule prints none of its own, and the fact
+    """Criteria 6 and 7: the join states no console line, so the rule prints none of its own, and the fact
     compares two sets, so it is a WARN and the exit code follows the rules that read the files.
     """
     parser, index = _path2_run(tmp_path, tmp_path / "cache", monkeypatch)
@@ -1223,7 +1223,7 @@ def test_the_join_prints_no_console_line_and_stays_a_warn(tmp_path, monkeypatch)
 
 
 def test_the_rule_reports_not_run_when_the_gate_has_no_index(tmp_path, monkeypatch):
-    """F8.8 criterion 8, and the path 1 half of criterion 10: the join needs the index and the ledger together,
+    """Criterion 8, and the path 1 half of criterion 10: the join needs the index and the ledger together,
     so a call that is missing either one reports NOT RUN, and a path 1 pin is unchanged.
     """
     parser, index = _path2_run(tmp_path, tmp_path / "cache", monkeypatch)
@@ -1247,7 +1247,7 @@ def test_the_rule_reports_not_run_when_the_gate_has_no_index(tmp_path, monkeypat
 
 
 def test_two_runs_read_the_same_files_and_report_the_same_findings(tmp_path, monkeypatch):
-    """F8.8 criteria 10 and 11: two path 2 runs on the same content write the same files and report the same
+    """Criteria 10 and 11: two path 2 runs on the same content write the same files and report the same
     findings, and the report the gate writes through `write_path` is LF bytes.
     """
     reports = []
@@ -1270,7 +1270,7 @@ def test_two_runs_read_the_same_files_and_report_the_same_findings(tmp_path, mon
 
 
 def test_a_path_2_run_and_a_path_1_run_report_the_same_findings(tmp_path, monkeypatch):
-    """F8.8 criteria 10 and 11, as measured: the same bytes read through both paths write the same files and
+    """Criteria 10 and 11, as measured: the same bytes read through both paths write the same files and
     report the same findings for every rule that reads the files. The join facts are run facts, so path 1
     reports NOT RUN, and both paths exit the same way.
     """
@@ -1312,7 +1312,7 @@ def test_a_path_2_run_and_a_path_1_run_report_the_same_findings(tmp_path, monkey
     assert re.search(r"^request_set\s+NOT RUN$", text, re.M), text
 
 
-# --- The gate for a partial run (Epic 11, Piece 11B.4) ------------------------
+# --- The gate for a partial run ------------------------
 
 
 def test_the_block_rules_read_the_whole_codebase_for_a_partial_run(tmp_path):
@@ -1324,9 +1324,9 @@ def test_the_block_rules_read_the_whole_codebase_for_a_partial_run(tmp_path):
     (11 units) and `address_objects.xml` is the second run (1 unit, `shared_45ca31c3`). The second run wrote one
     `.tf` file inside the one directory its own set names, so the other 10 directories hold the bytes the first run
     wrote. The gate's three counts name the codebase and not the run's set: 63 `.tf` files across 11 unit
-    directories, 8 data files, 73 blocks; F15.1 added the six profile blocks the kitchen-sink run writes, F16.1
-    added the seventh, Epic 18 added the log forwarding block, and the virtual wire object added the wire's
-    block, which are part of the codebase set the second run reads. The `placeholders` WARN sits in
+    directories, 8 data files, 73 blocks; the six profile blocks the kitchen-sink run writes, the seventh,
+    the log forwarding block, and the virtual wire object's block are part of the codebase set the second
+    run reads. The `placeholders` WARN sits in
     `shared_a6577c11`, a unit the second run read no rows for, so a block rule can report a finding for a unit
     the run did not write.
     """
@@ -1410,13 +1410,13 @@ def test_a_partial_run_exit_code_follows_the_rules_that_read_the_files(tmp_path)
     entry point exits 1 for it, the rule `test_a_data_file_finding_exits_non_zero` holds for the data rule. All 41
     FAIL findings are read by `data_files` (37) and `rule_blocks` (4) against the record the run wrote at the root,
     while the tree holds 11 unit directories. The cross-check reports 16 WARN findings inside the run's own unit set,
-    so it cannot fail the gate, the seven profile facts F15.1 and F16.1 and the log forwarding fact Epic 18 added
-    among them. With the merged record
+    so it cannot fail the gate; the seven profile facts and the log forwarding fact sit among them.
+    With the merged record
     written at the root through `codebase_state.merge_rows` and `write_path`, the same tree reports 0 FAIL and 16
     WARN, so
     `SanityReport.failed`, the fact the entry point decides on, is False and the exit code is 0. The fact that the
-    run writes the merged record at the root is Piece 11C, so this pin reads the merged record written through its
-    owner.
+    run writes the merged record at the root is the codebase rule, so this pin reads the merged record
+    written through its owner.
     """
     codebase, partial, run = partial_run(CODEBASE_FIXTURE, RUN_FIXTURE, tmp_path)
     report = sanity_checks.run_checks(partial, ledger=run.ledger)

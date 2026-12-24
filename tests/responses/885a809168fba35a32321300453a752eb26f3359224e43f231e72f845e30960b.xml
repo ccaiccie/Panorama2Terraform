@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F8.4 offline harness, piece 17B: one committed response, the bytes the response rule refuses.
+<!-- offline harness: one committed response, the bytes the response rule refuses.
      Shape shown: the failed response
      Request identity: panorama.test?action=get&path=vsys&type=config
      Entry name: 885a809168fba35a32321300453a752eb26f3359224e43f231e72f845e30960b.xml

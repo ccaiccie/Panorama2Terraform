@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
-F5.2: the cached API export. A byte producer for the input door. F5.4 adds the per-scope
-request (`type=config&action=get&path=...`) and the wrapper rule for its response shape.
-F8.1 adds the third accepted request shape, the device fact shape (`type=op&cmd=<command>`),
-and the wrapper rule for its response shape.
+The cached API export. A byte producer for the input door. It reads the per-scope
+request (`type=config&action=get&path=...`) and the device fact shape
+(`type=op&cmd=<command>`), each with the wrapper rule for its response shape.
 
 Copyright (c) 2026 Ryan Brown
 
@@ -31,7 +30,7 @@ keyed on the ElementTree tree.
 
 Five rules, stated once here:
 
-1. The wrapper decision (F5.2 AC-2, F5.4 AC-1, F8.1). A fetched response is a `response` /
+1. The wrapper decision. A fetched response is a `response` /
    `result` wrapper, not a config root. The fetch parses the whole response
    bytes, then moves the tree root to the element the request shape names.
    No reparse, so the line map survives. The three accepted request shapes each have one accepted
@@ -47,7 +46,7 @@ Five rules, stated once here:
    response is a device fact, not a config: it names no scope, so the source states no scope and the
    container table needs no wrapper row and no row for the fact element.
    `response` and `result` are never read as containers.
-2. The cache entry is what gets parsed (F5.2 AC-3). The entry name is the
+2. The cache entry is what gets parsed. The entry name is the
    SHA-256 hex of the request identity (host and sorted params), so the same
    request finds the same entry, and the credential is not part of the
    identity. The params are the words the request's shape states plus the part it declares (the
@@ -56,11 +55,11 @@ Five rules, stated once here:
    exactly the bytes the door parsed, so a report line names bytes a reader
    can reopen. A cache hit calls no producer. `--offline` reads the cache
    only and refuses when the entry does not exist.
-3. The three https rules (F5.2 AC-5). The producer accepts https only,
+3. The three https rules. The producer accepts https only,
    refuses a redirect that changes the scheme, and verification is on by
    default; `--insecure` is an explicit flag. The standard-library producer
    can enforce all three, which is why it replaces the planned SDK producer.
-4. The key rule (F5.2 AC-5). The API key comes from the environment
+4. The key rule. The API key comes from the environment
    (`PANOS_API_KEY`), never from argv, and is needed only when the producer
    is called. It reaches the request URL and nothing else: never the cache
    name, the cache bytes, a report line, or a generated file.
@@ -103,10 +102,10 @@ from xml_input import (
     read_input,
 )
 
-# The source kind the report names for a fetched input. F5.6 adds 'state'.
+# The source kind the report names for a fetched input; a state read names 'state'.
 SOURCE_KIND = "api"
 
-# The three accepted request shapes (F8.1, `docs/API_CONVERSION_PATH.md` §2.1), one response
+# The three accepted request shapes (`docs/API_CONVERSION_PATH.md` §2.1), one response
 # element each. The wrapper decision reads a response against the shape its own request states, so
 # a shape is never guessed from what the response looks like.
 EXPORT_TYPE = "export"
@@ -145,11 +144,11 @@ class ApiRequest:
     """What the producer asks for. The API key is not a field, so the cache
     identity can never carry the credential.
 
-    A `path` (F5.4) makes the request a per-scope request. It is stored without a
+    A `path` makes the request a per-scope request. It is stored without a
     leading slash, so the path is the same shape the record states, and it is part of
     the request identity: one cache entry per request identity.
 
-    A `command` (F8.1) makes the request a device fact request, and the command is part of the
+    A `command` makes the request a device fact request, and the command is part of the
     identity for the same reason. A request that states no params takes the words its own shape
     states; `params` is the override for a request that states them itself.
     """
@@ -161,7 +160,7 @@ class ApiRequest:
 
     def request_shape(self) -> str:
         """The shape the request declares: the device fact shape for a command, the per-scope
-        shape for a path, the whole-config export for nothing else (F8.1). The wrapper decision
+        shape for a path, the whole-config export for nothing else. The wrapper decision
         reads the response against this shape, and never against what the response looks like."""
         if self.command:
             return OP_TYPE
@@ -174,7 +173,7 @@ class ApiRequest:
         return bool(self.path)
 
     def is_device_fact(self) -> bool:
-        """True when the request declares a command (F8.1)."""
+        """True when the request declares a command."""
         return bool(self.command)
 
     def segments(self) -> tuple:
@@ -230,7 +229,7 @@ class ApiRequest:
 
 
 class _SameSchemeRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Follow a redirect only when it keeps the scheme (F5.2 AC-5.2).
+    """Follow a redirect only when it keeps the scheme.
 
     The signature is the parent's, including `msg`. A guard with fewer arguments
     is not the handler urllib calls.
@@ -249,7 +248,7 @@ class _SameSchemeRedirectHandler(urllib.request.HTTPRedirectHandler):
 
 
 def _ssl_context(insecure: bool) -> ssl.SSLContext:
-    """Verification is on by default; `--insecure` is the only way off (F5.2 AC-5.3)."""
+    """Verification is on by default; `--insecure` is the only way off."""
     if insecure:
         return ssl._create_unverified_context()
     return ssl.create_default_context()
@@ -270,10 +269,10 @@ def network_producer(request: ApiRequest, api_key: str, insecure: bool = False) 
 
 
 def names_element(element, request: ApiRequest) -> bool:
-    """True when `element` is the element the request path names (F5.4 AC-1.2).
+    """True when `element` is the element the request path names.
 
     The one definition of which element a per-scope request names, so the wrapper decision and the
-    response-to-request join (F8.3) read one rule and no module states a second.
+    response-to-request join read one rule and no module states a second.
 
     A path that names an entry (`container/entry/name`) names that entry by name; a path
     that names a container names the element with that tag. The wrapper decision checks
@@ -292,8 +291,7 @@ def names_element(element, request: ApiRequest) -> bool:
 
 
 def unwrap_config_root(source: ParsedSource, request: ApiRequest | None = None) -> ParsedSource:
-    """The wrapper decision: move the tree root to the element the request shape names
-    (F5.2 AC-2, F5.4 AC-1, F8.1).
+    """The wrapper decision: move the tree root to the element the request shape names.
 
     The origin and the line map are the same object, so a report line still names
     the line the response bytes carry. A whole-config request accepts
@@ -323,11 +321,11 @@ def unwrap_config_root(source: ParsedSource, request: ApiRequest | None = None) 
             )
         root = result
     if request is not None and request.request_shape() == OP_TYPE:
-        # The device fact shape (F8.1): `result` holds the one fact element the command names, and
+        # The device fact shape: `result` holds the one fact element the command names, and
         # `result` itself becomes the root, read as the place the command names. The response is a
         # device fact, not a config, so no scope comes from it and no container name comes from it:
         # the envelope rule keeps `result` out of the scan, and the container table states no row
-        # for a fact element. The join (F8.3) reads a response against the index entry its request names, and it
+        # for a fact element. The join reads a response against the index entry its request names, and it
         # states no command-to-element table either, so a command's element name stays a fact the join cannot read
         # offline, and `backlog.md` records it.
         if root.tag != "result":
@@ -351,7 +349,7 @@ def unwrap_config_root(source: ParsedSource, request: ApiRequest | None = None) 
             )
         return replace(source, root=root)
     if request is not None and request.is_per_scope():
-        # The per-scope shape (F5.4): `result` holds the element the path names, and
+        # The per-scope shape: `result` holds the element the path names, and
         # `result` itself becomes the root, read as the place the path names.
         if root.tag != "result":
             raise SourceFetchError(
@@ -378,7 +376,7 @@ def unwrap_config_root(source: ParsedSource, request: ApiRequest | None = None) 
             raise SourceFetchError(
                 f"refusing the API response from '{source.name}': the result holds no config "
                 "element. The whole-config request needs the config element; a per-scope "
-                "response is read only by the request that declares its path (F5.4)."
+                "response is read only by the request that declares its path."
             )
         return replace(source, root=config)
     if root.tag == "config":
@@ -398,7 +396,7 @@ def fetch(
     max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
     api_key: str | None = None,
 ) -> ParsedSource | None:
-    """Read the cached API export and return the parsed source (F5.2 AC-3).
+    """Read the cached API export and return the parsed source.
 
     The origin names the cache entry as its name and its path, so a report line
     names bytes a reader can reopen. On a hit, no producer is called, and the
@@ -442,7 +440,7 @@ def fetch(
         return None
     source = parse_bytes(data, origin, max_input_bytes)
     source = unwrap_config_root(source, request)
-    # The write path is the only writer (F6.10.3); bytes reach it untranslated, so the cache holds
+    # The write path is the only writer; bytes reach it untranslated, so the cache holds
     # the bytes the door parsed.
     write_path.write_file(entry, data)
     return source

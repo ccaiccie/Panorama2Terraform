@@ -1,10 +1,10 @@
-"""F5.5: read-through data blocks.
+"""Read-through data blocks.
 
 A read-through `data` block is written for a name the codebase did not declare. Six rules,
 one per group here:
 
 1. One block reader (`sanity_checks.blocks`) serves every block kind, so the `import`
-   and `action` rules Epic 6 adds use the same reader.
+   and `action` rules use the same reader.
 2. The gate rule for a `data` block: the type is in `DATA_SOURCE_SCHEMA`, the
    `location` sub-block and its fields are ones that row declares, and `name` is
    present when the row declares one. A row with no `name` is not refused for having
@@ -12,7 +12,7 @@ one per group here:
 3. A `.name` reference resolves to a block of its own kind.
 4. The emit path is opt-in: a run that declares no read-through scope writes the golden
    bytes, and a reference site that resolves nothing inside the codebase writes one block
-   for the unit it belongs to (F6.10.2). A name the referrer's own unit declares is a
+   for the unit it belongs to. A name the referrer's own unit declares is a
    reference, and a name another unit declares is the plain name, never a block.
 5. No coverage section names a read-through name; the record is the `.tf` file plus the
    `README.md` label.
@@ -131,7 +131,7 @@ def test_the_reader_reads_a_data_block_as_a_block_of_its_own_kind():
 
 
 def test_the_same_reader_serves_the_kinds_epic_6_will_check():
-    """F6.4 (import) and F6.7 (action) add rules that read a block. The reader here is
+    """The `import` and `action` rules read a block. The reader here is
     the one they use, so no second block reader appears."""
     files = {
         "c.tf": 'import "panos_address" "web_11111111" {\n  id = "abc"\n  to = panos_address.web_11111111\n}\n',
@@ -323,7 +323,7 @@ def test_a_name_the_referrers_unit_declares_stays_a_resource_reference(gen):
 
 
 def test_a_name_another_unit_declares_is_the_plain_name_not_a_block(gen):
-    """F6.10.2, `docs/CODEBASE_ASSEMBLY.md` §5 rule 5: the read-through branch answers a name outside
+    """`docs/CODEBASE_ASSEMBLY.md` §5 rule 5: the read-through branch answers a name outside
     the codebase, so a name one unit declares and another unit uses stays the plain name."""
     gen.declare_resource_name("Web", "panos_address", {"name": "Web", "device_group": "DG-A"}, context="DG-A")
     referrer = {"name": "rule-1", "device_group": "DG-B"}
@@ -352,7 +352,7 @@ def test_two_units_write_two_blocks(gen):
 
 
 def test_a_name_two_devices_declares_stays_a_plain_name_for_a_third_unit(gen):
-    """F3.5 and F3.6 are one case of the per-unit rule: two devices are two units, so each device
+    """The per-unit rule covers a name two devices declare: two devices are two units, so each device
     resolves its own copy, and the read-through branch still never runs for a name the run declares."""
     fw1 = {"name": "Web", "device_group": "DG-A", "vsys_device": "fw-1"}
     fw2 = {"name": "Web", "device_group": "DG-A", "vsys_device": "fw-2"}
@@ -375,9 +375,9 @@ def test_the_block_type_is_the_first_opted_in_scope_in_the_lookup_order(gen):
 
 
 def test_a_data_block_enter_no_declaration_index(tmp_path):
-    """The name rule is one rule (F2.7, F5.5), so a read-through block takes the sanitized name plus the
+    """The name rule is one rule, so a read-through block takes the sanitized name plus the
     digest of the identity the reference site named, and a block a reference site creates enters no
-    declaration index (F6.10.2)."""
+    declaration index."""
     gen = TerraformGenerator(str(tmp_path), data_scopes={"panos_address"})
     referrer = {"name": "rule-1", "device_group": "DG-A"}
     local = str(gen.name_ref("Web", ADDR_SCOPES, referrer)).split(".")[2]
@@ -467,7 +467,7 @@ def test_the_property_scan_records_no_read_through_name(converter_module, tmp_pa
 
 def test_the_manual_setup_report_can_name_a_read_through_block(tmp_path):
     """The one report that may name a read-through name is the manual setup report,
-    through the existing F3.5 and F3.6 location rules: a read-through block whose location
+    through the existing location rules: a read-through block whose location
     cannot be resolved is reported by the rule that already reports it."""
     result = _run(SAMPLE_CONFIG, tmp_path, ("--data-blocks", "panos_zone"))
     assert result.returncode == 0, result.stdout + result.stderr
@@ -534,7 +534,7 @@ def test_the_read_through_file_is_byte_identical_between_runs(tmp_path):
     first = _run(SAMPLE_CONFIG, tmp_path / "a", args)
     second = _run(SAMPLE_CONFIG, tmp_path / "b", args)
     assert first.returncode == 0 and second.returncode == 0
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): `read_through.tf` is a unit-set file, so the two runs are
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): `read_through.tf` is a unit-set file, so the two runs are
     # compared on the parts each unit wrote, keyed by the same paths. The root-set files stay at the root.
     assert parts(tf_files(tmp_path / "a"), READ_THROUGH) == parts(tf_files(tmp_path / "b"), READ_THROUGH), READ_THROUGH
     for name in ("SANITY_REPORT.txt", "CONVERSION_REPORT.txt", "README.md"):
@@ -542,7 +542,7 @@ def test_the_read_through_file_is_byte_identical_between_runs(tmp_path):
 
 
 def test_a_data_block_that_breaks_the_table_fails_the_gate(tmp_path):
-    """The exit code is still the gate's decision (F4.1), and the new rule is a FAIL."""
+    """The exit code is still the gate's decision, and the new rule is a FAIL."""
     out = tmp_path / "out"
     result = _run(SAMPLE_CONFIG, out, ("--data-blocks", "panos_address"))
     assert result.returncode == 0, result.stdout + result.stderr

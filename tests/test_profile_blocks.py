@@ -1,4 +1,4 @@
-"""F15.1 and F16.1: the seven security profile containers as output.
+"""The seven security profile containers as output.
 
 `resource_mapping.PROFILE_SHAPE` is the one table that states the shape of a profile container, because a profile
 container sits under `profiles` and outside the `protocol` object, and the seventh container sits outside the
@@ -64,7 +64,7 @@ ENTRIES = {
     "zone-protection-profile": "ZPP-Default",
 }
 
-# F15.2 and F16.1: the profile rows `terraform validate` (provider 2.0.15, Terraform 1.16.2, measured 2026-11-30
+# The profile rows `terraform validate` (provider 2.0.15, Terraform 1.16.2, measured 2026-11-30
 # and 2026-12-01) reads as exactly one attribute. Each row is written as `PROFILE_SHAPE` names it, and the names are
 # the fields the row states that form the choice. Each of them refuses more than one of its alternatives and also
 # refuses none. `selects` holds the value as the reader gets it, so each key is what the export states and each value
@@ -123,7 +123,7 @@ CHOICE_ROWS = {
         "group_mapping",
         "ip_user",
     ),
-    # F16.1: the four rows the seventh container holds. `flood/tcp_syn` states `enable` beside its alternatives and
+    # The four rows the seventh container holds. `flood/tcp_syn` states `enable` beside its alternatives and
     # `scan_white_list` states `name`, so the choice is part of the value for those two rows and they keep the level
     # word; `net_inspection` and `scan/action` state no other field, so the choice is the whole value and the row is
     # a `one_of` row. `net_inspection` is grounded on the reading that refuses none, because the alternative `rule`
@@ -174,7 +174,7 @@ def _entry_level(entry, path: str):
     None when the entry does not state the level, so a pin can tell which fixture entry carries which choice. The
     walk takes the level it is reading as the key for the spelling rule, which is the key the parse method takes,
     and it follows the same rule the parse follows for a `string_list` field: the entries it holds are its own
-    children (F7.6), so the next part is read from the entry inside the element the field names.
+    children, so the next part is read from the entry inside the element the field names.
     """
     table = resource_mapping.PROFILE_TABLE
     container = _container_of(path)
@@ -359,7 +359,7 @@ def _field_value(level: str, field: str, indent: int) -> str:
 
 
 def _choice_block_body(path: str, keys: tuple) -> str:
-    """A hand-written profile block body that states `keys` at the level `path` names (F15.2).
+    """A hand-written profile block body that states `keys` at the level `path` names.
 
     Each level is written at its own indent, which is the one rule `fields_at` reads, so the block can trip the
     choice finding at `path` and nothing else.
@@ -491,7 +491,7 @@ def test_the_row_scope_is_the_decision_acceptance_states():
 
 
 def test_the_choice_rows_are_the_levels_the_provider_reads_as_exactly_one(provider_schema):
-    """F15.2 and F16.1: the profile rows that state `selects` are the choice rows the measurement names, and no others.
+    """The profile rows that state `selects` are the choice rows the measurement names, and no others.
 
     Measured with `terraform validate` (provider 2.0.15, Terraform 1.16.2): the six rows measured on 2026-11-30 and
     the four rows measured on 2026-12-01 each refuse more than one of its alternatives and also refuse none, so the
@@ -560,7 +560,7 @@ def test_the_matrix_rows_are_the_entry_rows():
     """The seven matrix rows read the same seven containers, and their properties are the entry row's fields.
 
     The emitter prints the fields the entry row declares, so the properties the scan measures are that row's
-    fields without the entry name (F4.4 scan scope). The file the row names is the one file the emitter writes for
+    fields without the entry name (scan scope). The file the row names is the one file the emitter writes for
     the run, and the placement is the shape the pinned data source declares for a profile type.
     """
     profile_types = set(resource_mapping.PROFILE_TYPES.values())
@@ -596,7 +596,7 @@ def test_the_matrix_rows_are_the_entry_rows():
 
 def test_the_parse_method_states_no_path_of_its_own(converter_module):
     """The parse method reads the seven container paths through the table, so it states no path of its own
-    (F7.1 rule, `docs/ARCHITECTURE.md` §4.9).
+    (rule, `docs/ARCHITECTURE.md` §4.9).
 
     `PROFILE_PATHS` is the one statement of the seven paths, so a path written as a string constant inside the method
     would be a second shape owner. The two words the method states are the ones the walk must name: `name`, the
@@ -619,7 +619,7 @@ def test_the_parse_method_states_no_path_of_its_own(converter_module):
 
 
 def test_the_parse_reads_the_paths_the_table_states(converter_module, xml_input_module):
-    """The container keys the parse returns are `PROFILE_PATHS`, in the order the table states them (F7.1 rule).
+    """The container keys the parse returns are `PROFILE_PATHS`, in the order the table states them (rule).
 
     The return order is what `tests/test_multi_vsys_location.py` reads, so the order the method answers is the
     order the one statement of the seven paths states, not an order the method wrote of its own. The list the method
@@ -646,12 +646,12 @@ def test_the_parse_reads_the_paths_the_table_states(converter_module, xml_input_
 
 
 def test_the_parse_marks_every_entry_it_reads(converter_module, xml_input_module):
-    """One mark per entry, each carrying the five scope facts and its entry row's properties (F4.3 rule 1).
+    """One mark per entry, each carrying the five scope facts and its entry row's properties (rule 1).
 
     The entry sits in the shared section, so the mark holds the scope facts the emitter reads to choose the
     sub-block, and the recorded object holds every field the entry row states, empty where the input states none.
     `captured_fields` is the scan's view of that object: the fields that hold a value, because a field the parse
-    stored empty is not a property an output read (F4.3 rule 3).
+    stored empty is not a property an output read (rule 3).
     """
     source = xml_input_module.parse_xml(FIXTURES_DIR / FIXTURE)
     parser = converter_module.PanoramaParser(source)
@@ -981,13 +981,14 @@ def test_the_gate_refuses_a_value_read_as_another_shape():
 
 
 def test_the_gate_reads_the_choice_at_the_level_the_walk_enters():
-    """Rule 2 for the profile table: the choice a row states as `selects` is read at the level it states (F15.2).
+    """Rule 2 for the profile table: the choice a row states as `selects` is read at the level it states.
 
     For a profile block the block's own level is the entry row, which states no choice, so the choice finding can
     only come from a level the walk enters below it. One helper (`_shape_choice_findings`) serves all five tables,
-    so the finding wording is the wording F7.12 states, read through the table object. Every measured row is read
-    for the number the provider refuses: more than one alternative, and none. A level that states one alternative
-    is not a finding, and a key the row does not select is the other wording the same helper states. The keys the
+    so the finding wording is the wording the shape table states, read through the table object. Every
+    measured row is read for the number the provider refuses: more than one alternative, and none. A level
+    that states one alternative is not a finding, and a key the row does not select is the other wording
+    the same helper states. The keys the
     block writes are the values `selects` states, because the gate reads the key the print wrote, which is the name
     the row selects for the alternative and not the spelling the export states.
     """

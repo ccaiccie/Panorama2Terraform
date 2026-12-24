@@ -29,7 +29,7 @@
               </ip>
             </routing-table>
           </entry>
-          <!-- F7.10: the two redistribution profile lists the `protocol` row states. Each entry states every
+          <!-- The two redistribution profile lists the `protocol` row states. Each entry states every
                field its row declares, so the property scan measures it against the router row. The levels inside
                an entry (`action`, `filter`, `filter/bgp`, `filter/ospf`) hold no entry, so the scan measures
                nothing for them and the table grounds those rows. One entry states `redist` and the other states
@@ -141,7 +141,7 @@
         </entry>
       </vsys>
     </entry>
-    <!-- F3.5: a firewall's own config export puts network config at device
+    <!-- A firewall's own config export puts network config at device
          level, and can declare more than one virtual system. -->
     <entry name="fw-1.example.com">
       <network>

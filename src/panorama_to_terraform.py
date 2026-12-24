@@ -122,42 +122,41 @@ class PanoramaParser:
     }
 
     def __init__(self, source: ParsedSource, ledger: entry_coverage.EntryLedger | None = None):
-        # F5.2: the parser takes the ParsedSource the producer boundary returns,
+        # The parser takes the ParsedSource the producer boundary returns,
         # the same contract for every source. The parser keeps no read of its
-        # own: the size cap and the DTD refusal (F3.8) and the line map (F4.2)
+        # own: the size cap and the DTD refusal and the line map
         # belong to the door, so a source that bypasses the door cannot reach
         # this class.
         self.source = source
         self.root = self.source.root
         # ElementTree has no parent pointers; build a child -> parent map so
-        # parse methods can find the enclosing device group of an entry (F2.3)
-        # and so the coverage scan can tell a section from a property level
-        # (F4.2).
+        # parse methods can find the enclosing device group of an entry
+        # and so the coverage scan can tell a section from a property level.
         self.parent_map = container_coverage.parent_map(self.root)
-        # F4.3: the per-entry record. A parse method marks the entries it reads,
+        # The per-entry record. A parse method marks the entries it reads,
         # and the report is built from the ledger after the parse.
         self.ledger = ledger if ledger is not None else entry_coverage.EntryLedger(self.source, self.parent_map)
 
     def line_of(self, elem: ET.Element) -> int | None:
-        """Source line of an element's opening tag (F4.2)."""
+        """Source line of an element's opening tag."""
         return self.source.line_of(elem)
 
     def mark(self, entry: ET.Element, captured: dict, detail: str = "", destination: str | None = None) -> dict:
         """Record what this method took from an entry, and return the object.
 
-        F4.3 AC-1: a parse method that reads entries marks them. The ledger stores the
+        A parse method that reads entries marks them. The ledger stores the
         object as a `RecordingDict` and returns it, so a field a method adds after the
         mark is still in the report, and the object also records which keys an output
-        reads from it (F4.4).
+        reads from it.
         """
         return self.ledger.mark(entry, captured, detail, destination)
 
     def mark_skipped(self, entry: ET.Element, reason: str) -> None:
-        """Record an entry this method visited and did not model (F4.3 AC-1.3)."""
+        """Record an entry this method visited and did not model."""
         self.ledger.mark_skipped(entry, reason)
 
     def _section_entries(self, container: str) -> list[ET.Element]:
-        """The entries at the level the container-table row names (F8.10, `docs/API_CONVERSION_PATH.md` §2.4).
+        """The entries at the level the container-table row names (`docs/API_CONVERSION_PATH.md` §2.4).
 
         A whole-config source and a place read reach that level through the container element, so the row path is
         the pattern. A per-scope entry response holds no container element: `result` is the place the path names
@@ -176,7 +175,7 @@ class PanoramaParser:
         return list(self.root.findall(f".//{container}/entry"))
 
     def parse_device_groups(self) -> list[dict]:
-        """Parse the device group entries (F6.5: a scope entry is an object the output writes).
+        """Parse the device group entries (a scope entry is an object the output writes).
 
         The entry name is the scope, so the block writes it as `name`. The properties are the
         fields the scope block prints: the description, the parent group, the device members,
@@ -185,7 +184,7 @@ class PanoramaParser:
         operator decision.
 
         `parse_associations` reads the same membership for its tables and marks the membership
-        entries, not this entry, so the entry keeps one mark (F4.3 rule 1).
+        entries, not this entry, so the entry keeps one mark (rule 1).
 
         The entries are read through `_section_entries`, so the response that names this entry answers it.
         """
@@ -212,7 +211,7 @@ class PanoramaParser:
         return device_groups
 
     def parse_templates(self) -> list[dict]:
-        """Parse the template entries (F6.5).
+        """Parse the template entries.
 
         The properties are the fields the block prints. A template's device members are not a
         provider field for `panos_template`, so they are read by `parse_associations` for the
@@ -239,7 +238,7 @@ class PanoramaParser:
         return templates
 
     def parse_template_stacks(self) -> list[dict]:
-        """Parse the template stack entries (F6.5).
+        """Parse the template stack entries.
 
         A stack is the only scope that lists members instead of holding config, so its device
         and template lists are fields the block prints.
@@ -267,9 +266,9 @@ class PanoramaParser:
         return stacks
 
     def parse_template_variables(self) -> list[dict]:
-        """Parse the template variable entries (F6.5).
+        """Parse the template variable entries.
 
-        `template_stack` is the fifth scope fact (F6.10.5), so the walk names the scope the entry
+        `template_stack` is the fifth scope fact, so the walk names the scope the entry
         sits in and the emitter reads it to choose the location sub-block. The value stays a
         literal: the tool cannot know which values a module takes as parameters, so the block is the
         PAN-OS variable (`docs/CODEBASE_ASSEMBLY.md` §9 rule 2). An entry the export places in no
@@ -303,7 +302,7 @@ class PanoramaParser:
         return variables
 
     def parse_vsys(self) -> list[dict]:
-        """Parse the virtual system entries (F6.5).
+        """Parse the virtual system entries.
 
         A virtual system is a scope. The provider places it inside a template or a template
         stack, but the export holds a virtual system only inside a template: a template stack
@@ -330,7 +329,7 @@ class PanoramaParser:
         return systems
 
     def _scope_container_of(self, elem: ET.Element, containers: tuple) -> str:
-        """The name of the scope entry whose container is one of `containers` (F6.5).
+        """The name of the scope entry whose container is one of `containers`.
 
         Walks up through the parent map, so the scope is the one the export declares, never a
         guess. The container name comes from `container_coverage.container_tag`, the one place
@@ -361,13 +360,13 @@ class PanoramaParser:
         return {}
 
     def device_group_of(self, elem: ET.Element) -> str:
-        """Return the name of the device group that defines elem (F2.3).
+        """Return the name of the device group that defines elem.
 
         An entry under a <device-group><entry> belongs to that group. An
         entry under <shared> or at the top level belongs to the shared
         device group, which PAN-OS names "Shared".
 
-        F5.4: the container name comes from `container_coverage.container_tag`, so a
+        The container name comes from `container_coverage.container_tag`, so a
         per-scope source reads its root as the place its path names and the declared
         scope entry names the group, instead of falling back to Shared.
         """
@@ -384,15 +383,15 @@ class PanoramaParser:
     def vsys_of(self, elem: ET.Element) -> str:
         """Return the vsys that owns elem, or '' when the export declares none.
 
-        Walks up to the nearest <vsys><entry name="..."> ancestor (F3.1
-        identity key, F3.5 honest scope). The value is the declared name and
+        Walks up to the nearest <vsys><entry name="..."> ancestor (the identity key and
+        the honest scope rules). The value is the declared name and
         never a default: an entry under <shared>, a device group, or a
         template network section has no vsys, and the emitter must be able
         to tell that case from an entry the export places in vsys1. A
         <vsys><entry> with no name attribute is the default vsys, which
         PAN-OS names vsys1.
 
-        The container name comes from `container_coverage.container_tag` (F5.4), so a
+        The container name comes from `container_coverage.container_tag`, so a
         per-scope source reads its root as the place its path names.
         """
         node = elem
@@ -407,12 +406,12 @@ class PanoramaParser:
         """Return the template that owns elem, or '' when the export names none.
 
         Walks up to the nearest <templates><entry name="..."> ancestor
-        (F3.1 identity key). Panorama nests a template's own device config
+        (identity key). Panorama nests a template's own device config
         under <templates><entry><devices><entry>, so a template-defined
         object reports its template here and its placeholder device name
         from device_of.
 
-        The container name comes from `container_coverage.container_tag` (F5.4), so a
+        The container name comes from `container_coverage.container_tag`, so a
         per-scope source reads its root as the place its path names.
         """
         node = elem
@@ -432,9 +431,9 @@ class PanoramaParser:
         virtual system of the right firewall. A template's device entry and
         a firewall's own config use the placeholder name
         'localhost.localdomain', which means "this device"; the emitter
-        treats it as no device name (F3.5).
+        treats it as no device name.
 
-        The container name comes from `container_coverage.container_tag` (F5.4), so a
+        The container name comes from `container_coverage.container_tag`, so a
         per-scope source reads its root as the place its path names.
         """
         node = elem
@@ -448,12 +447,12 @@ class PanoramaParser:
     def template_stack_of(self, elem: ET.Element) -> str:
         """Return the template stack that owns elem, or '' when the export names none.
 
-        Walks up to the nearest <template-stack><entry name="..."> ancestor (F6.10.5, the
+        Walks up to the nearest <template-stack><entry name="..."> ancestor (the
         fifth scope fact). A stack entry is its own ancestor, so a stack names the stack. A
         stack lists members instead of holding config, so the entries it owns are the ones the
         export nests inside it, which is a variable.
 
-        The container name comes from `container_coverage.container_tag` (F5.4), so a
+        The container name comes from `container_coverage.container_tag`, so a
         per-scope source reads its root as the place its path names.
         """
         node = elem
@@ -465,13 +464,13 @@ class PanoramaParser:
         return ""
 
     def identity_of(self, elem: ET.Element) -> dict:
-        """Return the five source scope facts of an entry (F3.5, F6.10.5).
+        """Return the five source scope facts of an entry.
 
         Every parse method records these on every object, so the emitter can
         place a resource without looking at the XML again:
 
             device_group    - the defining device group, 'Shared' for the
-                              shared section (F2.3)
+                              shared section
             vsys            - the declared virtual system, '' when the export
                               declares none
             template        - the declared template, '' when the export
@@ -479,7 +478,7 @@ class PanoramaParser:
             vsys_device     - the device that owns a vsys-scoped entry, used
                               as the location `ngfw_device`
             template_stack  - the declared template stack, '' when the export
-                              declares none (F6.10.5)
+                              declares none
         """
         return {
             "device_group": self.device_group_of(elem),
@@ -497,9 +496,9 @@ class PanoramaParser:
         `<templates><member>T1</member>`. Both mean the same thing.
 
         A member is not an entry, so it has nothing to mark. An entry inside a membership
-        container is marked here, because this is the method that reads it (F4.3 rule 1): the
+        container is marked here, because this is the method that reads it (rule 1): the
         scope entry itself is marked by the parse method that reads the scope, so one entry has
-        one mark (F6.5).
+        one mark.
         """
         names = []
         listing = container.find(child_tag)
@@ -519,7 +518,7 @@ class PanoramaParser:
         return names
 
     def parse_associations(self) -> dict:
-        """Return the device membership the export declares (F3.6).
+        """Return the device membership the export declares.
 
         A Panorama export states the multi-device relationships in data, so
         the converter never infers one from a name:
@@ -550,13 +549,13 @@ class PanoramaParser:
             return cached
 
         tables = {"device_groups": {}, "templates": {}, "template_stacks": {}, "stack_templates": {}}
-        # F6.5: the scope entry is marked by the parse method that reads it as an object, so
+        # The scope entry is marked by the parse method that reads it as an object, so
         # this method marks only the membership entries inside it (`_list_names`). One entry,
         # one mark.
         for entry in self.root.findall(".//device-group/entry"):
             name = entry.get("name")
             if not name:
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 self.mark_skipped(entry, "entry has no name attribute")
                 continue
             for device in self._list_names(entry, "devices"):
@@ -587,7 +586,7 @@ class PanoramaParser:
         return tables
 
     def templates_for_device(self, device: str) -> list:
-        """Return the templates that apply to a device (F3.6).
+        """Return the templates that apply to a device.
 
         A device takes a template directly or through a template stack, so
         the effective set is the union. Sorted and de-duplicated; an empty
@@ -604,7 +603,7 @@ class PanoramaParser:
     def parse_tags(self) -> list[dict]:
         """Parse tags (administrative tags).
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name). The broad path visits each entry
         exactly once, so no name dedup is needed.
         """
@@ -624,7 +623,7 @@ class PanoramaParser:
                         **self.identity_of(tag),
                         "color": self._get_text(tag, "color"),
                         "comments": self._get_text(tag, "comments"),
-                        # F4.4: the `panos_administrative_tag` row names the property, so the parse reads the
+                        # The `panos_administrative_tag` row names the property, so the parse reads the
                         # entry field here and the emitter reads the key
                         "disable_override": self._get_text(tag, "disable-override"),
                     },
@@ -636,7 +635,7 @@ class PanoramaParser:
     def parse_regions(self) -> list[dict]:
         """Parse regions (geographic locations).
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name); no name dedup.
         """
         regions = []
@@ -659,7 +658,7 @@ class PanoramaParser:
     def parse_custom_url_categories(self) -> list[dict]:
         """Parse custom URL categories.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name); no name dedup.
         """
         categories = []
@@ -684,7 +683,7 @@ class PanoramaParser:
                         "type": self._get_text(cat, "type"),
                         "list": url_list,
                         "description": self._get_text(cat, "description"),
-                        # F4.4: the row names the property, so the flag is read through the same helper as
+                        # The row names the property, so the flag is read through the same helper as
                         # the other fields of this entry
                         "disable_override": self._get_text(cat, "disable-override"),
                     },
@@ -696,7 +695,7 @@ class PanoramaParser:
     def parse_application_groups(self) -> list[dict]:
         """Parse application groups.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name); no name dedup.
         """
         app_groups = []
@@ -719,7 +718,7 @@ class PanoramaParser:
                         "name": name,
                         **self.identity_of(ag),
                         "members": members,
-                        # F4.4: the row names the property, so the flag is read through the same helper as
+                        # The row names the property, so the flag is read through the same helper as
                         # the other fields of this entry
                         "disable_override": self._get_text(ag, "disable-override"),
                     },
@@ -731,7 +730,7 @@ class PanoramaParser:
     def parse_application_filters(self) -> list[dict]:
         """Parse application filters.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name); no name dedup.
         """
         app_filters = []
@@ -753,7 +752,7 @@ class PanoramaParser:
                         "technology": self._get_members(af, "technology"),
                         "risk": self._get_members(af, "risk"),
                         "evasive": self._get_text(af, "evasive"),
-                        # F4.4: the field is printed by the manual report, which is the output for a `report`
+                        # The field is printed by the manual report, which is the output for a `report`
                         # container, so the report line reads it through the captured object
                         "description": self._get_text(af, "description"),
                         "excessive_bandwidth_use": self._get_text(af, "excessive-bandwidth-use"),
@@ -771,10 +770,10 @@ class PanoramaParser:
     def parse_external_lists(self) -> list[dict]:
         """Parse external dynamic lists.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name); no name dedup.
 
-        F3.4: the full v2.0.14 sub-shape set (domain, imei, imsi, ip,
+        The full v2.0.14 sub-shape set (domain, imei, imsi, ip,
         predefined_ip, predefined_url, url) and every field the schema
         models inside the sub-shape. The auth block is not captured: it
         carries credential material, and the converter does not write
@@ -798,7 +797,7 @@ class PanoramaParser:
                     # attribute name (url, description, exception_list, recurring,
                     # expand_domain, certificate_profile)
                     "fields": {},
-                    # F4.4: the flag is a field of the entry, not of the sub-shape, so the
+                    # The flag is a field of the entry, not of the sub-shape, so the
                     # provider takes it at the block's own level
                     "disable_override": self._get_text(ext_list, "disable-override"),
                 },
@@ -850,14 +849,14 @@ class PanoramaParser:
     def parse_address_objects(self) -> list[dict]:
         """Parse address objects.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name). The broad path visits each entry
         exactly once in document order, so no name dedup is needed.
 
         An entry that carries only <id> is a reference pointer to a shared
         definition and has no content of its own, so it is skipped.
 
-        F3.4: every value element the v2 schema models is read, including
+        Every value element the v2 schema models is read, including
         ip-wildcard. An entry with content but no modeled value element (a
         location-type address: country/region/continent/container) cannot be
         emitted as a valid panos_address, so its fields are captured
@@ -870,7 +869,7 @@ class PanoramaParser:
             if not name:
                 self.mark_skipped(addr, "entry has no name attribute")
                 continue
-            # F7.6: the policy states an `address` level that holds entries, so the row that covers that container
+            # The policy states an `address` level that holds entries, so the row that covers that container
             # is the policy row and not the address-object row. The table is the one place that states which method
             # reads a level, so the address rule reads only the level its own row states, and a policy address
             # entry is read by `parse_bgp`.
@@ -882,7 +881,7 @@ class PanoramaParser:
 
             # A reference pointer has no content: skip it.
             if self._is_reference_pointer(addr):
-                # F4.3: the entry is visited and skipped, so the report says why.
+                # The entry is visited and skipped, so the report says why.
                 self.mark_skipped(addr, "reference pointer (id only)")
                 continue
 
@@ -931,7 +930,7 @@ class PanoramaParser:
         """True if elem is an entry that only carries an <id> pointer.
 
         Panorama emits such entries to reference a shared definition; they
-        have no content of their own (F3.1 keeps them out of the model).
+        have no content of their own (keeps them out of the model).
         """
         if elem.find("id") is None:
             return False
@@ -940,7 +939,7 @@ class PanoramaParser:
     def parse_address_groups(self) -> list[dict]:
         """Parse address groups.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name). The broad path visits each entry
         exactly once, so no name dedup is needed. Entries that carry only
         <id> are reference pointers and are skipped.
@@ -954,7 +953,7 @@ class PanoramaParser:
                 continue
 
             if self._is_reference_pointer(grp):
-                # F4.3: the entry is visited and skipped, so the report says why.
+                # The entry is visited and skipped, so the report says why.
                 self.mark_skipped(grp, "reference pointer (id only)")
                 continue
 
@@ -978,7 +977,7 @@ class PanoramaParser:
                         "static_members": members,
                         "dynamic_filter": filter_expr,
                         "description": self._get_text(grp, "description"),
-                        # F4.4: the row names the property, so the flag is read through the same helper as
+                        # The row names the property, so the flag is read through the same helper as
                         # the other fields of this entry
                         "disable_override": self._get_text(grp, "disable-override"),
                     },
@@ -1006,16 +1005,16 @@ class PanoramaParser:
     def parse_service_objects(self) -> list[dict]:
         """Parse service objects.
 
-        F3.1: one object per XML entry, keyed by (device group, vsys, type,
+        One object per XML entry, keyed by (device group, vsys, type,
         name); no name dedup. Entries that carry only <id> are reference
         pointers and are skipped.
 
-        F3.4: both protocol sub-blocks are captured, so a dual-protocol
+        Both protocol sub-blocks are captured, so a dual-protocol
         object keeps tcp AND udp. Multi-port values ("80,443") stay one
         string, which is the v2 destination_port shape. source-port, the
-        override timeouts, and tag members are captured (the F1.2 gaps).
+        override timeouts, and tag members are captured (the gaps).
 
-        F6.2: `disable-override` is captured, so the ownership rule can read the flag for a
+        `disable-override` is captured, so the ownership rule can read the flag for a
         service entry (`ownership.py` rule 4). The emitter reads it, so the coverage matrix row
         names it.
         """
@@ -1028,7 +1027,7 @@ class PanoramaParser:
                 continue
 
             if self._is_reference_pointer(svc):
-                # F4.3: the entry is visited and skipped, so the report says why.
+                # The entry is visited and skipped, so the report says why.
                 self.mark_skipped(svc, "reference pointer (id only)")
                 continue
 
@@ -1077,7 +1076,7 @@ class PanoramaParser:
                     service_obj["tags"].append(tag_elem.text.strip())
 
             service_obj["description"] = (self._get_text(svc, "description") or "").strip()
-            # F6.2: the parse keeps the flag here, as the address parser does (F3.4), because the
+            # The parse keeps the flag here, as the address parser does, because the
             # ownership rule reads it (`ownership.py` rule 4). An entry with no value keeps the
             # cleared default, so no property finding appears for it.
             service_obj["disable_override"] = (self._get_text(svc, "disable-override") or "").strip()
@@ -1088,7 +1087,7 @@ class PanoramaParser:
     def parse_service_groups(self) -> list[dict]:
         """Parse service groups.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name); no name dedup. Entries that
         carry only <id> are reference pointers and are skipped.
         """
@@ -1101,7 +1100,7 @@ class PanoramaParser:
                 continue
 
             if self._is_reference_pointer(grp):
-                # F4.3: the entry is visited and skipped, so the report says why.
+                # The entry is visited and skipped, so the report says why.
                 self.mark_skipped(grp, "reference pointer (id only)")
                 continue
 
@@ -1118,7 +1117,7 @@ class PanoramaParser:
                         **self.identity_of(grp),
                         "members": members,
                         "description": self._get_text(grp, "description"),
-                        # F4.4: the row names the property, so the flag is read through the same helper as
+                        # The row names the property, so the flag is read through the same helper as
                         # the other fields of this entry
                         "disable_override": self._get_text(grp, "disable-override"),
                     },
@@ -1130,7 +1129,7 @@ class PanoramaParser:
     def parse_security_rules(self) -> list[dict]:
         """Parse security policy rules.
 
-        F3.1: one rule per XML entry, keyed by
+        One rule per XML entry, keyed by
         (device group, vsys, type, name). The broad path visits each entry
         exactly once in document order, so no name dedup is needed.
         """
@@ -1153,7 +1152,7 @@ class PanoramaParser:
                     "destination_addresses": self._get_members(rule, "destination"),
                     "applications": self._get_members(rule, "application"),
                     "services": self._get_members(rule, "service"),
-                    # F4.4: the profile group reference reaches the provider as
+                    # The profile group reference reaches the provider as
                     # `profile_setting.group`, so the parse keeps the members under the parsed-object
                     # key the row names. No reference scope names a profile group, so the names stay
                     # brown-field strings.
@@ -1180,7 +1179,7 @@ class PanoramaParser:
     def parse_nat_rules(self) -> list[dict]:
         """Parse NAT policy rules.
 
-        F3.1: one rule per XML entry, keyed by
+        One rule per XML entry, keyed by
         (device group, vsys, type, name); single pass, no name dedup.
         """
         rules = []
@@ -1200,7 +1199,7 @@ class PanoramaParser:
                     "destination_zone": self._get_text(rule, "to-interface"),
                     "source_addresses": self._get_members(rule, "source"),
                     "destination_addresses": self._get_members(rule, "destination"),
-                    # F4.4: `panos_nat_policy_rules.rules.service` is a string, so the member form
+                    # `panos_nat_policy_rules.rules.service` is a string, so the member form
                     # reaches the field as one name; the helper is what reads both export forms
                     "service": self._get_single_value(rule, "service"),
                     "description": self._get_text(rule, "description"),
@@ -1243,7 +1242,7 @@ class PanoramaParser:
     def parse_schedules(self) -> list[dict]:
         """Parse schedules.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name); single pass, no name dedup.
         """
         schedules = []
@@ -1261,7 +1260,7 @@ class PanoramaParser:
                     **self.identity_of(sched),
                     "schedule_type": None,
                     "recurring": [],
-                    # F4.4: `panos_schedule` declares no description, so the manual report is the
+                    # `panos_schedule` declares no description, so the manual report is the
                     # output that reads this field
                     "description": self._get_text(sched, "description"),
                 },
@@ -1274,7 +1273,7 @@ class PanoramaParser:
                 for entry in recurring.findall("entry"):
                     rec_name = entry.get("name")
                     if not rec_name:
-                        # F4.3: the entry was read, so the record must hold it. A nameless child is a
+                        # The entry was read, so the record must hold it. A nameless child is a
                         # property level inside the schedule entry, so the report counts it on the parent
                         # row instead of printing a line of its own.
                         self.mark_skipped(entry, "entry has no name attribute")
@@ -1294,7 +1293,7 @@ class PanoramaParser:
     def parse_decryption_rules(self) -> list[dict]:
         """Parse decryption policy rules.
 
-        F3.1: one rule per XML entry, keyed by
+        One rule per XML entry, keyed by
         (device group, vsys, type, name); single pass, no name dedup.
         """
         rules = []
@@ -1310,8 +1309,8 @@ class PanoramaParser:
                 {
                     "name": name,
                     "uuid": rule.get("uuid"),
-                    # F2.9: the device group scopes the v2 resource and its
-                    # rule chain (location + position pivot semantics, F2.5)
+                    # The device group scopes the v2 resource and its
+                    # rule chain (location + position pivot semantics)
                     **self.identity_of(rule),
                     "source_zones": self._get_members(rule, "from"),
                     "destination_zones": self._get_members(rule, "to"),
@@ -1326,7 +1325,7 @@ class PanoramaParser:
                     "description": self._get_text(rule, "description"),
                     "disabled": self._get_text(rule, "disabled") == "yes",
                     "log_setting": self._get_text(rule, "log-setting"),
-                    # F2.9: log-start/log-end map to the v2 log_success and
+                    # Log-start/log-end map to the v2 log_success and
                     # log_fail attributes
                     "log_start": self._get_text(rule, "log-start") == "yes",
                     "log_end": self._get_text(rule, "log-end") == "yes",
@@ -1350,7 +1349,7 @@ class PanoramaParser:
     def parse_pbf_rules(self) -> list[dict]:
         """Parse Policy-Based Forwarding rules.
 
-        F3.1: one rule per XML entry, keyed by
+        One rule per XML entry, keyed by
         (device group, vsys, type, name); single pass, no name dedup.
         """
         rules = []
@@ -1366,8 +1365,8 @@ class PanoramaParser:
                 {
                     "name": name,
                     "uuid": rule.get("uuid"),
-                    # F2.9: the device group scopes the v2 resource and its
-                    # rule chain (location + position pivot semantics, F2.5)
+                    # The device group scopes the v2 resource and its
+                    # rule chain (location + position pivot semantics)
                     **self.identity_of(rule),
                     "description": self._get_text(rule, "description"),
                     "disabled": self._get_text(rule, "disabled") == "yes",
@@ -1377,7 +1376,7 @@ class PanoramaParser:
                     "destination_addresses": self._get_members(rule, "destination"),
                     "applications": self._get_members(rule, "application"),
                     "services": self._get_members(rule, "service"),
-                    # F2.9: optional rule schedule name
+                    # Optional rule schedule name
                     "schedule": self._get_text(rule, "schedule"),
                     "action": None,
                 },
@@ -1398,7 +1397,7 @@ class PanoramaParser:
                     nexthop_ip = self._get_text(forward, "nexthop/ip-address")
                     egress_iface = self._get_text(forward, "egress-interface")
                     action_obj = {"type": "forward", "nexthop_ip": nexthop_ip, "egress_interface": egress_iface}
-                    # F2.9: optional path monitoring on the forward action.
+                    # Optional path monitoring on the forward action.
                     # The profile name references a panos_monitor_profile
                     # (network/profiles/monitor-profile), a different
                     # object from the IPsec tunnel monitor profile.
@@ -1419,7 +1418,7 @@ class PanoramaParser:
                 if no_pbf is not None:
                     rule_obj["action"] = {"type": "no-pbf"}
 
-                # F2.9: forward-to-vsys is a plain vsys name in both the
+                # Forward-to-vsys is a plain vsys name in both the
                 # export and the v2 schema
                 fwd_vsys = action_elem.find("forward-to-vsys")
                 if fwd_vsys is not None and fwd_vsys.text:
@@ -1437,7 +1436,7 @@ class PanoramaParser:
     def parse_application_override_rules(self) -> list[dict]:
         """Parse Application Override rules.
 
-        F3.1: one rule per XML entry, keyed by
+        One rule per XML entry, keyed by
         (device group, vsys, type, name); single pass, no name dedup.
         """
         rules = []
@@ -1472,9 +1471,9 @@ class PanoramaParser:
     def parse_zones(self) -> list[dict]:
         """Parse zone configurations.
 
-        F3.1: one zone per XML entry, keyed by
+        One zone per XML entry, keyed by
         (device group, vsys, type, name); single pass, no name dedup.
-        F3.5: identity_of records the declaring template and the owning
+        Identity_of records the declaring template and the owning
         device, which is what the v2 location needs.
         """
         zones = []
@@ -1530,7 +1529,7 @@ class PanoramaParser:
                 self.mark_skipped(iface, "entry has no name attribute")
                 continue
 
-            # F4.4: the object holds the fields the row for this kind declares, plus the entry name and
+            # The object holds the fields the row for this kind declares, plus the entry name and
             # the five scope facts, and nothing else. `parent` is not a field for a physical entry: the
             # provider declares no parent attribute on `panos_ethernet_interface`, and the name states the
             # parent part. The zone and the virtual router are read from the other side (`panos_zone` and
@@ -1579,7 +1578,7 @@ class PanoramaParser:
 
             interfaces.append(iface_obj)
 
-            # F3.3: subinterface units are individual entries. The parent is
+            # Subinterface units are individual entries. The parent is
             # the physical entry name; the unit name is the tag.
             for unit in iface.findall("units/entry"):
                 unit_name = unit.get("name")
@@ -1626,7 +1625,7 @@ class PanoramaParser:
                     "management_profile": None,
                     "comment": self._get_text(iface, "comment"),
                     "tag": self._interface_tag(iface, name),
-                    # F4.4: `parent` is not a field for a nested-block entry, so this object carries no key
+                    # `parent` is not a field for a nested-block entry, so this object carries no key
                     # for it: the pinned provider declares no `parent` attribute on `panos_ethernet_interface`,
                     # and for a unit name the child's own name states the parent part (`ethernet1/4.1` is unit 1
                     # of `ethernet1/4`). The entry line therefore names only the fields the print reads: `mode`
@@ -1750,7 +1749,7 @@ class PanoramaParser:
                     "comment": self._get_text(iface, "comment"),
                     # An aggregate entry name can already be a subinterface
                     # (ae1.101); the parent is the aggregate group name and the
-                    # unit number is the tag (F3.3).
+                    # unit number is the tag.
                     "parent": name.split(".")[0] if "." in name else None,
                     "tag": self._interface_tag(iface, name),
                 },
@@ -1777,7 +1776,7 @@ class PanoramaParser:
                 for unit in l3.findall(".//units/entry"):
                     unit_name = unit.get("name")
                     if not unit_name:
-                        # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                        # The entry was read, so the record holds it even when the name guard skips it.
                         self.mark_skipped(unit, "entry has no name attribute")
                         continue
 
@@ -1808,7 +1807,7 @@ class PanoramaParser:
                 iface_obj["mode"] = "layer2"
 
             # Append the parent entry before its units so the unit's parent
-            # reference resolves to a declared resource (F2.6 rule).
+            # reference resolves to a declared resource (rule).
             interfaces.append(iface_obj)
             interfaces.extend(units)
 
@@ -1866,7 +1865,7 @@ class PanoramaParser:
         for route in router.findall(".//routing-table/ip/static-route/entry"):
             route_name = route.get("name")
             if not route_name:
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 self.mark_skipped(route, "entry has no name attribute")
                 continue
             static_routes.append(
@@ -1881,15 +1880,15 @@ class PanoramaParser:
                     },
                 )
             )
-        # F4.3, `docs/ARCHITECTURE.md` §4.9: the static routes this parse models are the entries under
+        # `docs/ARCHITECTURE.md` §4.9: the static routes this parse models are the entries under
         # `routing-table/ip/static-route`, the shape the row states. A `protocol/static-routes` entry is a
         # level `PROTOCOL_SHAPE` states no row for, so it cannot be modeled; the parse records each entry it
         # reads as skipped, and the record names the level.
         for entry in router.findall(".//protocol/static-routes/entry"):
             self.mark_skipped(entry, "no row states the protocol/static-routes level")
-        # F7.1, F7.2: `protocol` is a captured field of the router entry, so the entry keeps one mark and the
+        # `protocol` is a captured field of the router entry, so the entry keeps one mark and the
         # protocol levels are the properties of that one entry. Each level is built by the parse method the
-        # `protocol` row names, in the table order, so this method states no field name of its own (F7.5).
+        # `protocol` row names, in the table order, so this method states no field name of its own.
         return {
             "name": router.get("name"),
             **self.identity_of(router),
@@ -1904,7 +1903,7 @@ class PanoramaParser:
     def _parse_routers(self, container_tag: str, next_hop_tag: str, router_type: str | None = None) -> list[dict]:
         """Parse every router of one kind, whatever scope it lives in.
 
-        F3.5: one path, `.//network/<kind>/entry`, covers every place a
+        One path, `.//network/<kind>/entry`, covers every place a
         PAN-OS export puts a router, and each entry's identity comes from
         its own ancestors:
 
@@ -1918,12 +1917,12 @@ class PanoramaParser:
         devices/entry/<D>/network, the shape a firewall's own config export
         and a template's device config use. Each entry is visited once, so
         no name-based dedup is needed and same-name routers in different
-        scopes all survive (F3.1).
+        scopes all survive.
         """
         routers = []
         for elem in self.root.findall(f".//network/{container_tag}/entry"):
             if not elem.get("name"):
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 self.mark_skipped(elem, "entry has no name attribute")
                 continue
             obj = self.mark(elem, self._parse_router(elem, next_hop_tag))
@@ -1947,13 +1946,13 @@ class PanoramaParser:
         return self._parse_routers("logical-router", "next-lr", router_type="logical")
 
     def parse_security_profiles(self) -> dict[str, list[dict]]:
-        """Read the seven security profile containers (F15.1, F16.1).
+        """Read the seven security profile containers.
 
         The seven paths are the `CONTAINER_TABLE` rows, which are the entry rows of `PROFILE_SHAPE`. Six name the
         group the export holds them in and the seventh names the element itself, because that category sits outside
         the group, so the method reads every path the same way and states no path of its own. Each entry is the
-        object one resource block prints, so it carries the five scope facts and is marked here (F4.3 rule 1). The
-        levels inside an entry are read through the table, so this method states no field name (F7.1 rule).
+        object one resource block prints, so it carries the five scope facts and is marked here (rule 1). The
+        levels inside an entry are read through the table, so this method states no field name (rule).
 
         A choice inside an entry is read by the choice rule, which states the reason the mapping cannot name the
         value when the export names an alternative the row does not select; an entry with that reason is marked
@@ -1964,7 +1963,7 @@ class PanoramaParser:
         """
         table = resource_mapping.PROFILE_TABLE
         profiles = {}
-        # The paths are read through the table, so the method states no path of its own (F7.1).
+        # The paths are read through the table, so the method states no path of its own.
         for path in resource_mapping.PROFILE_PATHS:
             entries = []
             for container in self.root.findall(f".//{path}"):
@@ -1976,7 +1975,7 @@ class PanoramaParser:
                     detail = self._protocol_body(path, entry, captured, table)
                     marked = self.mark(entry, captured, detail, destination="report" if detail else None)
                     # The print reads the list this method returns, so an entry with the reason prints no block,
-                    # the same rule `_protocol_entries` states for an entry inside an entry (F15.1).
+                    # the same rule `_protocol_entries` states for an entry inside an entry.
                     if not detail:
                         entries.append(marked)
             profiles[path] = entries
@@ -1985,7 +1984,7 @@ class PanoramaParser:
     def parse_security_profile_groups(self) -> list[dict]:
         """Parse security profile groups.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name); single pass, no name dedup.
         """
         groups = []
@@ -2008,7 +2007,7 @@ class PanoramaParser:
                         "url_filtering": self._get_members(grp, "url-filtering"),
                         "file_blocking": self._get_members(grp, "file-blocking"),
                         "wildfire_analysis": self._get_members(grp, "wildfire-analysis"),
-                        # F4.4: the row names the property, so the flag is read through the same helper as
+                        # The row names the property, so the flag is read through the same helper as
                         # the other fields of this entry
                         "disable_override": self._get_text(grp, "disable-override"),
                     },
@@ -2018,11 +2017,11 @@ class PanoramaParser:
         return groups
 
     def parse_log_settings(self) -> dict[str, list[dict]]:
-        """Read the log forwarding container (Epic 18).
+        """Read the log forwarding container.
 
         The one path is the entry row of `LOG_FORWARDING_SHAPE`, read through `LOG_FORWARDING_PATHS`, so the method
-        states no path of its own (F7.1 rule). Each entry is the object one resource block prints, so it carries the
-        five scope facts and is marked here (F4.3 rule 1), and the levels inside the entry are read through the
+        states no path of its own (rule). Each entry is the object one resource block prints, so it carries the
+        five scope facts and is marked here (rule 1), and the levels inside the entry are read through the
         table, so the method states no field name either.
 
         A choice inside an entry is read by the choice rule, which states the reason the mapping cannot name the
@@ -2035,13 +2034,13 @@ class PanoramaParser:
         table = resource_mapping.LOG_FORWARDING_TABLE
         profiles = {}
 
-        # The path is read through the table, so the method states no path of its own (F7.1).
+        # The path is read through the table, so the method states no path of its own.
         for path in resource_mapping.LOG_FORWARDING_PATHS:
             entries = []
             for container in self.root.findall(f".//{path}"):
                 for entry in container.findall("./entry"):
                     if not entry.get("name"):
-                        # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                        # The entry was read, so the record holds it even when the name guard skips it.
                         self.mark_skipped(entry, "entry has no name attribute")
                         continue
                     captured = self._protocol_level(entry, path, True, table)
@@ -2058,7 +2057,7 @@ class PanoramaParser:
     def parse_qos_profiles(self) -> list[dict]:
         """Parse QoS profiles.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name); single pass, no name dedup.
         """
         profiles = []
@@ -2075,7 +2074,7 @@ class PanoramaParser:
             for cls in prof.findall(".//class/entry"):
                 cls_name = cls.get("name")
                 if not cls_name:
-                    # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                    # The entry was read, so the record holds it even when the name guard skips it.
                     # A class entry is inside the profile entry, so the report shows it as the count on the
                     # parent row instead of a line of its own.
                     self.mark_skipped(cls, "entry has no name attribute")
@@ -2089,7 +2088,7 @@ class PanoramaParser:
     def parse_tunnel_monitor_profiles(self) -> list[dict]:
         """Parse tunnel monitor profiles.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name). The two paths are disjoint XML
         locations (GlobalProtect gateway vs plain tunnel-monitor), so both
         are kept and each entry is visited exactly once.
@@ -2105,7 +2104,7 @@ class PanoramaParser:
             for prof in self.root.findall(path):
                 name = prof.get("name")
                 if not name:
-                    # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                    # The entry was read, so the record holds it even when the name guard skips it.
                     self.mark_skipped(prof, "entry has no name attribute")
                     continue
 
@@ -2125,7 +2124,7 @@ class PanoramaParser:
         return profiles
 
     def parse_pbf_monitor_profiles(self) -> list[dict]:
-        """Parse PBF path monitoring profiles (F2.9)
+        """Parse PBF path monitoring profiles
 
         These live at network/profiles/monitor-profile and are referenced by
         PBF rule path monitoring. The provider manages them as
@@ -2136,7 +2135,7 @@ class PanoramaParser:
         resource and goes to the manual setup report instead. The v2 schema
         has no description attribute, so none is captured.
 
-        F3.1: one object per XML entry, keyed by
+        One object per XML entry, keyed by
         (device group, vsys, type, name); single pass, no name dedup.
         """
         profiles = []
@@ -2164,11 +2163,11 @@ class PanoramaParser:
         return profiles
 
     def parse_certificates(self) -> list[dict]:
-        """Read the certificate entries (F7.14).
+        """Read the certificate entries.
 
         `certificate` is a section, so the entry is the object one resource block prints and it carries the
         five scope facts. The levels inside the entry are property levels, so they are read through
-        `CERTIFICATE_SHAPE` and this method states no field name (F7.1 rule).
+        `CERTIFICATE_SHAPE` and this method states no field name (rule).
 
         `local` is the one level the export states by presence, because the provider reads it as exactly one
         of `pem` or `pkcs12`, so the row states no field and `_protocol_body` fills the choice from the
@@ -2179,7 +2178,7 @@ class PanoramaParser:
         entries = []
         for container in self.root.findall(".//certificate"):
             # `certificate` is also the name of a field inside `local`, and an entry inside a config-object
-            # entry is a property level, so only the section container is read here (F4.2).
+            # entry is a property level, so only the section container is read here.
             if not container_coverage.is_section(container, self.parent_map, self.source):
                 continue
             for entry in container.findall("./entry"):
@@ -2192,7 +2191,7 @@ class PanoramaParser:
         return entries
 
     def parse_certificate_profiles(self) -> list[dict]:
-        """Read the certificate profile entries (F7.14).
+        """Read the certificate profile entries.
 
         The profile is a section of its own, because the export spells it as `certificate/profile/entry`: no
         config-object entry lies between the container and a config root, so the entry is the object the block
@@ -2201,7 +2200,7 @@ class PanoramaParser:
         The profile's `certificate` level is a `string_list` the provider reads as objects with fields, so the
         export holds one entry per object. This method states the path the table names for that level and the
         shared reader fills it with the entries, the same rule `parse_ospf` states for `export_rules`: the field
-        name comes from the path, so nothing is spelled (F7.1 rule). Each object is a property level of the
+        name comes from the path, so nothing is spelled (rule). Each object is a property level of the
         profile entry, so the property scan measures the profile against its row and the container table names
         the objects as a nested block inside the profile block. The whole entry is readable, which is why the
         type is emitted and not reported: the `NOT_EMITTED_TYPES` reason (the body is not parsed) does not hold
@@ -2213,7 +2212,7 @@ class PanoramaParser:
         field = self._protocol_field_name(entry_list_path, table)
         entries = []
         # The path is the table's spelling, so the container is read through the one rule that turns a table
-        # name into the tag the input spells (F7.3).
+        # name into the tag the input spells.
         for container in self.root.findall(f".//{self._protocol_xml_name(path, table=table)}"):
             for entry in container.findall("./entry"):
                 if not entry.get("name"):
@@ -2230,7 +2229,7 @@ class PanoramaParser:
         return entries
 
     def parse_bgp(self, router: ET.Element) -> dict:
-        """Build the `bgp` level of one router's protocol object (F7.1).
+        """Build the `bgp` level of one router's protocol object.
 
         The router entry is marked once by `_parse_router`, so this method fills the `protocol` field of
         that mark instead of keeping a record of its own. Every captured field is a field
@@ -2245,7 +2244,7 @@ class PanoramaParser:
         an entry the `.tf` cannot express is marked for the report and is not put in the printed list, so
         the report names it and the file holds no half of it.
 
-        F7.10: the five `bool` fields and the two single-object levels the row now states are read by
+        The five `bool` fields and the two single-object levels the row now states are read by
         `_protocol_level`, so this method states no path for them. `dampening_profile` is the entry level the
         row states, so this method states its path and `_protocol_branch` fills it.
         """
@@ -2261,7 +2260,7 @@ class PanoramaParser:
         for group in bgp.findall(".//peer-group/entry"):
             name = group.get("name")
             if not name:
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 self.mark_skipped(group, "entry has no name attribute")
                 continue
             captured = self._protocol_level(group, group_path)
@@ -2287,7 +2286,7 @@ class PanoramaParser:
             for peer in group.findall("./peer/entry"):
                 peer_name = peer.get("name")
                 if not peer_name:
-                    # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                    # The entry was read, so the record holds it even when the name guard skips it.
                     self.mark_skipped(peer, "entry has no name attribute")
                     continue
                 entry[self._protocol_field_name(peer_path)].append(
@@ -2297,14 +2296,14 @@ class PanoramaParser:
         for peer in bgp.findall("./peer/entry"):
             name = peer.get("name")
             if not name:
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 self.mark_skipped(peer, "entry has no name attribute")
                 continue
             captured = self._protocol_level(peer, peer_path)
             group = self._get_text(peer, "peer-group")
             if group in groups:
                 # The name reference is recorded on the parent entry, which is the peer group that
-                # holds it, so the entry keeps one mark (F4.3 rule 3).
+                # holds it, so the entry keeps one mark (rule 3).
                 groups[group][self._protocol_field_name(peer_path)].append(self.mark(peer, captured))
             else:
                 # The provider has no peer outside a peer group, so this one cannot be expressed.
@@ -2313,13 +2312,13 @@ class PanoramaParser:
         for rule in bgp.findall(".//redist-rules/entry"):
             rule_name = rule.get("name")
             if not rule_name:
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 self.mark_skipped(rule, "entry has no name attribute")
                 continue
             level[self._protocol_field_name(redist_path)].append(
                 self.mark(rule, self._protocol_level(rule, redist_path))
             )
-        # F7.6: the `policy` level and its subtree are read through the table. The four levels inside it that
+        # The `policy` level and its subtree are read through the table. The four levels inside it that
         # hold entries are the levels the container table names, so this method states their paths; a level
         # inside an entry is filled by `_protocol_body`, which reaches it through the table and so states no
         # path, and the container table states no row for it.
@@ -2335,24 +2334,24 @@ class PanoramaParser:
             ):
                 self._protocol_branch(policy_path, policy_level, policy, path)
             level[self._protocol_field_name(policy_path)] = policy_level
-        # F7.7: `auth_profile` is an entry level the row states as a `string_list` field, so the same rule
+        # `auth_profile` is an entry level the row states as a `string_list` field, so the same rule
         # fills it. The path is the only name this method states; `secret` is read as a field, and the print
         # site turns it into the variable reference.
         self._protocol_branch(bgp_path, level, bgp, "protocol/bgp/auth_profile")
-        # F7.10: `dampening_profile` is the other entry level this method fills through the table. The five
+        # `dampening_profile` is the other entry level this method fills through the table. The five
         # `bool` fields and the two single-object levels are row fields, so `_protocol_level` reads them with no
         # field name of its own, and the levels inside `routing_options` hold no entry.
         self._protocol_branch(bgp_path, level, bgp, "protocol/bgp/dampening_profile")
         return level
 
     def parse_ospf(self, router: ET.Element) -> dict:
-        """Build the `ospf` level of one router's protocol object (F7.1, F7.9).
+        """Build the `ospf` level of one router's protocol object.
 
         The area rule is `_protocol_areas`, the same reader `parse_ospfv3` uses. An interface at the
         `protocol/ospf` level has no provider field, so it is marked for the report and the manual report
         prints it.
 
-        F7.9: the three `bool` fields and the three single-object levels are fields the row states, so
+        The three `bool` fields and the three single-object levels are fields the row states, so
         `_protocol_level` reads them with no field name of its own. `export_rules` is a `string_list` level,
         so this method states its path and `_protocol_branch` fills it with the entries the export holds, the
         same rule `parse_ospfv3` uses.
@@ -2365,7 +2364,7 @@ class PanoramaParser:
         for iface in ospf.findall("./interface/entry"):
             iface_name = iface.get("name")
             if not iface_name:
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 self.mark_skipped(iface, "entry has no name attribute")
                 continue
             # The provider declares an interface only inside an area, so an interface at the OSPF level
@@ -2373,25 +2372,25 @@ class PanoramaParser:
             # states no detail of its own.
             captured, _ = self._protocol_interface(iface, ospf_path)
             self.mark(iface, captured, destination="report")
-        # F7.7: `auth_profile` is an entry level the row states as a `string_list` field, so the same rule
+        # `auth_profile` is an entry level the row states as a `string_list` field, so the same rule
         # fills it, and `md5` is the entry level inside the profile entry that `_protocol_body` fills through
         # the table. The path is the only name this method states.
         self._protocol_branch(ospf_path, level, ospf, "protocol/ospf/auth_profile")
-        # F7.9: `export_rules` is the other entry level this method fills through the table. The three
+        # `export_rules` is the other entry level this method fills through the table. The three
         # single-object levels hold no entry, so they are read by `_protocol_level` through the row fields,
         # and this method states no path for them.
         self._protocol_branch(ospf_path, level, ospf, "protocol/ospf/export_rules")
         return level
 
     def parse_ospfv3(self, router: ET.Element) -> dict:
-        """Build the `ospfv3` level of one router's protocol object (F7.2, F7.3).
+        """Build the `ospfv3` level of one router's protocol object.
 
         The same reader as `parse_ospf`, because the provider declares the same fields for the two area
         subtrees. An interface at the `protocol/ospfv3` level has no provider field, so the report names it.
         A level the shape table states no row for is read by no method, so the levels this feature does not
         read print nothing (`backlog.md`).
 
-        F7.3: the three single-object levels are read by `_protocol_level`, because the row states them as
+        The three single-object levels are read by `_protocol_level`, because the row states them as
         fields of this level. `export_rules` is a `string_list`, so this method fills it with the entries the
         export holds, the same rule as `parse_bgp` for `redist_rules`.
         """
@@ -2404,7 +2403,7 @@ class PanoramaParser:
         for rule in ospfv3.findall(".//export-rules/entry"):
             rule_name = rule.get("name")
             if not rule_name:
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 self.mark_skipped(rule, "entry has no name attribute")
                 continue
             level[self._protocol_field_name(export_path)].append(
@@ -2413,21 +2412,21 @@ class PanoramaParser:
         for iface in ospfv3.findall("./interface/entry"):
             iface_name = iface.get("name")
             if not iface_name:
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 self.mark_skipped(iface, "entry has no name attribute")
                 continue
             # The provider declares an interface only inside an area, so an interface at the level cannot be
             # expressed and the manual report prints it, the same rule as `parse_ospf`.
             captured, _ = self._protocol_interface(iface, ospfv3_path)
             self.mark(iface, captured, destination="report")
-        # F7.7: `auth_profile` is the entry level this method reads, and the choice levels inside the entry
+        # `auth_profile` is the entry level this method reads, and the choice levels inside the entry
         # (`ah`, `esp/authentication`) and the object level `esp/encryption` are filled by `_protocol_body`,
         # which reaches them through the table, so this method states no path for them.
         self._protocol_branch(ospfv3_path, level, ospfv3, "protocol/ospfv3/auth_profile")
         return level
 
     def parse_rip(self, router: ET.Element) -> dict:
-        """Build the `rip` level of one router's protocol object (F7.5).
+        """Build the `rip` level of one router's protocol object.
 
         The same rule as the other routing levels: every captured field is a field `PROTOCOL_SHAPE` declares
         for the level, the method states a level as a table path, and `_protocol_field_name` and
@@ -2438,7 +2437,7 @@ class PanoramaParser:
         name-keyed list as an entry. An interface entry holds its `default_route` choice inside itself, so
         `_protocol_body` fills it, and an entry whose choice element states none of the alternatives the
         provider requires is marked for the report and not put in the printed list. The choice level itself is
-        not required, so an entry that states no choice element prints no field for it. F7.7: `auth_profile` is
+        not required, so an entry that states no choice element prints no field for it. `auth_profile` is
         the level this method reads through `_protocol_branch`, so the print site names the entry's variable
         for `key` and `password`.
         """
@@ -2453,13 +2452,13 @@ class PanoramaParser:
             (rule_path, rip.findall(".//export-rules/entry")),
         ):
             self._protocol_entries(path, level[self._protocol_field_name(path)], entries)
-        # F7.7: `auth_profile` is the entry level the row states as a `string_list` field, so the same rule
+        # `auth_profile` is the entry level the row states as a `string_list` field, so the same rule
         # fills it, and `md5` inside the profile entry is filled by `_protocol_body` through the table.
         self._protocol_branch(rip_path, level, rip, "protocol/rip/auth_profile")
         return level
 
     def parse_redist_profile(self, router: ET.Element) -> list:
-        """Build the entries of one router's `redist_profile` level (F7.10).
+        """Build the entries of one router's `redist_profile` level.
 
         The `protocol` row states this level as a `string_list` field, so `_parse_router` calls this method by
         the field's name. The path is the only name this method states: `_protocol_entry_level` reads each entry
@@ -2469,7 +2468,7 @@ class PanoramaParser:
         return self._protocol_entry_level(router, "protocol/redist_profile")
 
     def parse_redist_profile_ipv6(self, router: ET.Element) -> list:
-        """The same shape for the IPv6 list, read through the row the table states for it (F7.10).
+        """The same shape for the IPv6 list, read through the row the table states for it.
 
         The two rows differ by one field: the provider names the routing level inside `filter` as `ospf` for the
         IPv4 list and `ospfv3` for the IPv6 list, so the reader states two paths and spells no field name.
@@ -2477,14 +2476,14 @@ class PanoramaParser:
         return self._protocol_entry_level(router, "protocol/redist_profile_ipv6")
 
     def _protocol_areas(self, container: ET.Element, base: str) -> dict:
-        """One routing level and its area entries, read as `PROTOCOL_SHAPE` states them (F7.1, F7.2).
+        """One routing level and its area entries, read as `PROTOCOL_SHAPE` states them.
 
         `base` is the table path of the level, so the reader states a level as a path and never spells a
         field name: the key a level dict holds is the field the path names, the same rule as `parse_bgp`.
 
         A PAN-OS export states the area type as a flag element inside `type`, so the report value is the
         flag's tag and the mapping for this level is the identity. The fields of the chosen body live inside
-        that body, so the chosen element is the holder `_protocol_choice` reads. F7.4 adds the two shapes the
+        that body, so the chosen element is the holder `_protocol_choice` reads. The two shapes the
         body holds: the `default_route` choice, and the entries of `nssa_ext_range`.
 
         An entry that prints inside the area is the entry this method reads: a `range` entry, a
@@ -2501,7 +2500,7 @@ class PanoramaParser:
         for area in container.findall(".//area/entry"):
             name = area.get("name")
             if not name:
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 self.mark_skipped(area, "entry has no name attribute")
                 continue
             captured = self._protocol_level(area, area_path)
@@ -2526,7 +2525,7 @@ class PanoramaParser:
             for iface in area.findall("./interface/entry"):
                 iface_name = iface.get("name")
                 if not iface_name:
-                    # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                    # The entry was read, so the record holds it even when the name guard skips it.
                     self.mark_skipped(iface, "entry has no name attribute")
                     continue
                 captured_iface, reason = self._protocol_interface(iface, base)
@@ -2541,7 +2540,7 @@ class PanoramaParser:
         return level
 
     def _protocol_branch(self, base: str, level: dict, element: ET.Element, path: str) -> None:
-        """Fill one entry level that lives inside a level dict (F7.6).
+        """Fill one entry level that lives inside a level dict.
 
         `level` is the dict `_protocol_level` read for `base`, and `path` is the table path of the entry level.
         The segments between them are the field names the rows declare, so this rule states no field name of
@@ -2561,7 +2560,7 @@ class PanoramaParser:
         self._protocol_entries(path, holder[self._protocol_field_name(path)], entries)
 
     def _protocol_entry_level(self, router: ET.Element, path: str) -> list:
-        """The entries of one entry level that the `protocol` row states as a field (F7.10).
+        """The entries of one entry level that the `protocol` row states as a field.
 
         `path` is the table path, so the caller states a path and no field name: the element it reads is the
         element the last segment names, and the entries go through `_protocol_entries`, the same rule the routing
@@ -2580,7 +2579,7 @@ class PanoramaParser:
     def _protocol_entries(
         self, path: str, holder: list, entries, table: resource_mapping.ShapeTable | None = None
     ) -> None:
-        """The entries of a `string_list` level, marked and put in the list that holds them (F7.4, F7.5).
+        """The entries of a `string_list` level, marked and put in the list that holds them.
 
         `holder` is the list the field the path names holds in the object that owns it, so the caller states
         the path once and this method never spells a field name. An entry fills the two shapes a level dict
@@ -2592,7 +2591,7 @@ class PanoramaParser:
         table = table or resource_mapping.PROTOCOL_TABLE
         for entry in entries:
             if not entry.get("name"):
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 # A nameless entry inside a config-object entry is a property level, so the report shows
                 # it as the count on the parent row instead of a line of its own.
                 self.mark_skipped(entry, "entry has no name attribute")
@@ -2613,7 +2612,7 @@ class PanoramaParser:
         table: resource_mapping.ShapeTable | None = None,
         unread: dict | None = None,
     ) -> str:
-        """The shapes inside a level that a level dict cannot hold (F7.4, F7.5, F7.6).
+        """The shapes inside a level that a level dict cannot hold.
 
         `_protocol_level` read the level's fields, so a `one_of` field is the choice it read from the element
         and a `string_list` field is the empty list it states. This fills the three: the choice the export
@@ -2624,11 +2623,11 @@ class PanoramaParser:
         so a level that states none prints nothing, and the detail the mapping cannot state is captured here
         because the entry is the object the ledger marks. The reason a level inside the entry states is read up
         through this rule to the entry that holds it, which is why the print that takes the returned list prints
-        no block for an entry the table cannot state (F15.1). A `member_list` field and a `block` field hold no
+        no block for an entry the table cannot state. A `member_list` field and a `block` field hold no
         entries, so `_protocol_level` reads them and this rule states nothing for them.
 
         `unread` is the fact set the entry level holds, so a `number` text read at a level under the entry is
-        stated for the entry line (F7.1 rule 11). The set is read off the dict the entry level built; an entry
+        stated for the entry line (rule 11). The set is read off the dict the entry level built; an entry
         inside the entry is its own marked object, so it is read with its own set.
         """
         table = table or resource_mapping.PROTOCOL_TABLE
@@ -2646,13 +2645,13 @@ class PanoramaParser:
                 detail = detail or reason
             elif shape == "string_list":
                 # The entries a level holds are its own children, so an entry inside an entry belongs to the
-                # level that names it and not to the one above it (F7.6).
+                # level that names it and not to the one above it.
                 self._protocol_entries(entry_path, fields[field], element.findall("./entry"), table)
             elif shape == "object":
-                # F7.6: a level dict is not an entry, so the entries a `string_list` field holds live under the
+                # A level dict is not an entry, so the entries a `string_list` field holds live under the
                 # element this field names. The same rule fills them, through the path the field names, and the
                 # reason a level inside the entry states is read up to here, because the entry is the object the
-                # ledger marks and the object the print reads (F15.1).
+                # ledger marks and the object the print reads.
                 detail = detail or self._protocol_body(entry_path, element, fields[field], table, unread)
         return detail
 
@@ -2664,7 +2663,7 @@ class PanoramaParser:
         unread: dict | None = None,
         level: ET.Element | None = None,
     ) -> tuple:
-        """The one key a `one_of` level states when the export states the level by presence (F7.4, F7.5).
+        """The one key a `one_of` level states when the export states the level by presence.
 
         The export holds the choice as the element under the level, so the value is that element's tag and
         the holder is that element: `advertise` or `no` for a default route. `selects` is the one lookup, so
@@ -2672,9 +2671,9 @@ class PanoramaParser:
         level element with no text and no child states none of the alternatives the provider requires, so the
         mapping cannot state a key for it and the caller marks the entry with that reason. `unread` is the fact
         set the caller holds for the entry, so a field alternative the `number` rule cannot read is stated for
-        the entry line (F7.1 rule 11).
+        the entry line (rule 11).
 
-        F15.2: an element that holds text states the choice with that text, which is the shape a profile entry
+        An element that holds text states the choice with that text, which is the shape a profile entry
         uses (`<action>default</action>`), so the value is the text when the element has text and the child tag
         when it has none. The two cases put the alternative's value in different places: a text-stated choice
         keeps the level's fields at the level, so `level` is the element the caller read the row's fields from
@@ -2693,7 +2692,7 @@ class PanoramaParser:
     def _protocol_presence_fields(
         self, path: str, captured: dict, table: resource_mapping.ShapeTable | None = None
     ) -> str:
-        """The reason an entry that states a presence choice states none of its alternatives (F7.1, F7.4).
+        """The reason an entry that states a presence choice states none of its alternatives.
 
         The provider requires exactly one, so the alternatives are the `block` fields the row states: the
         rule reads the table, and a `range` entry and an `nssa_ext_range` entry are the same shape. A level
@@ -2708,7 +2707,7 @@ class PanoramaParser:
     def _protocol_interface(
         self, iface: ET.Element, base: str, table: resource_mapping.ShapeTable | None = None
     ) -> tuple:
-        """One interface entry, read as the shape table names its fields (F7.1, F7.2).
+        """One interface entry, read as the shape table names its fields.
 
         The provider declares an interface only inside an area, so the area-interface row is the only
         interface shape row for a routing level, and an interface the export places at the level itself is
@@ -2733,7 +2732,7 @@ class PanoramaParser:
 
     @staticmethod
     def _protocol_field_name(path: str, table: resource_mapping.ShapeTable | None = None) -> str:
-        """The field name a `PROTOCOL_SHAPE` path names, which is the last part of the path (F7.1).
+        """The field name a `PROTOCOL_SHAPE` path names, which is the last part of the path.
 
         The parse methods state a level as a path, so the key they write is the field the path names: the
         captured dict and the printed dict hold the table's names, not a spelling of their own.
@@ -2751,19 +2750,19 @@ class PanoramaParser:
         stated_by_text: bool = False,
         choice_text: str = "",
     ) -> tuple:
-        """The one key a `one_of` level states, as `({the report value: the alternative's value}, detail)` (F7.1).
+        """The one key a `one_of` level states, as `({the report value: the alternative's value}, detail)`.
 
         `level` is the element the choice lives under and `holder` is the element the alternative's fields live
         in, because the export puts them at the entry's own level for a BGP peer group and inside the chosen
-        element for an area type. F7.6: the alternatives are the attributes the row states, so an alternative
+        element for an area type. The alternatives are the attributes the row states, so an alternative
         can be a value instead of a level. When the row states it as a field, the field reader reads it from
         `level`, and when the row states it as a level, the level reader reads it from `holder`. `detail` is the
         reason the mapping cannot state the value, which is empty for a value it can state: the caller marks
         the entry for the report with it, because a one-of level with no key prints nothing. `unread` is the fact
         set the caller holds for the entry, so the alternative's field reader can state a `number` text it cannot
-        read (F7.1 rule 11).
+        read (rule 11).
 
-        `stated_by_text` is the F15.2 case: `report_value` came from the element's text, so no element names the
+        `stated_by_text` is the case: `report_value` came from the element's text, so no element names the
         alternative. A `block` alternative is then the empty object, because the text that named it is the
         statement that the entry stated that alternative, which is the same value the presence rule reads for a
         `block` field from the element the alternative names. `choice_text` is that text, which is also the value a
@@ -2786,7 +2785,7 @@ class PanoramaParser:
             field = self._protocol_field_name(f"{path}/{chosen}", table)
             word = row["fields"][chosen]
             if stated_by_text:
-                # F15.2: the entry named the alternative with the element's text, so the text is the value the
+                # The entry named the alternative with the element's text, so the text is the value the
                 # word states for it when the entry also states no element for the alternative. An element the
                 # entry does state is read first, which is how the export keeps a value separate from the choice
                 # that named it. A level word has no fields to read when no element names the alternative, so the
@@ -2836,7 +2835,7 @@ class PanoramaParser:
         table: resource_mapping.ShapeTable | None = None,
         unread: dict | None = None,
     ) -> dict:
-        """Read one protocol level as `PROTOCOL_SHAPE` names its fields (F7.1).
+        """Read one protocol level as `PROTOCOL_SHAPE` names its fields.
 
         The shape table is the only thing that states a level's fields and shapes, so the emitter, the gate
         rule and the property scan read the same names. A `string_list` level is filled by the caller,
@@ -2851,17 +2850,17 @@ class PanoramaParser:
         read is stated once for the entry line. The entry level owns the set, because that level is the object the
         ledger marks and the object the report prints, so the set is created there and shared down the levels
         inside the entry. An entry inside an entry is its own marked object, so it owns its own set, and the fact
-        read for it prints on the line of the entry that lists it (F7.1 rule 11).
+        read for it prints on the line of the entry that lists it (rule 11).
         """
         table = table or resource_mapping.PROTOCOL_TABLE
         row = table.row(path)
         if row["shape"] == "block":
             # A `block` level states no field, so the value is the empty object the export stated by
-            # presence, the same rule as a `block` field (F7.1).
+            # presence, the same rule as a `block` field.
             return HclRef("{}")
         level = {}
         if facts and entry is not None and entry.tag == "entry":
-            # F3.10: a protocol entry is an object the ledger records, so it carries the five scope facts
+            # A protocol entry is an object the ledger records, so it carries the five scope facts
             # of the router that holds it, and the fact set the report reads. A container level (`bgp`, `ospf`)
             # is not an entry, and the emitter places only the router, so that level holds no facts.
             unread = level.setdefault(entry_coverage.NUMBER_TEXT_NOT_READ, {})
@@ -2871,12 +2870,12 @@ class PanoramaParser:
             elif shape == "one_of":
                 sub = table.row(f"{path}/{field}")
                 if sub["fields"]:
-                    # F7.6: the row states its alternatives as its own fields, so the level reads the one the
+                    # The row states its alternatives as its own fields, so the level reads the one the
                     # element holds. A row that states no field leaves the choice to the caller, because the
                     # alternative there is a level the export states by presence.
                     element = entry.find(self._protocol_xml_name(field, path, table)) if entry is not None else None
                     level[field] = (
-                        # F15.2: `entry` is the element this level's fields are read from, so a choice stated as
+                        # `entry` is the element this level's fields are read from, so a choice stated as
                         # the element's text reads its alternative from the level.
                         self._protocol_presence_choice(f"{path}/{field}", element, table, unread, entry)[0]
                         if element is not None
@@ -2897,12 +2896,12 @@ class PanoramaParser:
 
     @staticmethod
     def _protocol_xml_name(field: str, path: str = "", table: resource_mapping.ShapeTable | None = None) -> str:
-        """The XML element name for a `PROTOCOL_SHAPE` field name (F7.1).
+        """The XML element name for a `PROTOCOL_SHAPE` field name.
 
         A PAN-OS export spells a field with `-` where the provider schema spells it with `_`, so the shape
         table states the provider spelling and this is the one rule that turns it into the element name. The
         one exception is `resource_mapping.XML_NAME_EXCEPTIONS`, because the provider splits an initialism the
-        export does not (F7.3).
+        export does not.
         """
         return (table or resource_mapping.PROTOCOL_TABLE).xml_name(field, path)
 
@@ -2910,7 +2909,7 @@ class PanoramaParser:
     def _number_from_text(text: str, field: str, unread: dict | None):
         """The `number` rule, read from text, which is the same text the field reader reads from an element.
 
-        The choice rule reads a leaf alternative from the level's text instead of from a child element (F15.2),
+        The choice rule reads a leaf alternative from the level's text instead of from a child element,
         so the number fact needs one owner rather than a second copy of the sign rule. A text the rule cannot
         read is stated once for the entry line, the fact `docs/ARCHITECTURE.md` §4.9 rule 11 states, and the
         value answer stays the no-value answer.
@@ -2929,7 +2928,7 @@ class PanoramaParser:
         shape: str,
         unread: dict | None = None,
     ):
-        """One protocol field, read as the shape table states it (F7.1), through the one text rule.
+        """One protocol field, read as the shape table states it, through the one text rule.
 
         `unread` is the fact set the shape-field reader holds for the entry it marks, so the reading rule can
         state a fact about the text it cannot read. It records nothing when no reader holds a set for the entry.
@@ -2937,7 +2936,7 @@ class PanoramaParser:
         if entry is None:
             return ""
         if field == "name":
-            # The entry name inside a list element is the entry's own `name` (F7.1 rule 1).
+            # The entry name inside a list element is the entry's own `name` (rule 1).
             return read_text(entry.get("name")) or ""
         node = entry.find(xml_name)
         text = (read_text(node.text) or "") if node is not None else ""
@@ -2951,32 +2950,32 @@ class PanoramaParser:
             return text == "yes" or not text
         if shape == "number":
             # A signed integer is what the provider reads for a number field, so `set-med -1` is a value.
-            # `isdigit` answers false for the sign, so the sign is read before the digits (F7.1 rule 8).
+            # `isdigit` answers false for the sign, so the sign is read before the digits (rule 8).
             return self._number_from_text(text, field, unread)
         if shape == "block":
             # Presence is the value: the provider reads an empty block as the export having stated it, so
-            # the field prints `{}` when the element is there and prints nothing when it is not (F7.1).
+            # the field prints `{}` when the element is there and prints nothing when it is not.
             return HclRef("{}") if node is not None else ""
         if shape == "member_list":
             # The provider declares this field as `['list', 'string']`, so the value is the members the element
-            # holds: there is no entry and no level row for a member (F7.6).
+            # holds: there is no entry and no level row for a member.
             return [(member.text or "").strip() for member in node.findall("member")] if node is not None else []
         return text
 
     def parse_filter_containers(self) -> dict:
-        """Read the six routing-profile filter containers (F7.8).
+        """Read the six routing-profile filter containers.
 
         The six paths are the six `CONTAINER_TABLE` rows, which are the entry rows of `FILTER_SHAPE`. Each
         entry is the object one resource block prints, so it carries the five scope facts and is marked here
-        (F4.3 rule 1). The levels inside an entry are read through the table, so this method states the paths
-        and no field name (F7.1 rule).
+        (rule 1). The levels inside an entry are read through the table, so this method states the paths
+        and no field name (rule).
 
         The return is `{container path: the entries it holds}`, in the order `FILTER_PATHS` states, so
         `tests/test_multi_vsys_location.py` sees every entry the method read.
         """
         table = resource_mapping.FILTER_TABLE
         containers = {}
-        # The paths are read through the table, so the method states no path of its own (F7.1).
+        # The paths are read through the table, so the method states no path of its own.
         for path in resource_mapping.FILTER_PATHS:
             entries = []
             for container in self.root.findall(f".//{path}"):
@@ -3040,7 +3039,7 @@ class PanoramaParser:
                 for proxy in auto_key.findall(".//proxy-id/entry"):
                     proxy_name = proxy.get("name")
                     if not proxy_name:
-                        # F4.3: the entry was read, so the record holds it even when the name guard skips
+                        # The entry was read, so the record holds it even when the name guard skips
                         # it. A proxy entry sits inside the tunnel entry, so the report counts it on the
                         # parent row instead of printing a line of its own.
                         self.mark_skipped(proxy, "entry has no name attribute")
@@ -3131,7 +3130,7 @@ class PanoramaParser:
                 # Check for pre-shared key (won't have actual value in export for security)
                 if auth.find("pre-shared-key") is not None:
                     # The export states the authentication method, not the key, so the entry records the fact
-                    # and no value: the block prints `PLACEHOLDER_TEXT` for it (F7.7).
+                    # and no value: the block prints `PLACEHOLDER_TEXT` for it.
                     gateway_config["auth_type"] = "pre-shared-key"
                 elif auth.find("certificate") is not None:
                     gateway_config["auth_type"] = "certificate"
@@ -3227,7 +3226,7 @@ class PanoramaParser:
         whitespace between the element and its members for the member form, so this helper takes
         the members when the element holds them. One member is the value the field can hold; more
         than one is the set it cannot hold, so the parse keeps the list and the emitter prints the
-        `# NOTE:` line that names it (F2.9: never a silent drop).
+        `# NOTE:` line that names it (never a silent drop).
 
         The limit is the read: `find` answers one element, so this rule can only hold a field the
         provider declares as one value. A field the provider declares as `['list', 'string']` must be a
@@ -3244,13 +3243,13 @@ class PanoramaParser:
         return members[0] if len(members) == 1 else members
 
     def _list_values(self, element: ET.Element, path: str) -> list[str]:
-        """Read a list field, in either export form (F4.4).
+        """Read a list field, in either export form.
 
         A list field is the values under the element the field names, and the export states them as
         entry children or as member children. Only direct children count, so a container the element
         also holds (a `units` list under `layer3`) cannot reach the parent's list.
 
-        An entry child is an entry the parse reads, so F4.3 rule 1 reaches it: the record holds it, and
+        An entry child is an entry the parse reads, so the mark rule reaches it: the record holds it, and
         one with no name is recorded as skipped. A member child is a value, not an entry, so the rule
         does not reach it.
         """
@@ -3261,7 +3260,7 @@ class PanoramaParser:
         for child in elem.findall("entry"):
             child_name = child.get("name")
             if not child_name:
-                # F4.3: the entry was read, so the record holds it even when the name guard skips it.
+                # The entry was read, so the record holds it even when the name guard skips it.
                 # It sits inside the entry that owns the field, so the report counts it on that row.
                 self.mark_skipped(child, "entry has no name attribute")
                 continue
@@ -3273,7 +3272,7 @@ class PanoramaParser:
 
         The export states the unit tag as a direct child of the entry, or inside the mode block for a
         virtual-wire or tap entry, which `_get_text` cannot read because it reads direct children only.
-        When the export states no tag element, the name carries the unit (F3.3), so the unit part of the
+        When the export states no tag element, the name carries the unit, so the unit part of the
         name is the value the row states.
         """
         tag = entry.find("tag")
@@ -3305,14 +3304,14 @@ class HclRef:
         return self.expr
 
 
-# F2.6: resource types a .name reference may target, in lookup order.
+# Resource types a .name reference may target, in lookup order.
 # Object scopes come before group scopes so a name shared by both
 # resolves to the object (PAN-OS policy-reference semantics).
 ADDR_SCOPES = ("panos_address", "panos_address_group")
 SERVICE_SCOPES = ("panos_service", "panos_service_group")
 ZONE_SCOPES = ("panos_zone",)
 INTERFACE_SCOPES = ("panos_ethernet_interface", "panos_ethernet_layer3_subinterface")
-# F3.3: a subinterface parent can be a physical interface, an aggregate
+# A subinterface parent can be a physical interface, an aggregate
 # group, or an aggregate layer-3 subinterface (ae1.101.20 has parent
 # ae1.101), so parent resolution covers every interface scope.
 IFACE_SCOPES = (
@@ -3326,7 +3325,7 @@ IKE_CRYPTO_SCOPES = ("panos_ike_crypto_profile",)
 IPSEC_CRYPTO_SCOPES = ("panos_ipsec_crypto_profile",)
 IKE_GATEWAY_SCOPES = ("panos_ike_gateway",)
 
-# F5.5: every scope a reference site resolves a name against. A read-through
+# Every scope a reference site resolves a name against. A read-through
 # `data` block exists to answer a name a reference needs, so `--data-blocks`
 # accepts a scope from this set only, and only a scope whose `DATA_SOURCE_SCHEMA`
 # row declares `name`: a data source with no `name` attribute cannot hold the
@@ -3347,10 +3346,10 @@ REFERENCE_SCOPES = tuple(
     )
 )
 
-# F4.4: the field order the manual report line states for an application override rule, which is the
+# The field order the manual report line states for an application override rule, which is the
 # order the report already used for the fields it printed. The report is the only output for this
 # container, so the line prints the fields it reads through the captured object, in this order, and a
-# field the entry carries no value for prints nothing (F4.3 rule 3). `port` and `protocol` are the two
+# field the entry carries no value for prints nothing (rule 3). `port` and `protocol` are the two
 # fields whose empty value the report prints as `any`, because an export that states no value for them
 # means any port or any protocol.
 OVERRIDE_REPORT_FIELDS = (
@@ -3365,14 +3364,14 @@ OVERRIDE_REPORT_FIELDS = (
     ("description", "description"),
 )
 
-# Epic 9 Piece 19 and Piece 20: the tables the iterated rule block reads. `entry_coverage.MATRIX_BY_RESOURCE` is
-# the table that names the rule row's fields and their order, so this piece states no field list of its own.
+# The tables the iterated rule block reads. `entry_coverage.MATRIX_BY_RESOURCE` is
+# the table that names the rule row's fields and their order, so this section states no field list of its own.
 # `RULE_ENTRY_FIELDS`, `RULE_ENTRY_READERS` and `RULE_BODY_DEFAULTS` are the three tables the printed entry reads,
 # and they live in `rule_data.py`, the module that owns the row shape and the three forms, so the emitter, the gate's
 # block rule, and the matrix test read one table. `RULE_REFERENCE_FIELDS` names the columns the one naming rule
 # resolves, and it is the emitter's own mapping from a row column to the scope sets the emitter uses everywhere else.
 RULE_REFERENCE_FIELDS = {
-    # F2.6: the columns the one naming rule reads, through the same scope sets the emitter uses everywhere else.
+    # The columns the one naming rule reads, through the same scope sets the emitter uses everywhere else.
     "source_zones": ZONE_SCOPES,
     "destination_zones": ZONE_SCOPES,
     "destination_zone": ZONE_SCOPES,
@@ -3380,13 +3379,13 @@ RULE_REFERENCE_FIELDS = {
     "destination_addresses": ADDR_SCOPES,
     "services": SERVICE_SCOPES,
     "service": SERVICE_SCOPES,
-    # The dynamic-ip-and-port form names the egress interface, not an address (F2.6).
+    # The dynamic-ip-and-port form names the egress interface, not an address.
     "source_translation_address": INTERFACE_SCOPES,
 }
 
 
 class UnitText:
-    """One `.tf` file's text, held per unit directory (F6.10.3, `docs/CODEBASE_ASSEMBLY.md` §14).
+    """One `.tf` file's text, held per unit directory (`docs/CODEBASE_ASSEMBLY.md` §14).
 
     A per-unit file names its unit only by its directory, so this class puts no unit inside a file: the
     unit is read through `unit_manifest.facts_of` at the site that built the block, and the path is the
@@ -3402,7 +3401,7 @@ class UnitText:
         self._text: dict[str, str] = {}
         # The once record is the set of texts this file stated for each unit, kept apart from the text. Testing
         # the accumulated text for a substring would let header prose that contains a section text stop the
-        # section from being written (F6.10.3).
+        # section from being written.
         self._once: dict[str, set] = {}
 
     def add(self, entry, text: str) -> None:
@@ -3415,7 +3414,7 @@ class UnitText:
         self._text[directory] = self._text.get(directory, self.header) + text
 
     def add_once(self, entry, text: str) -> None:
-        """Text a file states once per unit, which is what a section header is (F6.10.3).
+        """Text a file states once per unit, which is what a section header is.
 
         "Once" is read through this file's own record of the texts it stated for the unit, not by searching
         the text already accumulated, so header prose that contains the section text cannot stop the section.
@@ -3436,7 +3435,7 @@ class UnitText:
 class TerraformGenerator:
     """Generate Terraform configuration files from Panorama data"""
 
-    # F2.9: the v2 panos_decryption_policy_rules action is an enum, and the
+    # The v2 panos_decryption_policy_rules action is an enum, and the
     # inspection mode is a separate type block. Legacy PAN-OS 9 exports put
     # the mode in <action> instead of <type>; both shapes map to the same
     # v2 output.
@@ -3452,66 +3451,66 @@ class TerraformGenerator:
     ):
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the run's unit set is the ledger's rows, read
+        # (`docs/CODEBASE_ASSEMBLY.md` §14): The run's unit set is the ledger's rows, read
         # through `unit_manifest.units`, so the directories the run writes are the units rule 1 names.
         self._ledger = ledger
         # Collision handling for block names. Two different PAN-OS names
         # can sanitize to the same Terraform name (for example 'a-b' and
         # 'a_b'), so the counter keeps the output valid HCL.
         self._taken_names: dict[str, set[str]] = {}
-        # F6.10.2: the declaration index, keyed by the identity the naming rule applied (scope, name).
+        # The declaration index, keyed by the identity the naming rule applied (scope, name).
         # Each entry maps the unit that declared the name, read through `unit_manifest.facts_of`, to the
         # local name, so the reference rule resolves a name inside the referrer's own unit and can tell a
         # name another unit declared from a name no unit declares (`docs/CODEBASE_ASSEMBLY.md` §5 rule 5).
         # A `data` block enters no index, because a reference site creates it and a plain reference must
-        # not resolve to it (F5.5).
+        # not resolve to it.
         self._declaration_index: dict[tuple, dict] = {}
-        # F3.5: (kind, line) pairs for a source scope the emitted location
+        # (kind, line) pairs for a source scope the emitted location
         # cannot carry ('scope') and for a vsys location with no target
         # device name ('device'). generate_manual_setup_report writes them.
         self._location_reports: list[tuple[str, str]] = []
-        # F3.6: the device membership the export declares
+        # The device membership the export declares
         # (PanoramaParser.parse_associations). A template-scoped entry the
         # export leaves unplaced is reported with the templates its device
         # takes, so the operator sets the real name.
         self._associations: dict = associations or {}
-        # F5.5: the read-through scopes the run declares (`--data-blocks`), and the blocks the reference
+        # The read-through scopes the run declares (`--data-blocks`), and the blocks the reference
         # sites needed, keyed by the identity the reference site named: (scope, unit, name). So two sites
         # in one unit that name the same outside name share one block, and a site in another unit writes
-        # its own (F6.10.2).
+        # its own.
         self.data_scopes = frozenset(data_scopes or ())
         self._data_blocks: dict[tuple, dict] = {}
-        # F6.1, F6.10.2: the names the reference rule could not resolve inside the referrer's own
+        # The names the reference rule could not resolve inside the referrer's own
         # unit, keyed by the referrer's five scope facts (`unit_manifest.facts_of`), so the manifest
         # row can state them. One name is stored once per unit.
         self._unit_references: dict[tuple, set] = {}
-        # F6.4: one import row per entry a `resource` block declares, recorded at the site that applied the
+        # One import row per entry a `resource` block declares, recorded at the site that applied the
         # naming rule (`import_blocks.row`). `render` prints them in the order a reader can reproduce.
         self.import_rows: list[dict] = []
-        # F6.6: the site values the value-to-variable table mapped, keyed by the unit's five scope facts
+        # The site values the value-to-variable table mapped, keyed by the unit's five scope facts
         # (`unit_manifest.facts_of`) and recorded at the site that applied the table, so `site_data.py` states
         # them without resolving a name. One value is stored once per unit.
         self._value_variables: dict[tuple, dict] = {}
-        # F6.10.4: the shape each recorded name came from, so the declaration file reads the marking through
+        # The shape each recorded name came from, so the declaration file reads the marking through
         # the table and not through a name list. Recorded at the same site as the pair.
         self._value_shapes: dict[tuple, dict] = {}
 
     def sanitize_name(self, name: str) -> str:
         """Sanitize names for Terraform resource names.
 
-        The rule is `naming.py` (F6.6), because the post-run gate reads it without the generator, so no
+        The rule is `naming.py`, because the post-run gate reads it without the generator, so no
         module defines a second shape. Every caller takes this method as the argument the data modules use.
         """
         return naming.sanitize(name)
 
-    # --- The write path (F6.10.3, `docs/CODEBASE_ASSEMBLY.md` §14) ------------
+    # --- The write path (`docs/CODEBASE_ASSEMBLY.md` §14) ------------
     # `write_path.py` is the one place that writes bytes, and its two builders name the two file sets:
     # the unit set inside the directory the manifest row names, the codebase root set at the root. The
     # generator names the unit only through `unit_manifest`, so it states no unit rule and no directory
     # rule, and a per-unit file names its unit only by its directory.
 
     def directory_of(self, facts: tuple) -> str:
-        """The directory name `unit_manifest.directory_name` gives one unit identity (§5, F6.6)."""
+        """The directory name `unit_manifest.directory_name` gives one unit identity (§5)."""
         return unit_manifest.directory_name(facts, self.sanitize_name)
 
     def unit_directory(self, obj: dict) -> str:
@@ -3548,7 +3547,7 @@ class TerraformGenerator:
         write_path.write_file(write_path.root_path(self.output_dir, name), content)
 
     def declare_resource_name(self, name: str, scope: str, obj: dict, context: str = "", vsys: str = "") -> str:
-        """Assign a collision-free name for a `resource` declaration (F2.7)."""
+        """Assign a collision-free name for a `resource` declaration."""
         return self.declare_block_name(name, scope, obj, context, vsys)
 
     def declare_block_name(
@@ -3556,12 +3555,12 @@ class TerraformGenerator:
     ) -> str:
         """Assign a collision-free Terraform name for a new block declaration.
 
-        One name rule for both block kinds (F5.5): a read-through `data` block
+        One name rule for both block kinds: a read-through `data` block
         takes the name the object would have had as a `resource`, so a run that
         declares no read-through scope writes the same bytes as before.
 
         The local name is the sanitized PAN-OS name plus a short hash of the
-        object's source identity (F2.7, F3.2): the path of the entry in the
+        object's source identity: the path of the entry in the
         export, made of the resource type (scope), the device group or
         template that defines it (context), the virtual system (vsys), and
         the raw PAN-OS name. The raw name is in the hash, not the sanitized
@@ -3572,19 +3571,19 @@ class TerraformGenerator:
         groups, virtual systems, devices, or templates stay distinct.
 
         For a `data` block the entry is not in the export, so the source identity is the unit the
-        reference site belongs to (F6.10.2), read through `unit_manifest.identity_digest`.
+        reference site belongs to, read through `unit_manifest.identity_digest`.
 
         If the address is already taken in the scope (a duplicate declaration
         or a digest collision), a numeric suffix follows, so the output is
         always valid HCL.
 
-        F3.1: `context` is the defining device group ('Shared' for shared
-        objects) or template. F3.2: `vsys` completes the identity key
+        `context` is the defining device group ('Shared' for shared
+        objects) or template. `vsys` completes the identity key
         (device group, vsys, type, name) recorded by the parser, so
         same-named objects in different vsys get different digests and both
         survive without the taken-name counter.
 
-        F3.6: a template-scoped object passes its template, else the device
+        A template-scoped object passes its template, else the device
         the export placed it under (TerraformGenerator.scope_context), so
         the same interface name on two firewalls stays two resources instead
         of one resource plus a taken-name counter.
@@ -3594,7 +3593,7 @@ class TerraformGenerator:
         `record_import_row` makes. The reference rule reads the declaring unit from this record, so no
         second unit rule and no second naming key exists.
         """
-        # The §5 fallback is `naming.UNNAMED`, the one definition of the word (F6.6).
+        # The §5 fallback is `naming.UNNAMED`, the one definition of the word.
         base = self.sanitize_name(name) or naming.UNNAMED
         unit = unit_manifest.facts_of(obj)
         identity = f"{context}|{vsys}" if kind == "resource" else unit_manifest.identity_digest(unit)
@@ -3610,15 +3609,15 @@ class TerraformGenerator:
             # A `data` block is created by a reference site, not by a parsed
             # entry, so it enters no declaration index: a plain reference must
             # not resolve to it, and a `data.` reference resolves only to the
-            # block the same identity created (F5.5).
+            # block the same identity created.
             return candidate
         # One local name per unit that declared the name, and the first declaration of one identity wins.
-        # The reference rule reads the referrer's own unit here (F6.10.2).
+        # The reference rule reads the referrer's own unit here.
         self._declaration_index.setdefault((scope, name), {}).setdefault(unit, candidate)
         return candidate
 
     def name_ref(self, name: str, scopes, referrer: dict, key: str | None = None):
-        """Apply the reference rule for one unit (F6.10.2) and record what it resolved outside it (F6.1).
+        """Apply the reference rule for one unit and record what it resolved outside it.
 
         `referrer` is the parsed object the reference site belongs to, so the rule reads the unit through
         `unit_manifest.facts_of` and no second unit rule exists. A name the rule resolved outside the
@@ -3636,8 +3635,8 @@ class TerraformGenerator:
     @staticmethod
     def _is_outside_reference(resolved) -> bool:
         """True when the rule resolved the name to something outside the unit that asked for it: a plain
-        string, or a read-through `data` block (F5.5). A name the referrer's own unit declares resolves to a
-        `resource` block inside the unit, so it is not an outside name. The edge list (F6.3) is the feature
+        string, or a read-through `data` block. A name the referrer's own unit declares resolves to a
+        `resource` block inside the unit, so it is not an outside name. The edge list is the feature
         that names the other unit, so this record keeps one fact: the name is outside the unit, which for one
         unit is outside the run.
         """
@@ -3650,13 +3649,13 @@ class TerraformGenerator:
         return {facts: tuple(sorted(names)) for facts, names in self._unit_references.items()}
 
     def value_variables(self) -> dict:
-        """The recorded site values, keyed by the unit's five scope facts, in name order (F6.6).
+        """The recorded site values, keyed by the unit's five scope facts, in name order.
 
         Recorded at the site that applied the value-to-variable table, so `site_data.py` can state the row
         without resolving a name, and `generate_variables` declares exactly the values the run printed. The
         record holds the pair as (name, source) through `site_data.record_pair`, so this read states the value
-        only for a row whose source is a value: a name the run holds with no value names its field or its entry
-        (F7.1, F6.10.4), and a row is a value the run read (§9 rule 2).
+        only for a row whose source is a value: a name the run holds with no value names its field or its
+        entry, and a row is a value the run read (§9 rule 2).
         """
         shapes = self._value_shapes
         return {
@@ -3669,7 +3668,7 @@ class TerraformGenerator:
         }
 
     def value_shapes(self) -> dict:
-        """The recorded shapes, keyed by the unit's five scope facts, in name order (F6.10.4).
+        """The recorded shapes, keyed by the unit's five scope facts, in name order.
 
         A name the run holds with no value is read through this record, so the declaration file and a test can
         tell a `reference_only` name from an `operator_supplied` one without naming the fields again.
@@ -3677,7 +3676,7 @@ class TerraformGenerator:
         return {facts: {name: shapes[name] for name in sorted(shapes)} for facts, shapes in self._value_shapes.items()}
 
     def record_import_row(self, resource_type: str, obj: dict, local_name: str, location: dict) -> None:
-        """Record the import row for one entry, at the site that applied the naming rule (F6.4).
+        """Record the import row for one entry, at the site that applied the naming rule.
 
         The row states only facts the resource block already states: the type, the local name the naming rule
         gave, the entry name the block writes, and the location `location_data` built. The unit is the
@@ -3687,7 +3686,7 @@ class TerraformGenerator:
         self.import_rows.append(import_blocks.row(unit, resource_type, local_name, obj.get("name") or "", location))
 
     def _resolve_reference(self, name: str, scopes, referrer: dict, key: str | None = None):
-        """Resolve a PAN-OS name inside one unit (F2.6, F6.10.2).
+        """Resolve a PAN-OS name inside one unit.
 
         Returns an HclRef of '<scope>.<local>.name' when the referrer's own unit declares the name, else
         the plain name. `scopes` is tried in order so an object wins over a group when both carry the same
@@ -3702,8 +3701,8 @@ class TerraformGenerator:
            reads is the name itself, which Panorama resolves through its own inheritance at commit time
            (`docs/CODEBASE_ASSEMBLY.md` §5 rule 5).
         3. A name no unit in the run declares, when the run declares one of the scopes with
-           `--data-blocks`: one read-through `data` block, and the reference is `data.<scope>.<local>.name`
-           (F5.5). The read-through branch answers a name outside the codebase, so it does not run for a
+           `--data-blocks`: one read-through `data` block, and the reference is `data.<scope>.<local>.name`.
+           The read-through branch answers a name outside the codebase, so it does not run for a
            name one unit declares and another unit uses. The block type is the first opted-in scope in this
            site's lookup order, which is the order PAN-OS resolves a name in, and the block is the one
            written for this site's identity (scope, unit, name), so a second site in one unit shares it and
@@ -3711,7 +3710,7 @@ class TerraformGenerator:
         4. Otherwise the plain name.
 
         A name a device declared is one case of this rule: an interface is declared inside the device unit,
-        so a referrer outside that unit keeps the plain name (F3.5, F3.6). The rule reads the referrer's
+        so a referrer outside that unit keeps the plain name. The rule reads the referrer's
         unit through `unit_manifest.facts_of` and the declaring unit through the record `declare_block_name`
         made, so no second unit rule and no second reference rule exists.
         """
@@ -3735,10 +3734,10 @@ class TerraformGenerator:
                     "type": scope,
                     "local": local,
                     "name": name,
-                    # F6.10.3: the block is written in the unit it names, so the writer needs the facts.
+                    # The block is written in the unit it names, so the writer needs the facts.
                     "unit": unit,
                     # The location the referrer's unit names: one location rule (`location_block`), and the
-                    # tool does not guess which scope holds a name outside the run (F5.5).
+                    # tool does not guess which scope holds a name outside the run.
                     "location": self.location_block(scope, {**referrer, "name": name}),
                 }
             return HclRef(f"data.{scope}.{block['local']}.name")
@@ -3763,27 +3762,27 @@ class TerraformGenerator:
         return f'"{value}"'
 
     # Provider v2 requires a location block on every resource. A type is template-scoped when its
-    # schema location declares no device_group sub-block (F3.5: derived from LOCATION_SCHEMA, not a
+    # schema location declares no device_group sub-block (derived from LOCATION_SCHEMA, not a
     # hand-kept list). The six scope types are not scoped objects: they are the scopes, so they are
-    # not template-scoped, and the `panorama` sub-block is their own place (F6.5).
+    # not template-scoped, and the `panorama` sub-block is their own place.
     _TEMPLATE_SCOPED_TYPES = frozenset(
         t for t, scopes in LOCATION_SCHEMA.items() if "device_group" not in scopes and t not in SCOPE_TYPES
     )
 
     # Template-scoped resource the export places in no template and on no
-    # named device (F3.6). The name is a guess, so location_block reports
+    # named device. The name is a guess, so location_block reports
     # every resource that uses it, with the templates the entry's device
     # does take.
     _TEMPLATE_PLACEHOLDER = "Shared"
 
     # PAN-OS writes this device entry name for "this device" (Panorama
     # itself, or a firewall's own config export). It names no firewall, so
-    # it cannot go into `ngfw_device` (F3.5). The one definition is
-    # `container_coverage.PLACEHOLDER_DEVICE`, which the state scan reads too (F5.6).
+    # it cannot go into `ngfw_device`. The one definition is
+    # `container_coverage.PLACEHOLDER_DEVICE`, which the state scan reads too.
     _LOCAL_DEVICE_PLACEHOLDER = container_coverage.PLACEHOLDER_DEVICE
 
     def _report_location(self, kind: str, line: str) -> None:
-        """Record a location the emitted resource cannot carry (F3.5, F3.6).
+        """Record a location the emitted resource cannot carry.
 
         Three kinds: 'scope' (a declared virtual system, template, or device
         group the resource type cannot place the object in), 'device' (a
@@ -3808,7 +3807,7 @@ class TerraformGenerator:
 
     @staticmethod
     def scope_context(obj: dict) -> str:
-        """Return the naming context of a template-scoped object (F3.6).
+        """Return the naming context of a template-scoped object.
 
         The digest context separates same-named objects that live in
         different scopes. A template-scoped object names its template when
@@ -3819,14 +3818,14 @@ class TerraformGenerator:
         """
         return (obj.get("template") or obj.get("vsys_device") or "").strip()
 
-    # --- Report grouping (F3.9) ------------------------------------------
+    # --- Report grouping ------------------------------------------
     # Both operator-facing reports group by the same rule: device group first,
     # then the scope the export declares (template, then device), then the
     # object kind inside the section. One implementation, so the two reports
     # cannot disagree.
 
     def _report_scope_path(self, obj: dict) -> tuple[tuple[int, str, str], ...]:
-        """Return the scope path an entry belongs to, outermost first (F3.9).
+        """Return the scope path an entry belongs to, outermost first.
 
         Levels, in the order the reports print them: the device group the
         export declares (0), then the template (1), then the device (2). An
@@ -3847,8 +3846,8 @@ class TerraformGenerator:
         if template:
             path.append((1, "TEMPLATE", template))
         if device:
-            # localhost.localdomain is the PAN-OS placeholder for "this device"
-            # (F3.5), so it names no firewall; the report says what it is.
+            # localhost.localdomain is the PAN-OS placeholder for "this device", so it names no firewall;
+            # the report says what it is.
             label = "DEVICE (this device placeholder)" if device == self._LOCAL_DEVICE_PLACEHOLDER else "DEVICE"
             path.append((2, label, device))
         if not path:
@@ -3856,7 +3855,7 @@ class TerraformGenerator:
         return tuple(path)
 
     def _group_by_scope(self, entries: list[dict]) -> list[tuple[tuple, list[dict]]]:
-        """Group parsed entries by scope path, sections in a stable order (F3.9)."""
+        """Group parsed entries by scope path, sections in a stable order."""
         groups: dict[tuple, list[dict]] = {}
         for entry in entries:
             groups.setdefault(self._report_scope_path(entry), []).append(entry)
@@ -3864,20 +3863,20 @@ class TerraformGenerator:
 
     @staticmethod
     def _report_section_header(path: tuple[tuple[int, str, str], ...]) -> str:
-        """Return the section title for a scope path (F3.9)."""
+        """Return the section title for a scope path."""
         return " / ".join(label if not value else f"{label}: {value}" for _level, label, value in path)
 
     @staticmethod
     def _report_vsys_line(obj: dict) -> str:
-        """Return the vsys line for an entry, or '' when the export declares none (F3.9).
+        """Return the vsys line for an entry, or '' when the export declares none.
 
-        The parser records '' for an undeclared vsys (F3.5), so the report
+        The parser records '' for an undeclared vsys, so the report
         never prints an invented vsys1.
         """
         return f"  Vsys: {obj['vsys']}\n" if obj.get("vsys") else ""
 
     def _device_template_text(self, device: str) -> str:
-        """Describe the templates the export associates with a device (F3.6).
+        """Describe the templates the export associates with a device.
 
         Reads the tables PanoramaParser.parse_associations built from
         `templates/entry/*/devices/entry` and
@@ -3900,7 +3899,7 @@ class TerraformGenerator:
         return f"the export associates no template with device {device}"
 
     def location_data(self, resource_type: str, obj: dict) -> dict:
-        """The location as data: {sub-block: {field: value}}, in the order the block prints it (F6.4).
+        """The location as data: {sub-block: {field: value}}, in the order the block prints it.
 
         One location rule. `location_block` renders from it, and `import_blocks.row` encodes from it, so the
         resource block and the import id cannot state two different locations. The field order is the order the
@@ -3917,7 +3916,7 @@ class TerraformGenerator:
             """Keep only the fields the sub-block declares, in the order it was given."""
             return {k: v for k, v in fields.items() if k in scopes[scope]}
 
-        # 0. Scope placement (F6.5): a scope object is placed in the scope the export puts it in,
+        # 0. Scope placement: a scope object is placed in the scope the export puts it in,
         #    or at the top of its own chain. The four Panorama scopes place themselves, and the
         #    codebase states no device fact in a location, so the sub-block prints empty, the shape
         #    `shared = {}` already uses. A variable and a virtual system place inside a template or
@@ -3930,7 +3929,7 @@ class TerraformGenerator:
                 return {"panorama": {}}
             return {key: keep(key, {"name": obj.get(key)})}
 
-        # 1. Virtual-system placement (F3.5).
+        # 1. Virtual-system placement.
         if vsys and not template and "vsys" in scopes:
             fields = {"name": vsys}
             if device and device != self._LOCAL_DEVICE_PLACEHOLDER:
@@ -3947,7 +3946,7 @@ class TerraformGenerator:
         # 2. Template placement. An entry the export nests under
         #    templates/entry/<T>/devices/entry/<D> is that device's own
         #    config inside the template; the schema carries it as
-        #    template.ngfw_device (F3.6).
+        #    template.ngfw_device.
         if template and "template" in scopes:
             fields = {"name": template}
             if device and device != self._LOCAL_DEVICE_PLACEHOLDER:
@@ -3964,7 +3963,7 @@ class TerraformGenerator:
                     )
             return {"template": keep("template", fields)}
 
-        # 3. Device-specific placement (F3.6). The export put the entry under
+        # 3. Device-specific placement. The export put the entry under
         #    devices/entry/<device>/network, so it is that firewall's own
         #    config and not a template's. Provider v2 places it with
         #    location.ngfw ("Located in a specific NGFW device"). Only the
@@ -4003,8 +4002,7 @@ class TerraformGenerator:
             if "shared" in scopes:
                 # The export defines the entry under <shared>. The schema
                 # calls that location `shared`; a device group named
-                # "Shared" is a different object that does not exist
-                # (F3.5).
+                # "Shared" is a different object that does not exist.
                 return {"shared": {}}
         if "template" not in scopes:
             # Defensive: every emitted type declares `device_group`,
@@ -4021,7 +4019,7 @@ class TerraformGenerator:
         # Nothing in the export places this entry and the type only lives in
         # a template. Emit the placeholder and report it with the templates
         # the entry's device does take, so the operator replaces the guess
-        # rather than applying it (F3.6).
+        # rather than applying it.
         self._report_location(
             "placeholder",
             f'  {resource_type} "{obj.get("name")}" ({where}): '
@@ -4032,12 +4030,12 @@ class TerraformGenerator:
         return {"template": {"name": self._TEMPLATE_PLACEHOLDER}}
 
     def printed_value(self, key: str, value: str, facts: tuple) -> str:
-        """Print one field as `VALUE_VARIABLES` says, and record the pair (F6.6, F7.1, F6.10.4).
+        """Print one field as `VALUE_VARIABLES` says, and record the pair.
 
         `VALUE_VARIABLES` is the only place that decides the shape, so the emitter has no per-type branch.
         The pair is recorded at the site that applies the rule, the way `name_ref` records a reference
         name, so the site data states the values the run printed and the gate rule `variables` cannot see
-        a declaration with no consumer. `localhost.localdomain` never reaches a location (F3.5), so it
+        a declaration with no consumer. `localhost.localdomain` never reaches a location, so it
         never reaches this method and names no variable.
 
         The pair is recorded through `site_data.record_pair`, the one statement of the rule that one name
@@ -4049,7 +4047,7 @@ class TerraformGenerator:
         writes no line for it. The name is the §5 name of the entry, because a secret cannot name itself.
 
         A field the table states as `operator_supplied` is a fact the tool cannot read: `target` is that
-        row, because the export states a device as a hostname and no serial reaches the parse (F6.10.4). The
+        row, because the export states a device as a hostname and no serial reaches the parse. The
         run records the name with no value, so no site row and no `.tfvars` line is written for it, and the
         operator supplies the value in `terraform.tfvars` (§11). The name is the §5 rule applied to the field,
         because there is no value to name it from.
@@ -4061,12 +4059,12 @@ class TerraformGenerator:
             resource_mapping.OPERATOR_SUPPLIED,
         ):
             return self.escape_string(value)
-        # A name the run holds no value for is named by the entry (F7.1) or by the field (F6.10.4), because a
+        # A name the run holds no value for is named by the entry or by the field, because a
         # value cannot name itself and an unread fact has no value.
         source = key if shape == resource_mapping.OPERATOR_SUPPLIED else value
         if shape == resource_mapping.REFERENCE_ONLY and not source:
             # The export carries no value for a credential-shaped field (the IKE gateway key), so the name rule
-            # has nothing to name (F7.7) and the block prints the marker the table states. No pair is recorded,
+            # has nothing to name and the block prints the marker the table states. No pair is recorded,
             # so no site row and no declaration names it, and the gate reports the marker as an action.
             return self.escape_string(resource_mapping.PLACEHOLDER_TEXT)
         name = naming.variable_name(source)
@@ -4079,7 +4077,7 @@ class TerraformGenerator:
         return naming.variable_text(name)
 
     def location_field(self, key: str, value: str, obj: dict) -> str:
-        """Print one location field as the value-to-variable table says, and record the pair (F6.6).
+        """Print one location field as the value-to-variable table says, and record the pair.
 
         The value stays the fact in `location_data`: the import id encodes it, because the provider parses
         the id and a variable name is not a device name.
@@ -4087,7 +4085,7 @@ class TerraformGenerator:
         return self.printed_value(key, value, unit_manifest.facts_of(obj))
 
     def location_block(self, resource_type: str, obj: dict, local_name: str = "") -> str:
-        """Required location object for a generated resource (F2.3, F3.5).
+        """Required location object for a generated resource.
 
         Provider v2 requires `location` on every resource, and the sub-blocks
         one type accepts differ from the next, so the choice comes from
@@ -4100,15 +4098,15 @@ class TerraformGenerator:
         2. A declared template, on a type that accepts `template` ->
            `template { name }`, plus `vsys` when that type's `template`
            declares the field, plus `ngfw_device` when the export nests the
-           entry under a device inside the template (F3.6).
+           entry under a device inside the template.
         3. Otherwise, a device the export names, on a type that accepts
            `ngfw` -> `ngfw { ngfw_device }`: config the export puts under
            devices/entry/<device> belongs to that firewall, not to a
-           template (F3.6).
+           template.
         4. Otherwise the defining device group, the shared section, or the
            `template { name = "Shared" }` placeholder for a template-scoped
            type with no declared template, reported with the templates the
-           entry's device does take (F3.6).
+           entry's device does take.
 
         A declared scope the type cannot carry goes to
         MANUAL_SETUP_REPORT.txt instead of being dropped silently, and no
@@ -4117,8 +4115,8 @@ class TerraformGenerator:
         drops it, so a wrong sub-block fails at apply, not at validate.
 
         The block renders from `location_data` and records the import row at the site that applied the naming
-        rule (F6.4), so the block and the block's id state one location and one name. Each field prints as the
-        value-to-variable table says (F6.6), so the block prints a site value as a `var.` reference while the
+        rule, so the block and the block's id state one location and one name. Each field prints as the
+        value-to-variable table says, so the block prints a site value as a `var.` reference while the
         id states the value.
         """
         data = self.location_data(resource_type, obj)
@@ -4182,7 +4180,7 @@ class TerraformGenerator:
         entry_name: str = "",
         table: resource_mapping.ShapeTable | None = None,
     ) -> dict:
-        """One level of the protocol object, printed in the shape table's order (F7.1).
+        """One level of the protocol object, printed in the shape table's order.
 
         `PROTOCOL_SHAPE` is the only thing that states a level's fields and shapes, so the emitter prints
         from it and the gate rule `protocol_object` checks against it. A field with no value prints
@@ -4190,14 +4188,14 @@ class TerraformGenerator:
         mapping states. A field the table marks `sensitive` prints as the variable reference, because no
         generated file may state the value.
 
-        `entry_name` is the name of the entry that holds the level (F7.7). The variable a `sensitive` field
+        `entry_name` is the name of the entry that holds the level. The variable a `sensitive` field
         prints is the one the entry names, so the walk carries the name down: an entry names itself, and a
         level inside an entry has no name of its own, so it prints the reference the entry that holds it names.
         """
         table = table or resource_mapping.PROTOCOL_TABLE
         row = table.row(path)
         if row["shape"] == "block":
-            # A `block` level states no field, so the value the parse read for it is the whole print (F7.1).
+            # A `block` level states no field, so the value the parse read for it is the whole print.
             return level
         name = level.get("name") or entry_name or ""
         printed = {}
@@ -4213,7 +4211,7 @@ class TerraformGenerator:
         return printed
 
     def _protocol_print(self, path: str, field: str, value, router: dict, entry_name: str, table) -> Any:
-        """One field of the level `path`, printed as the shape word the row states for it (F7.1).
+        """One field of the level `path`, printed as the shape word the row states for it.
 
         `field` is a name the row states, or the alternative a choice row selects, because the print rule is the
         one place that drops a value the export stated nothing for: the parse keeps a value for every field a
@@ -4226,7 +4224,7 @@ class TerraformGenerator:
             return self._protocol_fields(f"{path}/{field}", value, router, entry_name, table)
         if word == "member_list":
             # The value is the members themselves, so there is no element to print as an object and no
-            # level row to walk (F7.6).
+            # level row to walk.
             out = value
         elif word == "string_list":
             out = [self._protocol_fields(f"{path}/{field}", element, router, entry_name, table) for element in value]
@@ -4256,13 +4254,13 @@ class TerraformGenerator:
         return out
 
     def generate_filter_containers(self, containers: dict) -> None:
-        """Generate the six filter containers (F7.8): one `filters.tf` block per entry.
+        """Generate the six filter containers: one `filters.tf` block per entry.
 
         `FILTER_SHAPE` states the fields and the shapes, so the block prints exactly what the entry row
         declares, in the table's order, and the gate rule `filter_blocks` checks the same names. The resource
         type is the one `CONTAINER_TABLE` names in the row note, reached through `FILTER_TYPES`.
         """
-        out = UnitText(self, "filters.tf", "# Routing-profile filter containers (F7.8)\n\n")
+        out = UnitText(self, "filters.tf", "# Routing-profile filter containers\n\n")
         wrote = False
         for path in resource_mapping.FILTER_PATHS:
             for entry in containers.get(path) or []:
@@ -4274,7 +4272,7 @@ class TerraformGenerator:
                 out.add(entry, f'resource "{resource}" "{block_name}" {{\n')
                 out.add(entry, self.location_block(resource, entry, block_name))
                 printed = self._protocol_fields(path, entry, entry, entry["name"], resource_mapping.FILTER_TABLE)
-                # The row order is the print order (F7.1, §4.9), so no field is sorted here.
+                # The row order is the print order (§4.9), so no field is sorted here.
                 for field in printed:
                     out.add(entry, f"  {field} = {self.hcl_value(printed[field])}\n")
                 out.add(entry, "}\n\n")
@@ -4283,30 +4281,28 @@ class TerraformGenerator:
             out.write()
 
     def generate_certificates(self, entries: list[dict]) -> None:
-        """Generate the certificate entries (F7.14): one `certificates.tf` block per entry.
+        """Generate the certificate entries: one `certificates.tf` block per entry.
 
         `CERTIFICATE_SHAPE` states the fields and the shapes, so the block prints what the entry row declares,
         in the table's order, and the gate rule that reads a certificate block reads the same names. `local`
         prints as the one sub-shape the export states, and the two fields the provider marks `sensitive` print
-        as the variable reference the entry names (F7.7), so no generated file states the value.
+        as the variable reference the entry names, so no generated file states the value.
         """
-        self._generate_certificate_blocks(
-            entries, "certificates.tf", "certificate", "# Certificate entries (F7.14)\n\n"
-        )
+        self._generate_certificate_blocks(entries, "certificates.tf", "certificate", "# Certificate entries\n\n")
 
     def generate_certificate_profiles(self, entries: list[dict]) -> None:
-        """Generate the certificate profile entries (F7.14): one `certificate_profiles.tf` block per entry.
+        """Generate the certificate profile entries: one `certificate_profiles.tf` block per entry.
 
         The same print rule as a certificate block, so one method writes both files and neither states a field
         name of its own. The file name is the kind the `COVERAGE_MATRIX` row names, so the two blocks are in two
         files: the profile block prints a list, the certificate block prints the one sub-shape the export states.
         """
         self._generate_certificate_blocks(
-            entries, "certificate_profiles.tf", "certificate_profile", "# Certificate profiles (F7.14)\n\n"
+            entries, "certificate_profiles.tf", "certificate_profile", "# Certificate profiles\n\n"
         )
 
     def _generate_certificate_blocks(self, entries: list[dict], file_name: str, path: str, header: str) -> None:
-        """One resource block per certificate entry, printed from the shape table (F7.14).
+        """One resource block per certificate entry, printed from the shape table.
 
         `path` is the entry row of `CERTIFICATE_SHAPE`, so the printed fields are the row's fields in the row's
         order, which is the one order rule (`hcl_value`), and `name` prints where the row states it. The
@@ -4325,7 +4321,7 @@ class TerraformGenerator:
             out.add(entry, f'resource "{resource}" "{block_name}" {{\n')
             out.add(entry, self.location_block(resource, entry, block_name))
             printed = self._protocol_fields(path, entry, entry, name, table)
-            # The row order is the print order (F7.1, §4.9), so no field is sorted here and `name`
+            # The row order is the print order (§4.9), so no field is sorted here and `name`
             # prints where the row states it.
             for field in printed:
                 out.add(entry, f"  {field} = {self.hcl_value(printed[field])}\n")
@@ -4333,7 +4329,7 @@ class TerraformGenerator:
         out.write()
 
     def generate_provider_config(self):
-        """Generate `provider.tf` for every unit the run's unit set names (F6.10.3, §14).
+        """Generate `provider.tf` for every unit the run's unit set names (§14).
 
         One plan reads one root, so the provider block is a unit-set file: the codebase root set holds no
         `.tf` file. The text states no unit, so the path is the only place the file names the unit.
@@ -4345,12 +4341,12 @@ class TerraformGenerator:
         Measured against the pinned provider,
         every provider-block argument is optional, so a block that states only the facts the run names is complete.
 
-        F6.10.4: the block prints `target` for a unit whose manifest row names a device, because the provider
+        The block prints `target` for a unit whose manifest row names a device, because the provider
         reads the serial there (§12). The shape table decides the shape, so the block prints the reference to
         the name the run declares, and the operator supplies the value in `terraform.tfvars` (§11): the export
         states a device as a hostname, so no serial reaches the parse and the tool names no value for it. A unit
         that names no device prints no `target`, because a declaration with no consumer is a finding, and the
-        placeholder device names no device (F3.5).
+        placeholder device names no device.
         """
         # The minimum is read through its owner, `commit_actions.TERRAFORM_MINIMUM`. The grammar clause states the
         # level the action shape needs (1.14), a measured fact about the language and not the project minimum. The
@@ -4360,7 +4356,7 @@ class TerraformGenerator:
             "# Palo Alto Networks PAN-OS Provider Configuration\n"
             "# Supported provider range: v2 series, baseline 2.0.15 (the latest 2.x\n"
             "# release and the version the conformance and validate gates verify).\n"
-            f"# Terraform {minimum} minimum: an `action` block is 1.14 syntax (F6.7).\n"
+            f"# Terraform {minimum} minimum: an `action` block is 1.14 syntax.\n"
             "terraform {\n"
             f'  required_version = ">= {minimum}"\n'
             "  required_providers {\n"
@@ -4376,7 +4372,7 @@ class TerraformGenerator:
         for facts in self.unit_set():
             body = head
             # The host is the fact the run names and cannot read, so the block prints the reference to the name
-            # the table's `operator_supplied` row gives it (F6.6, §11).
+            # the table's `operator_supplied` row gives it (§11).
             body += (
                 "  # The Panorama host this unit plans against. The run names the variable and holds no\n"
                 "  # value for it, so the operator supplies it in terraform.tfvars (do not commit that\n"
@@ -4394,9 +4390,9 @@ class TerraformGenerator:
             self.write_unit_file(self.directory_of(facts), "provider.tf", body + "}\n")
 
     def generate_variables(self):
-        """Generate `variables.tf` for every unit the run's unit set names (F6.10.3, §14).
+        """Generate `variables.tf` for every unit the run's unit set names (§14).
 
-        F2.10: every emitted variable is consumed. The declaration set is what the run named: the site values the
+        Every emitted variable is consumed. The declaration set is what the run named: the site values the
         shape table mapped, the reference-only names, and the facts the tool cannot read (`hostname` and `target`),
         and each is consumed by the provider block in the same unit directory. The old dead `device_group`
         variable is gone: v2 location is derived per resource from the source XML.
@@ -4405,7 +4401,7 @@ class TerraformGenerator:
         header states no name list and each description follows its shape word. The provider reads the key from the
         environment, so the run declares nothing for it.
 
-        F6.6: `main()` calls this after the emitters, because the file cannot state a variable the run has not
+        `main()` calls this after the emitters, because the file cannot state a variable the run has not
         consumed. The type is the kind the site data row declares, so a declaration agrees with the value the
         `.tfvars` prints.
         """
@@ -4419,7 +4415,7 @@ class TerraformGenerator:
         for facts in self.unit_set():
             recorded = self._value_variables.get(facts) or {}
             shapes = self._value_shapes.get(facts) or {}
-            # F7.1: a pair whose source is not a value is a declaration with no value held for it, so the shape
+            # A pair whose source is not a value is a declaration with no value held for it, so the shape
             # record is what separates the two halves of the file.
             values = {
                 name: source for name, source in recorded.items() if shapes.get(name) == resource_mapping.VARIABLE
@@ -4427,26 +4423,27 @@ class TerraformGenerator:
             content = header
             if values:
                 content += (
-                    f"# Site values (F6.6): one variable per value `resource_mapping.VALUE_VARIABLES` maps.\n"
+                    f"# Site values: one variable per value `resource_mapping.VALUE_VARIABLES` maps.\n"
                     f"# The values are in {site_data.TFVARS_FILE}, which Terraform loads automatically.\n\n"
                 )
                 for name in sorted(values):
                     kind = "list(string)" if isinstance(values[name], list) else "string"
                     content += (
                         f'variable "{name}" {{\n'
-                        f'  description = "Site value (F6.6), read from {site_data.TFVARS_FILE}"\n'
+                        f'  description = "Site value, read from {site_data.TFVARS_FILE}"\n'
                         f"  type        = {kind}\n"
                         "}\n\n"
                     )
             held = {name for name, shape in shapes.items() if shape != resource_mapping.VARIABLE}
             for name in sorted(held):
-                # F7.1 marks a held name `sensitive` when its table row is `reference_only`; F6.10.4 names a
-                # fact the tool cannot read, and neither is a secret, so the marking follows the row. The
+                # The sensitive rule marks a held name `sensitive` when its table row is
+                # `reference_only`; the credential rule names a fact the tool cannot read, and neither is
+                # a secret, so the marking follows the row. The
                 # description states the shape word, so no name list appears in a generated file.
                 if shapes.get(name) == resource_mapping.REFERENCE_ONLY:
                     content += (
                         f'variable "{name}" {{\n'
-                        f'  description = "Sensitive protocol value (F7.1, F7.7): the reference prints, so no '
+                        f'  description = "Sensitive protocol value: the reference prints, so no '
                         f'file states the value, and the operator supplies it"\n'
                         f"  type        = string\n"
                         f"  sensitive   = true\n"
@@ -4455,15 +4452,15 @@ class TerraformGenerator:
                 else:
                     content += (
                         f'variable "{name}" {{\n'
-                        f'  description = "A fact the tool cannot read (F6.10.4, docs/CODEBASE_ASSEMBLY.md '
+                        f'  description = "A fact the tool cannot read (docs/CODEBASE_ASSEMBLY.md '
                         f'§11): the run names the variable and the operator supplies the value"\n'
                         f"  type        = string\n"
                         "}\n\n"
                     )
             self.write_unit_file(self.directory_of(facts), "variables.tf", content)
 
-    # F6.5: the scope objects are the unit's file, the way `imports.tf` (F6.4) and
-    # `read_through.tf` (F5.5) are unit-set files. Written only when the run has a block.
+    # The scope objects are the unit's file, the way `imports.tf` and
+    # `read_through.tf` are unit-set files. Written only when the run has a block.
     SCOPE_FILE = "scope.tf"
 
     def generate_scope_objects(
@@ -4474,10 +4471,10 @@ class TerraformGenerator:
         variables: list[dict],
         systems: list[dict],
     ) -> None:
-        """Write the scope objects, one `resource` block per scope entry (F6.5).
+        """Write the scope objects, one `resource` block per scope entry.
 
         The file is written before the config inside the scopes it names, which is the order rule
-        `docs/CODEBASE_ASSEMBLY.md` §6 states. Blocks print in the F3.9 level order, and within a
+        `docs/CODEBASE_ASSEMBLY.md` §6 states. Blocks print in the level order, and within a
         type in document order, so the file is byte-identical between runs.
 
         A block prints the field that carries the entry name, then the properties its matrix row
@@ -4511,7 +4508,7 @@ class TerraformGenerator:
             ("panos_vsys", systems, (), ""),
         )
         out = UnitText(self, self.SCOPE_FILE)
-        # The print order is `SCOPE_LEVEL_ORDER`, the F3.9 level order the file states, and not the
+        # The print order is `SCOPE_LEVEL_ORDER`, the level order the file states, and not the
         # order this method lists the levels in.
         levels_in_order = sorted(levels, key=lambda level: SCOPE_LEVEL_ORDER.index(level[0]))
         for resource_type, entries, properties, needs in levels_in_order:
@@ -4539,7 +4536,7 @@ class TerraformGenerator:
         out.write()
 
     def _scope_name_field(self, resource_type: str, entry: dict) -> str:
-        """The field that carries the entry name, in the shape the provider declares it (F6.5).
+        """The field that carries the entry name, in the shape the provider declares it.
 
         `entry_coverage.name_field` is the one rule for that field, so the emitter, the import
         agreement gate, and the coverage matrix test state the same thing.
@@ -4547,7 +4544,7 @@ class TerraformGenerator:
         return f"  {entry_coverage.name_field(resource_type)} = {self.escape_string(entry.get('name'))}\n"
 
     def _scope_property(self, resource_type: str, key: str, value) -> str:
-        """One property line, in the shape the provider declares it as (F6.5).
+        """One property line, in the shape the provider declares it as.
 
         `SCOPE_SHAPE` states the shape for each property this method prints, and the shape is a
         provider fact: a membership the provider takes as a list of objects prints as a list of
@@ -4559,7 +4556,7 @@ class TerraformGenerator:
         The device object carries the field the provider requires (`name`). The vsys list a device can
         carry is not a fact a device-group membership states, so the object states no vsys.
 
-        The device member rule (F3.5): `localhost.localdomain` is the PAN-OS "this device"
+        The device member rule: `localhost.localdomain` is the PAN-OS "this device"
         placeholder and names no firewall, so it never enters a printed membership list, and a list
         that held only the placeholder writes no line, because the provider field is optional.
         """
@@ -4589,7 +4586,7 @@ class TerraformGenerator:
         for addr in addresses:
             if addr.get("report_only"):
                 # No v2 attribute exists for this entry type; the entry is
-                # reported instead of emitted as an empty resource (F3.4).
+                # reported instead of emitted as an empty resource.
                 continue
 
             resource_name = self.declare_resource_name(
@@ -4611,8 +4608,8 @@ class TerraformGenerator:
                 out.add(addr, f"  {attr} = {self.escape_string(value)}\n")
 
             if addr.get("tags"):
-                # F2.6: tags declared in this run become references;
-                # F3.2, F6.10.2: resolve inside the referrer's own unit
+                # Tags declared in this run become references;
+                # Resolve inside the referrer's own unit
                 addr.get("device_group")
                 addr.get("vsys") or ""
                 tags_str = ", ".join(
@@ -4625,13 +4622,13 @@ class TerraformGenerator:
         out.write()
 
     def emit_disable_override(self, out: "UnitText", obj: dict) -> None:
-        """Print the `disable_override` line for one entry: the one shape every row uses (F3.4, F6.2).
+        """Print the `disable_override` line for one entry: the one shape every row uses.
 
         The provider takes the string, not a bool (verified against 2.0.14). The line prints after the
         entry's descriptive field, or after `name` when the block prints no descriptive field, and only
         when the value is `yes` or `no`, so an entry that carries nothing prints nothing. Every matrix
         row that names the property reads the key through this one helper, which is what the property
-        scan measures (F4.4).
+        scan measures.
         """
         disable = (obj.get("disable_override") or "").strip().lower()
         if disable in ("yes", "no"):
@@ -4684,8 +4681,8 @@ class TerraformGenerator:
             self.emit_disable_override(out, grp)
 
             if static_members:
-                # F2.6: members declared in this run become references;
-                # F3.2, F6.10.2: resolve inside the referrer's own unit
+                # Members declared in this run become references;
+                # Resolve inside the referrer's own unit
                 grp.get("device_group")
                 grp.get("vsys") or ""
                 members_str = ", ".join(
@@ -4709,7 +4706,7 @@ class TerraformGenerator:
         udp fails `terraform validate` with "Invalid Attribute Combination"
         (verified against 2.0.14). A dual-protocol Panorama object therefore
         emits its tcp leg (udp when tcp is absent) and the dropped leg is
-        reported in MANUAL_SETUP_REPORT.txt instead of being lost (F3.4).
+        reported in MANUAL_SETUP_REPORT.txt instead of being lost.
 
         A multi-port value stays one string, which is the destination_port
         shape the provider takes.
@@ -4751,8 +4748,8 @@ class TerraformGenerator:
                 out.add(svc, f"  # NOTE: protocol {names} is not modeled by the v2 schema; review manually\n")
 
             if svc.get("tags"):
-                # F2.6: tags declared in this run become references;
-                # F3.2, F6.10.2: resolve inside the referrer's own unit
+                # Tags declared in this run become references;
+                # Resolve inside the referrer's own unit
                 svc.get("device_group")
                 svc.get("vsys") or ""
                 tags_str = ", ".join(
@@ -4813,13 +4810,13 @@ class TerraformGenerator:
             out.add(grp, self.location_block("panos_service_group", grp, resource_name))
             out.add(grp, f"  name = {self.escape_string(grp['name'])}\n")
 
-            # F4.4: the row names the property, and the block prints no descriptive field, so the
+            # The row names the property, and the block prints no descriptive field, so the
             # flag prints after the name
             self.emit_disable_override(out, grp)
 
             if grp.get("members"):
-                # F2.6: members declared in this run become references;
-                # F3.2, F6.10.2: resolve inside the referrer's own unit
+                # Members declared in this run become references;
+                # Resolve inside the referrer's own unit
                 grp.get("device_group")
                 grp.get("vsys") or ""
                 members_str = ", ".join(
@@ -4874,7 +4871,7 @@ class TerraformGenerator:
             if tag_text:
                 out.add(tag, f"  comments = {self.escape_string(tag_text)}\n")
 
-            # F4.4: the row names the property, and the tag text is the entry's descriptive field,
+            # The row names the property, and the tag text is the entry's descriptive field,
             # so the flag prints after it
             self.emit_disable_override(out, tag)
 
@@ -4938,7 +4935,7 @@ class TerraformGenerator:
             out.add(ag, self.location_block("panos_application_group", ag, resource_name))
             out.add(ag, f"  name = {self.escape_string(ag['name'])}\n")
 
-            # F4.4: the row names the property, and the block prints no descriptive field, so the
+            # The row names the property, and the block prints no descriptive field, so the
             # flag prints after the name
             self.emit_disable_override(out, ag)
 
@@ -4975,7 +4972,7 @@ class TerraformGenerator:
         v2: panos_external_dynamic_list. The v2 schema nests the fetch details
         inside a type object keyed by the list type (ip, domain, url, ...).
         Only the fields the chosen sub-shape models are emitted; anything else
-        is left as a NOTE comment for manual review (F3.4).
+        is left as a NOTE comment for manual review.
         """
         if not ext_lists:
             return
@@ -4998,7 +4995,7 @@ class TerraformGenerator:
             out.add(ext_list, self.location_block("panos_external_dynamic_list", ext_list, resource_name))
             out.add(ext_list, f"  name = {self.escape_string(ext_list['name'])}\n")
 
-            # F4.4: the row names the property, and the fields the sub-shape holds print inside the
+            # The row names the property, and the fields the sub-shape holds print inside the
             # type object, so the flag prints after the name, at the block's own level
             self.emit_disable_override(out, ext_list)
 
@@ -5023,7 +5020,7 @@ class TerraformGenerator:
         out.write()
 
     def _policy_rule_chains(self, rules: list[dict]) -> list[list[dict]]:
-        """Group policy rules into per-(device group, vsys) chains, read through `rule_data.chains` (F2.5, F3.2).
+        """Group policy rules into per-(device group, vsys) chains, read through `rule_data.chains`.
 
         The grouping is stated once, in `src/rule_data.py`, because the single object reads the same grouping for
         its apply order. The provider places each rule relative to a pivot rule, so a pivot only exists inside its
@@ -5034,7 +5031,7 @@ class TerraformGenerator:
         return rule_data.chains(rules)
 
     def _rule_null(self) -> HclRef:
-        """The entry field a block still prints for a row that states no value for it (Piece 19 rule 2).
+        """The entry field a block still prints for a row that states no value for it (rule 2).
 
         One field list serves every instance of the block, so a field the recorded object holds with no value
         prints `null` here and prints no column in the data record. That is what lets the printed map be compared
@@ -5047,7 +5044,7 @@ class TerraformGenerator:
         return word.replace("-", "_")
 
     def _rule_entry(self, resource_type: str, rule: dict) -> tuple[dict, dict]:
-        """One rule row as the map entry the iterated block prints it through (Piece 19).
+        """One rule row as the map entry the iterated block prints it through.
 
         The entry is the printed form of the row: the name field first, through `entry_coverage.name_field`, then
         the fields the matrix row declares, in the row's order, because `hcl_value` prints a dict in the order it
@@ -5061,7 +5058,7 @@ class TerraformGenerator:
         of a pair that builds one provider object states no field of its own.
 
         The answer is the entry and the per-field `# NOTE:` lines, so a set the field cannot hold is named in the
-        file instead of dropped (F2.9).
+        file instead of dropped.
         """
         facts = unit_manifest.facts_of(rule)
         entry: dict = {}
@@ -5088,7 +5085,7 @@ class TerraformGenerator:
                 ]
                 continue
             if shape == "string" and isinstance(value, list):
-                # F2.9: `panos_nat_policy_rules.rules.service` is one string, so a member list cannot print as the
+                # `panos_nat_policy_rules.rules.service` is one string, so a member list cannot print as the
                 # field. The entry states the field as `null` and the file states the members in the `# NOTE:` line,
                 # so the set is named instead of dropped.
                 notes[name] = [
@@ -5109,7 +5106,7 @@ class TerraformGenerator:
         return value if isinstance(value, list) else [value]
 
     def _rule_item(self, field: str, item, scopes, referrer: dict, facts: tuple):
-        """One value inside an entry field, through the one naming rule or the one value-to-variable rule (F2.6, F6.6).
+        """One value inside an entry field, through the one naming rule or the one value-to-variable rule.
 
         A reference column prints the answer the naming rule gave: the reference for a name the referrer's own unit
         declares, the plain name otherwise. One iterated block prints one body for every instance, so the resolution
@@ -5126,7 +5123,7 @@ class TerraformGenerator:
     def _profile_setting(self, rule: dict, field: str, value, facts: tuple):
         if value in entry_coverage.EMPTY_FIELD_VALUES:
             return self._rule_null()
-        """`profile_setting.group`, the object v2.0.14 declares for the profile group reference (F4.4).
+        """`profile_setting.group`, the object v2.0.14 declares for the profile group reference.
 
         No reference scope names a profile group, so the names stay brown-field strings.
         """
@@ -5135,17 +5132,17 @@ class TerraformGenerator:
     def _pbf_from(self, rule: dict, field: str, value, facts: tuple):
         if value in entry_coverage.EMPTY_FIELD_VALUES:
             return self._rule_null()
-        """v2 models the PBF source as `from { zone = [...] }` (F2.9)."""
+        """v2 models the PBF source as `from { zone = [...] }`."""
         return {"zone": [self._rule_item(field, item, ZONE_SCOPES, rule, facts) for item in value]}
 
     def _pbf_enforce_symmetric_return(self, rule: dict, field: str, value, facts: tuple):
         if value in entry_coverage.EMPTY_FIELD_VALUES:
             return self._rule_null()
-        """The provider declares the fact as an object with one `enabled` field (F2.9)."""
+        """The provider declares the fact as an object with one `enabled` field."""
         return {"enabled": True}
 
     def _nat_translation(self, rule: dict, field: str, value, facts: tuple):
-        """The `source_translation` object the provider declares, from the two columns that build it (F2.6).
+        """The `source_translation` object the provider declares, from the two columns that build it.
 
         The sub-shape word is the value the other column records, and the provider takes one object per sub-shape:
         the `dynamic-ip-and-port` form names the egress interface, the other forms name the translated addresses.
@@ -5178,7 +5175,7 @@ class TerraformGenerator:
     def _decryption_action(self, rule: dict, field: str, value, facts: tuple):
         if value in entry_coverage.EMPTY_FIELD_VALUES:
             return self._rule_null()
-        """The v2 action enum for a decryption rule (F2.9).
+        """The v2 action enum for a decryption rule.
 
         Modern PAN-OS exports state the enum and the inspection mode separately; a PAN-OS 9 export puts the mode in
         `<action>`, so the entry prints the enum for that form. An unknown action passes through and fails
@@ -5191,7 +5188,7 @@ class TerraformGenerator:
         return value
 
     def _decryption_type(self, rule: dict, field: str, value, facts: tuple):
-        """The inspection mode object, read through the one table, and the mode a legacy action carries (F2.9)."""
+        """The inspection mode object, read through the one table, and the mode a legacy action carries."""
         word = self._DECRYPTION_TYPE_KEYS.get(value) or self._DECRYPTION_TYPE_KEYS.get(rule.get("action"))
         if not word:
             return self._rule_null()
@@ -5200,7 +5197,7 @@ class TerraformGenerator:
     def _pbf_action(self, rule: dict, field: str, value, facts: tuple):
         if value in entry_coverage.EMPTY_FIELD_VALUES:
             return self._rule_null()
-        """The single-choice PBF action object (F2.9), in the provider's names."""
+        """The single-choice PBF action object, in the provider's names."""
         kind = value.get("type")
         if kind == "forward":
             forward: dict = {}
@@ -5226,12 +5223,12 @@ class TerraformGenerator:
         return self._rule_null()
 
     def _print_policy_rules(self, resource_type: str, rules: list[dict], header: str) -> None:
-        """Print one rule type as the single object reads it: the unit's rows as a map, one block over it (Piece 19).
+        """Print one rule type as the single object reads it: the unit's rows as a map, one block over it.
 
         One block per rule type per unit, in the file the matrix row names, and the block's local name and the map
         name are the one stem `rule_data.locals_name` reads through that row. The map prints the unit's rows in
-        sorted key order, which is the XML order inside a chain, so the instances create in the XML order (Epic 9
-        decision 4): the per-instance pivot and `depends_on` drop, and `position` anchors every instance at the end
+        sorted key order, which is the XML order inside a chain, so the instances create in the XML order:
+        the per-instance pivot and `depends_on` drop, and `position` anchors every instance at the end
         of the rulebase, the least disruptive choice for a brown-field rulebase. `pivot` stays a row column of the
         data record that the block does not read. The block body prints only references into the map, because the
         map is the only place the file states a row value.
@@ -5276,14 +5273,14 @@ class TerraformGenerator:
                 out.add(first_rule, f"      {field} = each.value.{field}\n")
             default = rule_data.RULE_BODY_DEFAULTS.get(resource_type)
             if default:
-                # The one provider field the parse records no value for (F3.5), so no row column names it and the
+                # The one provider field the parse records no value for, so no row column names it and the
                 # block states the default word the export implies, not a row value.
                 out.add(first_rule, f"      {default[0]} = {self.hcl_value(default[1])}\n")
             out.add(first_rule, "    }\n  ]\n}\n\n")
         out.write()
 
     def generate_security_rules(self, rules: list[dict]):
-        """Generate security policy rules Terraform configuration (F2.5).
+        """Generate security policy rules Terraform configuration.
 
         v2: panos_security_policy_rules. One iterated block per rule type per unit, reading the map that is the
         unit's rows, so the apply order comes from the key order inside the chain.
@@ -5293,11 +5290,11 @@ class TerraformGenerator:
             rules,
             "# Security Policy Rules\n\n"
             "# One iterated block per rule type per unit; the map is the printed form of the unit's rows,\n"
-            "# and the key order is the XML order inside the chain (F2.5).\n\n",
+            "# and the key order is the XML order inside the chain.\n\n",
         )
 
     def generate_nat_rules(self, rules: list[dict]):
-        """Generate NAT policy rules Terraform configuration (F2.5).
+        """Generate NAT policy rules Terraform configuration.
 
         v2: panos_nat_policy_rules. One iterated block per rule type per unit, with the same chain semantics as the
         other rulebases, so the apply order comes from the key order. Translation is the object the provider
@@ -5308,41 +5305,41 @@ class TerraformGenerator:
             rules,
             "# NAT Policy Rules\n\n"
             "# One iterated block per rule type per unit; the map is the printed form of the unit's rows,\n"
-            "# and the key order is the XML order inside the chain (F2.5).\n\n",
+            "# and the key order is the XML order inside the chain.\n\n",
         )
 
     def generate_decryption_rules(self, rules: list[dict]):
-        """Generate decryption policy rules (F2.9: real v2 resources).
+        """Generate decryption policy rules (real v2 resources).
 
         v2.0.14 has no decryption rule container: the rule type is one `panos_decryption_policy_rules` block that
-        iterates the unit's rows, with the same chain semantics as the other rulebases (F2.5). The parser captures
+        iterates the unit's rows, with the same chain semantics as the other rulebases. The parser captures
         the full rule, so real emission is safe.
         """
         self._print_policy_rules(
             "panos_decryption_policy_rules",
             rules,
-            "# Decryption Policy Rules (F2.9: real v2 resources)\n\n"
+            "# Decryption Policy Rules (real v2 resources)\n\n"
             "# One iterated block per rule type per unit; the map is the printed form of the unit's rows,\n"
-            "# and the key order is the XML order inside the chain (F2.5).\n\n",
+            "# and the key order is the XML order inside the chain.\n\n",
         )
 
     def generate_pbf_rules(self, rules: list[dict]):
-        """Generate Policy-Based Forwarding rules (F2.9: real v2 resources).
+        """Generate Policy-Based Forwarding rules (real v2 resources).
 
         v2.0.14 has no PBF rule container: the rule type is one `panos_pbf_policy_rules` block that iterates the
-        unit's rows, with the same chain semantics as the other rulebases (F2.5). The action is the single-choice
+        unit's rows, with the same chain semantics as the other rulebases. The action is the single-choice
         object the provider declares.
         """
         self._print_policy_rules(
             "panos_pbf_policy_rules",
             rules,
-            "# Policy-Based Forwarding Rules (F2.9: real v2 resources)\n\n"
+            "# Policy-Based Forwarding Rules (real v2 resources)\n\n"
             "# One iterated block per rule type per unit; the map is the printed form of the unit's rows,\n"
-            "# and the key order is the XML order inside the chain (F2.5).\n\n",
+            "# and the key order is the XML order inside the chain.\n\n",
         )
 
     def generate_pbf_monitor_profiles(self, profiles: list[dict]):
-        """Generate PBF path monitoring profiles (F2.9: real v2 resources).
+        """Generate PBF path monitoring profiles (real v2 resources).
 
         v2.0.14 exposes these as `panos_monitor_profile`, template-scoped.
         The parser captures the complete profile (action, interval,
@@ -5355,10 +5352,10 @@ class TerraformGenerator:
         if not profiles:
             return
 
-        out = UnitText(self, "monitor_profiles.tf", "# PBF Path Monitoring Profiles (F2.9: real v2 resources)\n\n")
+        out = UnitText(self, "monitor_profiles.tf", "# PBF Path Monitoring Profiles (real v2 resources)\n\n")
 
         for prof in profiles:
-            # F3.6: a monitor profile lives in a template or in one device's
+            # A monitor profile lives in a template or in one device's
             # own config, so the naming context is the declared template, else
             # the declared device (scope_context).
             resource_name = self.declare_resource_name(
@@ -5408,8 +5405,8 @@ class TerraformGenerator:
             key = "layer2" if ztype == "layer2" else "layer3"
             network: dict = {}
             if zone.get("interfaces"):
-                # F2.6: interfaces declared in this run become references;
-                # F3.2, F6.10.2: resolve inside the zone's unit
+                # Interfaces declared in this run become references;
+                # Resolve inside the zone's unit
                 network[key] = [self.name_ref(i, INTERFACE_SCOPES, referrer=zone) for i in zone["interfaces"]]
             if zone.get("zone_protection_profile"):
                 network["zone_protection_profile"] = zone["zone_protection_profile"]
@@ -5443,8 +5440,8 @@ class TerraformGenerator:
             )
 
             # Add comment showing source and type. A router the export does
-            # not place in a template is device-specific (F3.5 records the
-            # template as '' there).
+            # not place in a template is device-specific, and the record
+            # holds '' for the template there.
             template = router.get("template") or "device-specific"
             out.add(router, f"# Source: {template}\n")
             router_type = router.get("router_type", "virtual")
@@ -5460,8 +5457,8 @@ class TerraformGenerator:
 
             # v2 interfaces is a flat string list
             if router.get("interfaces"):
-                # F2.6: interfaces declared in this run become references;
-                # F3.2, F6.10.2: resolve inside the router's unit
+                # Interfaces declared in this run become references;
+                # Resolve inside the router's unit
                 ifaces_str = ", ".join(
                     [
                         self.hcl_value(self.name_ref(i, INTERFACE_SCOPES, referrer=router), "")
@@ -5470,7 +5467,7 @@ class TerraformGenerator:
                 )
                 out.add(router, f"  interfaces = [{ifaces_str}]\n")
 
-            # F7.1: the protocol object is one field of the block, printed from `PROTOCOL_SHAPE`. A block
+            # The protocol object is one field of the block, printed from `PROTOCOL_SHAPE`. A block
             # shape (`protocol { ... }`) is refused by the provider, so the object value is the only shape
             # the gate rule accepts.
             protocol = self._protocol_fields(resource_mapping.PROTOCOL_FIELD, router.get("protocol") or {}, router)
@@ -5559,7 +5556,7 @@ class TerraformGenerator:
         """Generate virtual wire Terraform configuration (v2: panos_virtual_wire).
 
         The wire is the object the provider writes at network/virtual-wire/entry: the entry that
-        names the pair of ethernet interfaces the wire connects. F2.6: the wires emit after the
+        names the pair of ethernet interfaces the wire connects. The wires emit after the
         interfaces, so the pair's references resolve to declared resources.
         """
         if not wires:
@@ -5580,7 +5577,7 @@ class TerraformGenerator:
         are required — so an entry that states no interface of the pair, or only one, prints that
         one line and no other, the guard the enable blocks hold. The guard reads the key either
         way, so the parse sets all five content keys on every wire and the emitter reads all five,
-        and the property scan reports no finding for the pair-missing shape (F4.4).
+        and the property scan reports no finding for the pair-missing shape.
         """
         name = wire["name"]
         context = self.scope_context(wire)
@@ -5589,15 +5586,15 @@ class TerraformGenerator:
         out = f'resource "panos_virtual_wire" "{resource_name}" {{\n'
         out += self.location_block("panos_virtual_wire", wire, resource_name)
         out += f"  name = {self.escape_string(name)}\n"
-        # F2.6: the pair is an interface declared in this run (or a brown-field interface outside
-        # the export); F6.10.2: resolve inside the wire's unit
+        # The pair is an interface declared in this run (or a brown-field interface outside
+        # the export); Resolve inside the wire's unit
         if wire.get("interface1") is not None:
             out += f"  interface1 = {self.hcl_value(self.name_ref(wire['interface1'], IFACE_SCOPES, referrer=wire))}\n"
         if wire.get("interface2") is not None:
             out += f"  interface2 = {self.hcl_value(self.name_ref(wire['interface2'], IFACE_SCOPES, referrer=wire))}\n"
         # The tag-allowed value is the allowed 802.1q VLAN tags, a tag range and not a yes/no:
         # the emitter prints the export's text as it stands, and a wire that states no value
-        # prints no line (F4.3 rule 3).
+        # prints no line (rule 3).
         if wire.get("tag_allowed"):
             out += f"  tag_allowed = {self.escape_string(wire['tag_allowed'])}\n"
         # Pango marks every wire field an optional pointer, so a block prints only when the export
@@ -5626,9 +5623,9 @@ class TerraformGenerator:
             out = f'resource "{scope}" "{resource_name}" {{\n'
             out += self.location_block(scope, iface, resource_name)
             out += f"  name = {self.escape_string(name)}\n"
-            # F2.6: the parent is an interface declared in this run
+            # The parent is an interface declared in this run
             # (or a brown-field interface outside the export);
-            # F3.2, F6.10.2: resolve inside the subinterface's unit
+            # Resolve inside the subinterface's unit
             parent_ref = self.name_ref(parent, IFACE_SCOPES, referrer=iface)
             out += f"  parent = {self.hcl_value(parent_ref, '')}\n"
             if tag_str.isdigit():
@@ -5682,8 +5679,8 @@ class TerraformGenerator:
             # own name (the location itself comes from the same source entry).
             out += self.location_block(scope_sub, {**iface, "name": sub_name}, sub_resource)
             out += f"  name = {self.escape_string(sub_name)}\n"
-            # F2.6: the parent is the physical interface declared above;
-            # F3.2, F6.10.2: resolve inside the subinterface's unit
+            # The parent is the physical interface declared above;
+            # Resolve inside the subinterface's unit
             parent_ref = self.name_ref(name, IFACE_SCOPES, referrer=iface)
             out += f"  parent = {self.hcl_value(parent_ref, '')}\n"
             out += "  tag = 0\n"
@@ -5742,7 +5739,7 @@ class TerraformGenerator:
     def generate_interface_report(self, interfaces: list[dict]):
         """Generate a text report of interfaces and their IP addresses.
 
-        F3.9: one section per scope the export declares, so a reader can tell
+        One section per scope the export declares, so a reader can tell
         two same-named interfaces on two device groups apart. The migration
         checklist and the platform notes are one shared footer, not repeated
         per section.
@@ -5768,7 +5765,7 @@ class TerraformGenerator:
             content += self._report_section_header(path) + "\n"
             content += "=" * 80 + "\n"
 
-            # Kind grouping inside a section, as before F3.9.
+            # Kind grouping inside a section.
             by_type: dict[str, list[dict]] = {}
             for iface in iface_list:
                 by_type.setdefault(iface["type"], []).append(iface)
@@ -5834,14 +5831,14 @@ class TerraformGenerator:
         self.write_root_file("INTERFACE_MIGRATION_REPORT.txt", content)
 
     def generate_security_profiles(self, profiles: dict[str, list[dict]]):
-        """Generate the seven security profile containers (F15.1, F16.1): one `security_profiles.tf` block per entry.
+        """Generate the seven security profile containers: one `security_profiles.tf` block per entry.
 
         `PROFILE_SHAPE` states the fields and the shapes, so the block prints exactly what the entry row
         declares, in the table's order, and the gate rule `profile_blocks` checks the same names. The resource
         type is the one `CONTAINER_TABLE` names in the row note, reached through `PROFILE_TYPES`. `location` is
         the placement fact, so it is written by the placement rule and not from a row.
         """
-        out = UnitText(self, "security_profiles.tf", "# Security profile containers (F15.1)\n\n")
+        out = UnitText(self, "security_profiles.tf", "# Security profile containers\n\n")
         wrote = False
         for path in resource_mapping.PROFILE_PATHS:
             for entry in profiles.get(path) or []:
@@ -5853,7 +5850,7 @@ class TerraformGenerator:
                 out.add(entry, f'resource "{resource}" "{block_name}" {{\n')
                 out.add(entry, self.location_block(resource, entry, block_name))
                 printed = self._protocol_fields(path, entry, entry, name, resource_mapping.PROFILE_TABLE)
-                # The row order is the print order (F7.1, §4.9), so no field is sorted here.
+                # The row order is the print order (§4.9), so no field is sorted here.
                 for field in printed:
                     out.add(entry, f"  {field} = {self.hcl_value(printed[field])}\n")
                 out.add(entry, "}\n\n")
@@ -5862,7 +5859,7 @@ class TerraformGenerator:
             out.write()
 
     def generate_log_forwarding_profiles(self, profiles: dict[str, list[dict]]):
-        """Generate the log forwarding container (Epic 18): one `log_forwarding_profiles.tf` block per entry.
+        """Generate the log forwarding container: one `log_forwarding_profiles.tf` block per entry.
 
         `LOG_FORWARDING_SHAPE` states the fields and the shapes, so the block prints exactly what the entry row
         declares, in the table's order, and the gate rule `log_forwarding_blocks` reads the same names. The resource
@@ -5883,7 +5880,7 @@ class TerraformGenerator:
                 out.add(entry, f'resource "{resource}" "{block_name}" {{\n')
                 out.add(entry, self.location_block(resource, entry, block_name))
                 printed = self._protocol_fields(path, entry, entry, name, resource_mapping.LOG_FORWARDING_TABLE)
-                # The row order is the print order (F7.1, §4.9), so no field is sorted here.
+                # The row order is the print order (§4.9), so no field is sorted here.
                 for field in printed:
                     out.add(entry, f"  {field} = {self.hcl_value(printed[field])}\n")
                 out.add(entry, "}\n\n")
@@ -5927,7 +5924,7 @@ class TerraformGenerator:
             out.add(grp, self.location_block("panos_security_profile_group", grp, resource_name))
             out.add(grp, f"  name = {self.escape_string(grp['name'])}\n")
 
-            # F4.4: the row names the property, and the block prints no descriptive field, so the
+            # The row names the property, and the block prints no descriptive field, so the
             # flag prints after the name
             self.emit_disable_override(out, grp)
 
@@ -5943,7 +5940,7 @@ class TerraformGenerator:
 
     @staticmethod
     def _protocol_report_value(value) -> str:
-        """One captured protocol value as the report prints it (F7.1).
+        """One captured protocol value as the report prints it.
 
         The report prints the fields the `.tf` cannot hold, in the order `captured_fields` states them,
         which is the field list the ledger holds for the entry. A `one_of` value prints the value the export
@@ -5981,18 +5978,17 @@ class TerraformGenerator:
         dual_protocol_services: list[dict] | None = None,
         entry_report: str = "",
     ):
-        """Write MANUAL_SETUP_REPORT.txt for items that are not emitted (F2.9)
+        """Write MANUAL_SETUP_REPORT.txt for items that are not emitted
 
         Two buckets, one report:
         - the generated file cannot express them: the routing protocol entries no provider field
-          reaches (F7.1), the application filter, the manual-key IPsec tunnel, the application
+          reaches, the application filter, the manual-key IPsec tunnel, the application
           override rule, the QoS profile;
         - a v2 resource exists but the converter intentionally does not emit
           it, because only part of the body was parsed and an empty object
-          would be a misconfiguration (schedules). Zone protection left this
-          bucket with F16.1 and the log forwarding container left it with Epic 18,
-          because the shape table now states each body and the block is the record
-          for the entry.
+          would be a misconfiguration (schedules). Zone protection and the log forwarding
+          container left this bucket, because the shape table now states each body and the
+          block is the record for the entry.
 
         The parsed data is preserved here instead of being emitted as .tf
         resources, so nothing is silently dropped (see resource_mapping.py).
@@ -6023,14 +6019,14 @@ class TerraformGenerator:
         lines.append("against this report.")
         lines.append("")
 
-        # F7.1: the emitter prints the protocol object, so this section names only what no provider field
+        # The emitter prints the protocol object, so this section names only what no provider field
         # can express: a peer no peer group names, and an interface the export places outside an area. The
         # fields come from the captured object, which the parse fills from `PROTOCOL_SHAPE`, so the report
         # cannot state a field the shape table does not declare. The entry is a property level, so the
-        # coverage rows count it on the router row (F4.2 AC-3.2); the reason it is named here is the mark
+        # coverage rows count it on the router row; the reason it is named here is the mark
         # detail, which is the same record the gate reads.
         if protocol_report:
-            lines.append("--- Routing protocol entries the generated file cannot express (F7.1) ---")
+            lines.append("--- Routing protocol entries the generated file cannot express ---")
             for path, rows in self._group_by_scope(protocol_report):
                 lines.append(self._report_section_header(path))
                 for row in rows:
@@ -6050,7 +6046,7 @@ class TerraformGenerator:
             lines.append("--- Application Filters (no v2 resource: panos_application_filter) ---")
             for af in application_filters:
                 # The report is the output for this container, so it reads the field it prints
-                # through the captured object (F4.4).
+                # through the captured object.
                 lines.append(
                     f"  {af.get('name')} (dg: {af.get('device_group')}): "
                     f"category={af.get('category')}, risk={af.get('risk')}, "
@@ -6074,9 +6070,9 @@ class TerraformGenerator:
             lines.append("--- Application Override Rules (no v2 resource) ---")
             for rule in application_override_rules:
                 # The report is the only output for this container, so the line prints the fields it reads
-                # through the captured object (F4.4, `docs/COVERAGE_MATRIX.md` §1). One rule states the
+                # through the captured object (`docs/COVERAGE_MATRIX.md` §1). One rule states the
                 # shape: `OVERRIDE_REPORT_FIELDS` is the field order, and a field the entry carries no
-                # value for prints nothing (F4.3 rule 3). `port` and `protocol` state `any` for the empty
+                # value for prints nothing (rule 3). `port` and `protocol` state `any` for the empty
                 # field, which is what the export means.
                 parts = [f"  {rule.get('name')}:"]
                 for label, key in OVERRIDE_REPORT_FIELDS:
@@ -6126,7 +6122,7 @@ class TerraformGenerator:
             for sched in schedules:
                 entries = ",".join(e["name"] for e in sched.get("recurring", [])) or "-"
                 # The report is the output for this container, so it reads the field it prints
-                # through the captured object (F4.4). `panos_schedule` declares no description.
+                # through the captured object. `panos_schedule` declares no description.
                 lines.append(
                     f"  {sched['name']}"
                     + (f" ({sched['description']})" if sched.get("description") else "")
@@ -6219,7 +6215,7 @@ class TerraformGenerator:
             lines.append("  entry from that firewall with location.ngfw.")
             lines.append("")
 
-        # F4.2: entry coverage. A section the parse side does not read is
+        # Entry coverage. A section the parse side does not read is
         # stated here so the operator sees what the conversion cannot cover.
         if entry_report:
             lines.append(entry_report)
@@ -6239,15 +6235,15 @@ class TerraformGenerator:
         unit_rows=None,
         state_source=None,
     ) -> str:
-        """Generate CONVERSION_REPORT.txt for the entries the parse read (F4.3).
+        """Generate CONVERSION_REPORT.txt for the entries the parse read.
 
-        One line per report row, grouped by the F3.9 scope rule so a reader can
+        One line per report row, grouped by the scope rule so a reader can
         tell two same-named entries on two device groups apart. The report names
-        the source name only, never the path (F4.2 rule 6); the path is in the
-        provenance record (`provenance.py`, F5.3).
+        the source name only, never the path (rule 6); the path is in the
+        provenance record (`provenance.py`).
 
-        `shadows` is the F5.4 cross-source scan result. `state` is the F5.6 state scan result.
-        `ownership_findings` is the F6.2 ownership scan result. `cycle_findings` is the F6.3 edge scan
+        `shadows` is the cross-source scan result. `state` is the state scan result.
+        `ownership_findings` is the ownership scan result. `cycle_findings` is the edge scan
         result. Each prints in its own section, after the property section, only when it has a finding,
         and each is grouped by the same scope rule as the other sections. Section order is fixed: header,
         summary, gaps, property findings, shadows, repeated names, reference cycles, state ownership,
@@ -6268,16 +6264,16 @@ class TerraformGenerator:
         for it, so the section prints nothing and the report bytes are the bytes the report rule already writes.
 
         Returns '' when the input has no report rows, and writes no file in that
-        case (F4.3 AC-9): a run that read no entry has nothing to report.
+        case: a run that read no entry has nothing to report.
         """
         rows = ledger.rows()
         if not rows:
             return ""
 
         lines = ["=" * 80, entry_coverage.REPORT_HEADING, "=" * 80, ""]
-        # F8.9: the run may have read more than one response, so the label names each source in run order.
+        # The run may have read more than one response, so the label names each source in run order.
         # One source is answered by the ledger itself, so a run that read one response writes the same line as
-        # before. The report names the source name only, never the path (F4.2 rule 6).
+        # before. The report names the source name only, never the path (rule 6).
         for source in ledger.sources():
             lines.append(f"{container_coverage.SOURCE_LABEL} {source.name}")
         lines.extend(["", entry_coverage.RULE_PARAGRAPH, ""])
@@ -6291,9 +6287,9 @@ class TerraformGenerator:
                 for row in group:
                     lines.append(entry_coverage.entry_line(row))
 
-        # F4.4: the property scan. A captured property no output read is a gap. A
+        # The property scan. A captured property no output read is a gap. A
         # finding is an operator action, not a broken output, so it does not change the
-        # exit code (the F4.1 gate does).
+        # exit code (the gate does).
         findings = ledger.property_findings()
         if findings:
             lines.extend(["", f"--- {entry_coverage.PROPERTY_HEADING} ---", entry_coverage.PROPERTY_RULE])
@@ -6302,9 +6298,9 @@ class TerraformGenerator:
                 for row in group:
                     lines.append(entry_coverage.property_line(row))
 
-        # F5.4: the cross-source shadow scan. A child entry name that repeats a parent
+        # The cross-source shadow scan. A child entry name that repeats a parent
         # entry name is an operator action, not a broken output, so it does not change
-        # the exit code (the F4.1 gate does). The section prints only when there is a
+        # the exit code (the gate does). The section prints only when there is a
         # finding, and the console prints one line per finding in the shape
         # `container_coverage.console_line` states.
         if shadows:
@@ -6314,8 +6310,8 @@ class TerraformGenerator:
                 for row in group:
                     lines.append(shadow_coverage.shadow_line(row, self._report_scope_path))
 
-        # F6.2: the ownership scan. A repeated name the rule cannot decide is an operator action, not
-        # a broken output, so it does not change the exit code (the F4.1 gate does). The section prints
+        # The ownership scan. A repeated name the rule cannot decide is an operator action, not
+        # a broken output, so it does not change the exit code (the gate does). The section prints
         # only when it has a finding, and the console prints no ownership line.
         if ownership_findings:
             lines.extend(["", f"--- {ownership.FINDING_HEADING} ---", ownership.FINDING_RULE])
@@ -6324,9 +6320,10 @@ class TerraformGenerator:
                 for row in group:
                     lines.append(ownership.finding_line(row))
 
-        # F6.3: the edge scan. Two units that reference each other cannot be put in a plan order, so a
-        # cycle is an operator action, not a broken output, and it does not change the exit code (the F4.1
-        # gate does). The section prints only when it has a finding, and the console prints no cycle line.
+        # The edge scan. Two units that reference each other cannot be put in a plan order, so a
+        # cycle is an operator action, not a broken output, and it does not change the exit code, which the
+        # sanity gate still decides. The section prints only when it has a finding, and the console prints
+        # no cycle line.
         if cycle_findings:
             lines.extend(["", f"--- {reference_edges.CYCLE_HEADING} ---", reference_edges.CYCLE_RULE])
             for path, group in self._group_by_scope(cycle_findings):
@@ -6339,8 +6336,8 @@ class TerraformGenerator:
         # answers an empty set for a run that declared no pair, so both sections print nothing for it.
         marked = unit_manifest.marked_units(unit_rows[0]) if unit_rows else []
 
-        # F5.6: the state scan. Ownership and drift are operator actions, not broken output, so
-        # they do not change the exit code (the F4.1 gate does). Each section prints only when it
+        # The state scan. Ownership and drift are operator actions, not broken output, so
+        # they do not change the exit code (the gate does). Each section prints only when it
         # has a finding, and the console prints no state line.
         if state:
             lines.extend(["", f"--- {state_coverage.OWNERSHIP_HEADING} ---", state_coverage.OWNERSHIP_RULE])
@@ -6363,7 +6360,7 @@ class TerraformGenerator:
         # section prints only when the run read a state document and marked a unit: a run that reads no state
         # document, or declares no pair, writes the report bytes it writes today. Report content only, so the
         # console keeps the five kinds §3.2 states, the exit code stays with the rules that read the files, and the
-        # grouping is the F3.9 rule the other sections use. This writer states no fact rule, no unit rule, no field
+        # grouping is the rule the other sections use. This writer states no fact rule, no unit rule, no field
         # and no value of the pair.
         serial = state_coverage.serial_findings(state_source, marked)
         if serial:
@@ -6373,11 +6370,11 @@ class TerraformGenerator:
                 for row in group:
                     lines.append(state_coverage.serial_line(row))
 
-        # Epic 11 (`docs/MULTI_RUN_CODEBASE.md` §7): the two unit sets, both read through `unit_manifest.units`,
+        # (`docs/MULTI_RUN_CODEBASE.md` §7): The two unit sets, both read through `unit_manifest.units`,
         # the one unit rule, so this writer names the sets and states no unit rule of its own. The section prints
         # only when the codebase set names a unit the run set does not: a run that read the whole codebase has
         # nothing to name, so its report bytes are unchanged. Report content only, no console line, and the
-        # grouping is the F3.9 rule the other sections use.
+        # grouping is the rule the other sections use.
         if unit_rows:
             run_units = set(unit_manifest.units(unit_rows[0]))
             if any(unit_manifest.facts_of(row) not in run_units for row in unit_rows[1]):
@@ -6393,7 +6390,7 @@ class TerraformGenerator:
         # `unit_manifest.marked_units`, the value through `unit_manifest.mode_of`, and each entry line through the
         # property scan's own row shape, so this writer states no unit rule, no row field, no value of the pair and no
         # fact name of its own. Report content only, because the fact compares two sets (`docs/ARCHITECTURE.md`
-        # §3.2), and the grouping is the F3.9 rule the other sections use, so no second grouping rule appears.
+        # §3.2), and the grouping is the rule the other sections use, so no second grouping rule appears.
         if marked:
             lines.extend(["", f"--- {entry_coverage.MARKED_HEADING} ---", entry_coverage.MARKED_RULE])
             by_unit: dict = {}
@@ -6409,7 +6406,7 @@ class TerraformGenerator:
         lines.extend(
             [
                 "",
-                "Entry lines are grouped by the scope the export declares (F3.9).",
+                "Entry lines are grouped by the scope the export declares.",
                 "  line <source line>  <object type>/<entry name>  <destination>  <detail>  captured: <fields>",
                 "",
             ]
@@ -6437,7 +6434,7 @@ class TerraformGenerator:
         - panos_ipsec_tunnel: proxy_id list entries inside auto_key (no separate
           panos_ipsec_tunnel_proxy_id_ipv4 resource in v2)
 
-        Emission gate (F2.8): every v2 VPN resource type is independently
+        Emission gate: every v2 VPN resource type is independently
         valid, so any non-empty VPN section emits vpn.tf. The legacy gate
         required a gateway or tunnel, which silently dropped standalone
         crypto profiles.
@@ -6569,8 +6566,8 @@ class TerraformGenerator:
                     ver_obj: dict = {}
                     if gw.get("ike_crypto_profile"):
                         ike_key = f"ike_profile_{gw['ike_crypto_profile']}"
-                        # F2.6: reference when declared in this run, else
-                        # plain name; F3.2, F6.10.2: resolve inside the gateway's unit
+                        # Reference when declared in this run, else
+                        # plain name; Resolve inside the gateway's unit
                         ver_obj["ike_crypto_profile"] = self.name_ref(
                             gw["ike_crypto_profile"], IKE_CRYPTO_SCOPES, key=ike_key, referrer=gw
                         )
@@ -6584,13 +6581,13 @@ class TerraformGenerator:
                     out.add(gw, f"  peer_address = {self.hcl_value({key: gw['peer_address']})}\n")
 
                 if gw.get("local_address_interface"):
-                    # F2.6: reference when the interface is in this run;
-                    # F3.2, F6.10.2: resolve inside the gateway's unit
+                    # Reference when the interface is in this run;
+                    # Resolve inside the gateway's unit
                     iface_ref = self.name_ref(gw["local_address_interface"], INTERFACE_SCOPES, referrer=gw)
                     out.add(gw, f"  local_address = {self.hcl_value({'interface': iface_ref})}\n")
                 elif gw.get("local_address"):
                     # Heuristic: dotted-quad values are IPs, otherwise
-                    # interfaces; F3.2, F6.10.2: resolve inside the gateway's unit
+                    # interfaces; Resolve inside the gateway's unit
                     local = gw["local_address"]
                     key = "ip" if self._looks_like_ip(local) else "interface"
                     value = self.name_ref(local, INTERFACE_SCOPES, referrer=gw) if key == "interface" else local
@@ -6600,7 +6597,7 @@ class TerraformGenerator:
                 auth_type = gw.get("auth_type", "pre-shared-key")
                 if auth_type == "pre-shared-key":
                     # The key prints through `printed_value`, so `VALUE_VARIABLES` is the only place that decides
-                    # its shape (F7.1): the run read no value for it, so the block prints the table's marker.
+                    # its shape: the run read no value for it, so the block prints the table's marker.
                     key_ref = HclRef(self.printed_value("key", "", unit_manifest.facts_of(gw)))
                     key_obj = self.hcl_value({"pre_shared_key": {"key": key_ref}})
                     out.add(gw, f"  authentication = {key_obj}  # *** CHANGE THIS KEY ***\n")
@@ -6639,9 +6636,9 @@ class TerraformGenerator:
                 # v2 auto_key object; ike_gateway and proxy_id are lists of objects
                 auto_key: dict = {}
                 if tunnel.get("ike_gateway"):
-                    # F2.6: reference when the gateway is in this run,
+                    # Reference when the gateway is in this run,
                     # else a plain brown-field name (never a phantom
-                    # resource); F3.2, F6.10.2: resolve inside the tunnel's unit
+                    # resource); Resolve inside the tunnel's unit
                     auto_key["ike_gateway"] = [
                         {
                             "name": self.name_ref(
@@ -6654,8 +6651,8 @@ class TerraformGenerator:
                     ]
                 if tunnel.get("ipsec_crypto_profile"):
                     ipsec_key = f"ipsec_profile_{tunnel['ipsec_crypto_profile']}"
-                    # F2.6: reference when declared in this run, else
-                    # plain name; F3.2, F6.10.2: resolve inside the tunnel's unit
+                    # Reference when declared in this run, else
+                    # plain name; Resolve inside the tunnel's unit
                     auto_key["ipsec_crypto_profile"] = self.name_ref(
                         tunnel["ipsec_crypto_profile"], IPSEC_CRYPTO_SCOPES, key=ipsec_key, referrer=tunnel
                     )
@@ -6695,7 +6692,7 @@ class TerraformGenerator:
     def generate_vpn_report(self, ike_gateways: list[dict], ipsec_tunnels: list[dict]):
         """Generate VPN migration report with key management instructions.
 
-        F3.9: one section per scope the export declares, the same grouping rule
+        One section per scope the export declares, the same grouping rule
         as the interface report. The pre-shared-key warning stays at the top of
         the file, before the first section; the key management practices, the
         checklist and the security notes are one shared footer.
@@ -6721,7 +6718,7 @@ class TerraformGenerator:
         content += "names only the scope the export states, so the same object name on two\n"
         content += "device groups appears once under each.\n"
 
-        # One section per scope, then the object kind inside it (F3.9).
+        # One section per scope, then the object kind inside it.
         sections: dict[tuple, dict[str, list[dict]]] = {}
         for entry in ike_gateways:
             sections.setdefault(self._report_scope_path(entry), {"gateways": [], "tunnels": []})["gateways"].append(
@@ -6838,12 +6835,12 @@ class TerraformGenerator:
 
         self.write_root_file("VPN_MIGRATION_REPORT.txt", content)
 
-    # F5.5: the read-through blocks go in the unit's file, so a reader can
+    # The read-through blocks go in the unit's file, so a reader can
     # separate what the run read from what the plan will read.
     READ_THROUGH_FILE = "read_through.tf"
 
     def generate_read_through(self):
-        """Write the read-through data blocks (F5.5).
+        """Write the read-through data blocks.
 
         One block per name a reference site needed and this run did not read. The
         file is written only when the run has blocks, so a run that declares no
@@ -6851,7 +6848,7 @@ class TerraformGenerator:
         Blocks are in sorted (type, local name) order, so the file is
         byte-identical between two runs on the same bytes.
 
-        F6.10.3: a block belongs to the unit its location names, so the file is one per unit and the
+        A block belongs to the unit its location names, so the file is one per unit and the
         order is the same sorted order the run read the blocks in.
         """
         if not self._data_blocks:
@@ -6875,15 +6872,15 @@ class TerraformGenerator:
     def generate_readme(self, entry_point: str) -> None:
         """Generate README with usage instructions.
 
-        F5.5: a run that declares read-through scopes adds the label section, so a
+        A run that declares read-through scopes adds the label section, so a
         reader knows the plan will call the API. A run that declares no read-through
         scope writes the same README as before.
 
-        F6.10.4: the README names the site record, its printed form, and `imports.tf`, because those are the
+        The README names the site record, its printed form, and `imports.tf`, because those are the
         files a reader cannot see from a `.tf` file alone. It names the files and states no row and no value,
         so the rule that no report names a field the site data states still holds for the site record itself.
 
-        F8.9: the README names which entry point wrote the codebase, so a reader can tell a run that read one
+        The README names which entry point wrote the codebase, so a reader can tell a run that read one
         source it named from a run that read the request set. The name is an argument, so this states no path
         rule of its own, and the line is fixed text, so two runs on the same bytes write the same bytes.
         """
@@ -6966,7 +6963,7 @@ Terraform configuration, one file per unit inside the unit directory the manifes
 - `monitor_profiles.tf` - PBF path monitoring profiles
 - `zones.tf`, `virtual_routers.tf`, `interfaces.tf`, `virtual_wires.tf` - Network objects
 - `security_profiles.tf` - Security profile containers, one resource per entry for the
-  seven profile rows, printed through the `PROFILE_SHAPE` row (F15.1, F16.1)
+  seven profile rows, printed through the `PROFILE_SHAPE` row
 - `security_profile_groups.tf` - Security profile groups
 - `vpn.tf` - IKE and IPsec crypto profiles, IKE gateways, IPsec tunnels
 - `imports.tf` - the import blocks for the entries this run emits inside a unit the declaration marks, written
@@ -6992,7 +6989,7 @@ Reports, at the codebase root:
 - `SANITY_REPORT.txt` - the post-run gate result
 """
 
-        # F5.5 label. Deterministic: the sorted scopes, then the block count. The
+        # The read-through label. Deterministic: the sorted scopes, then the block count. The
         # tool cannot know which scope holds a name outside the run, so the label
         # states what a reader must check.
         label = ""
@@ -7011,7 +7008,8 @@ Reports, at the codebase root:
                 "device before applying.\n"
             )
 
-        # F6.10.4 label: the site half names files a reader cannot see from a `.tf` file alone, so the README
+        # The site label: the site half names files a reader cannot see from a `.tf` file alone, so the
+        # README names them.
         # names them. The label states no row, no value and no mapping result, so the rule that no report names
         # a field the site data states still holds for the site record. Deterministic: fixed text, no count, no
         # path, no timestamp.
@@ -7047,7 +7045,7 @@ https://registry.terraform.io/providers/PaloAltoNetworks/panos/latest/docs
         self.write_root_file("README.md", head + site_label + label + tail)
 
 
-# --- F8.9: the one run sequence (`docs/API_CONVERSION_PATH.md` §6) ---------------
+# --- the one run sequence (`docs/API_CONVERSION_PATH.md` §6) ---------------
 
 # The name the README label prints. It is data, not a rule: the entry point states its own name, and
 # `generate_readme` takes it as an argument, so the sequence states no path rule of its own.
@@ -7230,7 +7228,7 @@ def refused(error) -> int:
     because the refusal happens before the run writes anything.
 
     The two lines are the two kinds `is_refusal` names, so this function states no third shape. The door's
-    message already names the file, the limit and the measured value, so it prints unchanged (F3.8), and the
+    message already names the file, the limit and the measured value, so it prints unchanged, and the
     parse line is the parse shape. A `SourceFetchError` is an `UnsafeInputError` subclass, so a fetch refusal
     reaches this through the door's message.
     """
@@ -7246,12 +7244,12 @@ def shared_arguments(parser: argparse.ArgumentParser) -> None:
     """The arguments one run reads, stated once for both entry points (criterion 5).
 
     The set names no source, because the request set is the scope set and the parent walk stays inside one
-    response (F8.5): no input file, no `--source`, no `--path`, no `--parent`. Path 1 adds the source
+    response: no input file, no `--source`, no `--path`, no `--parent`. Path 1 adds the source
     arguments of its own. The input limit is the door's rule, read through `source_fetch`, and the member
     declaration is the other argument here that reads a fact through its owner: it names one member of a bundle, so
     it names no source, and the run reads the shape through `xml_input.read_member`.
 
-    F11.1 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): `--selection` names the run's read set, not what the run
+    (`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): `--selection` names the run's read set, not what the run
     writes, so it names no source and sits in the set both entry points read. The run's unit set stays
     `unit_manifest.units`, so a selection names no directory, and a run that reads a whole export declares none.
     """
@@ -7287,9 +7285,9 @@ def shared_arguments(parser: argparse.ArgumentParser) -> None:
         metavar="SCOPE",
         help=f"a reference scope this run may read through, as a provider data source type. "
         f"Repeatable, or a comma-separated list. A name that no scope in this run declares "
-        f"becomes a data block in {TerraformGenerator.READ_THROUGH_FILE} (F5.5)",
+        f"becomes a data block in {TerraformGenerator.READ_THROUGH_FILE}",
     )
-    # Epic 14 decision 3 (`docs/IMPORT_BINDING.md` §2, taken 2026-11-26): the declaration is one pair per scope the
+    # (`docs/IMPORT_BINDING.md` §2, taken 2026-11-26): The declaration is one pair per scope the
     # operator names, so the argument is held here and states no rule an owner states. The shape is read through the
     # one scope path definition, the place through the one place-to-fact pair, and the two values through their owner.
     # The pairs are sorted by the scope name, so no answer depends on the order the operator declared them, which is
@@ -7306,30 +7304,29 @@ def shared_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--state",
-        help="Terraform state document to read as a reference source (F5.6). The "
+        help="Terraform state document to read as a reference source. The "
         "ownership and drift sections report the entries it already owns",
     )
     parser.add_argument(
         "--workspace",
-        help="the workspace the state document belongs to, so the record can name it. Needs --state (F5.6)",
+        help="the workspace the state document belongs to, so the record can name it. Needs --state",
     )
     parser.add_argument(
         "--prune-cache",
         action="store_true",
         help="remove the cache entries no record this run wrote references. Off by default, "
-        "because a run that declares nothing keeps its cache (F5.3 rule 4)",
+        "because a run that declares nothing keeps its cache (rule 4)",
     )
-    # F11.1 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): the read set this run names. The run's unit set is the set
+    # (`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): The read set this run names. The run's unit set is the set
     # `unit_manifest.units` reads from the ledger, so a selection names the read set only and never a directory,
     # and a run that reads a whole export declares none.
     parser.add_argument(
         "--selection",
-        help="the read set this run names, as one scope path (F11.1). A run that reads a whole export "
-        "declares no selection",
+        help="the read set this run names, as one scope path. A run that reads a whole export declares no selection",
     )
-    # F3.8: the same input limit on both entry points, through the door's own argument rule.
+    # The same input limit on both entry points, through the door's own argument rule.
     source_fetch.add_max_input_argument(parser)
-    # Piece 13B.4 (`docs/INPUT_SHAPES.md` §2 rule 4): the member declaration is the operator's argument, so it sits
+    # (`docs/INPUT_SHAPES.md` §2 rule 4): The member declaration is the operator's argument, so it sits
     # in the set both entry points read and is read through the module that owns the member rule. It names no source
     # and decides nothing an owner decides, and a run that declares nothing reads the one member a bundle holds.
     source_fetch.add_member_argument(parser)
@@ -7342,7 +7339,7 @@ def shared_checks(parser: argparse.ArgumentParser, args) -> None:
     """
     if args.insecure and args.offline:
         parser.error("--insecure applies to the network producer, and --offline never calls one")
-    # F5.6: the state source is a reference source, so it applies to both entry points. The workspace names
+    # The state source is a reference source, so it applies to both entry points. The workspace names
     # the state document, so it needs a state document to name.
     if args.workspace and not args.state:
         parser.error(
@@ -7350,7 +7347,7 @@ def shared_checks(parser: argparse.ArgumentParser, args) -> None:
             "run that declares no --state reads no state document"
         )
 
-    # F11.1 (`docs/MULTI_RUN_CODEBASE.md` §2 rules 1 and 2): the argument rule for the selection. The shape is read
+    # (`docs/MULTI_RUN_CODEBASE.md` §2 rules 1 and 2): The argument rule for the selection. The shape is read
     # through `container_coverage.is_scope_path` and the place it names through `container_coverage.path_place`, so
     # this states no path shape of its own. A run that declares no selection reads a whole export, and the run's
     # unit set stays `unit_manifest.units`, so a selection names the read set only and never a directory. The one
@@ -7375,7 +7372,7 @@ def shared_checks(parser: argparse.ArgumentParser, args) -> None:
 
 
 def data_scopes(parser: argparse.ArgumentParser, args) -> list:
-    """F5.5: the read-through scopes are checked before the run. A scope outside the reference sets answers
+    """The read-through scopes are checked before the run. A scope outside the reference sets answers
     no reference, and a data source that declares no `name` cannot hold the entry name a reference needs, so
     both are argument errors. The rule is stated once, for both entry points.
     """
@@ -7489,7 +7486,7 @@ def generate_run(
                 print(f"  - {len(virtual)} virtual routers")
             continue
         if key == PROTOCOL_ROUTERS_BLOCK:
-            # Dynamic routing (F7.1): the counts come from the protocol levels of the router record, so the
+            # Dynamic routing: the counts come from the protocol levels of the router record, so the
             # summary names the same entries the `.tf` file prints.
             if protocol_routers:
                 print(f"  - {len(protocol_routers)} router(s) with a routing protocol")
@@ -7518,7 +7515,7 @@ def generate_run(
 
     print(f"\nGenerating Terraform configuration in {run.output_dir}...")
 
-    # Epic 11 Piece 11C.1 (`docs/MULTI_RUN_CODEBASE.md` §4 rule 1): the records the codebase already holds are a
+    # `docs/MULTI_RUN_CODEBASE.md` §4 rule 1: the records the codebase already holds are a
     # reference source, read as data. This is the read half of that step, and it runs before the emitters write any
     # file, because decision 3 (`docs/IMPORT_BINDING.md` §2, taken 2026-11-26) refuses a run that states two modes for
     # one unit before it writes a file. The merge half stays after the emitters, because the run's own rows are the
@@ -7537,14 +7534,14 @@ def generate_run(
 
     tf_gen = TerraformGenerator(run.output_dir, results["associations"], data_scopes=scopes, ledger=view)
 
-    # F4.4: the property scan measures which keys an output reads from a captured object, so the record
+    # The property scan measures which keys an output reads from a captured object, so the record
     # starts here and not during the parse, and the run view turns it on for every response it holds.
     view.start_recording()
 
     # Core configuration
     tf_gen.generate_provider_config()
 
-    # F6.5: the scope objects come before the config inside them (`docs/CODEBASE_ASSEMBLY.md` §6), so
+    # The scope objects come before the config inside them (`docs/CODEBASE_ASSEMBLY.md` §6), so
     # `scope.tf` is the first object file the run writes.
     tf_gen.generate_scope_objects(
         results["device_groups"],
@@ -7560,7 +7557,7 @@ def generate_run(
     tf_gen.generate_application_groups(results["application_groups"])
     # Application filters have no v2 resource: they go to the manual setup report
     tf_gen.generate_external_lists(results["external_lists"])
-    # F2.9: schedules go to the manual setup report (v2 resource exists, but the parse reads the name,
+    # Schedules go to the manual setup report (v2 resource exists, but the parse reads the name,
     # the description and the type only, and v2.0.14 has no monthly schedule support)
 
     # Address and Service objects
@@ -7570,36 +7567,36 @@ def generate_run(
     tf_gen.generate_service_groups(results["service_groups"])
 
     # Network
-    # F2.6: interfaces emit first so zone/VR/interface .name lookups resolve to declared resources
+    # Interfaces emit first so zone/VR/interface .name lookups resolve to declared resources
     tf_gen.generate_interfaces(results["interfaces"])
-    # F2.6: the wires emit right after the interfaces, so the pair the wire names resolves to
+    # The wires emit right after the interfaces, so the pair the wire names resolves to
     # declared resources
     tf_gen.generate_virtual_wires(results["virtual_wires"])
     tf_gen.generate_zones(results["zones"])
     tf_gen.generate_virtual_routers(all_routers)  # Handles both virtual & logical routers
-    tf_gen.generate_filter_containers(results["filter_containers"])  # F7.8
-    # F7.14: the two certificate containers, one block per entry, printed from `CERTIFICATE_SHAPE`.
+    tf_gen.generate_filter_containers(results["filter_containers"])
+    # The two certificate containers, one block per entry, printed from `CERTIFICATE_SHAPE`.
     tf_gen.generate_certificates(results["certificates"])
     tf_gen.generate_certificate_profiles(results["certificate_profiles"])
 
     # Security Profiles
-    # F2.9: the application override rule, the QoS profile, the IPsec tunnel monitor profile and the schedule go
+    # The application override rule, the QoS profile, the IPsec tunnel monitor profile and the schedule go
     # to the manual setup report (no v2 resource, or the v2 resource exists but only part of the body is parsed).
-    # Epic 18: the log forwarding container left that report with its table, its matrix row and its print site.
+    # The log forwarding container left that report with its table, its matrix row and its print site.
     tf_gen.generate_security_profiles(results["security_profiles"])
     tf_gen.generate_log_forwarding_profiles(results["log_settings"])
     tf_gen.generate_security_profile_groups(results["security_profile_groups"])
-    # F2.9: PBF path monitoring profiles emit as real v2 resources
+    # PBF path monitoring profiles emit as real v2 resources
     tf_gen.generate_pbf_monitor_profiles(results["pbf_monitor_profiles"])
 
     # Rules
-    # F2.9: application override rules go to the manual setup report (no v2 resource)
+    # Application override rules go to the manual setup report (no v2 resource)
     tf_gen.generate_security_rules(results["security_rules"])
     tf_gen.generate_nat_rules(results["nat_rules"])
     tf_gen.generate_decryption_rules(results["decryption_rules"])
     tf_gen.generate_pbf_rules(results["pbf_rules"])
 
-    # VPN: any non-empty section emits vpn.tf (F2.8); the key management report still needs a gateway or
+    # VPN: any non-empty section emits vpn.tf; the key management report still needs a gateway or
     # tunnel to mention.
     tf_gen.generate_vpn_config(
         results["ike_gateways"],
@@ -7610,14 +7607,14 @@ def generate_run(
     if results["ike_gateways"] or results["ipsec_tunnels"]:
         tf_gen.generate_vpn_report(results["ike_gateways"], results["ipsec_tunnels"])
 
-    # Items that are not emitted (F2.9): the routing protocol entries no provider field reaches (F7.1),
+    # Items that are not emitted: the routing protocol entries no provider field reaches,
     # app filters, manual-key tunnels, app override, QoS, IPsec tunnel monitor, and schedules (a v2 resource
     # exists, and the day/time ranges are not parsed). The seven security profile containers and the log
     # forwarding container are emitted. See resource_mapping.py.
     manual_key_tunnels = [t for t in results["ipsec_tunnels"] if t.get("type") != "auto-key"]
-    # F4.2: scan the parsed input for a section container the container table does not cover. The scan reads
+    # Scan the parsed input for a section container the container table does not cover. The scan reads
     # one response, so it names one position, and the sections print in run order. A finding is an operator
-    # action, not a broken output, so it does not change the exit code (the F4.1 gate does).
+    # action, not a broken output, so it does not change the exit code (the gate does).
     scanned = [(part, container_coverage.scan(part.source, part.parser.parent_map)) for part in parts]
     coverage_findings = [finding for _, findings in scanned for finding in findings]
     tf_gen.generate_manual_setup_report(
@@ -7639,11 +7636,11 @@ def generate_run(
         ),
     )
 
-    # F5.5: the read-through blocks, the unit's file, written before the reports so the label can state
+    # The read-through blocks, the unit's file, written before the reports so the label can state
     # the count and the gate can read the file.
     tf_gen.generate_read_through()
 
-    # F6.6: `variables.tf` is written after the emitters, because the declaration set is the site values
+    # `variables.tf` is written after the emitters, because the declaration set is the site values
     # the value-to-variable table mapped at the print sites (`generate_variables`). A file written before
     # the emitters could not state what the run consumed.
     tf_gen.generate_variables()
@@ -7652,25 +7649,25 @@ def generate_run(
     tf_gen.generate_interface_report(results["interfaces"])
     tf_gen.generate_readme(entry_point)
 
-    # F4.3: one line per entry the parse pipeline read. A gap is an operator action, not a broken output,
-    # so it does not change the exit code (the F4.1 gate does).
-    # F5.4: the parent ledger is read with the same row rule, so the matrix row that covers a parent entry
+    # One line per entry the parse pipeline read. A gap is an operator action, not a broken output,
+    # so it does not change the exit code (the gate does).
+    # The parent ledger is read with the same row rule, so the matrix row that covers a parent entry
     # is the row that covers the child entry. A run with no declared parent has no shadow to report, and the
-    # parent walk stays inside one response (F8.5), so a run that read many responses has no parent to name.
+    # parent walk stays inside one response, so a run that read many responses has no parent to name.
     parent_ledger = entry_coverage.EntryLedger(parent.source) if parent is not None else None
     shadows = shadow_coverage.shadow_findings(view, parent_ledger)
-    # F6.2: ownership as data. Every source is read with the same row rule, so the matrix row that covers a
+    # Ownership as data. Every source is read with the same row rule, so the matrix row that covers a
     # run entry is the row that covers a parent entry. A finding is an operator action, so it does not
-    # change the exit code (the F4.1 gate does), and the console prints no line for it.
+    # change the exit code (the gate does), and the console prints no line for it.
     ownership_rows = ownership.build_rows(view, parent_ledger, tf_gen.sanitize_name)
-    # F6.3: the reference between units as an edge list. The pair comes from the names `name_ref` recorded
+    # The reference between units as an edge list. The pair comes from the names `name_ref` recorded
     # at the sites that applied the rule, joined to the ownership rows on (`type`, `entry`), so no second
     # resolution rule and no second naming rule appears here. The membership tables are the fact
     # `parse_associations` answered for the responses the run read, joined in run order, so the record reads
     # the join `api_requests.LIST_JOIN` states and the entry point states no list of its own.
     membership = join_results([part.answer(api_requests.MEMBERSHIP_METHOD) for part in parts])
     edge_rows = reference_edges.build_rows(ownership_rows, tf_gen.unit_references(), membership, tf_gen.sanitize_name)
-    # F6.1: the unit as data. One row per declared scope, from the ledger the parse already writes and the
+    # The unit as data. One row per declared scope, from the ledger the parse already writes and the
     # names `name_ref` recorded at the sites that applied the rule. The rows are built before the report,
     # because a cycle finding reads its grouping facts through the manifest row.
     run_rows = {
@@ -7703,7 +7700,7 @@ def generate_run(
     # codebase's set stay one rule over two row sets (`docs/MULTI_RUN_CODEBASE.md` §2 rule 5).
     run_units = set(unit_manifest.units(run_rows[unit_manifest]))
     manifest_rows = [row for row in ordered if unit_manifest.facts_of(row) in run_units]
-    # F5.6: the state scan reads the same row rule, so the matrix row that covers a run entry is the row
+    # The state scan reads the same row rule, so the matrix row that covers a run entry is the row
     # that covers the state resource. A run with no declared state source reads no state, so it reports
     # neither fact.
     state_findings = state_coverage.state_findings(view, state_source)
@@ -7720,23 +7717,23 @@ def generate_run(
         state_source,
     )
 
-    # F5.3: the provenance record, in the order the run read the sources. Written outside the report bodies,
+    # The provenance record, in the order the run read the sources. Written outside the report bodies,
     # so the report byte rule still holds: a report body names the source name, and the record is the file
     # that names the path. The record is also the run's own statement of the run order, so the order is read
     # back from it (criterion 1).
     records = [provenance.record_for(part.source, request=part.request) for part in parts]
     if parent is not None:
         records.append(provenance.record_for(parent.source, request=parent.request))
-    # F5.6: the state source is read last, so its record is last. It has no request, so the two api fields
+    # The state source is read last, so its record is last. It has no request, so the two api fields
     # stay `-` and the record references nothing: it prunes nothing.
     if state_source is not None:
         records.append(provenance.record_for(state_source))
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): a record describes the whole codebase, so it is a
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): A record describes the whole codebase, so it is a
     # codebase root-set file and goes through the one write path at the root.
     record_file = write_path.root_path(run.output_dir, provenance.PROVENANCE_FILE)
     write_path.write_file(record_file, provenance.render_records(records))
 
-    # F6.1: the manifest, the ownership record, and the edge record, written as data and only when they
+    # The manifest, the ownership record, and the edge record, written as data and only when they
     # have content, following the rule for the report files.
     if manifest_rows:
         write_path.write_file(
@@ -7751,16 +7748,16 @@ def generate_run(
             write_path.root_path(run.output_dir, reference_edges.EDGE_FILE), reference_edges.render(edge_rows)
         )
 
-    # F6.6: the site data. One row per site that names a value, written as data, and only when it has
+    # The site data. One row per site that names a value, written as data, and only when it has
     # content. A reader joins `directory` to the manifest row. The `.tfvars` is written from the rows, not
-    # from the generator's state, so the gate rule `data_files` (F6.8) reads the record through `parse_rows`
+    # from the generator's state, so the gate rule `data_files` reads the record through `parse_rows`
     # and compares the printed form with `render_tfvars` (`ARCHITECTURE.md` §4.5).
     site_rows = site_data.build_rows(view, tf_gen.value_variables(), tf_gen.sanitize_name)
     if site_rows:
         write_path.write_file(
             write_path.root_path(run.output_dir, site_data.SITE_DATA_FILE), site_data.render(site_rows)
         )
-        # F6.10.3: the printed form is the unit's file, so the run writes one per unit that names a value,
+        # The printed form is the unit's file, so the run writes one per unit that names a value,
         # each holding the printed form of that unit's row.
         for row in site_rows:
             write_path.write_file(
@@ -7768,7 +7765,7 @@ def generate_run(
                 site_data.render_tfvars([row]),
             )
 
-    # Epic 9 Piece 18 (`docs/CODEBASE_ASSEMBLY.md` §14): the rule data pair, one pair per rule type per unit. The
+    # `docs/CODEBASE_ASSEMBLY.md` §14: the rule data pair, one pair per rule type per unit. The
     # four types are read through `import_blocks.rule_types`, the one place that names them, and the rules for one
     # type are the parse answer the run order names for the parse method the container table names for that type, so
     # this step states no type table and no join table. The pair is a unit-set file, so the join here is the
@@ -7792,7 +7789,7 @@ def generate_run(
                 rule_data.render_csv(unit_rows),
             )
 
-    # F6.4: the import blocks. A `.tf` file, because the gate rule that checks an import block reads the
+    # The import blocks. A `.tf` file, because the gate rule that checks an import block reads the
     # files the operator receives, and written only for a unit the declaration names the block value for, and
     # only when it has rows that state an id. A row that states a rule instead of an id writes no block.
     import_rows = [row for row in tf_gen.import_rows if row["import_id"]]
@@ -7802,7 +7799,7 @@ def generate_run(
         # Decision 3, answer 4: the answer for which value writes blocks is read through the row owner, so this
         # step names no value of the pair.
         if unit_rows and unit_manifest.unit_writes_blocks(manifest_rows, facts):
-            # F6.10.3: `imports.tf` is a `.tf` file, so it is the unit's file and the run writes one per unit
+            # `imports.tf` is a `.tf` file, so it is the unit's file and the run writes one per unit
             # that has a block. `render` prints rows in unit order, so a unit's blocks print in the same order
             # the run read them.
             write_path.write_file(
@@ -7810,11 +7807,11 @@ def generate_run(
                 import_blocks.render(unit_rows),
             )
 
-    # F6.7: the commit actions. One block per unit the manifest names, written as the last `.tf` file so
+    # The commit actions. One block per unit the manifest names, written as the last `.tf` file so
     # the gate rule reads the action against the completed unit, and only when it has content.
     action_rows = commit_actions.build_rows(manifest_rows, tf_gen.sanitize_name)
     if action_rows:
-        # F6.10.3: `actions.tf` is the last `.tf` file of a unit, so the run writes one per unit the
+        # `actions.tf` is the last `.tf` file of a unit, so the run writes one per unit the
         # manifest names, and each file holds that unit's block.
         for facts in tf_gen.unit_set():
             directory = tf_gen.directory_of(facts)
@@ -7834,7 +7831,7 @@ def generate_run(
         print("  - VPN_MIGRATION_REPORT.txt ⚠️  (VPN config with key management instructions)")
     print(f"Provenance record: {record_file}")
 
-    # F4.2 and F4.3: the console blocks. Every line is built by the owner of the console line shape, and
+    # The console blocks. Every line is built by the owner of the console line shape, and
     # each block prints only when it has a finding, in the report section order.
     coverage_console = container_coverage.console_lines(coverage_findings)
     if coverage_console:
@@ -7842,7 +7839,7 @@ def generate_run(
         for line in coverage_console:
             print(line)
 
-    # A gap is an operator action, not a broken output, so it does not change the exit code (the F4.1 gate
+    # A gap is an operator action, not a broken output, so it does not change the exit code (the gate
     # does). No console line when the run has no gap. The shadow line names the parent source by its name,
     # the minimum actionable field: the path is in the provenance record.
     gap_console = entry_coverage.console_lines(view, tf_gen._report_scope_path)
@@ -7855,8 +7852,8 @@ def generate_run(
                 print(line)
         print(f"Per-entry report file: {Path(run.output_dir) / entry_coverage.REPORT_FILE}")
 
-    # F4.1: the gate reads the files that were written, so it reports what the operator receives. A WARN
-    # does not fail the gate; a FAIL does. The four data files are written above, so the data rule (F6.8)
+    # The gate reads the files that were written, so it reports what the operator receives. A WARN
+    # does not fail the gate; a FAIL does. The four data files are written above, so the data rule
     # reads the records the run wrote. The cross-check is the one rule that reads two sets, so the run's
     # ledger is the second input (`docs/ARCHITECTURE.md` §4.6), and the join gets the index the entry point
     # built (criterion 6): a run that read no request passes no index, so the join reports as NOT RUN.
@@ -7881,17 +7878,17 @@ def generate_run(
     )
     if results["ike_gateways"] or results["ipsec_tunnels"]:
         print("  6. ⚠️  Add VPN pre-shared keys to terraform.tfvars (DO NOT COMMIT)")
-    # F6.10.3: a unit is one plan against one state, so the plan runs inside the unit directory the
+    # A unit is one plan against one state, so the plan runs inside the unit directory the
     # manifest names.
     print("  7. Run: terraform init inside one unit directory the manifest names")
     print("  8. Run: terraform plan")
     print("  9. Run: terraform apply")
 
-    # F4.1: a FAIL finding is a broken output, so the conversion reports it with a non-zero exit code
+    # A FAIL finding is a broken output, so the conversion reports it with a non-zero exit code
     # instead of writing files and exiting 0. The exit code is the gate's decision, for both entry points.
     code = 1 if report.failed else 0
 
-    # F5.3 rule 4: the prune runs last, because the reference is the record file the run wrote and the gate
+    # The prune runs last, because the reference is the record file the run wrote and the gate
     # does not read it, so the code the gate decided does not move. The action reads that file back through
     # `parse_records`, so the reference stays data. A record the action cannot read is a refusal, so the run
     # exits 1, and the message names the record file, not the input file. A prune that removes nothing
@@ -7912,9 +7909,9 @@ def generate_run(
 
 
 def main():
-    """Path 1's entry point: the arguments, the source the run read, and the run sequence (F8.9)."""
+    """Path 1's entry point: the arguments, the source the run read, and the run sequence."""
     parser = argparse.ArgumentParser(description="Convert Palo Alto Panorama XML output to Terraform configuration")
-    # F5.2: the input is a declared source. The file source is the default and behaves as before; the api
+    # The input is a declared source. The file source is the default and behaves as before; the api
     # source reads the cached API export. Path 1 is the entry point that can name one source, so these are
     # its own arguments; the arguments one run reads are in `shared_arguments`.
     parser.add_argument(
@@ -7926,18 +7923,18 @@ def main():
         "--source",
         choices=("file", "api"),
         default="file",
-        help="where the input comes from: a file (default) or the Panorama API export (F5.2)",
+        help="where the input comes from: a file (default) or the Panorama API export",
     )
-    # F5.4: a per-scope run reads one scope instead of the whole config, and the declared parent scope is
+    # A per-scope run reads one scope instead of the whole config, and the declared parent scope is
     # the second source the shadow scan reads.
     parser.add_argument(
         "--path",
         help="scope path for --source api, as /<container> or /<container>/entry/<name>. "
-        "The request reads that scope, not the whole config (F5.4)",
+        "The request reads that scope, not the whole config",
     )
     parser.add_argument(
         "--parent",
-        help="parent scope path for --source api, read as the second source for the shadow scan (F5.4). Needs --path",
+        help="parent scope path for --source api, read as the second source for the shadow scan. Needs --path",
     )
     shared_arguments(parser)
 
@@ -7948,14 +7945,14 @@ def main():
             parser.error("--source file needs an input file")
         if args.offline or args.insecure:
             parser.error("--offline and --insecure apply to --source api, and a file source reads no network")
-        # F5.3 rule 4: the prune acts on a cache entry a record references, and a file record states `-`
+        # The prune acts on a cache entry a record references, and a file record states `-`
         # for the cache field, so a file run has nothing to prune.
         if args.prune_cache:
             parser.error("--prune-cache applies to --source api, and a file record references no cache entry")
-        # F5.4: a file is one source and holds its own scopes, so a declared scope path has nothing to name.
+        # A file is one source and holds its own scopes, so a declared scope path has nothing to name.
         if args.path or args.parent:
             parser.error("--path and --parent apply to --source api, and a file source reads one scope: the file")
-        # F11.1 (`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): a selection names a read set inside a source that holds
+        # (`docs/MULTI_RUN_CODEBASE.md` §2 rule 1): A selection names a read set inside a source that holds
         # more than one scope, so a file source has nothing to select from: for a file source, targeted conversion
         # is the splitter's one file per device group plus `--parent`. `--source` is this entry point's argument,
         # so the refusal is stated here rather than in `shared_checks`, which path 2 reads without a source.
@@ -7970,7 +7967,7 @@ def main():
             parser.error("--source api needs --host")
         if args.input_file:
             parser.error("--source api does not take an input file; it reads the cached API export")
-        # F5.4: the parent is the second source, so it needs a child scope to compare with. A whole-config
+        # The parent is the second source, so it needs a child scope to compare with. A whole-config
         # source holds its own parent, and the tool does not guess which scope a run reads.
         if args.parent and not args.path:
             parser.error(
@@ -7985,7 +7982,7 @@ def main():
                     f"({', '.join(sorted(container_coverage.SCOPE_PATH_ROOTS))})"
                 )
 
-    # F5.6: the state source is a reference source, so it applies to both source kinds.
+    # The state source is a reference source, so it applies to both source kinds.
     shared_checks(parser, args)
 
     scopes = data_scopes(parser, args)
@@ -7995,8 +7992,8 @@ def main():
     modes = import_modes(parser, args)
 
     # One part per source the run read, with the request that read it, so the record can name the identity.
-    # A file run has no request, so the two api fields stay `-`. F5.4 adds the parent request, so the record
-    # holds one record per source the run read.
+    # A file run has no request, so the two api fields stay `-`. The parent request joins the read,
+    # so the record holds one record per source the run read.
     parts = []
     parent = None
     state_source = None
@@ -8006,7 +8003,7 @@ def main():
             print(f"Parsing Panorama configuration from {args.input_file}...")
             parts = [part_for(parse_xml(args.input_file, args.max_input_bytes, args.member), None)]
         else:
-            # F5.2: the producer hands bytes to the door, and the cache entry is what gets parsed, so the
+            # The producer hands bytes to the door, and the cache entry is what gets parsed, so the
             # run names the entry it read.
             request = source_fetch.ApiRequest(host=args.host, path=container_coverage.record_path(args.path))
             print(read_line(request))
@@ -8023,9 +8020,9 @@ def main():
                 raise ValueError(f"the producer answered no response for '{request.canonical()}'")
             parts = [part_for(source, request)]
 
-            # F5.4: the declared parent is the second source, read through the same cached producer, so
+            # The declared parent is the second source, read through the same cached producer, so
             # --offline covers both requests and each request keeps its own cache entry. The parent is a
-            # reference source, not a part: the parent walk stays inside one response (F8.5), so the run
+            # reference source, not a part: the parent walk stays inside one response, so the run
             # order holds no parent. It is read as data for the shadow scan, and its record is last.
             if args.parent:
                 parent_request = source_fetch.ApiRequest(
@@ -8046,7 +8043,7 @@ def main():
                     raise ValueError(f"the producer answered no response for '{parent_request.canonical()}'")
                 parent = entry_coverage.RunPart(parent_source, parent_request, None)
 
-        # F5.6: the state document is the third source the run reads, and it is read as a file. A state read
+        # The state document is the third source the run reads, and it is read as a file. A state read
         # is a file read, so --offline needs no new rule: no producer is called for it. It is a reference
         # source, so the run writes no output from it.
         if args.state:

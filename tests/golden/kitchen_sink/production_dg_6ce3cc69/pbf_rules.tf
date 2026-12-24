@@ -1,7 +1,7 @@
-# Policy-Based Forwarding Rules (F2.9: real v2 resources)
+# Policy-Based Forwarding Rules (real v2 resources)
 
 # One iterated block per rule type per unit; the map is the printed form of the unit's rows,
-# and the key order is the XML order inside the chain (F2.5).
+# and the key order is the XML order inside the chain.
 
 locals {
   pbf_rules = {

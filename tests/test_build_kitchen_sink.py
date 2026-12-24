@@ -3,11 +3,11 @@ committed fixture is the record it does not write (`docs/ARCHITECTURE.md` §1.1)
 
 Four groups:
 
-1. The read rule: the tool reads a fixture when the F3.8 input rule accepts it, so a hostile fixture is
+1. The read rule: the tool reads a fixture when the input rule accepts it, so a hostile fixture is
    skipped by rule and not by name. The tool's decision agrees with `xml_input` for every committed fixture,
    the tool names no fixture in its source except its own record, and the rule answers for a fixture the test
-   writes. F8.4 adds the pin that the tool reads the corpus and not the committed response set, and Piece 13A.3
-   adds the pin that reads the committed shape pair through that rule. The pin that holds the read set holds its
+   writes. One pin holds that the tool reads the corpus and not the committed response set, and one pin reads
+   the committed shape pair through that rule. The pin that holds the read set holds its
    size as data read from `tests/conftest.py`, so the size has one holder and no pin states a number.
 2. The generator, not a pin: the tool writes no file, the record is not an input, and the tool's output for
    the committed set is not the record, because the record is curated by hand.
@@ -81,7 +81,7 @@ def test_the_tool_names_no_fixture_in_its_source():
     assert named == [tool.RECORD], named
 
 
-# The committed shape pair (Piece 13A.3, `docs/INPUT_SHAPES.md` §1 fact 3): the two fixtures that show the two
+# The committed shape pair (`docs/INPUT_SHAPES.md` §1 fact 3): the two fixtures that show the two
 # config shapes. Each value is what the two owners the shape table names answer for that file's bytes, so this is the
 # measurement the pin reads, and the pin states no shape rule of its own.
 SHAPE_PAIR = {
@@ -91,7 +91,7 @@ SHAPE_PAIR = {
 
 
 def test_the_committed_shape_pair_is_read_by_rule_and_not_by_name(tmp_path):
-    """Piece 13A.3 (`docs/INPUT_SHAPES.md` §1 fact 3, §3 rule 4): both halves of the pair enter the read set because
+    """(`docs/INPUT_SHAPES.md` §1 fact 3, §3 rule 4): both halves of the pair enter the read set because
     the rule accepts them, and each half's shape is in its bytes. The pin reads each half through the owners the
     shape table names for its shape, so it states no shape of its own, and it reads the same bytes under the other
     half's name, so a file name decides nothing. Measured 2026-11-24: the Panorama half answers one device-group row
@@ -190,7 +190,7 @@ def test_the_read_set_is_the_set_the_corpus_pins_read_less_the_record():
 
 
 def test_the_assembler_reads_the_corpus_and_not_the_response_set():
-    """F8.4 AC-1.2 (`docs/ARCHITECTURE.md` §1.1): a committed response is not a Panorama export, so the
+    """`docs/ARCHITECTURE.md` §1.1: a committed response is not a Panorama export, so the
     response set sits beside the corpus and enters neither the printed fixture set nor the merge set. The
     response files are legal input for the read rule, so this reads the path the tool reads, not the rule."""
     assert tool.FIXDIR == FIXTURES_DIR, "the tool reads the corpus the pins state"

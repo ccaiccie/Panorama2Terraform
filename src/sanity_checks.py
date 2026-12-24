@@ -1,4 +1,4 @@
-"""F4.1: post-run sanity gate.
+"""Post-run sanity gate.
 
 Every rule this module enforces is stated once here. The tests call these
 functions instead of restating a rule, so the gate that runs during a
@@ -6,7 +6,7 @@ conversion and the gate that runs during a test cannot disagree.
 
 The checks read what the operator receives: the files written to the output
 directory. A rule is satisfied by a file, not by a bookkeeping value that
-never reached one. The block rules read the `.tf` files; the data rule (F6.8)
+never reached one. The block rules read the `.tf` files; the data rule
 reads the four data files, and the site record's printed form, through the
 module that owns each row shape, so no second shape rule appears.
 
@@ -23,10 +23,10 @@ the cross-check counts the same rows for its four rule rows. Both read the row s
 the row shape, inside the unit directory the rows name, so no second shape rule and no second reader appears.
 A pair member `parse_rows` refuses is the data rule's finding, so it enters no count in either rule.
 
-F6.10.1 (`docs/CODEBASE_ASSEMBLY.md` §14) states which set each rule reads: the block rules read the
+`docs/CODEBASE_ASSEMBLY.md` §14 states which set each rule reads: the block rules read the
 `.tf` files of one unit, keyed by the path from the codebase root, and the data rule reads the records at
 the root as one rule over the rows of every unit, plus the rule data pair inside each unit directory its own
-rows name. No rule reads a report. F6.10.3 lands that shape: the
+rows name. No rule reads a report. The manifest shape states it: the
 run writes one directory per unit, so the path a finding names is the unit directory plus the file name,
 and the plan check runs once per unit directory.
 
@@ -54,12 +54,12 @@ Checks, in report order:
 | `protocol_object` | a `protocol` object on a `panos_virtual_router` block matches its `PROTOCOL_SHAPE` row | FAIL |
 | `filter_blocks` | a filter container block matches its `FILTER_SHAPE` row | FAIL |
 | `certificate_blocks` | a certificate block matches its `CERTIFICATE_SHAPE` row | FAIL |
-| `profile_blocks` | a security profile block matches its `PROFILE_SHAPE` row (F15.1) | FAIL |
+| `profile_blocks` | a security profile block matches its `PROFILE_SHAPE` row | FAIL |
 | `log_forwarding_blocks` | a log forwarding block matches its `LOG_FORWARDING_SHAPE` row | FAIL |
-| `rule_blocks` | an iterated rule block matches the row set the map it reads prints (Epic 9) | FAIL |
+| `rule_blocks` | an iterated rule block matches the row set the map it reads prints | FAIL |
 | `references` | every `.name` reference resolves to a block declared in the same run, by kind | FAIL |
 | `variables` | a declared variable has a `var.` consumer, and a `var.` consumer names a declared variable | FAIL |
-| `data_files` | every data file reads as its declared rows and agrees with the rules that produced it (F6.8) | FAIL |
+| `data_files` | every data file reads as its declared rows and agrees with the rules that produced it | FAIL |
 | `round_trip` | the block set agrees with the entry set the run's ledger read, per unit and row | WARN, or NOT RUN |
 | `request_set` | the request set agrees with the unit set the run read, through the join | WARN, or NOT RUN |
 | `control_chars` | no raw control character or DEL in a `.tf` file | FAIL |
@@ -144,23 +144,23 @@ REPORT_RULE = "=" * 80
 
 # A block header, for every block kind a gate rule reads. The body ends at the
 # first column-0 brace, which is how the generator writes a block and how the
-# existing tests read one. F5.5 reads `data`; Epic 6 reads `import` (F6.4) and
-# `action` (F6.7) with this same reader, so no second block reader appears.
+# existing tests read one. The data rule reads `data`, and the import and action rules read
+# `import` and `action` with this same reader, so no second block reader appears.
 BLOCK_RE = re.compile(r'\b(resource|data|import|action)\s+"([a-z0-9_]+)"\s+"([^"]+)"\s*\{')
 BLOCK_KINDS = ("resource", "data", "import", "action")
-# F6.4: an `import` block may name its target inside the block, as `to = <type>.<local name>`, so the
+# An `import` block may name its target inside the block, as `to = <type>.<local name>`, so the
 # reader reads the two names from the body for that shape. One reader still serves every kind.
 IMPORT_BLOCK_RE = re.compile(r"\bimport\s*\{")
 TO_RE = re.compile(r"\bto\s*=\s*([a-z0-9_]+)\.([A-Za-z0-9_]+)")
 VARIABLE_RE = re.compile(r'^variable\s+"([A-Za-z0-9_]+)"', re.M)
 # A location field as the block states it: the quoted value, or the `var.` reference the
-# value-to-variable table prints (F6.6).
+# value-to-variable table prints.
 LOCATION_FIELD_RE = re.compile(r'([A-Za-z0-9_]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|(var\.[A-Za-z0-9_]+))')
-# A `var.` consumer, which is the second direction of the `variables` rule (F6.6).
+# A `var.` consumer, which is the second direction of the `variables` rule.
 CONSUMER_RE = re.compile(r"\bvar\.([A-Za-z0-9_]+)")
 # A `.name` reference, with the kind the reference names. A `data.` reference
 # resolves to a data block and a plain reference to a resource block, so the
-# kind is part of the identity (F5.5).
+# kind is part of the identity.
 REFERENCE_RE = re.compile(r"\b(data\.)?(panos_[a-z0-9_]+)\.([a-z0-9_]+)\.name\b")
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -219,7 +219,7 @@ TFLINT_RULE_FLAG = "--only"
 class Finding:
     """One rule violation, or one reported fact, at one position of one file.
 
-    The position is a line for a `.tf` file, and a row ordinal for a data file (F6.8), because a data
+    The position is a line for a `.tf` file, and a row ordinal for a data file, because a data
     row spans many lines. `line` 0 means the finding is about the file as a whole.
     """
 
@@ -265,7 +265,7 @@ class Block:
         return import_blocks.sub_block_body(self, "location")
 
     def config_body(self) -> str:
-        """The text inside this block's `config` block, or '' when it has none (F6.7).
+        """The text inside this block's `config` block, or '' when it has none.
 
         An action's fields live inside `config`: that is the grammar Terraform 1.14 requires for an
         action block, measured with `terraform validate`.
@@ -277,11 +277,11 @@ class Block:
         return import_blocks.block_value(self, key, sub_block)
 
     def list_values(self, key: str, sub_block: str = "") -> tuple:
-        """One list field of this block, element by element, through the same field reader (F6.7)."""
+        """One list field of this block, element by element, through the same field reader."""
         return import_blocks.block_list(self, key, sub_block)
 
     def fields(self, sub_block: str = "") -> dict[str, str]:
-        """Every field of this block, as the raw value text, in the block's order (F6.7)."""
+        """Every field of this block, as the raw value text, in the block's order."""
         return import_blocks.fields(self, sub_block)
 
     def location_values(self) -> dict[str, dict[str, str]]:
@@ -290,7 +290,7 @@ class Block:
         The shape the import id states (`import_blocks.decode_id`), so the agreement rule compares
         the block and the id through one reader. A sub-block with no field is the `{}` shape.
 
-        A field is read as the block states it (F6.6): the unescaped value for a quoted field, and the
+        A field is read as the block states it: the unescaped value for a quoted field, and the
         reference text `var.<name>` for a field the value-to-variable table maps. The rule that decides
         which shape a field has is `resource_mapping.VALUE_VARIABLES`, so the reader does not guess.
         """
@@ -315,7 +315,7 @@ class Block:
             for match in LOCATION_FIELD_RE.finditer(inner):
                 field = match.group(1)
                 quoted, reference = match.group(2), match.group(3)
-                # F6.6: a mapped field prints the §5 name of the value, so the reader keeps the text
+                # A mapped field prints the §5 name of the value, so the reader keeps the text
                 # the block states and the agreement rule compares the name for it.
                 fields[field] = reference if reference else import_blocks.unescape(quoted or "")
             found[name] = dict(sorted(fields.items()))
@@ -380,7 +380,7 @@ class SanityReport:
     def results(self, check: str) -> list[CheckResult]:
         """The results one check produced, in report order.
 
-        A check can hold more than one result: the plan check runs once per unit directory (F6.10.3, §14),
+        A check can hold more than one result: the plan check runs once per unit directory (§14),
         so it produces one result per unit. The report prints each result, and a count over the report
         counts every result.
         """
@@ -470,7 +470,7 @@ class SanityReport:
 def read_tf_files(output_dir: Path) -> dict[str, str]:
     """Read every `.tf` file the run wrote, keyed by the path from the codebase root.
 
-    F6.10.1 (`docs/CODEBASE_ASSEMBLY.md` §14): the block rules read the `.tf` files of each unit
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The block rules read the `.tf` files of each unit
     directory, so the reader walks the codebase root and the directories under it. The key is the path
     from the root, so a finding names the unit the file belongs to: a per-unit file names its unit only by
     the directory it sits in. For a run that writes no unit directory the key is the file name, so the
@@ -487,14 +487,14 @@ def read_tf_files(output_dir: Path) -> dict[str, str]:
     return files
 
 
-# The four data files, each read through the module that owns the row shape (F6.8). The rule
+# The four data files, each read through the module that owns the row shape. The rule
 # reports a `parse_rows` refusal as a finding, because the gate reads the files the operator
 # receives, and a data file a person hand-wrote is an input. No second shape rule appears, and the
 # rule reads no `.tf` file, so no block rule reads a data file.
-# F6.10.1 (`docs/CODEBASE_ASSEMBLY.md` §14): this is the codebase root set, one file per run, and the
+# (`docs/CODEBASE_ASSEMBLY.md` §14): This is the codebase root set, one file per run, and the
 # rule reads it as one rule over the rows of every unit, not one rule per unit. The rule data pair is not a
 # fifth row of this table, because it is a unit-set file: one pair per rule type inside the unit directory its
-# own rows name, so the rule reads it inside the unit directories (Epic 9, rule 5).
+# own rows name, so the rule reads it inside the unit directories (rule 5).
 DATA_FILES = (
     (unit_manifest.MANIFEST_FILE, unit_manifest),
     (ownership.OWNERSHIP_FILE, ownership),
@@ -507,10 +507,10 @@ def count_data_files(output_dir: Path) -> int:
     """How many data files the output holds: the count the report names.
 
     `site.auto.tfvars` is not counted, because it is the printed form of the site record and not a
-    data file (F6.8). F6.10.1 (`docs/CODEBASE_ASSEMBLY.md` §14): the printed form is a unit-set file, so
+    data file. (`docs/CODEBASE_ASSEMBLY.md` §14): The printed form is a unit-set file, so
     it sits in the unit directory named by its own row, and the count names only the records. The rule data
     pair is counted the same way: only its data member is a data file, and only inside the unit directory its
-    own rows name (Epic 9, rule 5), so a pair member at the codebase root names no unit and enters no count.
+    own rows name (rule 5), so a pair member at the codebase root names no unit and enters no count.
     """
     out = Path(output_dir)
     count = sum(1 for name, _ in DATA_FILES if (out / name).is_file())
@@ -524,7 +524,7 @@ def blocks(files: dict[str, str], kinds: tuple[str, ...] = BLOCK_KINDS) -> list[
     """Every block, in file order then line order.
 
     `kinds` limits the reader to the block kinds a rule reads, so one reader
-    serves every rule (F5.5, and Epic 6 for `import` and `action`).
+    serves every rule (and for `import` and `action`).
     """
     found = []
     for name in sorted(files):
@@ -572,7 +572,7 @@ def variables(files: dict[str, str]) -> list[tuple[str, str, int]]:
 
 
 def check_emitted_types(files: dict[str, str]) -> list[Finding]:
-    """Every resource type must be in `EMITTED_TYPES` (F2.2)."""
+    """Every resource type must be in `EMITTED_TYPES`."""
     findings = []
     for block in resource_blocks(files):
         if block.rtype not in resource_mapping.EMITTED_TYPES:
@@ -589,7 +589,7 @@ def check_emitted_types(files: dict[str, str]) -> list[Finding]:
 
 
 def check_location_present(files: dict[str, str]) -> list[Finding]:
-    """Provider v2 requires `location` on every resource and data block (F2.3, F5.5)."""
+    """Provider v2 requires `location` on every resource and data block."""
     findings = []
     for block in blocks(files, ("resource", "data")):
         if not block.has_location:
@@ -606,7 +606,7 @@ def check_location_present(files: dict[str, str]) -> list[Finding]:
 
 
 def check_data_blocks(files: dict[str, str]) -> list[Finding]:
-    """Every `data` block must match its `DATA_SOURCE_SCHEMA` row (F5.5).
+    """Every `data` block must match its `DATA_SOURCE_SCHEMA` row.
 
     The missing `location` block is the `location_present` rule, so this rule
     reports the shape inside it: the sub-block, the fields, and `name`. A row
@@ -665,7 +665,7 @@ def check_data_blocks(files: dict[str, str]) -> list[Finding]:
 
 
 def location_agrees(id_location: dict, printed: dict) -> bool:
-    """Compare the location an import id states with the location the block prints (F6.6).
+    """Compare the location an import id states with the location the block prints.
 
     A field the value-to-variable table maps prints as the §5 name of the value, so this rule compares
     the name for that field and the value for every other field. The id keeps the value, because the
@@ -688,13 +688,13 @@ def location_agrees(id_location: dict, printed: dict) -> bool:
 
 
 def check_import_blocks(files: dict[str, str]) -> list[Finding]:
-    """Every `import` block must agree with the `resource` block it names (F6.4).
+    """Every `import` block must agree with the `resource` block it names.
 
     Four facts, each read through one rule: the address (`to`, read by `blocks`), the entry name, the
     location, and the id shape (`import_blocks.decode_id`). A wrong type and a wrong local name are both
     "the address names no resource block", and a `data` block cannot answer, because an import object names
     a resource. The location is compared through `VALUE_VARIABLES`, so a field the table maps to a variable
-    is compared by its §5 name (F6.6).
+    is compared by its §5 name.
 
     A `*_policy_rules` entry writes no block: its import object names the rulebase, the position, and a
     list (`import_blocks` rule 5). The run reports the entry as an operator action, so the finding is WARN
@@ -760,7 +760,7 @@ def check_import_blocks(files: dict[str, str]) -> list[Finding]:
     return findings
 
 
-# A shape word as the field reader reads it (F7.6). `value_shape` reads a shape family, so a specialization
+# A shape word as the field reader reads it. `value_shape` reads a shape family, so a specialization
 # reads back as its family word: `one_of` and `block` are object values, and `member_list` is a `[` value.
 # `SHAPE_LEVELS` is the set of words that name a level the walk enters. A `member_list` names no level,
 # because its members are values and not entries, and a `block` field names a level that states no fields.
@@ -769,7 +769,7 @@ SHAPE_LEVELS = ("object", "one_of", "string_list")
 
 
 def value_shape(raw: str) -> str:
-    """The value shape a field states, as the one field reader read it (F6.7).
+    """The value shape a field states, as the one field reader read it.
 
     The shapes `ACTION_SCHEMA` and `PROTOCOL_SHAPE` declare: `string`, `number`, `string_list`, `bool`,
     `object`, and each specialization as its family word through `SHAPE_READS_AS` above, because a one-of level
@@ -787,7 +787,7 @@ def value_shape(raw: str) -> str:
     if raw in ("true", "false"):
         return "bool"
     if raw.isdigit() or (raw.startswith("-") and raw[1:].isdigit()):
-        # F7.1: a number is the shape the reader reads for `metric`, which the shape table states as a
+        # A number is the shape the reader reads for `metric`, which the shape table states as a
         # `number` field, so the reader's inverse states it as its own word. The sign is part of the value,
         # so the inverse reads `-1` as the same word the reader read.
         return "number"
@@ -795,7 +795,7 @@ def value_shape(raw: str) -> str:
 
 
 def check_scope_blocks(files: dict[str, str]) -> list[Finding]:
-    """A name inside a scope block's `location` must name a scope this run declares (F6.5).
+    """A name inside a scope block's `location` must name a scope this run declares.
 
     A `.name` reference is the `references` rule, but a name written inside a `location` is not a
     reference: it names the scope the block sits in, so the reference rule cannot reach it. This
@@ -845,7 +845,7 @@ def check_scope_blocks(files: dict[str, str]) -> list[Finding]:
 
 
 def check_actions(files: dict[str, str]) -> list[Finding]:
-    """Every `action` block must match its `ACTION_SCHEMA` row and name one unit (F6.7).
+    """Every `action` block must match its `ACTION_SCHEMA` row and name one unit.
 
     Four findings, each a FAIL, and each read through one rule:
 
@@ -854,7 +854,7 @@ def check_actions(files: dict[str, str]) -> list[Finding]:
        Terraform 1.14 action grammar requires.
     2. The block states no scope name, so it commits the whole config and not a unit: the `panos_commit`
        row declares no required field, so the codebase rule is what makes an action a unit action.
-    3. The fact a filter field names must be a scope fact `SCOPE_ANSWER` answers, the F6.5 rule shape,
+    3. The fact a filter field names must be a scope fact `SCOPE_ANSWER` answers, the rule shape,
        because a name inside a filter is not a `.name` reference the `references` rule can reach. The
        name is not resolved against a block this run declares: a run scoped to a scope writes no block
        for the scope it read (measured on an API scope run), so the block text alone cannot resolve it,
@@ -958,7 +958,7 @@ def check_actions(files: dict[str, str]) -> list[Finding]:
 
 
 def check_protocol_object(files: dict[str, str]) -> list[Finding]:
-    """Every `protocol` object on a `panos_virtual_router` block must match its `PROTOCOL_SHAPE` row (F7.1).
+    """Every `protocol` object on a `panos_virtual_router` block must match its `PROTOCOL_SHAPE` row.
 
     Five findings, each a FAIL, and each read through the one block reader and the one field reader:
 
@@ -972,9 +972,9 @@ def check_protocol_object(files: dict[str, str]) -> list[Finding]:
     2. A row that states `selects` names the attributes that form an exactly-one choice, and the level or the
        entry states exactly one of them: a `one_of` level that states no key, or more than one key, or a key the
        mapping does not state. `terraform validate` accepts a `{ ... }` value for `protocol`, so the gate is the
-       rule that keeps a choice to the one key the provider can read (F7.12). The same helper serves both shape
+       rule that keeps a choice to the one key the provider can read. The same helper serves both shape
        tables, so one wording covers both, and for a filter block the choice is read at the block's own level as
-       well (F7.13).
+       well.
     3. A field the row marks `sensitive` printed as a literal. No generated file may state the value, so
        the block prints the variable reference for it.
     4. An element inside a `[` container that states no `name`, which is the field the row reads as the
@@ -1010,7 +1010,7 @@ def check_protocol_object(files: dict[str, str]) -> list[Finding]:
 
 
 def _shape_choice_findings(block, path: str, fields: dict, findings: list, table) -> bool:
-    """The exactly-one choice a row states as `selects`, read at the level or entry the row states (F7.12).
+    """The exactly-one choice a row states as `selects`, read at the level or entry the row states.
 
     `selects` is the one place the table states a choice, so one rule reads both shapes it can hold: the whole
     value is the choice for a `one_of` row, where every key the value states is a key the row selects, and the
@@ -1055,7 +1055,7 @@ def _shape_choice_findings(block, path: str, fields: dict, findings: list, table
         return True
     key = stated[0]
     if key not in row["fields"]:
-        # F7.6: the alternative is the row the table states for it, so the walk enters it here.
+        # The alternative is the row the table states for it, so the walk enters it here.
         _shape_level_findings(block, f"{path}/{key}", fields[key], findings, table)
         return True
     return False
@@ -1065,7 +1065,7 @@ def _shape_level_findings(block, path: str, raw: str, findings: list, table) -> 
     """One level of a shape-table value, walked from the text the one field reader read.
 
     `table` is the shape table the level belongs to, so the same reader serves the `protocol` object and a
-    filter container (F7.8). The finding wording reads `table.word` and `table.name`, so the protocol text is
+    filter container. The finding wording reads `table.word` and `table.name`, so the protocol text is
     unchanged, and `table.rule` names the rule the finding belongs to.
     """
     row = table.row(path)
@@ -1097,7 +1097,7 @@ def _shape_level_findings(block, path: str, raw: str, findings: list, table) -> 
             fields = import_blocks.fields_at(import_blocks.container_body(element))
             # Rule 4: an element inside a container is an entry, and the entry name is the field the row
             # reads for it. Rule 2 reads the choice inside the entry, because a row can state the choice as
-            # two of its fields (F7.12).
+            # two of its fields.
             if "name" not in fields:
                 findings.append(
                     Finding(
@@ -1174,14 +1174,14 @@ def _shape_field_findings(block, path: str, fields: dict, findings: list, table)
 
 
 def check_filter_blocks(files: dict[str, str]) -> list[Finding]:
-    """Every filter container block must match its `FILTER_SHAPE` row (F7.8).
+    """Every filter container block must match its `FILTER_SHAPE` row.
 
     Two findings, each a FAIL, read through the same block reader and field reader `protocol_object` uses:
 
     1. A level the table states no row for, a field the row does not declare, or a value whose shape the
        reader reads differently from the shape the row states.
     2. The exactly-one choice a row states as `selects`, at the level or entry the walk enters, which for a
-       filter block includes the block's own level (F7.13).
+       filter block includes the block's own level.
     3. An element inside a `[` container that states no `name`, which is the field the row reads for the
        entry name.
 
@@ -1207,7 +1207,7 @@ def check_filter_blocks(files: dict[str, str]) -> list[Finding]:
 
 
 def check_certificate_blocks(files: dict[str, str]) -> list[Finding]:
-    """Every certificate block must match its `CERTIFICATE_SHAPE` row (F7.14).
+    """Every certificate block must match its `CERTIFICATE_SHAPE` row.
 
     Five findings, each a FAIL, read through the same block reader and field reader the other two shape-table
     rules use:
@@ -1219,7 +1219,7 @@ def check_certificate_blocks(files: dict[str, str]) -> list[Finding]:
        field rule reads only the fields the block states, so an absent name is read here. A certificate entry
        has no name a reference resolves, so the `references` rule cannot reach it.
     3. The exactly-one choice a row states as `selects`. For `certificate/local` that is `pem` or `pkcs12`, so
-       a `local` that states both, or none, is a finding (F7.12).
+       a `local` that states both, or none, is a finding.
     4. A field the row marks `sensitive` prints as the variable reference, never as a literal. The row's
        `sensitive` set is the same fact `VALUE_VARIABLES` states for the emitter, which is the table the print
        reads, so one table decides the shape.
@@ -1259,7 +1259,7 @@ def check_certificate_blocks(files: dict[str, str]) -> list[Finding]:
 
 
 def check_profile_blocks(files: dict[str, str]) -> list[Finding]:
-    """Every security profile block must match its `PROFILE_SHAPE` row (F15.1).
+    """Every security profile block must match its `PROFILE_SHAPE` row.
 
     Three findings, each a FAIL, read through the same block reader and field reader the other four shape-table
     rules use:
@@ -1297,7 +1297,7 @@ def check_profile_blocks(files: dict[str, str]) -> list[Finding]:
 # and a `bool` reads back as the word `true` or `false`, because `unescape` reads only a quoted value. A member
 # the reader reads as no shape is the naming rule's answer, so its content is not compared here.
 def row_states_the_shape(word: str, value) -> bool:
-    """Whether the row's value is the kind the entry shape word states, so the entry can state it at all (F4.4).
+    """Whether the row's value is the kind the entry shape word states, so the entry can state it at all.
 
     The kinds are the ones the recorded object can hold (`rule_data`'s rule 4). A `string` field states one name,
     so a row that holds a member list for it cannot be stated and the entry prints `null` with a note instead: such
@@ -1390,7 +1390,7 @@ def check_log_forwarding_blocks(files: dict[str, str]) -> list[Finding]:
 
 
 def check_rule_blocks(files: dict[str, str], output_dir: Path) -> list[Finding]:
-    """The iterated rule block must match the row set the map it reads prints (Epic 9, Phase 9D).
+    """The iterated rule block must match the row set the map it reads prints.
 
     Seven findings, each a FAIL, read through the same block reader and the same field reader the other block
     rules use, so no second reader and no shape rule appears:
@@ -1597,7 +1597,7 @@ def check_rule_blocks(files: dict[str, str], output_dir: Path) -> list[Finding]:
                 row_value = rule_row["entry"] if field == name_field else rule_row["properties"].get(field)
                 if not row_states_the_shape(word, row_value):
                     # The entry cannot state this field's row value, so the shape word is the whole fact: the entry
-                    # prints the name the reader built, or null with a note (F4.4).
+                    # prints the name the reader built, or null with a note.
                     continue
                 if shape == "":
                     # `null` is the entry's answer for a field the row states no value for. A value read as no
@@ -1629,7 +1629,7 @@ def check_rule_blocks(files: dict[str, str], output_dir: Path) -> list[Finding]:
 
 
 def check_references(files: dict[str, str]) -> list[Finding]:
-    """Every `.name` reference must resolve to a block declared in this run (F2.6, F5.5).
+    """Every `.name` reference must resolve to a block declared in this run.
 
     The kind is part of the identity: a `data.` reference resolves to a `data`
     block and a plain reference to a `resource` block, so a block of one kind
@@ -1656,13 +1656,13 @@ def check_references(files: dict[str, str]) -> list[Finding]:
 
 def check_variables(files: dict[str, str]) -> list[Finding]:
     """Every declared variable must have a `var.` consumer, and every `var.` consumer must name a
-    variable this run declares (F2.10, F6.6).
+    variable this run declares.
 
     A declaration is not a consumer: the consumer text is the whole output, but only a `var.` reference
     counts, so a variable cannot consume itself.
 
-    The second direction is what makes a generated declaration set checkable. F6.6 declares the site
-    values the emitter printed, so the run declares exactly what it consumed, and a `var.` reference
+    The second direction is what makes a generated declaration set checkable. The declaration set holds
+    the site values the emitter printed, so the run declares exactly what it consumed, and a `var.` reference
     that names no declaration means the two sets disagree.
     """
     consumers = "\n".join(files[name] for name in sorted(files))
@@ -1697,7 +1697,7 @@ def check_variables(files: dict[str, str]) -> list[Finding]:
 
 
 def check_data_files(output_dir: Path) -> list[Finding]:
-    """Every data file must read as the data it declares, and the data must agree with each other (F6.8).
+    """Every data file must read as the data it declares, and the data must agree with each other.
 
     Six findings, each a FAIL, and each read through the module that owns the fact:
 
@@ -1710,8 +1710,8 @@ def check_data_files(output_dir: Path) -> list[Finding]:
        variable name is refused by `parse_rows`, so no second naming rule appears.
     3. A join. The manifest is the file that states the units, so a `directory` another data file names
        must name a manifest unit, or a directory the ownership record names: the tool writes an
-       ownership row for an entry from a declared parent source, and the manifest names no unit for it
-       (F5.4). An edge row must join on (`type`, `entry`) to an ownership row whose `owner` names the
+       ownership row for an entry from a declared parent source, and the manifest names no unit for it.
+       An edge row must join on (`type`, `entry`) to an ownership row whose `owner` names the
        `target`. A `kind` `ambiguous` row states no owner, so it cannot name one.
     4. An order. The manifest `rank` and `after` must be what `reference_edges.order` produces from the
        three records read back, so `after` names only units the manifest names.
@@ -1725,7 +1725,7 @@ def check_data_files(output_dir: Path) -> list[Finding]:
     unit. For a run that writes into a codebase another run wrote, the record set at the root is the merged set, so
     the rule reads rows for units the run did not build and compares the printed form inside a directory the run did
     not write (`docs/MULTI_RUN_CODEBASE.md` §5 rule 2). The rule data pair is a unit-set file, so the same findings
-    read it inside each unit directory its own rows name (Epic 9, rule 5): both members are named through
+    read it inside each unit directory its own rows name (rule 5): both members are named through
     `rule_data`, and both are read through its one shape rule, so this rule states no file name and no shape rule of
     its own. A pair member at the codebase root names no unit, and a member inside a directory its rows do not name
     is a finding.
@@ -1903,7 +1903,7 @@ def check_data_files(output_dir: Path) -> list[Finding]:
 
     # Finding 5: the site record and its printed form. The record is one file for the codebase, so the
     # rule reads it at the root; the printed form is the unit's file, so the rule compares the printed
-    # form of one row with the file in the directory that row names (F6.10.3, §14). A printed form is not
+    # form of one row with the file in the directory that row names (§14). A printed form is not
     # one of the four data files, so the count names only the records. The finding names the path from
     # the codebase root, because a per-unit file names its unit only by its directory, and its position
     # is the row ordinal the record states.
@@ -1936,8 +1936,8 @@ def check_data_files(output_dir: Path) -> list[Finding]:
                 )
             )
 
-    # Findings 1, 3 and 5 for the rule data pair, read inside the unit directory its own rows name (Epic 9,
-    # rule 5). Both members are named through `rule_data`, and the data member is read through its one shape rule,
+    # Findings 1, 3 and 5 for the rule data pair, read inside the unit directory its own rows name.
+    # Both members are named through `rule_data`, and the data member is read through its one shape rule,
     # so this rule states no file name, no unit rule and no shape rule of its own. A group is one rule type inside
     # one directory, because the rows of one rule type are the rows of one unit.
     pair_rows: dict[tuple, list] = {}
@@ -2246,7 +2246,7 @@ def position(read: list, unit: str, name: str) -> tuple:
 
 
 def check_request_set(index, ledger) -> list[Finding]:
-    """The request set must agree with the scope the run read (F8.8, `docs/API_CONVERSION_PATH.md` §3).
+    """The request set must agree with the scope the run read (`docs/API_CONVERSION_PATH.md` §3).
 
     The join owns the two directions, so this rule states no join rule, no merge rule, no membership rule,
     no unit rule, and no naming rule: it calls `api_requests.unit_findings` and turns the pairs it answers
@@ -2286,7 +2286,7 @@ def check_request_set(index, ledger) -> list[Finding]:
 
 
 def check_control_chars(files: dict[str, str]) -> list[Finding]:
-    """No raw control character or DEL may reach a `.tf` file (F1.7).
+    """No raw control character or DEL may reach a `.tf` file.
 
     LF is the only legal raw control byte. A tab or a CR means an escape was
     missed, because HCL quoted strings carry `\\t` and `\\r`, not the raw byte.
@@ -2314,7 +2314,7 @@ def check_control_chars(files: dict[str, str]) -> list[Finding]:
 
 
 def check_placeholders(files: dict[str, str]) -> list[Finding]:
-    """An expected placeholder is reported so the operator replaces it (F2.9).
+    """An expected placeholder is reported so the operator replaces it.
 
     A VPN pre-shared key is never written as a literal credential, so a
     placeholder in the output is correct output that still needs an action.
@@ -2344,7 +2344,7 @@ def check_placeholders(files: dict[str, str]) -> list[Finding]:
 
 
 def tflint_path(unit: str, name: str) -> str:
-    """The path the report names for a file inside the directory the check ran on (F6.10.3, §14).
+    """The path the report names for a file inside the directory the check ran on (§14).
 
     This is the key the gate's own reader already builds: the path from the codebase root, so no second key rule
     appears. `unit` is the unit directory the manifest record names, and `.` is the codebase root, where the join
@@ -2415,7 +2415,7 @@ def check_tflint(output_dir: Path, tflint: str | None = None, unit: str = ".", t
     """Run the rule set on one unit directory (`--tflint`).
 
     A unit is one directory of `.tf` files, so this check reads one directory, the way the plan check reads one
-    root (F6.10.3, §14). `unit` is the path the report names for the directory it ran on, and `.` is the codebase
+    root (§14). `unit` is the path the report names for the directory it ran on, and `.` is the codebase
     root, which is where the check runs when the manifest record names no unit.
 
     A missing binary is a SKIPPED result, not a failure: the tool holds no dependency on tflint, the offline CI
@@ -2453,7 +2453,7 @@ def check_tflint(output_dir: Path, tflint: str | None = None, unit: str = ".", t
 def check_terraform(output_dir: Path, terraform: str | None = None, unit: str = ".", timeout: int = 300) -> CheckResult:
     """Run `terraform init` + `terraform validate` on one unit directory (`--validate`).
 
-    A unit is one plan and one root, so this check reads one directory (F6.10.3, §14). `unit` is the path
+    A unit is one plan and one root, so this check reads one directory (§14). `unit` is the path
     the report names for the directory it ran on, and `.` is the codebase root, which is where the check
     runs when the manifest record names no unit. The check names no file, because a plan reads a directory,
     so the report names the directory it ran on: the finding, or the note when the plan passed.
@@ -2522,7 +2522,7 @@ def check_terraform(output_dir: Path, terraform: str | None = None, unit: str = 
             ),
         )
     # A result that passes has no finding, so the note names the directory the check ran on: the report can
-    # still say which unit the plan read (F6.10.3, §14).
+    # still say which unit the plan read (§14).
     note = next((line for line in validate_out.split("\n") if line.strip()), "")
     return CheckResult("terraform", (), note=f"{unit}: {note}")
 
@@ -2533,7 +2533,7 @@ def check_terraform(output_dir: Path, terraform: str | None = None, unit: str = 
 def unit_directories(output_dir: Path, ledger: entry_coverage.EntryLedger | None = None) -> list[str]:
     """The unit directories the two checks that run an external command read, in the order they run on them.
 
-    F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the manifest is the place that states the unit set, so the
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The manifest is the place that states the unit set, so the
     gate reads it through `unit_manifest` and names no second rule. A record that is not there, or that
     does not read as its rows, names no unit: the data rule reports that, and the plan check runs on the
     codebase root.
@@ -2622,9 +2622,10 @@ def run_checks(
     ]
     if run_tflint:
         binary = tflint or shutil.which("tflint")
-        # F6.10.3 (§14): the rule set reads one directory of .tf files, so it runs once per unit directory the
-        # run wrote, read through the one unit rule, the same shape the plan check uses. A run that names no unit
-        # has no unit directory, so the check runs on the codebase root, which is where the gate reads the files.
+        # (`docs/CODEBASE_ASSEMBLY.md` §14): The rule set reads one directory of .tf files, so it runs once per
+        # unit directory the run wrote, read through the one unit rule, the same shape the plan check uses. A run
+        # that names no unit has no unit directory, so the check runs on the codebase root, which is where the
+        # gate reads the files.
         units = unit_directories(Path(output_dir), ledger)
         if not units:
             checks.append(check_tflint(Path(output_dir), binary, "."))
@@ -2637,9 +2638,9 @@ def run_checks(
         checks.append(CheckResult("tflint", (), ran=False, note="run the converter with --tflint"))
     if run_terraform:
         binary = terraform or shutil.which("terraform")
-        # F6.10.3 (§14): one plan reads one root, so the plan check runs once per unit directory the run wrote,
-        # read through the one unit rule. A run that names no unit has no unit directory, so the check runs on the
-        # codebase root, which is where the gate reads the files.
+        # (`docs/CODEBASE_ASSEMBLY.md` §14): One plan reads one root, so the plan check runs once per unit
+        # directory the run wrote, read through the one unit rule. A run that names no unit has no unit
+        # directory, so the check runs on the codebase root, which is where the gate reads the files.
         units = unit_directories(Path(output_dir), ledger)
         if not units:
             checks.append(check_terraform(Path(output_dir), binary, "."))

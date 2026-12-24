@@ -1,14 +1,14 @@
-"""F6.2 ownership as data: one row per entry a coverage matrix row covers.
+"""Ownership as data: one row per entry a coverage matrix row covers.
 
 Seven groups, one per rule in `ownership.py` (`docs/CODEBASE_ASSEMBLY.md` §4):
 
-1. The row scope. The F4.4 rule read through the report row, so the scan adds no second
+1. The row scope. the rule read through the report row, so the scan adds no second
    scope rule: a property level, a skipped entry, and a name a unit only uses write no row.
 2. The declaring unit, and the join to `CODEBASE_MANIFEST.json` on `directory`.
 3. The owner rule. The ancestor entry owns the name, the export states the relation in two
    cases only, and the rule can say four things about an entry.
-4. The service leg F6.2 closes: the parse captures the flag, the emitter prints it, and the
-   `panos_service` row names it. F4.4: the seven rows that can carry the flag name it too, so the
+4. The service leg: the parse captures the flag, the emitter prints it, and the
+   `panos_service` row names it. The seven rows that can carry the flag name it too, so the
    record states the value as the parse read it for their entries, and the print shape is one helper.
 5. The record shape: the declared fields, the declared order, and the refusal rule. The `source` field is
    the name the join in `api_requests.py` reads, so it is stated once here, and for a response read it names
@@ -80,7 +80,7 @@ DECIDED = "Printer-Pool"  # no flag: the rule names the owner
 REVERSED = "Desk-Phone"  # the flag is on a descendant: the rule names no owner
 SERVICE = "app-https"
 
-# The committed responses the F5.4 rule reads (§1.1), and the offline pair the run builds from them.
+# The committed responses the rule reads (§1.1), and the offline pair the run builds from them.
 PARENT_RESPONSE = "18caa0bbc1b94e0377e658b82f67e90fe8a9a82658ee70e7646f3098ff72a074.xml"
 CHILD_RESPONSE = "4d5f78d78ee8898b238ff3b4b6b2bda6658590c49a27d7173372bfa429f4904e.xml"
 HOST = "panorama.test"
@@ -210,10 +210,10 @@ def _state_args(extra: tuple = ()) -> tuple:
 
 
 def test_one_row_per_entry_the_matrix_row_covers(converter_module, tmp_path):
-    """AC-1.1: one row per entry the coverage matrix covers, so two rows can name the same unit.
+    """One row per entry the coverage matrix covers, so two rows can name the same unit.
     `unit_manifest.py` rule 4 pins the per-unit shape, and the two data files join on `directory`.
 
-    Nine rows, because F6.5 makes the device group entry an object: the fixture's `Branch-DG` entry
+    Nine rows, because the device group entry is an object: the fixture's `Branch-DG` entry
     writes a row of its own now.
     """
     out = tmp_path / "out"
@@ -229,7 +229,7 @@ def test_one_row_per_entry_the_matrix_row_covers(converter_module, tmp_path):
 
 
 def test_an_entry_inside_a_config_object_entry_writes_no_row(converter_module, tmp_path):
-    """AC-1.1: a property level is covered by the parent row's count, so the scan writes no row for
+    """A property level is covered by the parent row's count, so the scan writes no row for
     it. `tests/test_unit_manifest.py` pins the count on the parent row.
     """
     out = tmp_path / "out"
@@ -240,11 +240,11 @@ def test_an_entry_inside_a_config_object_entry_writes_no_row(converter_module, t
 
 
 def test_a_reference_pointer_writes_no_row(converter_module, tmp_path):
-    """AC-1.2: the export declared no object for an entry that carries only `<id>`, so the scan has
+    """The export declared no object for an entry that carries only `<id>`, so the scan has
     nothing to own there.
 
-    The record has two rows now: the address entry the fixture declares and the device group row F6.5
-    adds, because a scope entry writes an object.
+    The record has two rows now: the address entry the fixture declares and the device group row,
+    because a scope entry writes an object.
     """
     out = tmp_path / "out"
     parser, _generator, _code = _pipeline(converter_module, FIXTURES_DIR / POINTERS, out)
@@ -256,7 +256,7 @@ def test_a_reference_pointer_writes_no_row(converter_module, tmp_path):
 
 
 def test_a_name_a_unit_uses_but_does_not_declare_writes_no_row(converter_module, tmp_path):
-    """AC-1.2 (Decision 2 rule 2): a member list and a reference string hold a name without
+    """(Decision 2 rule 2): a member list and a reference string hold a name without
     declaring an object, so the reference rule stays the only place that names a use.
     """
     out = tmp_path / "out"
@@ -267,8 +267,8 @@ def test_a_name_a_unit_uses_but_does_not_declare_writes_no_row(converter_module,
 
 
 def test_the_scan_read_is_not_an_output_read(converter_module, xml_input_module):
-    """AC-1.4: the scan reads a captured value through `RecordingDict.value`, so it cannot move a
-    property finding (the F5.6 rule, reused). A read through `get` would.
+    """The scan reads a captured value through `RecordingDict.value`, so it cannot move a
+    property finding (the rule, reused). A read through `get` would.
     """
     parser = converter_module.PanoramaParser(xml_input.parse_xml(FIXTURES_DIR / FIXTURE))
     entry = next(e for e in parser.root.iter() if e.tag == "entry" and e.get("name") == DECIDED)
@@ -285,7 +285,7 @@ def test_the_scan_read_is_not_an_output_read(converter_module, xml_input_module)
 
 
 def test_a_row_names_the_unit_the_export_declares_the_entry_inside(converter_module, tmp_path):
-    """AC-2.1 (`docs/CODEBASE_ASSEMBLY.md` §4 rule 1): the row names its unit through the manifest's
+    """(`docs/CODEBASE_ASSEMBLY.md` §4 rule 1): the row names its unit through the manifest's
     naming rule, not a second one, so the two data files join on `directory`.
     """
     out = tmp_path / "out"
@@ -299,7 +299,7 @@ def test_a_row_names_the_unit_the_export_declares_the_entry_inside(converter_mod
 
 
 def test_every_row_belongs_to_a_unit_the_manifest_shows(converter_module, tmp_path):
-    """AC-2.2: pinned across the fixture corpus, so a row cannot name a unit the run did not read."""
+    """Pinned across the fixture corpus, so a row cannot name a unit the run did not read."""
     # The read rule's accepted set, so an accepted fixture cannot fail here.
     for name in corpus_fixtures():
         fixture = FIXTURES_DIR / name
@@ -311,7 +311,7 @@ def test_every_row_belongs_to_a_unit_the_manifest_shows(converter_module, tmp_pa
 
 
 def test_a_sole_entry_is_declared_and_owns_its_name(converter_module, tmp_path):
-    """AC-2.3: a group with one entry has no ancestor to name, so its own unit owns it."""
+    """A group with one entry has no ancestor to name, so its own unit owns it."""
     rows = _scan(converter_module, FIXTURES_DIR / POINTERS, tmp_path / "out")
     assert rows[0]["kind"] == "declared" and rows[0]["owner"] == rows[0]["directory"]
 
@@ -320,7 +320,7 @@ def test_a_sole_entry_is_declared_and_owns_its_name(converter_module, tmp_path):
 
 
 def test_the_ancestor_entry_owns_the_name(converter_module, tmp_path):
-    """AC-3.3: the shared entry is the ancestor the export states, so its unit owns the name and the
+    """The shared entry is the ancestor the export states, so its unit owns the name and the
     device-group entry resolves as a reference to it.
     """
     rows = _scan(converter_module, FIXTURES_DIR / FIXTURE, tmp_path / "out")
@@ -332,10 +332,10 @@ def test_the_ancestor_entry_owns_the_name(converter_module, tmp_path):
 
 
 def test_two_device_groups_have_no_stated_relation(converter_module, tmp_path):
-    """AC-3.1: two top-level groups that repeat a name are peers, so the rule names no owner for them.
+    """Two top-level groups that repeat a name are peers, so the rule names no owner for them.
 
     The export states no `parent` for either group, so the chain is empty and each group is its own
-    object. The two groups write rows now (F6.5), because a scope entry is an object.
+    object. The two groups write rows now, because a scope entry is an object.
     """
     rows = _scan(converter_module, FIXTURES_DIR / "edge_dup_names_across_dgs.xml", tmp_path / "out")
     group = [row for row in rows if row["entry"] == "web"]
@@ -349,11 +349,11 @@ def test_two_device_groups_have_no_stated_relation(converter_module, tmp_path):
 
 
 def test_a_stated_parent_names_the_ancestor(converter_module, tmp_path):
-    """F6.2 rule 4, closed by F6.5: the parse captures the device-group `parent`, so a repeated name
+    """Rule 4: the parse captures the device-group `parent`, so a repeated name
     between a parent group and a child group has a stated ancestor and is not a finding.
 
     The parent relation is read through `RecordingDict.value`, the non-recording read, so the property
-    scan does not count it as a property an output used (the F5.6 rule).
+    scan does not count it as a property an output used (the rule).
     """
     rows = _scan(converter_module, FIXTURES_DIR / "ownership_parent.xml", tmp_path / "out")
     device = container_coverage.PLACEHOLDER_DEVICE
@@ -367,7 +367,7 @@ def test_a_stated_parent_names_the_ancestor(converter_module, tmp_path):
 
 
 def test_a_name_in_two_units_that_cannot_be_one_chain_is_two_objects(converter_module, tmp_path):
-    """AC-3.2 (`ARCHITECTURE.md` §2.1): a name in two virtual systems is a different object in each
+    """(`ARCHITECTURE.md` §2.1): a name in two virtual systems is a different object in each
     unit, so each unit owns its own entry and no decision is needed.
     """
     rows = _scan(converter_module, FIXTURES_DIR / VSYS, tmp_path / "out")
@@ -379,7 +379,7 @@ def test_a_name_in_two_units_that_cannot_be_one_chain_is_two_objects(converter_m
 
 
 def test_the_declared_parent_source_is_the_ancestor(converter_module, fetch_module, tmp_path, monkeypatch):
-    """AC-3.4: the F5.4 rule states the relation, so the parent entry owns the name and the run entry
+    """the rule states the relation, so the parent entry owns the name and the run entry
     resolves as a reference to it. The run reads the parent source as entry names, not as objects, so
     the flag on a parent row is `unknown`.
     """
@@ -410,7 +410,7 @@ def test_the_declared_parent_source_is_the_ancestor(converter_module, fetch_modu
     )
     parent = [row for row in rows if row["source"] != parser.source.name]
     child = [row for row in rows if row["source"] == parser.source.name]
-    # F6.5: the declared scope entry writes its own row, so the child side holds the device group row
+    # The declared scope entry writes its own row, so the child side holds the device group row
     # and the address row. The address row is the one the rule decides.
     assert len(parent) == 1, rows
     scope = [row for row in child if row["type"] == "panos_device_group"]
@@ -423,7 +423,7 @@ def test_the_declared_parent_source_is_the_ancestor(converter_module, fetch_modu
 
 
 def test_the_flag_on_the_definition_makes_the_repeat_a_finding(converter_module, tmp_path):
-    """AC-3.5: `disable_override` names the entry no descendant may override, so the ancestor keeps
+    """`disable_override` names the entry no descendant may override, so the ancestor keeps
     the name and the repeated entry cannot be an override.
     """
     rows = _scan(converter_module, FIXTURES_DIR / FIXTURE, tmp_path / "out")
@@ -435,7 +435,7 @@ def test_the_flag_on_the_definition_makes_the_repeat_a_finding(converter_module,
 
 
 def test_the_flag_on_a_descendant_names_no_owner(converter_module, tmp_path):
-    """AC-3.5: the flag cannot make a descendant the ancestor, so the group is undecided."""
+    """The flag cannot make a descendant the ancestor, so the group is undecided."""
     rows = _scan(converter_module, FIXTURES_DIR / FIXTURE, tmp_path / "out")
     for facts in (SHARED, BRANCH):
         row = _row(rows, REVERSED, facts)
@@ -444,7 +444,7 @@ def test_the_flag_on_a_descendant_names_no_owner(converter_module, tmp_path):
 
 
 def test_the_flag_is_read_as_the_parse_read_it(converter_module, tmp_path):
-    """AC-3.6: `no` is the cleared default for a row that declares the property and carries no value,
+    """`no` is the cleared default for a row that declares the property and carries no value,
     and `unknown` is a matrix row that does not declare it.
     """
     rows = _scan(converter_module, FIXTURES_DIR / FIXTURE, tmp_path / "out")
@@ -461,8 +461,8 @@ def test_the_flag_is_read_as_the_parse_read_it(converter_module, tmp_path):
 
 
 def test_the_service_parse_keeps_the_flag(converter_module, make_parser):
-    """AC-4.1: `parse_service_objects` captures `disable-override` as the parse key, the way the
-    address parser does (F3.4), so the ownership rule can read the flag for a service entry.
+    """`parse_service_objects` captures `disable-override` as the parse key, the way the
+    address parser does, so the ownership rule can read the flag for a service entry.
     """
     services = make_parser(FIXTURE).parse_service_objects()
     entry = next(s for s in services if s["name"] == SERVICE)
@@ -470,12 +470,12 @@ def test_the_service_parse_keeps_the_flag(converter_module, make_parser):
 
 
 def test_the_emitter_prints_the_flag_as_a_string(converter_module, tmp_path):
-    """AC-4.2: the emitted line is the shape `panos_address` writes, the string after `description`,
+    """The emitted line is the shape `panos_address` writes, the string after `description`,
     not a bool (verified against provider 2.0.14). An entry that carries no value prints nothing.
     """
     out = tmp_path / "out"
     _pipeline(converter_module, FIXTURES_DIR / FIXTURE, out)
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the file is one unit's file, so the run wrote two parts,
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The file is one unit's file, so the run wrote two parts,
     # one per unit, and each part holds the block of the entry that unit declared.
     parts = {
         Path(key).parent.name: text for key, text in tf_files(out).items() if Path(key).name == "service_objects.tf"
@@ -488,7 +488,7 @@ def test_the_emitter_prints_the_flag_as_a_string(converter_module, tmp_path):
 
 
 def test_the_service_row_names_the_property_the_emitter_reads(converter_module, tmp_path):
-    """AC-4.3: the `panos_service` row declares `disable_override`, and the emitter reads it, so the
+    """The `panos_service` row declares `disable_override`, and the emitter reads it, so the
     fixture produces no property finding: a captured field is an emitted field.
     """
     out = tmp_path / "out"
@@ -503,7 +503,7 @@ def test_the_service_row_names_the_property_the_emitter_reads(converter_module, 
     assert "disable_override" in measured, measured
 
 
-# F4.4: the seven rows that name the flag. The tuple names the fixture, the matrix row, the entry that
+# The seven rows that name the flag. The tuple names the fixture, the matrix row, the entry that
 # carries the flag, the field the print rule puts the flag after (the entry's descriptive field, or
 # `name` when the block prints no descriptive field), and the value the export states.
 SEVEN_ROWS = (
@@ -518,7 +518,7 @@ SEVEN_ROWS = (
 
 
 def test_the_seven_emitters_print_the_flag(converter_module, tmp_path):
-    """F4.4: one helper states the shape for the nine rows, so the seven print the line the address and
+    """One helper states the shape for the nine rows, so the seven print the line the address and
     service rows print: the string after the entry's descriptive field, or after `name` when the block
     prints no descriptive field. An entry the export gives no value prints nothing.
     """
@@ -543,7 +543,7 @@ def test_the_seven_emitters_print_the_flag(converter_module, tmp_path):
 
 
 def test_a_group_row_states_the_flag_as_the_parse_read_it(converter_module, tmp_path):
-    """F4.4: a row that names the property states the value the parse read, so a group row no longer
+    """A row that names the property states the value the parse read, so a group row no longer
     states `unknown`: `yes` for the entry the export carries, `no` for the entry it does not.
     """
     rows = _scan(converter_module, FIXTURES_DIR / "tags.xml", tmp_path / "out")
@@ -561,7 +561,7 @@ def test_a_group_row_states_the_flag_as_the_parse_read_it(converter_module, tmp_
 
 
 def test_the_goldens_are_byte_identical(tmp_path):
-    """AC-4.4: no committed golden fixture holds a service entry with the flag, so the emitted line
+    """No committed golden fixture holds a service entry with the flag, so the emitted line
     appears only for a run that reads one.
     """
     for case, source in (("sample", SAMPLE_CONFIG), ("kitchen_sink", FIXTURES_DIR / "kitchen_sink.xml")):
@@ -624,7 +624,7 @@ def test_the_record_writes_only_the_declared_fields(converter_module, tmp_path):
 
 
 def test_the_record_names_no_path_and_no_timestamp(converter_module, tmp_path):
-    """Decision 4 rule 5: `source` is the report value of the source, never its path (F4.2 rule 6),
+    """Decision 4 rule 5: `source` is the report value of the source, never its path (rule 6),
     and no field states a timestamp.
     """
     out = tmp_path / "out"
@@ -636,7 +636,7 @@ def test_the_record_names_no_path_and_no_timestamp(converter_module, tmp_path):
 
 
 def test_a_path_2_row_names_the_response_name_on_the_source_field(converter_module, fetch_module, tmp_path):
-    """F8.7 (`docs/API_CONVERSION_PATH.md` §3): the field name for the row's source is stated once, here, and
+    """(`docs/API_CONVERSION_PATH.md` §3): the field name for the row's source is stated once, here, and
     for a response read it names the response through the one name rule in `source_fetch.py`. The unit join
     reads the row through this name, so path 2 states no field name of its own and adds no field to the
     declared shape.
@@ -703,7 +703,7 @@ def test_parse_rows_refuses_a_row_that_is_not_the_declared_shape():
 
 
 def test_two_runs_on_the_same_bytes_write_the_same_bytes(tmp_path):
-    """AC-6.2: the rows sort by the identity key, so the record does not depend on document order."""
+    """The rows sort by the identity key, so the record does not depend on document order."""
     first, second = tmp_path / "run1", tmp_path / "run2"
     assert _run(FIXTURES_DIR / FIXTURE, first).returncode == 0
     assert _run(FIXTURES_DIR / FIXTURE, second).returncode == 0
@@ -716,7 +716,7 @@ def test_two_runs_on_the_same_bytes_write_the_same_bytes(tmp_path):
 
 
 def test_the_record_is_written_only_when_it_has_content(tmp_path):
-    """Decision 1 rule 3 and AC-6.3: a run that read no entry writes no file, and a refusal writes
+    """A run that read no entry writes no file, and a refusal writes
     none. The manifest rule is the same one, pinned in `tests/test_unit_manifest.py`.
     """
     empty = tmp_path / "empty.xml"
@@ -739,7 +739,7 @@ def test_a_plain_run_writes_the_record_without_a_flag(tmp_path):
 
 
 def test_the_gate_reads_the_record_through_ownership(tmp_path):
-    """F6.8 changed the file set: the data rule reads this record through `ownership.parse_rows`, so no
+    """Changed the file set: the data rule reads this record through `ownership.parse_rows`, so no
     second shape rule appears, and the block reader stays `.tf`-only. The data rule reports no finding on
     a record the tool wrote, and the report prints the checks in `CHECK_ORDER` order.
     """
@@ -757,7 +757,7 @@ def test_the_gate_reads_the_record_through_ownership(tmp_path):
 
 
 def test_no_report_names_a_field_the_record_states(tmp_path):
-    """AC-5.4: the record is a data file, not a report body, so no report names it or restates a row.
+    """The record is a data file, not a report body, so no report names it or restates a row.
     The finding line prints a reason, never a `kind` value.
     """
     _run(FIXTURES_DIR / FIXTURE, tmp_path)
@@ -788,7 +788,7 @@ def _section(report: str, heading: str) -> str:
 
 
 def test_the_section_prints_only_when_it_has_a_finding(tmp_path):
-    """AC-5.1: a run that read a covered entry but decided every name prints no section."""
+    """A run that read a covered entry but decided every name prints no section."""
     out = tmp_path / "decided"
     assert _run(FIXTURES_DIR / POINTERS, out).returncode == 0
     assert ownership.FINDING_HEADING not in (out / entry_coverage.REPORT_FILE).read_text(encoding="utf-8")
@@ -801,7 +801,7 @@ def test_the_section_prints_only_when_it_has_a_finding(tmp_path):
 def test_the_section_prints_after_the_property_and_shadow_sections_and_before_the_state_sections(
     converter_module, fetch_module, tmp_path, monkeypatch
 ):
-    """AC-5.1: header, summary, gaps, property findings, shadows, repeated names, state ownership,
+    """Header, summary, gaps, property findings, shadows, repeated names, state ownership,
     drift, then the entry lines.
 
     No single fixture produces all four scan results, so the report writer is fed the four results,
@@ -854,7 +854,7 @@ def test_the_section_prints_after_the_property_and_shadow_sections_and_before_th
 
 
 def test_the_finding_line_shape_is_fixed(converter_module, tmp_path):
-    """AC-5.2: line, object type, entry name, matrix row, the reason; the section names a source by
+    """Line, object type, entry name, matrix row, the reason; the section names a source by
     its report value, never by its path.
     """
     out = tmp_path / "out"
@@ -870,10 +870,10 @@ def test_the_finding_line_shape_is_fixed(converter_module, tmp_path):
 
 
 def test_the_findings_are_grouped_by_the_f3_9_scope_rule(converter_module, tmp_path):
-    """AC-5.1: the same grouping function the other finding sections use, and one line per finding.
+    """The same grouping function the other finding sections use, and one line per finding.
 
     The findings are sorted by the line, so within a scope group the lines print in that order;
-    the groups print in the F3.9 group order, which is not the line order.
+    the groups print in the group order, which is not the line order.
     """
     out = tmp_path / "out"
     parser, generator, _code = _pipeline(converter_module, FIXTURES_DIR / FIXTURE, out)
@@ -895,7 +895,7 @@ def test_the_findings_are_grouped_by_the_f3_9_scope_rule(converter_module, tmp_p
 
 
 def test_a_finding_does_not_change_the_exit_code_and_the_console_prints_no_line(converter_module, tmp_path):
-    """AC-5.3: a finding is an operator action, so the F4.1 gate still decides the exit code, and the
+    """A finding is an operator action, so the gate still decides the exit code, and the
     console prints no ownership line, because its fact names two entries and the console line shape names
     one identity (`docs/ARCHITECTURE.md` §3.2).
     """
@@ -916,7 +916,7 @@ def test_a_finding_does_not_change_the_exit_code_and_the_console_prints_no_line(
 
 
 def test_the_exit_codes_are_unchanged(tmp_path):
-    """AC-6.3: 0 when the gate reports no FAIL finding, 1 for an input refusal, 2 for an argument error."""
+    """0 when the gate reports no FAIL finding, 1 for an input refusal, 2 for an argument error."""
     assert _run(SAMPLE_CONFIG, tmp_path / "run").returncode == 0
     assert _run(tmp_path / "missing.xml", tmp_path / "refused").returncode == 1
     assert run_script(CONVERTER, str(SAMPLE_CONFIG), "--offline").returncode == 2
@@ -924,7 +924,7 @@ def test_the_exit_codes_are_unchanged(tmp_path):
 
 
 def test_the_corpus_findings_are_the_whole_set(converter_module, tmp_path):
-    """AC-3.7: no fixture is a false positive. The pinned set is the measurement, so a fixture that
+    """No fixture is a false positive. The pinned set is the measurement, so a fixture that
     starts producing a finding must be added to it in the same change.
     """
     findings = {}
@@ -939,7 +939,7 @@ def test_the_corpus_findings_are_the_whole_set(converter_module, tmp_path):
     assert findings == CORPUS_FINDINGS, findings
 
 
-# --- 8. the row set read as a merged set (Piece 11B.3) -------------------------
+# --- 8. the row set read as a merged set -------------------------
 
 
 def _merged(module, codebase_rows: list, run_rows: list) -> list:

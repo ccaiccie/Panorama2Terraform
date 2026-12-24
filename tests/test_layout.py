@@ -28,7 +28,7 @@ INDEXES = (
 
 
 def test_the_indexes_name_every_document_under_them():
-    """AC-1 to AC-4 of `docs/ARCHITECTURE.md` §1.1: each index names every markdown document under it, a
+    """`docs/ARCHITECTURE.md` §1.1: each index names every markdown document under it, a
     directory with no index of its own is named by the root index, the root index names the test set and the
     response set, names the tables the harness holds, and the §1 module table names every `src/` module. Each half
     reads a name, so a correct rewording of a document cannot fail this pin.
@@ -36,7 +36,7 @@ def test_the_indexes_name_every_document_under_them():
     root_index = REPO_ROOT / "README.md"
     root_text = root_index.read_text(encoding="utf-8")
 
-    # AC-1 and AC-2: the owner of a document is the index of the directory it sits in, or the root index when the
+    # The owner of a document is the index of the directory it sits in, or the root index when the
     # directory holds no index of its own. The set read is every markdown file in the tree, so a directory such as
     # `.github/` and the tracking markdown are covered by the rule rather than by an exception.
     for index, _directory in INDEXES:
@@ -50,7 +50,7 @@ def test_the_indexes_name_every_document_under_them():
         text = root_text if index == root_index else index.read_text(encoding="utf-8")
         assert path.name in text, (index.name, path.name, "the index that owns the directory names the document")
 
-    # AC-3: the root index names the test set, so `tests/` keeps no index of its own, and it names the two test
+    # The root index names the test set, so `tests/` keeps no index of its own, and it names the two test
     # material sets too, because neither is corpus material (§1.1). Names only: the response set is held by
     # `tests/test_api_requests.py`, which reads the requests the files answer as data and states no count.
     modules = sorted(path.name for path in TESTS_DIR.glob("test_*.py"))
@@ -72,7 +72,7 @@ def test_the_indexes_name_every_document_under_them():
                 "the root index names the test material set",
             )
 
-    # AC-4: every module in `src/` is named in the §1 module table.
+    # Every module in `src/` is named in the §1 module table.
     table = (REPO_ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
     table = table.split("## 1. Modules")[1].split("### 1.1")[0]
     for path in sorted(SRC_DIR.glob("*.py")):

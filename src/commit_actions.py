@@ -1,4 +1,4 @@
-"""F6.7 the action block per unit, as `actions.tf`: the commit action, and the push action F6.10.4 adds.
+"""The action block per unit, as `actions.tf`: the commit action, and the push action.
 
 The provider declares two actions (2.0.14, `docs/CODEBASE_ASSEMBLY.md` §12), and both name one device group,
 one template, or one template stack, so an action stays inside one unit. `panos_commit` is the commit path,
@@ -10,7 +10,7 @@ once here.
    rule (`sanity_checks.check_actions`) reads it, and it is written only when it has content, following the
    rule for the report files and the four data files. Emission is default, not a flag: the committed goldens
    pin what a default run emits, so a shape written only when a flag is on cannot be pinned
-   (the F6.5 rule 1 argument). The file is the last `.tf` file of its unit, so the reader reads the action
+   (the rule 1 argument). The file is the last `.tf` file of its unit, so the reader reads the action
    against the completed unit.
 2. **The action names the fact its own unit declares, and no fact another unit owns.** The fact is the
    one `unit_manifest.named_fact` selects for the row, and the block states it only when the provider
@@ -30,7 +30,7 @@ once here.
    `action` field to the scope fact it names, and `resource_mapping.SCOPE_ANSWER` answers the name
    inside; the `name` field of a push shape names the fact its `type` states. The emitter reads the
    tables through `filter_field` and `block_fields`, and the gate reads them through `field_fact`, so no
-   branch names a field again. `PLACEHOLDER_DEVICE` names no firewall (F3.5), so it never enters a filter and
+   branch names a field again. `PLACEHOLDER_DEVICE` names no firewall, so it never enters a filter and
    never selects a fact.
 5. **Shape, order, and bytes.** One name per block, so one block names one unit. Fields print inside
    `config`, the level the Terraform action grammar needs for 1.14 (measured: `terraform validate`
@@ -40,9 +40,9 @@ once here.
    `import_blocks.unescape` reads back, and no field states a timestamp or a path. `read_block` reads a
    written block back as a row through the one block reader, the way `import_blocks.read_block` does.
 6. **The push block names no serial.** `devices` is an optional list of NGFW serials, and the tool names no
-   serial (`resource_mapping.VALUE_VARIABLES`, F6.10.4), so the block prints no `devices` and the provider
-   pushes to all devices in the target, which is the documented default. So the push half no longer needs the
-   serial fact F6.7 held it for. The commit block and the push block for one unit name the same fact, so
+   serial (`resource_mapping.VALUE_VARIABLES`), so the block prints no `devices` and the provider
+   pushes to all devices in the target, which is the documented default. So the push half names no serial
+   fact. The commit block and the push block for one unit name the same fact, so
    rule 3 gives them the same address, and the action type is the only difference: the action address is
    `action.<type>.<label>`, so the language reads them as two blocks.
 
@@ -64,7 +64,7 @@ import unit_manifest
 
 ACTIONS_FILE = "actions.tf"
 
-# The Terraform minimum, stated once (Epic 12 decision 2). This module owns it because the minimum comes from the
+# The Terraform minimum, stated once (decision 2). This module owns it because the minimum comes from the
 # action rule: the two action blocks are the reason the codebase declares a minimum at all. The print sites read
 # it here, and the pins read it through `tests/conftest.py::declared_terraform_minimum`. A change to the value is a
 # change to the golden bytes the pins compare, so the constant and the goldens move in the same commit.
@@ -190,7 +190,7 @@ def render(rows: list) -> str:
     text alone.
     """
     lines = [
-        "# Commit and push actions (F6.7, F6.10.4): one block per action the pinned schema declares, for\n"
+        "# Commit and push actions: one block per action the pinned schema declares, for\n"
         "# each unit the manifest names. The block names the fact its own unit declares, and no fact\n"
         "# another unit owns. The push block states no `devices`, because the tool names no serial, so\n"
         "# the provider pushes to all devices in the target.\n"

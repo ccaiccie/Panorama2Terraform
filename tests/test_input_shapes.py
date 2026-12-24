@@ -1,4 +1,4 @@
-"""Epic 13, the shape table (`src/input_shapes.py`).
+"""The shape table (`src/input_shapes.py`).
 
 `SHAPE_TABLE` is the one table of byte shape, accepted entry point, and printed line, so a document links to it and
 restates no row (`docs/INPUT_SHAPES.md` §3). These pins measure the table in four directions:
@@ -392,11 +392,12 @@ def test_a_held_console_row_prints_the_fact_through_the_block_its_owner_states(r
 
 def test_no_row_is_pending_so_the_pins_measure_every_row_through_an_owner_they_call():
     """The pending half of the status rule (`docs/INPUT_SHAPES.md` §3 rule 3), read as an absence: no row is pending
-    today, because Piece 13B.4 landed the owner its rule states, so every row names a function the pins can call and
-    states a line the pins can measure. A pending row states no line, names no entry point as accepting its shape and
-    names no owner, so a rule that has no owner cannot hold a row, and no row names a §2 decision a pin cannot
-    measure. The row the piece moved is read through the producer the table names, so the pins read the member rule's
-    answer through the owner that states it and hold no line of their own."""
+    today, because the member rule holds the owner its rule states, so every row names a function the
+    pins can call and states a line the pins can measure. A pending row states no line, names no entry point
+    as accepting its shape and names no owner, so a rule that has no owner cannot hold a row, and no row
+    names a §2 decision a pin cannot measure. The row that moved is read through the producer the table
+    names, so the pins read the member rule's answer through the owner that states it and hold no line of
+    their own."""
     pending = [row for row in input_shapes.SHAPE_TABLE if row["status"] == input_shapes.STATUS_PENDING]
     assert pending == [], "no row is pending today"
     for row in input_shapes.SHAPE_TABLE:

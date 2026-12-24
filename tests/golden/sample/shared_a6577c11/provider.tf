@@ -1,7 +1,7 @@
 # Palo Alto Networks PAN-OS Provider Configuration
 # Supported provider range: v2 series, baseline 2.0.15 (the latest 2.x
 # release and the version the conformance and validate gates verify).
-# Terraform 1.16 minimum: an `action` block is 1.14 syntax (F6.7).
+# Terraform 1.16 minimum: an `action` block is 1.14 syntax.
 terraform {
   required_version = ">= 1.16"
   required_providers {

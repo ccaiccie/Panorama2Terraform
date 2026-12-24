@@ -31,16 +31,16 @@ from conftest import FIXTURES_DIR, GOLDEN_DIR, SAMPLE_CONFIG, run_script
 CASES: dict[str, tuple[Path, Path]] = {
     "sample": (SAMPLE_CONFIG, GOLDEN_DIR / "sample"),
     "kitchen_sink": (FIXTURES_DIR / "kitchen_sink.xml", GOLDEN_DIR / "kitchen_sink"),
-    # F6.10.3: the single-unit case is the same rule, one time. The fixture names one unit, so the case holds
+    # The single-unit case is the same rule, one time. The fixture names one unit, so the case holds
     # one unit directory.
     "single_unit": (FIXTURES_DIR / "address_objects.xml", GOLDEN_DIR / "single_unit"),
-    # F7.8: the six filter containers. The fixture holds one entry per choice alternative the input states,
+    # The six filter containers. The fixture holds one entry per choice alternative the input states,
     # so the case holds the `filters.tf` file the emitter writes for all of them.
     "filter_containers": (FIXTURES_DIR / "filter_containers.xml", GOLDEN_DIR / "filter_containers"),
 }
 
 # (case, path from the case directory) pairs for the per-file tests, from the committed goldens.
-# F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the key is the path from the case directory, because the unit set
+# (`docs/CODEBASE_ASSEMBLY.md` §14): The key is the path from the case directory, because the unit set
 # is one set per unit, so each path names one unit directory.
 CASE_FILES: list[tuple[str, str]] = sorted(
     (case, str(f.relative_to(golden_dir)))
@@ -79,7 +79,7 @@ def golden_outputs() -> dict[str, dict[str, bytes]]:
 def test_golden_file_set_matches(case, generated_outputs, golden_outputs):
     """The converter must emit exactly the .tf files in the golden set.
 
-    F6.10.1 (`docs/CODEBASE_ASSEMBLY.md` §14): the key is the path from the case directory, so the pin holds for a
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The key is the path from the case directory, so the pin holds for a
     golden case that holds unit directories. The committed goldens hold the per-unit layout, so each path names one
     unit directory.
     """

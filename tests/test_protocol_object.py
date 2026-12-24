@@ -1,4 +1,4 @@
-"""F7.1: the `protocol` object as output on `panos_virtual_router`.
+"""The `protocol` object as output on `panos_virtual_router`.
 
 `resource_mapping.PROTOCOL_SHAPE` is the one table that states the shape of the protocol object. The
 emitter (`TerraformGenerator.generate_virtual_routers`), the gate rule
@@ -9,18 +9,18 @@ Pins:
 
 - the table against the live provider schema: one row per level the converter prints, the field names the
   provider declares, the shape word for each field, the `selects` keys, and the `sensitive` flags;
-  F7.3 adds the four `ospfv3` levels outside `area` and the one spelling exception table, F7.9 adds the
-  four `ospf` levels outside `area`, and F7.11 pins the six entry rows that state every field the provider
-  declares for their level and the seven levels inside those entries;
+  the four `ospfv3` levels outside `area` and the one spelling exception table, the four `ospf` levels
+  outside `area`, and the six entry rows that state every field the provider declares for their level
+  and the seven levels inside those entries;
 - the print shape: `protocol = { ... }` is one field of the block, and `protocol { ... }` is the shape the
   provider refuses, so the rule reports it (`tests/test_terraform_validate.py` runs the same check on a
   real run);
 - the one-of mapping, the peer membership, the interface inside an area, and the value the mapping cannot
   state;
 - the `rip` levels as the rows that state them, the choice an entry states inside itself, and the block a
-  real run writes for them (F7.5);
+  real run writes for them;
 - the `policy` levels as the rows that state them, the `member_list` word for a field whose members are values,
-  and the block a real run writes for the four entry levels (F7.6);
+  and the block a real run writes for the four entry levels;
 - a sensitive field as the variable reference, and `VALUE_VARIABLES` as the one shape owner for a printed
   value;
 - one negative test per gate finding, the gate reporting no finding on a run, and two runs writing the
@@ -51,7 +51,7 @@ def _run(fixture: str, out_dir) -> dict:
     """Run the converter on one fixture and return the output files as text."""
     result = run_script(CONVERTER, str(FIXTURES_DIR / fixture), "--output-dir", str(out_dir))
     assert result.returncode == 0, result.stdout + result.stderr
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the `.tf` set is read as the gate reads it, so a `.tf`
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The `.tf` set is read as the gate reads it, so a `.tf`
     # entry holds the parts the run wrote for every unit, in path order. A report is a codebase root-set
     # file, so it stays at the root and is keyed by its name.
     tf = tf_files(out_dir)
@@ -108,20 +108,20 @@ def test_the_shape_table_is_the_measured_provider_shape(provider_schema):
     """Every row, field, shape word, `selects` key, and `sensitive` flag is a fact the provider declares.
 
     The table states the levels this converter prints, so a row can be a subset of the schema for its level: a
-    row states only the fields the parse method that reaches the level reads. F7.10 completed the `protocol`,
-    `protocol/bgp` and `protocol/ospfv3` rows against the measurement, and F7.11 completed the six entry rows
-    that held the report decision (`peer_group`, `peer`, `redist_rules`, `area`, `area/interface`), so the rows
-    that are still a subset are the choice levels: the `one_of` rows, which state their alternatives as
-    `selects` keys, and the two rows F7.12 states the choice inside their fields (`peer_address` and the
+    row states only the fields the parse method that reaches the level reads. The `protocol`,
+    `protocol/bgp` and `protocol/ospfv3` rows state the measurement, and the six entry rows
+    that held the report decision (`peer_group`, `peer`, `redist_rules`, `area`, `area/interface`) state
+    the rows that are still a subset: the choice levels, the `one_of` rows, which state their alternatives
+    as `selects` keys, and the two rows that state the choice inside their fields (`peer_address` and the
     `ospfv3` auth profile entry), which `test_the_choice_rows_state_the_choice_the_provider_reads` pins by name.
     `test_the_six_rows_are_the_whole_measurement`
-    pins the completed rows. F7.4 added the four area
-    sub-levels, which `_protocol_areas` reads, F7.5 added the `rip` levels, which `parse_rip` reads, F7.6
-    added the 78 `policy` levels, which `parse_bgp` reads, the `member_list` word for the fields the schema
-    declares as `['list', 'string']`, F7.7 added the `ospfv3` auth profile levels, which `parse_ospfv3`
-    reads, F7.9 added the four `ospf` levels outside `area`, which `parse_ospf` reads, F7.10 added the
-    sixteen new rows: the ten redist profile levels, the dampening profile entry level, and the five `bgp`
-    single levels, and F7.11 added the seven levels inside the entries the six rows hold. Every row in the
+    pins those rows. The four area
+    sub-levels, which `_protocol_areas` reads, the `rip` levels, which `parse_rip` reads, the 78 `policy`
+    levels, which `parse_bgp` reads, the `member_list` word for the fields the schema
+    declares as `['list', 'string']`, the `ospfv3` auth profile levels, which `parse_ospfv3`
+    reads, the four `ospf` levels outside `area`, which `parse_ospf` reads, the
+    sixteen rows past those: the ten redist profile levels, the dampening profile entry level, and the five `bgp`
+    single levels, and the seven levels inside the entries the six rows hold. Every row in the
     table is a level a parse method reads.
     """
     for path, row in sorted(resource_mapping.PROTOCOL_SHAPE.items()):
@@ -138,10 +138,10 @@ def test_the_shape_table_is_the_measured_provider_shape(provider_schema):
             if shape_word == "block":
                 assert _schema_level(attributes[field]) == "single", (path, field)
                 assert not attributes[field]["nested_type"].get("attributes"), (path, field)
-        # F7.1 rule: the fields the row declares as sensitive are the ones the provider marks sensitive.
+        # The sensitive rule: the fields the row declares as sensitive are the ones the provider marks sensitive.
         sensitive = {field for field, attribute in attributes.items() if attribute.get("sensitive")}
         assert row["sensitive"] == frozenset(sensitive & set(row["fields"])), (path, row["sensitive"])
-        # F7.12: `selects` is the one place the table states a choice, so each selected key is an attribute the
+        # `selects` is the one place the table states a choice, so each selected key is an attribute the
         # provider declares for the level, and each is the field the row states or the row the table states for
         # it. A `one_of` row states the choice as every attribute its level declares, because the choice is the
         # whole value; a row that also states other fields states the choice as part of them, so `selects` is a
@@ -155,13 +155,13 @@ def test_the_shape_table_is_the_measured_provider_shape(provider_schema):
 
 
 def test_the_sensitive_rows_are_the_reference_only_names():
-    """`VALUE_VARIABLES` holds one row per field the provider marks `sensitive` (F7.1 rule).
+    """`VALUE_VARIABLES` holds one row per field the provider marks `sensitive` (rule).
 
     A sensitive value cannot reach a generated file as a literal, so the table says the block prints the
-    reference, and the run declares the variable with no value for it. F7.14 adds the two names the certificate
-    table marks, which are the fields inside `certificate/local`.
+    reference, and the run declares the variable with no value for it. The two names the certificate
+    table marks, which are the fields inside `certificate/local`, are rows of the same set.
     """
-    # F7.14: the two tables that state a `sensitive` fact are the protocol table and the certificate table, so
+    # The two tables that state a `sensitive` fact are the protocol table and the certificate table, so
     # the pin reads both through `ShapeTable` and names no field of its own.
     tables = (resource_mapping.PROTOCOL_TABLE, resource_mapping.CERTIFICATE_TABLE)
     declared = {field for table in tables for row in table.rows.values() for field in row["sensitive"]}
@@ -173,7 +173,7 @@ def test_the_sensitive_rows_are_the_reference_only_names():
 
 
 def test_the_table_is_the_only_shape_owner(converter_module):
-    """No parse method, emitter, or gate branch names a protocol field or a shape of its own (F7.1, F7.5).
+    """No parse method, emitter, or gate branch names a protocol field or a shape of its own.
 
     The table states the names and the shapes, and the reader and the rule read the table, so a field name
     written as a string constant in a parse method, the emitter, or the rule is a second owner. The parse
@@ -181,15 +181,15 @@ def test_the_table_is_the_only_shape_owner(converter_module):
     builds the `protocol` dict from the fields the `protocol` row states, so the levels are the table's names
     there too. `name` is the field the rule reads for the entry name, and `protocol` is the table's own
     `PROTOCOL_FIELD`: those two are the names the rule has to state.
-    F7.10 added the two methods the `protocol` row names for the redist profile lists and the path-only helper
-    they read through, so those three are owners too. F7.14 added the certificate rule to the owners, and F15.1
-    added the profile table, its parse method, its emitter, and the profile rule, so the pin reads the five shape
+    The two methods the `protocol` row names for the redist profile lists and the path-only helper
+    they read through are owners too. The certificate rule joins the owners, and the profile table, its
+    parse method, its emitter, and the profile rule join them, so the pin reads the five shape
     tables and no rule states a profile field. The log forwarding table added its parse method, its emitter, and the
     print helper the level rule now delegates each field to, so the pin reads the print helper as part of the print
     rule, and the gate rule that reads these rows is an owner with the other four.
     """
     # The five shape tables are shape owners, so a field name written as a string constant in a reader, an
-    # emitter or a gate branch is a second owner for any of them (F7.8, F7.14, F15.1, Epic 18).
+    # emitter or a gate branch is a second owner for any of them.
     fields = {
         field
         for table in (
@@ -206,13 +206,13 @@ def test_the_table_is_the_only_shape_owner(converter_module):
     # `COVERAGE_MATRIX` states for it names that shape. `name` is the field the rule reads for the entry
     # name, and `protocol` is the table's own `PROTOCOL_FIELD`. `interfaces` is the router's own field there,
     # the flat list of interface names the matrix row for `panos_virtual_router` declares, which is a
-    # different shape from the `protocol/rip` field the table states (F7.5).
+    # different shape from the `protocol/rip` field the table states.
     static_route = [
         row for row in resource_mapping.COVERAGE_MATRIX if row["resource"] == "panos_virtual_router_static_route_ipv4"
     ][0]
     # `entry` is the element the reader walks for an entry list, and it is also a schema attribute name for a
-    # nested entry list (F7.8), so the reader has to state it.
-    # F15.1: `default` is the name the route the emitter prints for the router's default route carries, so the
+    # nested entry list, so the reader has to state it.
+    # `default` is the name the route the emitter prints for the router's default route carries, so the
     # emitter states it as a name and not as a field the choice row states. The two exceptions are the input
     # spellings the reader reads, which the reader has to state to look them up.
     allowed = (
@@ -292,10 +292,10 @@ def test_the_table_is_the_only_shape_owner(converter_module):
     assert parser._protocol_xml_name("address_family_identifier") == "address-family-identifier"
     assert parser._protocol_xml_name("spf_calculation_delay") == "spf-calculation-delay"
     assert parser._protocol_field_name("protocol/ospfv3/export_rules") == "export_rules"
-    # F7.9: the same rule for the `ospf` level, which the row now states as an entry level.
+    # The same rule for the `ospf` level, which the row now states as an entry level.
     assert parser._protocol_field_name("protocol/ospf/export_rules") == "export_rules"
     assert parser._protocol_field_name("protocol/ospf/area/interface/link_type") == "link_type"
-    # F7.3: the provider spells one field name from an element name the `-` rule cannot produce, because it
+    # The provider spells one field name from an element name the `-` rule cannot produce, because it
     # splits the initialism, so `XML_NAME_EXCEPTIONS` is the one place that states it.
     assert resource_mapping.XML_NAME_EXCEPTIONS == {"strict_l_s_a_checking": "strict-lsa-checking"}
     assert parser._protocol_xml_name("strict_l_s_a_checking") == "strict-lsa-checking"
@@ -303,7 +303,7 @@ def test_the_table_is_the_only_shape_owner(converter_module):
 
 def test_the_ospf_scalar_levels_are_rows_the_parse_reads():
     """The `protocol/ospf` levels outside `area` are table rows, and the level that holds entries is the one
-    the property scan measures (F7.9).
+    the property scan measures.
 
     `test_the_shape_table_is_the_measured_provider_shape` pins every row against the schema, so this test pins
     the shape decision and the measurement scope: the three `bool` fields are leaf values, not blocks, a
@@ -365,13 +365,13 @@ def test_the_ospf_scalar_levels_are_rows_the_parse_reads():
 
 def test_the_ospfv3_scalar_levels_are_rows_the_parse_reads():
     """The four `ospfv3` levels outside `area` are table rows, and the level that holds entries is the one
-    the property scan measures (F7.3).
+    the property scan measures.
 
     `test_the_shape_table_is_the_measured_provider_shape` pins every row against the schema, so this test pins
     the shape decision and the measurement scope: a single-object level holds no entry, so the scan measures
     nothing for it and the container table names no row for it, while an export rule is an entry.
-    F7.4 names the two entry levels the area rule reads: a neighbor entry, and a virtual link.
-    F7.10 added the three `bool` fields the row did not state, so they are the fields after the levels, in the
+    The area rule reads the two entry levels: a neighbor entry, and a virtual link.
+    The three `bool` fields the row states are the fields after the levels, in the
     order the schema names them.
     """
     level = resource_mapping.protocol_row("protocol/ospfv3")
@@ -409,7 +409,7 @@ def test_the_ospfv3_scalar_levels_are_rows_the_parse_reads():
 
 def test_the_rip_levels_are_rows_the_parse_reads():
     """The `protocol/rip` levels are table rows, and the two that hold entries are the ones the scan
-    measures (F7.5).
+    measures.
 
     `test_the_shape_table_is_the_measured_provider_shape` pins every row against the schema, so this test pins
     the shape decision and the measurement scope: `rip` declares no `router_id`, no `area` and no `neighbor`,
@@ -446,7 +446,7 @@ def test_the_rip_levels_are_rows_the_parse_reads():
         # None of the levels `parse_rip` reads carries a field the provider marks sensitive, so no
         # `VALUE_VARIABLES` row for them.
         assert row["sensitive"] == frozenset(), path
-    # F7.7: `parse_rip` reads the profile level, so the run prints the reference for `password`, and `key` is
+    # `parse_rip` reads the profile level, so the run prints the reference for `password`, and `key` is
     # the field the reader reads inside the `md5` entry.
     assert resource_mapping.protocol_row("protocol/rip/auth_profile")["sensitive"] == frozenset({"password"})
     assert resource_mapping.protocol_row("protocol/rip/auth_profile/md5")["sensitive"] == frozenset({"key"})
@@ -461,7 +461,7 @@ def test_the_rip_levels_are_rows_the_parse_reads():
 
 
 def test_the_redist_profile_rows_are_the_levels_the_two_methods_read():
-    """F7.10: the two redistribution profile lists are `protocol` fields, and the levels inside an entry are
+    """The two redistribution profile lists are `protocol` fields, and the levels inside an entry are
     rows the two methods the field names give read.
 
     `test_the_shape_table_is_the_measured_provider_shape` pins every row against the schema, so this test pins
@@ -549,7 +549,7 @@ def test_the_redist_profile_rows_are_the_levels_the_two_methods_read():
 
 
 def test_the_auth_profile_rows_are_the_levels_the_four_methods_read():
-    """F7.7: the four `auth_profile` levels are table rows the four parse methods read, and the entry inside a
+    """The four `auth_profile` levels are table rows the four parse methods read, and the entry inside a
     profile entry is not one of the rows the property scan reads.
 
     `test_the_shape_table_is_the_measured_provider_shape` pins every row against the schema, so this test pins
@@ -635,7 +635,7 @@ def test_the_auth_profile_rows_are_the_levels_the_four_methods_read():
 
 
 def test_the_six_rows_are_the_whole_measurement(provider_schema):
-    """F7.11: the six rows that stated fewer fields than the provider declares now state every one of them.
+    """The six rows that stated fewer fields than the provider declares now state every one of them.
 
     `test_the_shape_table_is_the_measured_provider_shape` pins each row as a subset, so this test pins the
     decision: the six rows are no longer a subset, and no field is `sensitive`, so no `VALUE_VARIABLES` row is
@@ -751,13 +751,13 @@ def test_the_six_rows_are_the_whole_measurement(provider_schema):
     ospf = resource_mapping.protocol_row("protocol/ospf/area/interface")["fields"]
     ospfv3 = resource_mapping.protocol_row("protocol/ospfv3/area/interface")["fields"]
     assert set(ospfv3) - set(ospf) == {"instance_id"}, (ospfv3, ospf)
-    # No new field needs a spelling exception, so the exception table stays as F7.3 recorded it.
+    # No new field needs a spelling exception, so the exception table stays as it is.
     assert resource_mapping.XML_NAME_EXCEPTIONS == {"strict_l_s_a_checking": "strict-lsa-checking"}
     assert len(resource_mapping.PROTOCOL_SHAPE) == 194, len(resource_mapping.PROTOCOL_SHAPE)
 
 
 def test_the_shape_table_states_no_row_for_the_level_the_router_records(provider_schema, converter_module, tmp_path):
-    """F4.9: `protocol/static-routes` is a level the shape table states no row for, so the record is its report.
+    """`protocol/static-routes` is a level the shape table states no row for, so the record is its report.
 
     Measured 2026-11-13 against the pinned provider (`PaloAltoNetworks/panos ~> 2.0.14` through
     `tests/conftest.py::provider_schemas`): `panos_virtual_router.protocol` declares the six levels
@@ -801,7 +801,7 @@ def test_the_shape_table_states_no_row_for_the_level_the_router_records(provider
 
 
 def test_value_shape_is_the_reader_inverse_for_every_shape_word():
-    """`value_shape` reads back each shape word the table states, including `number` and `block` (F6.7, F7.1).
+    """`value_shape` reads back each shape word the table states, including `number` and `block`.
 
     A specialization reads back as the family word the reader reads, which `sanity_checks.SHAPE_READS_AS` states
     in one place: `one_of` and `block` are object values, and a `member_list` is a `[` value whose members are
@@ -823,7 +823,7 @@ def test_value_shape_is_the_reader_inverse_for_every_shape_word():
         expected = sanity_checks.SHAPE_READS_AS.get(word, word)
         assert sanity_checks.value_shape(text) == expected, (word, text)
     assert set(samples) == set(resource_mapping.SHAPE_WORDS), resource_mapping.SHAPE_WORDS
-    # F7.1: the signed form reads back as `number`, the same word as the unsigned form.
+    # The signed form reads back as `number`, the same word as the unsigned form.
     assert sanity_checks.value_shape("-1") == "number", sanity_checks.value_shape("-1")
     assert sanity_checks.value_shape("-") == "", sanity_checks.value_shape("-")
 
@@ -853,7 +853,7 @@ def test_the_one_of_mapping_is_the_decision_the_report_prints():
         "broadcast": "broadcast",
         "p2mp": "p2mp",
     }
-    # F7.2: the `ospfv3` choice levels state the same values, because the export spells the provider key there
+    # The `ospfv3` choice levels state the same values, because the export spells the provider key there
     # too. The two rows are the same shape read by two parse methods, so one value maps to one key in both.
     assert resource_mapping.protocol_row("protocol/ospfv3/area/type")["selects"] == {
         "normal": "normal",
@@ -865,7 +865,7 @@ def test_the_one_of_mapping_is_the_decision_the_report_prints():
         "broadcast": "broadcast",
         "p2mp": "p2mp",
     }
-    # F7.6: the policy choice levels are the levels `terraform validate` refuses to hold 2 attributes (provider
+    # The policy choice levels are the levels `terraform validate` refuses to hold 2 attributes (provider
     # 2.0.14, Terraform 1.16.2, measured 2026-11-02), so each states `one_of` with the identity mapping, where
     # the key is the spelling the export states and the value is the provider name. `action` is the only one
     # whose alternatives name levels, so its mapping is the identity over the two rows for them.
@@ -898,7 +898,7 @@ def test_the_one_of_mapping_is_the_decision_the_report_prints():
 
 
 def test_the_choice_rows_state_the_choice_the_provider_reads(provider_schema):
-    """F7.12: `selects` is the one place the table states an exactly-one choice, and the two rows gained it.
+    """`selects` is the one place the table states an exactly-one choice, and the two rows gained it.
 
     Measured 2026-11-03 with `terraform validate` (provider 2.0.14, Terraform 1.16.2): both levels refuse 2
     attributes when one (and only one) is required, and both refuse none. The schema states no word for the
@@ -953,7 +953,7 @@ def test_a_one_of_level_prints_one_key():
     assert len(findings) == 1 and "states 2 keys" in findings[0].detail, findings
     findings = _findings(good.replace('ebgp = {\n              export_nexthop = "self"\n            }', "made_up = {}"))
     assert len(findings) == 1 and "is not a key PROTOCOL_SHAPE selects" in findings[0].detail, findings
-    # F7.6: a choice level whose alternatives are values is read by the same rule. The level states one key, and
+    # A choice level whose alternatives are values is read by the same rule. The level states one key, and
     # the field rule reads the value the row states for that key, so the walk never enters a value.
     value_choice = (
         "  protocol = {\n    bgp = {\n      policy = {\n        aggregation = {\n          address = [\n"
@@ -1017,13 +1017,13 @@ def test_protocol_prints_as_an_object_field_not_a_block(tmp_path):
 
 
 def test_a_peer_prints_inside_its_peer_group(tmp_path):
-    """The membership is the parent entry, so the peer prints inside the peer group element (F7.1).
+    """The membership is the parent entry, so the peer prints inside the peer group element.
 
     `tests/fixtures/bgp.xml` holds the peer at the `bgp` level with the name reference, which is the case
     the parse resolves to the peer group entry. A peer no group names has no provider field, so the report
     names it and the file prints no half of it.
 
-    F7.11: the pin is the print order the two rows state. The peer group entry prints its name, the flag, the
+    The pin is the print order the two rows state. The peer group entry prints its name, the flag, the
     choice, the peer entries it holds, then the two `bool` fields the row gained; the peer entry prints its own
     nine new fields after the five the row already stated. A `single` level inside the peer entry prints as one
     object, and a `member_list` field prints its members as values, so a redist rule prints `set_community` as a
@@ -1036,7 +1036,7 @@ def test_a_peer_prints_inside_its_peer_group(tmp_path):
     assert 'name = "PG-Branch"' in peer_section and 'name = "10.55.0.2"' in peer_section, peer_section
     # `peer_group` is no longer a field the block prints: the entry it names is the parent.
     assert 'peer_group = "PG-Branch"' not in block, block
-    # F7.11: the fields the two rows gained, in the order the rows state them.
+    # The fields the two rows gained, in the order the rows state them.
     expected_peer = (
         '        {\n          name = "PG-Branch"\n          enable = true\n          type = {\n'
         '            ebgp = {\n              export_nexthop = "self"\n'
@@ -1082,9 +1082,9 @@ def test_a_peer_prints_inside_its_peer_group(tmp_path):
 
 
 def test_an_ospf_interface_inside_an_area_prints_inside_the_area(tmp_path):
-    """The provider field for an interface is inside `area`, so the file nests it there (F7.1).
+    """The provider field for an interface is inside `area`, so the file nests it there.
 
-    F7.11: the fixture entry states every field the interface row declares, so the eight fields the row gained
+    The fixture entry states every field the interface row declares, so the eight fields the row gained
     print after `neighbor`, in the row order, which `test_an_ospf_level_prints_the_shape_the_table_states` pins.
     """
     files = _run("ospf.xml", tmp_path)
@@ -1099,10 +1099,10 @@ def test_an_ospf_interface_inside_an_area_prints_inside_the_area(tmp_path):
 
 
 def test_an_ospfv3_area_prints_the_shape_the_table_states(tmp_path):
-    """The `ospfv3` subtree prints as the rows `PROTOCOL_SHAPE` states for it (F7.2, F7.4).
+    """The `ospfv3` subtree prints as the rows `PROTOCOL_SHAPE` states for it.
 
     Field order is the table order, a `one_of` level states the one key its mapping selects, and a `block`
-    field prints `{}` because the export states it by presence. F7.4: the choice inside a body prints as the
+    field prints `{}` because the export states it by presence. The choice inside a body prints as the
     key the row selects, so the export spelling `no` prints as `disable`.
     """
     expected = (
@@ -1137,7 +1137,7 @@ def test_an_ospfv3_area_prints_the_shape_the_table_states(tmp_path):
 
 
 def test_an_ospf_level_prints_the_shape_the_table_states(tmp_path):
-    """A `protocol/ospf` level prints as the rows `PROTOCOL_SHAPE` states for it (F7.9).
+    """A `protocol/ospf` level prints as the rows `PROTOCOL_SHAPE` states for it.
 
     Field order is the table order, so the pin is the whole `protocol` field the run wrote: `enable`,
     `router_id`, the three `bool` fields in the order the row states them, the three single-object levels as
@@ -1188,11 +1188,11 @@ def test_an_ospf_level_prints_the_shape_the_table_states(tmp_path):
 
 
 def test_an_ospfv3_scalar_level_prints_the_shape_the_table_states(tmp_path):
-    """A `protocol/ospfv3` level outside `area` prints as its row states it (F7.3).
+    """A `protocol/ospfv3` level outside `area` prints as its row states it.
 
     Field order is the table order, a `single` level prints as one object, and a `string_list` level prints one
     object per element. `tests/fixtures/ospfv3.xml` states every field the four rows declare, so the pin is the
-    whole block the run wrote for that router. F7.10 states the three `bool` fields the row added in the fixture,
+    whole block the run wrote for that router. The three `bool` fields the row states are in the fixture,
     so the pin prints them after the levels, in the order the row states them.
     """
     expected = (
@@ -1219,7 +1219,7 @@ def test_an_ospfv3_scalar_level_prints_the_shape_the_table_states(tmp_path):
 
 
 def test_an_rip_level_prints_the_shape_the_table_states(tmp_path):
-    """A `protocol/rip` level prints as the rows `PROTOCOL_SHAPE` states for it (F7.5).
+    """A `protocol/rip` level prints as the rows `PROTOCOL_SHAPE` states for it.
 
     Field order is the table order, a `single` level prints as one object, a `string_list` level prints one
     object per element, and a `one_of` level states the one key its mapping selects, so the export spelling
@@ -1257,7 +1257,7 @@ def test_an_rip_level_prints_the_shape_the_table_states(tmp_path):
 
 
 def test_a_redist_profile_entry_prints_the_shape_the_table_states(tmp_path):
-    """F7.10: the two redistribution profile entries print as the rows `PROTOCOL_SHAPE` states for them.
+    """The two redistribution profile entries print as the rows `PROTOCOL_SHAPE` states for them.
 
     Field order is the table order, and `name` prints first because the entry name is the first field the block
     prints. A `block` field prints the empty object the export states by presence, and a `member_list` field
@@ -1293,7 +1293,7 @@ def test_a_redist_profile_entry_prints_the_shape_the_table_states(tmp_path):
 
 
 def test_a_bgp_level_prints_the_fields_the_table_added(tmp_path):
-    """F7.10: the eight `bgp` fields the row gained print in the order the schema names them, and the dampening
+    """The eight `bgp` fields the row gained print in the order the schema names them, and the dampening
     entry prints as its row states it.
 
     Field order is the table order, so the fields the row already stated print before the new ones. The dampening
@@ -1323,7 +1323,7 @@ def test_a_bgp_level_prints_the_fields_the_table_added(tmp_path):
 
 
 def test_a_policy_block_prints_the_shape_the_table_states(tmp_path):
-    """F7.6: the whole `protocol` field a run writes for `tests/fixtures/bgp_policy.xml`.
+    """The whole `protocol` field a run writes for `tests/fixtures/bgp_policy.xml`.
 
     Field order is the table order. A `member_list` field prints as its values, because a member is a value and
     not an entry, so no level row stands under it. A `block` field prints `{}`, because the export states the
@@ -1414,7 +1414,7 @@ def test_a_policy_block_prints_the_shape_the_table_states(tmp_path):
     assert (
         "router policy-vr: rules export-no-action (panos_virtual_router - action states no key PROTOCOL_SHAPE selects)"
     ) in report, report
-    # F7.6: the policy `address` level is not an address-object section, so the report names no address object
+    # The policy `address` level is not an address-object section, so the report names no address object
     # for the entry the address rule would otherwise read.
     assert "Address Objects With No v2 Attribute" not in report, report
     assert "export-no-action" not in block, block
@@ -1424,14 +1424,14 @@ def test_a_policy_block_prints_the_shape_the_table_states(tmp_path):
 
 
 def test_member_list_is_the_word_for_a_field_whose_members_are_values():
-    """F7.6: `member_list` is the `string_list` shape with values as members, and one place states the reading.
+    """`member_list` is the `string_list` shape with values as members, and one place states the reading.
 
     `SHAPE_READS_AS` is the only place that states which word the reader reads each specialization as, so
     the gate compares a value against the family word the reader can read while the table still states the
     specialization. `SHAPE_LEVELS` is the set of words that name a level the walk enters, and a member list names
     no level, so rule 4 cannot ask a member for a `name`.
-    F7.10 added the nine member list fields the redist profile rows state, and F7.11 added the two a redist rule
-    states.
+    The nine member list fields the redist profile rows state, and the two a redist rule states,
+    join the set.
     """
     fields = {
         field
@@ -1445,7 +1445,7 @@ def test_member_list_is_the_word_for_a_field_whose_members_are_values():
         "nexthop",
         "overwrite",
         "used_by",
-        # F7.10: the levels inside a redist profile entry state their values as members.
+        # The levels inside a redist profile entry state their values as members.
         "area",
         "community",
         "destination",
@@ -1454,7 +1454,7 @@ def test_member_list_is_the_word_for_a_field_whose_members_are_values():
         "path_type",
         "tag",
         "type",
-        # F7.11: a redist rule states its communities as members, not as entries.
+        # A redist rule states its communities as members, not as entries.
         "set_community",
         "set_extended_community",
     }, fields
@@ -1474,7 +1474,7 @@ def test_member_list_is_the_word_for_a_field_whose_members_are_values():
 
 
 def test_the_gate_reads_a_member_list_as_values_and_not_as_entries(tmp_path):
-    """F7.6: the walk reads a `[` value whose members are values against the row that states the field.
+    """The walk reads a `[` value whose members are values against the row that states the field.
 
     The rule refuses a member list printed as a string, and it does not walk a member list, so a member is never
     asked for a `name`. The choice inside the same entry is read by the same rule as any other `one_of` level:
@@ -1514,7 +1514,7 @@ def test_the_gate_reads_a_member_list_as_values_and_not_as_entries(tmp_path):
 
 
 def test_the_gate_reads_a_scalar_level_against_the_row_it_states():
-    """One finding per violation type for a level `PROTOCOL_SHAPE` states (F7.3).
+    """One finding per violation type for a level `PROTOCOL_SHAPE` states.
 
     The rule reads the printed value against the row, so a level printed in a shape the row does not state, a
     field printed in a shape the row does not state, a field the row does not declare, and an element with no
@@ -1558,7 +1558,7 @@ def test_the_gate_reads_a_scalar_level_against_the_row_it_states():
 
 
 def test_the_gate_reads_an_ospf_level_against_the_row_it_states():
-    """F7.9: the walk reads the seven `protocol/ospf` fields the row now states, and still refuses a field the
+    """The walk reads the seven `protocol/ospf` fields the row now states, and still refuses a field the
     row does not declare.
 
     The seven fields are the measured provider shape, so a hand-written block that states them is not a
@@ -1601,7 +1601,7 @@ def test_the_gate_reads_an_ospf_level_against_the_row_it_states():
 
 
 def test_the_gate_reads_a_redist_profile_entry_against_the_row_it_states():
-    """F7.10: the walk reads the three entry levels the table added, with the shapes their rows state.
+    """The walk reads the three entry levels the table added, with the shapes their rows state.
 
     A hand-written block that states an entry's fields is not a finding: `name` is the entry name, `priority` is
     a number, `action` is an object whose two `block` fields are the values the export states by presence, and a
@@ -1651,10 +1651,10 @@ def test_the_gate_reads_a_redist_profile_entry_against_the_row_it_states():
 
 
 def test_the_gate_reads_a_peer_against_the_rows_it_states():
-    """F7.11: a hand-written block that states the fields the six rows gained is not a finding.
+    """A hand-written block that states the fields the six rows gained is not a finding.
 
     `bfd`, `connection_options` and `subsequent_address_family_identifier` are `single` levels inside the peer
-    entry, so the walk enters them through the rows F7.11 added, and a `member_list` field is read as the values
+    entry, so the walk enters them through the rows the table states, and a `member_list` field is read as the values
     the block states. The rule still refuses a value the row does not state and a field the row does not declare,
     so the six rows are the whole measurement for the walk as well as for the parse. The pin also reads the
     choice `peer_address` states, which the provider reads as exactly one.
@@ -1705,7 +1705,7 @@ def test_the_gate_reads_a_peer_against_the_rows_it_states():
         "set_weight is not a field PROTOCOL_SHAPE declares"
     ], findings
 
-    # F7.12: `peer_address` is the level the provider reads as exactly one, so a block that states both
+    # `peer_address` is the level the provider reads as exactly one, so a block that states both
     # alternatives is a finding, and the fixture states one attribute because the provider requires one.
     # Measured 2026-11-03 with `terraform validate` (provider 2.0.14), which also refuses a level that states
     # none.
@@ -1722,10 +1722,10 @@ def test_the_gate_reads_a_peer_against_the_rows_it_states():
 
 
 def test_a_choice_body_prints_the_fields_it_declares(tmp_path):
-    """The fields of a `one_of` body live inside the chosen element, so the parse reads them there (F7.2, F7.4).
+    """The fields of a `one_of` body live inside the chosen element, so the parse reads them there.
 
     The export puts the flag's fields inside the chosen element, not inside `type`. The rule is one rule for
-    both routing levels, so the same test pins the `ospf` area and the `ospfv3` area. F7.4: the export states
+    both routing levels, so the same test pins the `ospf` area and the `ospfv3` area. The export states
     the choice inside the body by presence, and the print states the key the row selects for it, which is
     `disable` for the value `no`.
     """
@@ -1745,13 +1745,13 @@ def test_a_choice_body_prints_the_fields_it_declares(tmp_path):
     ospfv3 = _run("ospfv3.xml", tmp_path / "ospfv3")["virtual_routers.tf"]
     assert ospf_body in ospf, ospf
     assert ospfv3_body in ospfv3, ospfv3
-    # F7.4: a neighbor entry prints as the entry name, which is the whole shape the row states.
+    # A neighbor entry prints as the entry name, which is the whole shape the row states.
     pin = 'neighbor = [\n                {\n                  name = "10.0.0.2"\n                }\n              ]'
     assert pin in ospfv3, ospfv3
 
 
 def test_the_gate_reads_a_choice_inside_a_body():
-    """F7.4: the walk reads a `one_of` level inside a chosen body against the row that states it.
+    """The walk reads a `one_of` level inside a chosen body against the row that states it.
 
     The rule is one rule for every level, so `default_route` is checked the same way `type` is: the level
     states one key, and that key is one the row's mapping selects. The value the export states (`no`) is not
@@ -1792,7 +1792,7 @@ def test_the_gate_reads_a_choice_inside_a_body():
 
 
 def test_the_gate_reads_a_choice_inside_an_entry_level():
-    """F7.5: the walk reads a `one_of` field inside an entry against the row that states it.
+    """The walk reads a `one_of` field inside an entry against the row that states it.
 
     A choice inside a chosen body and a choice inside an entry are the same rule, so `default_route` inside a
     `rip` interface entry is checked the same way `type` inside an area body is: the level states one key, and
@@ -1862,7 +1862,7 @@ def test_an_unmapped_one_of_value_prints_nothing_and_is_reported(make_parser):
 
 
 def test_an_ospf_interface_at_the_router_level_is_reported(make_parser):
-    """`PROTOCOL_SHAPE` states no interface outside an area, so the row's note is the reason (F7.1)."""
+    """`PROTOCOL_SHAPE` states no interface outside an area, so the row's note is the reason."""
     parser = make_parser("ospf.xml")
     parser.parse_virtual_routers()
     rows = entry_coverage.protocol_report_rows(parser.ledger)
@@ -1874,7 +1874,7 @@ def test_an_ospf_interface_at_the_router_level_is_reported(make_parser):
 
 
 def test_an_ospfv3_interface_at_the_level_is_reported(make_parser):
-    """The same rule serves both routing levels: the container row's note is the reason (F7.2)."""
+    """The same rule serves both routing levels: the container row's note is the reason."""
     parser = make_parser("ospfv3.xml")
     parser.parse_virtual_routers()
     rows = entry_coverage.protocol_report_rows(parser.ledger)
@@ -1910,7 +1910,7 @@ def test_a_sensitive_field_prints_as_the_variable_reference(converter_module, tm
 
     # The print site is `printed_value`, and a reference-only name records no value for the `.tfvars`, so
     # the run declares nothing and writes no line for it: the operator supplies the value.
-    # F6.10.4: the print site takes the unit's facts, so the record is keyed by the unit the block reads.
+    # The print site takes the unit's facts, so the record is keyed by the unit the block reads.
     generator = converter_module.TerraformGenerator(str(tmp_path))
     entry = {"name": "AP-1"}
     facts = unit_manifest.facts_of(entry)
@@ -1926,7 +1926,7 @@ def test_a_sensitive_field_prints_as_the_variable_reference(converter_module, tm
 
 
 def test_a_rip_auth_profile_field_prints_the_reference_only():
-    """F7.5: the two `protocol/rip` rows that state the `sensitive` decision are read by the rule.
+    """The two `protocol/rip` rows that state the `sensitive` decision are read by the rule.
 
     No parse method reads an auth profile body, so the block is written by hand, the same way the `bgp` row is
     read above. The schema marks `password` on the profile level and `key` inside `md5`, so the rule refuses a
@@ -1951,7 +1951,7 @@ def test_a_rip_auth_profile_field_prints_the_reference_only():
 
 
 def test_an_auth_profile_prints_the_reference_the_entry_names(tmp_path):
-    """F7.7: a run that reads an auth profile prints the reference the entry names, never the value.
+    """A run that reads an auth profile prints the reference the entry names, never the value.
 
     The entry that holds a `sensitive` field names the variable: the profile entry for `secret` and `password`,
     the `md5` entry for the `key` inside it, and the profile entry for the `key` inside a choice level, because
@@ -1988,7 +1988,7 @@ def test_an_auth_profile_prints_the_reference_the_entry_names(tmp_path):
 
 
 def test_the_gate_reads_a_choice_level_inside_an_auth_profile():
-    """F7.7: the gate reads the choice levels inside the `ospfv3` profile entry against the same rows.
+    """The gate reads the choice levels inside the `ospfv3` profile entry against the same rows.
 
     `ah` and `esp/authentication` are `one_of` levels whose alternatives are their own rows, so the rule reads
     the chosen alternative as a level and refuses a literal for the field the provider marks `sensitive` there.
@@ -2043,7 +2043,7 @@ def test_the_gate_reads_a_choice_level_inside_an_auth_profile():
 
 
 def test_the_choice_rule_reads_a_level_and_an_entry(tmp_path):
-    """F7.12: the choice rule reads the whole-value choice and the choice inside an entry with one wording.
+    """The choice rule reads the whole-value choice and the choice inside an entry with one wording.
 
     `peer_address` states the choice as its whole value and the `ospfv3` profile entry states it as two of its
     four fields, so the rule counts only the keys `selects` states and reads the other keys through the field
@@ -2132,7 +2132,7 @@ def test_a_sensitive_field_is_never_written_as_a_value(tmp_path):
     """No generated file states a protocol secret, because the run holds no value for a reference-only name.
 
     `site_data.py` rule 2 writes a row for a site that names a value, so a name the run cannot value has no
-    `.tfvars` line and no site data row. F7.7: the same rule for a value the run did read is pinned by
+    `.tfvars` line and no site data row. The same rule for a value the run did read is pinned by
     `tests/test_robustness.py::test_a_parsed_secret_never_reaches_a_generated_file`.
     """
     files = _run("kitchen_sink.xml", tmp_path)
@@ -2155,10 +2155,10 @@ def test_the_rule_reports_an_undeclared_field_and_a_wrong_shape():
         '  protocol = {\n    bgp = {\n      peer_group = {\n        name = "PG"\n      }\n    }\n  }\n'
     )
     assert len(findings) == 1 and "peer_group is not a string_list value" in findings[0].detail, findings
-    # A level the table states no row for is the same finding. F7.10 made the two redist profile lists rows, so
+    # A level the table states no row for is the same finding. The two redist profile lists are rows, so
     # the rule reads them against their rows: the field a row does not state inside an entry is the finding, and
-    # a `list` level printed as an object is the same shape finding as `peer_group` above. `rip` is a row now
-    # (F7.5), so the rule reads it against its row instead, which
+    # a `list` level printed as an object is the same shape finding as `peer_group` above. `rip` is a row now,
+    # so the rule reads it against its row instead, which
     # `test_the_gate_reads_a_choice_inside_an_entry_level` pins.
     findings = _findings(
         "  protocol = {\n    redist_profile = [\n        {\n"

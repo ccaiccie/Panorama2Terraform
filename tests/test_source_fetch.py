@@ -1,4 +1,4 @@
-"""F5.2 the cached API export: the byte producer, the wrapper decision, and the cache.
+"""The cached API export: the byte producer, the wrapper decision, and the cache.
 
 Six groups, one per acceptance rule:
 
@@ -7,15 +7,15 @@ Six groups, one per acceptance rule:
    the two checks, and it builds no device-object model.
 2. The wrapper decision. The tree root becomes the `config` element under `result`,
    through the same origin and the same line map. A failed response is refused before
-   the cache entry is written. The container table names no wrapper row. F5.4 adds the
+   the cache entry is written. The container table names no wrapper row. The
    per-scope branch: `result` holds the element the declared path names, `result`
    becomes the root, and a response that does not match its own request is refused.
-   F8.1 adds the device fact branch: `result` holds the one fact element the command
+   The device fact branch: `result` holds the one fact element the command
    names, `result` becomes the root, and the source states no scope. The path is part of
    the request identity, so each scope gets its own cache entry, and the command is part of
-   the identity for the same reason. F8.3 adds the group 2c pins: the element-name rule is the one rule the
+   the identity for the same reason. The element-name rule is the one rule the
    response-to-request join reads through this module, so the fetch layer states no shape rule for the join,
-   and it names no element for a device fact. Group 2d reads the committed response harness (F8.4) through
+   and it names no element for a device fact. Group 2d reads the committed response harness through
    an injected producer, so the no-network rule holds for the committed set.
 3. The cache. The entry name is the request identity without the key. A miss calls the
    producer once and caches only the bytes that passed the door and the response
@@ -31,7 +31,7 @@ Six groups, one per acceptance rule:
    writes no output, and the module imports the standard library only.
 
 No test calls the network: every fetch uses an injected fixture-backed producer, or the default producer is
-monkeypatched to stand in for one. The committed response harness (`tests/responses/`, F8.4) is read the same
+monkeypatched to stand in for one. The committed response harness (`tests/responses/`) is read the same
 way, through an injected producer.
 """
 
@@ -216,7 +216,7 @@ def test_failed_response_is_refused_before_the_cache_entry_is_written(fetch_modu
 
 
 def test_one_shape_per_request_shape(fetch_module, tmp_path):
-    """The wrapper decision has one branch per shape (F5.2, F5.4, F8.1), and each request
+    """The wrapper decision has one branch per shape, and each request
     reads its own shape: the response is not guessed from what it looks like."""
     whole = (
         b'<?xml version="1.0"?>\n<response type="success" code="0">\n'
@@ -231,7 +231,7 @@ def test_one_shape_per_request_shape(fetch_module, tmp_path):
     with pytest.raises(fetch_module.SourceFetchError) as excinfo:
         fetch_module.fetch(_request(fetch_module), tmp_path, producer=_producer(fetch_module, scoped))
     assert "no config element" in str(excinfo.value)
-    assert "F5.4" in str(excinfo.value)
+    assert "read only by the request that declares its path" in str(excinfo.value)
 
     # The per-scope request reads the whole-config shape: refused by its own rule.
     path = "device-group/entry/Edge"
@@ -250,7 +250,7 @@ def test_one_shape_per_request_shape(fetch_module, tmp_path):
 
 
 def test_a_per_scope_response_holds_the_element_the_path_names(fetch_module, tmp_path):
-    """AC-1.2 and AC-1.3: `result` holds the element the path names, `result` becomes the
+    """`result` holds the element the path names, `result` becomes the
     root, and the origin and the line map are the same objects."""
     data = (RESPONSES_DIR / CHILD_RESPONSE).read_bytes()
     path = "device-group/entry/Production-DG"
@@ -274,7 +274,7 @@ def test_a_per_scope_response_holds_the_element_the_path_names(fetch_module, tmp
 
 
 def test_a_per_scope_response_that_does_not_match_its_path_is_refused(fetch_module, tmp_path):
-    """AC-1.6: `result` holds nothing, more than one element, or an element the path does
+    """`result` holds nothing, more than one element, or an element the path does
     not name. Each is an input refusal, and no cache entry is written.
 
     Two of the four instances are committed files, read through the path `tests/conftest.py` builds once (§1.1) for
@@ -312,7 +312,7 @@ def test_a_per_scope_response_that_does_not_match_its_path_is_refused(fetch_modu
 
 
 def test_the_response_check_runs_for_both_shapes(fetch_module, tmp_path):
-    """AC-1.5: type `success` code `0` is checked before the cache entry is written, for a
+    """Type `success` code `0` is checked before the cache entry is written, for a
     whole-config request and for a per-scope request.
 
     Both reads use the committed failed response through the injected producer, so the pin keeps the no-network rule
@@ -346,10 +346,10 @@ def test_a_response_with_no_result_element_is_refused_before_the_cache_entry_is_
 
 
 def test_the_declared_path_is_part_of_the_request_identity(fetch_module):
-    """AC-1.1: each scope gets its own cache entry, and the identity stays key-free."""
+    """Each scope gets its own cache entry, and the identity stays key-free."""
     plain = _request(fetch_module)
     scoped = _request(fetch_module, path="shared")
-    # F8.1: a per-scope request states the words its own shape states, so the identity carries
+    # A per-scope request states the words its own shape states, so the identity carries
     # the shape words plus the declared path. The path is still part of the identity.
     assert "path=shared" in scoped.canonical(), scoped.canonical()
     assert scoped.canonical().startswith("panorama.test?"), scoped.canonical()
@@ -366,10 +366,10 @@ def test_container_table_names_no_wrapper_row():
     assert not {"response", "result"} & container_coverage.PATH_ROOTS
 
 
-# --- 2b. The device fact shape (F8.1) ------------------------------------
+# --- 2b. The device fact shape ------------------------------------
 
 # An op response as the bytes arrive. The pins use these bytes inline, because the committed
-# response harness is F8.4: no op fixture is committed by this piece.
+# response harness holds no op fixture.
 # Physical lines: prolog 1, response 2, result 3, show 4, system 5, info 6.
 OP_FACT = (
     b'<?xml version="1.0"?>\n<response type="success" code="0">\n<result>\n'
@@ -385,7 +385,7 @@ def _fact_request(fetch_module, command=OP_COMMAND):
 
 
 def test_the_request_states_which_of_the_three_shapes_it_is(fetch_module):
-    """AC-1.1 and AC-1.2: the shape comes from what the request declares, so a shape is
+    """The shape comes from what the request declares, so a shape is
     never guessed from what a response looks like."""
     assert fetch_module.SHAPE_PARAMS[fetch_module.EXPORT_TYPE] == (("type", "export"), ("category", "configuration"))
     assert fetch_module.SHAPE_PARAMS[fetch_module.CONFIG_TYPE] == (("type", "config"), ("action", "get"))
@@ -407,7 +407,7 @@ def test_the_request_states_which_of_the_three_shapes_it_is(fetch_module):
 
 
 def test_an_op_response_holds_the_one_element_the_command_names(fetch_module, tmp_path):
-    """AC-2.1, AC-2.4 and AC-2.5: `result` becomes the root, read as the place the command
+    """`result` becomes the root, read as the place the command
     names, through the same origin and the same line map, and the source states no scope."""
     request = _fact_request(fetch_module)
     origin = xml_input.SourceOrigin(kind="api", name=request.cache_name(), path=tmp_path / request.cache_name())
@@ -434,7 +434,7 @@ def test_an_op_response_holds_the_one_element_the_command_names(fetch_module, tm
 
 
 def test_an_op_response_that_breaks_the_op_shape_is_refused(fetch_module, tmp_path):
-    """AC-2.2: the root is not `result`, `result` holds nothing or more than one element, and
+    """The root is not `result`, `result` holds nothing or more than one element, and
     the `config` element the whole-config shape names. Each is an input refusal, and no cache
     entry is written."""
     # The shapes acceptance 2.6 names, as the response bytes arrive.
@@ -469,8 +469,8 @@ def test_an_op_response_that_breaks_the_op_shape_is_refused(fetch_module, tmp_pa
 
 
 def test_the_op_shape_checks_the_shape_and_the_join_checks_the_element_name(fetch_module, tmp_path):
-    """AC-2.6: the boundary between F8.1 and F8.3. `result` holding any single element passes
-    the shape rule, so the fetch layer states no command-to-element table and guesses none."""
+    """The boundary between the shape rule and the element-name rule. `result` holding any single
+    element passes the shape rule, so the fetch layer states no command-to-element table and guesses none."""
     # An element the command does not name is still one element, so the shape rule passes.
     body = (
         b'<?xml version="1.0"?>\n<response type="success" code="0">\n<result>\n'
@@ -478,7 +478,7 @@ def test_the_op_shape_checks_the_shape_and_the_join_checks_the_element_name(fetc
     )
     source = fetch_module.fetch(_fact_request(fetch_module), tmp_path, producer=_producer(fetch_module, body))
     assert [child.tag for child in source.root] == ["system"], (
-        "the name check belongs to the response-to-request join (F8.3), not to the shape rule"
+        "the name check belongs to the response-to-request join, not to the shape rule"
     )
 
     # The fetch layer states no command-to-element table: no dict in the module maps a command
@@ -494,7 +494,7 @@ def test_the_op_shape_checks_the_shape_and_the_join_checks_the_element_name(fetc
 
 
 def test_the_response_check_runs_for_the_op_shape(fetch_module, tmp_path):
-    """AC-2.3: type `success` code `0` is checked before the cache entry is written, and before
+    """Type `success` code `0` is checked before the cache entry is written, and before
     the shape rule, so a failed response is refused as a failed response.
 
     The bytes are the committed failed response read through the path `tests/conftest.py` builds once (§1.1), handed
@@ -512,7 +512,7 @@ def test_the_response_check_runs_for_the_op_shape(fetch_module, tmp_path):
 
 
 def test_the_command_is_part_of_the_request_identity(fetch_module):
-    """AC-1.3 and AC-1.4: one cache entry per command, the identity stays key-free, and the
+    """One cache entry per command, the identity stays key-free, and the
     command reaches the URL encoded."""
     request = _fact_request(fetch_module)
     show = fetch_module.ApiRequest(host="panorama.test", command="show interface summary")
@@ -526,7 +526,7 @@ def test_the_command_is_part_of_the_request_identity(fetch_module):
 
 
 def test_an_op_response_is_not_a_config_source(fetch_module, tmp_path):
-    """AC-2.5: the scan reads no container from a device fact, and the container table names no
+    """The scan reads no container from a device fact, and the container table names no
     row for a fact element, so the envelope rule is unchanged."""
     source = fetch_module.fetch(_fact_request(fetch_module), tmp_path, producer=_producer(fetch_module, OP_FACT))
     parents = container_coverage.parent_map(source.root)
@@ -539,11 +539,11 @@ def test_an_op_response_is_not_a_config_source(fetch_module, tmp_path):
     )
 
 
-# --- 2c. The response-to-request join (F8.3) -------------------------------
+# --- 2c. The response-to-request join -------------------------------
 
 
 def test_the_join_reads_the_element_name_rule_through_the_fetch_layer(fetch_module, tmp_path):
-    """F8.3 AC-1.2 and AC-1.3: the fetch layer holds the one element-name rule, and the join runs the
+    """The fetch layer holds the one element-name rule, and the join runs the
     wrapper decision with it, so a response whose element is not the element its own request names is
     refused by the fetch layer's words, and `api_requests.py` states no shape rule of its own."""
     # A per-scope request and a response that holds another container: the shape rule reads the path, so
@@ -592,7 +592,7 @@ def test_the_join_reads_the_element_name_rule_through_the_fetch_layer(fetch_modu
 
 
 def test_the_element_name_rule_names_no_element_for_a_device_fact(fetch_module, tmp_path):
-    """F8.3 AC-1.4: a device fact declares a command and no path, so the one rule names no element for it,
+    """A device fact declares a command and no path, so the one rule names no element for it,
     and the join has no fact to read a command's element name against."""
     request = _fact_request(fetch_module)
     source = fetch_module.fetch(request, tmp_path, producer=_producer(fetch_module, OP_FACT))
@@ -604,7 +604,7 @@ def test_the_element_name_rule_names_no_element_for_a_device_fact(fetch_module, 
     assert not request.segments(), "a command names no path, so no index entry names it"
 
 
-# --- 2d. The committed response harness (F8.4) -------------------------------
+# --- 2d. The committed response harness -------------------------------
 
 
 # `tests/responses/` holds the bytes the pins read through the injected producer for the request that produced
@@ -615,7 +615,7 @@ def test_the_element_name_rule_names_no_element_for_a_device_fact(fetch_module, 
 # request to read a shape against; a corpus file is a Panorama export, so its root is not `response`.
 def _harness_requests(fetch_module):
     """The requests the pins read for a response the wrapper decision accepts, each naming the committed file it
-    reads: one per accepted shape the table states, plus the two per-scope requests the F5.4 pair answers, plus the
+    reads: one per accepted shape the table states, plus the two per-scope requests the pair answers, plus the
     doc-derived rows `tests/conftest.py` states once (§1.1), because two modules read them. The refusal files are
     named by the refusal rows there, so this list states no rule about the whole set.
     """
@@ -629,7 +629,7 @@ def _harness_requests(fetch_module):
 
 
 def test_a_committed_response_is_read_through_the_injected_producer(fetch_module, tmp_path, monkeypatch):
-    """F8.4 AC-3.1 and AC-3.2: no test calls a network for a committed response, the cache entry the run writes
+    """No test calls a network for a committed response, the cache entry the run writes
     is the committed bytes, and each committed response the wrapper decision accepts is read against the request that
     produced it through the one wrapper decision. The response set is read as data in three parts, because the pins
     read all three: the answered files named by the requests above, the doc-derived files named by the rows
@@ -721,7 +721,7 @@ def test_cache_miss_then_hit_reopens_the_same_bytes(fetch_module, tmp_path):
 
 
 def test_a_producer_with_no_bytes_answers_none_and_writes_no_entry(fetch_module, tmp_path):
-    """F8.9: the run order holds one part per response the run read, so a request the producer has no bytes for
+    """The run order holds one part per response the run read, so a request the producer has no bytes for
     answers None and writes no cache entry. An empty entry would be a response the record could not name, and
     the join reports the index entry as a finding instead.
     """
@@ -783,7 +783,7 @@ def test_offline_refuses_a_missing_entry_and_calls_no_producer(fetch_module, tmp
 
 
 def test_offline_refuses_a_missing_entry_for_the_second_request(fetch_module, tmp_path):
-    """F5.4: `--offline` covers both requests, and each request needs its own entry."""
+    """`--offline` covers both requests, and each request needs its own entry."""
     child = _request(fetch_module, path="device-group/entry/Production-DG")
     parent = _request(fetch_module, path="shared")
     child_data = (RESPONSES_DIR / CHILD_RESPONSE).read_bytes()
@@ -899,7 +899,7 @@ def test_api_run_writes_the_same_tf_bytes_as_the_file_run(converter_module, fetc
     out_file = tmp_path / "file_out"
     run_pipeline(converter_module, FETCH_FIXTURE, out_file)
 
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the `.tf` set is read as the paths the write path wrote,
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): The `.tf` set is read as the paths the write path wrote,
     # so the two runs are compared on the same layout.
     def layout(out) -> dict:
         return {str(p.relative_to(out)): p.read_bytes() for p in sorted(out.rglob("*.tf")) if p.is_file()}
@@ -1021,7 +1021,7 @@ def test_cli_source_validation_errors(fetch_module):
 
 
 def test_source_fetch_imports_are_standard_library(fetch_module):
-    """The fetch layer keeps the F3.8 decision: no dependency, no SDK import. The
+    """The fetch layer keeps the decision: no dependency, no SDK import. The
     planned pan-os-python producer was dropped because the SDK cannot enforce the
     redirect rule (see backlog.md), so nothing in the project imports a third-party
     module."""

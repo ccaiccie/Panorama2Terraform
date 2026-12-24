@@ -62,13 +62,13 @@ def test_parse_application_filters(make_parser):
     assert filters[0]["category"] == ["web-proxy", "file-transfer"]
     assert filters[0]["risk"] == ["high"]
     assert filters[0]["evasive"] == "yes"
-    # F4.4: `panos_application_filter` is not a provider resource, so the manual report is the
+    # `panos_application_filter` is not a provider resource, so the manual report is the
     # output that reads this field
     assert filters[0]["description"] == "Filter high risk web applications"
 
 
 def test_parse_external_lists(make_parser):
-    """F3.4: full v2 sub-shape set and fields are captured."""
+    """Full v2 sub-shape set and fields are captured."""
     p = _parser(make_parser, "external_lists.xml")
     by_name = {entry["name"]: entry for entry in p.parse_external_lists()}
 
@@ -111,19 +111,19 @@ def test_parse_address_objects(make_parser):
     assert by_name["External-API"]["type"] == "fqdn"
     assert by_name["External-API"]["value"] == "api.example.com"
 
-    # F3.4: ip-wildcard is a v2-modeled address type
+    # Ip-wildcard is a v2-modeled address type
     assert by_name["Wildcard-Net"]["type"] == "ip-wildcard"
     assert by_name["Wildcard-Net"]["value"] == "10.2.3.*"
 
-    # F3.4: disable-override is captured (v2 models it as a bool)
+    # Disable-override is captured (v2 models it as a bool)
     assert by_name["Masked-Host"]["disable_override"] == "yes"
 
-    # F3.4: external (dynamic) type has no v2 attribute, so it is report-only
+    # External (dynamic) type has no v2 attribute, so it is report-only
     ext = by_name["Ext-Dynamic"]
     assert ext["report_only"] is True
     assert ext["other"] == {"external": "dynamic"}
 
-    # F3.4: location type has no v2 attribute, so it is report-only
+    # Location type has no v2 attribute, so it is report-only
     loc = by_name["Country-US"]
     assert loc["report_only"] is True
     assert loc["other"] == {"country": "US", "region": "North America"}
@@ -185,7 +185,7 @@ def test_parse_service_groups(make_parser):
     assert groups[0]["disable_override"] == "yes"
 
 
-# F4.4: the seven matrix rows that name `disable_override`, and the entry in each row's fixture that
+# The seven matrix rows that name `disable_override`, and the entry in each row's fixture that
 # carries the flag. The pin is the read the parse made, so the value `OWNERSHIP.json` states for these
 # rows is the value the export states, not `unknown`. The last field names an entry in the same fixture
 # that carries no flag element, so the pin also holds the cleared read: `_get_text` reads None for a
@@ -202,7 +202,7 @@ FLAG_READS = (
 
 
 def test_the_seven_parse_methods_read_the_flag(make_parser):
-    """F4.4: each of the seven rows names the property, so its parse method reads the entry field
+    """Each of the seven rows names the property, so its parse method reads the entry field
     through `_get_text`, the same helper the other fields of that entry read through.
     """
     for fixture, method, entry, value, unflagged in FLAG_READS:

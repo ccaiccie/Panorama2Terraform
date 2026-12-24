@@ -1,4 +1,4 @@
-# Security profile containers (F15.1)
+# Security profile containers
 
 resource "panos_file_blocking_security_profile" "fb_default_288ee410" {
   location = {

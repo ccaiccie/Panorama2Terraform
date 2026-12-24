@@ -1,4 +1,4 @@
-"""F2.9: real resources or explicit reports.
+"""Real resources or explicit reports.
 
 The comment-only .tf generators are gone. Every Panorama area is now
 either a real provider v2.0.14 resource or an explicit entry in
@@ -6,7 +6,7 @@ MANUAL_SETUP_REPORT.txt that names the captured data and the reason it
 is not emitted:
 
 - decryption rules -> panos_decryption_policy_rules, one iterated block for the rule type per unit, reading the
-  map that is that unit's rows, so the chain is the key order (F2.5, Epic 9 Piece 19);
+  map that is that unit's rows, so the chain is the key order;
 - PBF rules -> panos_pbf_policy_rules, the same iterated-block chain model,
   with the full single-choice action set (forward, forward_to_vsys,
   discard, no_pbf) and optional path monitoring on the forward action;
@@ -20,14 +20,14 @@ is not emitted:
   and the day and time ranges are not parsed, and v2.0.14 has no monthly
   schedule support);
 - log forwarding profiles -> panos_log_forwarding_profile, one block per entry read through
-  `LOG_FORWARDING_SHAPE` (Epic 18), pinned by `tests/test_log_forwarding_blocks.py`;
-- location-type address objects -> report (F3.4: panos_address has no
+  `LOG_FORWARDING_SHAPE`, pinned by `tests/test_log_forwarding_blocks.py`;
+- location-type address objects -> report (panos_address has no
   attribute for country/region/continent/container content);
-- the dropped leg of a dual-protocol service -> report (F3.4: panos_service
+- the dropped leg of a dual-protocol service -> report (panos_service
   accepts one protocol leg, a config with both fails terraform validate).
 
 The rule-block parser and the chain check are read through `tests/conftest.py` (§1.1), so this module and
-`tests/test_policy_order.py` share one implementation of the F2.5 chain semantics.
+`tests/test_policy_order.py` share one implementation of the chain semantics.
 """
 
 from pathlib import Path
@@ -73,7 +73,7 @@ def test_decryption_rules_emit_real_v2_resources(tmp_path):
     """One iterated panos_decryption_policy_rules block for the unit, and the full body reaches it through the map
     entry, in the key order the chain states."""
     out = _convert("decryption_rules.xml", tmp_path)
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): one file per unit, so the pin reads the parts the
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): One file per unit, so the pin reads the parts the
     # run wrote for the units the fixture names, in path order.
     text = file_text(tf_files(out), "decryption_rules.tf")
 
@@ -175,7 +175,7 @@ def test_report_only_areas_go_to_manual_setup_report(tmp_path):
     report = (out / "MANUAL_SETUP_REPORT.txt").read_text(encoding="utf-8")
 
     # Application override rules: no v2 resource, rule details listed. The report is the output for
-    # this container, so the line prints the two fields the parse read (F4.4).
+    # this container, so the line prints the two fields the parse read.
     assert "--- Application Override Rules (no v2 resource) ---" in report
     assert "Override-443" in report
     assert "port=8443" in report
@@ -184,7 +184,7 @@ def test_report_only_areas_go_to_manual_setup_report(tmp_path):
     assert "description=Override 8443 as HTTPS" in report
 
     # Application filters: no v2 resource, filter fields listed. The report is the output for
-    # this container, so the line prints the description the parse read (F4.4).
+    # this container, so the line prints the description the parse read.
     assert "--- Application Filters (no v2 resource: panos_application_filter) ---" in report
     assert "high-risk-web" in report
     assert "description=Filter high risk web applications" in report
@@ -201,18 +201,18 @@ def test_report_only_areas_go_to_manual_setup_report(tmp_path):
     assert "panos_monitor_profile" in report
 
     # Schedules: v2 resource exists, entry body not parsed. `panos_schedule` declares no
-    # description, so the report line prints the description the parse read (F4.4).
+    # description, so the report line prints the description the parse read.
     assert "--- Schedules (v2 resource exists, not emitted) ---" in report
     assert "Business-Hours (Business hours): type=recurring, entries=Weekdays" in report
     assert "panos_schedule" in report
 
-    # F3.4: location-type address object, no v2 attribute exists for it
+    # Location-type address object, no v2 attribute exists for it
     assert "--- Address Objects With No v2 Attribute (v2 resource exists, not emitted) ---" in report
     assert "Country-US" in report
     assert "country=US" in report
     assert "panos_address" in report
 
-    # F3.4: dual-protocol service, the second leg cannot be emitted
+    # Dual-protocol service, the second leg cannot be emitted
     assert "--- Dual-Protocol Service Objects (v2 resource exists, one leg emitted) ---" in report
     assert "Dual-Protocol" in report
     assert "udp leg dropped, tcp emitted" in report

@@ -8,7 +8,7 @@
             <virtual-router>
               <entry name="policy-vr">
                 <protocol>
-                  <!-- F7.6: the `policy` level and the four levels inside it that hold entries. Every field
+                  <!-- The `policy` level and the four levels inside it that hold entries. Every field
                        the row states for an entry is stated here, so the property scan measures the whole row.
                        The field order is the order the provider schema declares. -->
                   <bgp>
@@ -161,7 +161,7 @@
                               </allow>
                             </action>
                           </entry>
-                          <!-- F7.6: a choice element that states none of the alternatives the provider
+                          <!-- A choice element that states none of the alternatives the provider
                                requires has no `.tf` shape, so the report names the entry that holds it -->
                           <entry name="export-no-action">
                             <enable>yes</enable>

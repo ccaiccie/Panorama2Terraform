@@ -1,4 +1,4 @@
-"""F4.3 per-entry coverage: what the parser read from each entry, and where it went.
+"""Per-entry coverage: what the parser read from each entry, and where it went.
 
 Five rules, stated once here.
 
@@ -9,17 +9,17 @@ Five rules, stated once here.
    mark it fails the gate (tests/test_entry_coverage.py).
 2. The report row. One entry is one `<entry name>` element, not the lines it
    spans. An entry inside a config-object entry is a property level, so the
-   property matrix (F4.4) owns it: the entry row shows the count, and the property
+   property matrix owns it: the entry row shows the count, and the property
    scan reports the properties.
    Entries under `predefined` are PAN-OS built-in definitions, not operator
-   objects (F4.2), so they are not rows.
+   objects, so they are not rows.
 3. The destination. `EntryLedger.destination` is the one place that answers a destination, in this
    order: the per-entry fact on the recorded object (`report_only` content is `report`), then the
    destination the mark recorded, then the container table row. `mark` records what the parse method
    took and only the destination the caller states, so it states no destination of its own. The fact
    is read at read time through `RecordingDict.value()`, so the decision records no property use and
    the order of `mark` and the field cannot change the answer.
-4. The property scan (F4.4). The matrix row for an emitted container names the
+4. The property scan. The matrix row for an emitted container names the
    properties its emitter reads. A captured property that no output read for this
    entry is a gap, and the scan reports it. The scan measures reads at run time:
    the object a mark stores records every key an output reads from it, and the
@@ -45,24 +45,24 @@ Five rules, stated once here.
    `::test_the_pair_answer_inherits_the_blind_side_the_scan_states`,
    `::test_the_pair_answer_is_a_coverage_fact_that_cannot_move_the_exit_code`, and
    `::test_the_pair_answer_prints_in_the_report_only_and_moves_no_console_kind`.
-5. The run view (F8.9). A run may read more than one response, so `RunView` answers rules 1 to 4 for the
+5. The run view. A run may read more than one response, so `RunView` answers rules 1 to 4 for the
    set: each protocol answer goes to the ledger that holds the entry, and the parse answers are joined in
    the run order the entry point decided. The view states no rule of its own and takes the join as an
    argument, so a run that read one response is answered the same as that response's own ledger.
 
-The entry name (F2.3) and the five scope facts (F3.1, F3.2, F6.10.5) are not captured
+The entry name and the five scope facts are not captured
 fields: they name the object and place it, so the report shows them as the row
 identity, not as content the parser took. A field the parser read as a name
 reference (an interface `ip` entry, an OSPF area `range` entry) is recorded on
 the parent row through the field the name went into.
 
-F5.4: every row carries `source`, the report value of the source that holds the entry.
+Every row carries `source`, the report value of the source that holds the entry.
 It is row data for the cross-source scan (`shadow_coverage.py`), not a printed field, so
 the entry-line bytes are unchanged for a one-source run.
 
 Report order is fixed: rows are sorted by line, then object type, then name, so
 the same input produces the same bytes. The report names the source name only, never
-the path (F4.2 rule 6); the path is in the provenance record (F5.3). The label is
+the path (rule 6); the path is in the provenance record. The label is
 `container_coverage.SOURCE_LABEL`.
 
 The report line shape and the fact phrases are stated here. The console line shape is stated in one
@@ -80,13 +80,13 @@ value for it and the captured part names no field. The shape is `NAMES_NO_FIELD_
 pins it. The relation is the `detail` column, and the value of the relation is printed by the block of the entry
 that owns the container, through the row that covers that entry.
 
-Epic 11 (`docs/MULTI_RUN_CODEBASE.md` §7): the report gains one section that names the two unit sets. Both are read
+(`docs/MULTI_RUN_CODEBASE.md` §7): The report gains one section that names the two unit sets. Both are read
 through `unit_manifest.units`, the one unit rule, so this module names the sets and states no unit rule of its own:
 it takes the two row sets and reads each through `unit_manifest`, and the section prints only when the codebase set
 names a unit the run set does not, so a run that read the whole codebase writes the report bytes it writes today. A
 unit is named by the name the deepest scope declares, through `unit_name` and `facts_of`, never by its directory, so
 the report keeps the rule that it names the input name and no path. The section is report content and prints no
-console line, and the grouping is the F3.9 rule the other report sections use, so no second grouping rule appears.
+console line, and the grouping is the rule the other report sections use, so no second grouping rule appears.
 Pinned in `tests/test_reports.py`:
 `tests/test_reports.py::test_the_unit_section_names_the_two_unit_sets_through_the_one_unit_rule`,
 `tests/test_reports.py::test_the_unit_section_prints_only_when_a_unit_the_run_did_not_read_is_in_the_codebase_set`,
@@ -94,12 +94,12 @@ Pinned in `tests/test_reports.py`:
 `tests/test_reports.py::test_the_unit_section_names_no_directory_and_groups_by_the_f3_9_rule`, and
 `tests/test_reports.py::test_the_report_prints_no_console_line_for_the_unit_section`.
 
-Epic 14 (`docs/IMPORT_BINDING.md` §2, decision 4, taken 2026-11-26): the report gains one section that names the units
+(`docs/IMPORT_BINDING.md` §2, decision 4, taken 2026-11-26): The report gains one section that names the units
 a run marked and, inside each, one line per entry in the scan scope with the pair answer. The units and the value are
 read through `unit_manifest`, the owner of the row the decision placed the mode on, so this module states no unit rule
 and no value of the pair; the pair answer is read through `pair_answer`, so no fact wording is stated twice. The
 section prints only when the run marked a unit, so a run that declares no pair writes the report bytes it writes
-today, the grouping is the F3.9 rule the other report sections use, and the sort is the report sort. Pinned by, one
+today, the grouping is the rule the other report sections use, and the sort is the report sort. Pinned by, one
 per rule: `tests/test_reports.py::test_the_marked_section_names_the_units_the_run_marked_through_the_record`,
 `::test_the_marked_section_prints_one_line_per_entry_in_the_scan_scope`,
 `::test_the_marked_section_prints_only_when_the_run_marked_a_unit`,
@@ -118,8 +118,8 @@ import unit_manifest
 from container_coverage import ContainerRow
 from xml_input import ParsedSource
 
-# The destination kinds are container_coverage.DESTINATION_KINDS, which F4.3
-# extended with `skipped` (an entry a parse method visited and did not model) and
+# The destination kinds are container_coverage.DESTINATION_KINDS, which carries
+# `skipped` (an entry a parse method visited and did not model) and
 # `unaccounted` (an entry no parse method read). One place defines the kinds.
 DESTINATION_KINDS = container_coverage.DESTINATION_KINDS
 
@@ -146,8 +146,8 @@ NAMES_NO_FIELD_KINDS = ("bookkeeping",)
 NUMBER_TEXT_NOT_READ = "number_text_not_read"
 NON_FIELD_KEYS = frozenset({"name"}) | frozenset(container_coverage.SCOPE_FACT_KEYS) | {NUMBER_TEXT_NOT_READ}
 
-# A field with no value is not a captured field (F4.3 rule 3), so the property scan and the
-# state scan (F5.6) both drop it through this one definition.
+# A field with no value is not a captured field (rule 3), so the property scan and the
+# state scan both drop it through this one definition.
 EMPTY_FIELD_VALUES = (None, "", [], {}, ())
 
 # Which report key each scope container fills, held as the scope-walk rows of the container table. The pair between
@@ -177,8 +177,8 @@ MARKED_RULE = (
     "for the entry, so the fact name is printed for an entry the scan reads as a whole block and the properties no "
     "output read are printed for the rest. The scan reads the set the parse kept, so an entry whose fields the parse "
     "stored empty reads as a whole block: the blind side `captured_fields` states is inherited here. A fact is an "
-    "operator action, not a broken output, so it does not change the exit code, which the F4.1 gate still decides. "
-    "The lines are grouped by the F3.9 scope rule."
+    "operator action, not a broken output, so it does not change the exit code, which the gate still decides. "
+    "The lines are grouped by the scope rule."
 )
 MARKED_PART = "marked"
 
@@ -190,7 +190,7 @@ UNIT_RULE = (
     "One line per unit, read through `unit_manifest.units`, the one unit rule, over the two row sets: the rows "
     "this run built, and the merged rows read back through `unit_manifest.parse_rows`. The section prints only "
     "when the codebase set names a unit the run set does not. A unit is named by the name the deepest scope "
-    "declares, never by its directory, and the lines are grouped by the F3.9 scope rule."
+    "declares, never by its directory, and the lines are grouped by the scope rule."
 )
 
 # The two parts of a unit line, which say which set names the unit. Words, not a field name: the row shape lives in
@@ -219,7 +219,7 @@ MATRIX_BY_RESOURCE = {row["resource"]: row for row in resource_mapping.COVERAGE_
 
 
 def protocol_report_rows(ledger: "EntryLedger") -> list:
-    """The protocol entries the emitter cannot express (F7.1), in report order.
+    """The protocol entries the emitter cannot express, in report order.
 
     A peer no peer group names, and an interface at the OSPF level: `PROTOCOL_SHAPE` states no provider
     field for either, so the parse marks them for the report. The destination comes from the ledger, which
@@ -252,7 +252,7 @@ def protocol_report_rows(ledger: "EntryLedger") -> list:
 
 
 def name_field(resource_type: str) -> str:
-    """The field a block of this type carries the entry name in (F6.5 decision 4).
+    """The field a block of this type carries the entry name in (decision 4).
 
     `DATA_SOURCE_SCHEMA` is the one place that says whether a type declares a `name` attribute. When
     it does not, the entry name reaches the block through the field that names the scope the type
@@ -261,11 +261,11 @@ def name_field(resource_type: str) -> str:
     the four `*_policy_rules` types state the name inside `location` and have no name field at the
     block's own level.
 
-    The emitter prints the name through this rule, the import agreement gate (F6.4) reads it through
+    The emitter prints the name through this rule, the import agreement gate reads it through
     this rule, and `tests/test_coverage_matrix.py` checks a block against it, so no second naming
     rule exists.
 
-    F7.14: a type `DATA_SOURCE_SCHEMA` has no row for is a resource-only type, so the name fact comes from
+    A type `DATA_SOURCE_SCHEMA` has no row for is a resource-only type, so the name fact comes from
     `RESOURCE_NAME_FIELDS`, the table that states it for those two types.
     """
     row = resource_mapping.DATA_SOURCE_SCHEMA.get(resource_type)
@@ -278,7 +278,7 @@ def name_field(resource_type: str) -> str:
 
 
 class RecordingDict(dict):
-    """A captured entry object that records which keys an output reads from it (F4.4).
+    """A captured entry object that records which keys an output reads from it.
 
     `EntryLedger.mark` stores the object by reference, so this is the same object the
     parse method returned; only the read record is added. A key is recorded only while
@@ -308,7 +308,7 @@ class RecordingDict(dict):
         return tuple(sorted(self._used))
 
     def value(self, key):
-        """Read a captured value without recording the read (F5.6).
+        """Read a captured value without recording the read.
 
         The state scan is not an output, so a read through it must not count as a property an
         output used. `dict.get` is the base read, so the recording override is bypassed.
@@ -319,9 +319,9 @@ class RecordingDict(dict):
 RULE_PARAGRAPH = (
     "Rule: one line per config entry the parse pipeline read. One entry is one "
     "<entry name> element, not the lines it spans. An entry inside a "
-    "config-object entry is a property level, so the property scan (F4.4) names "
+    "config-object entry is a property level, so the property scan names "
     "its properties and the count shows on the parent row. Entries under "
-    "`predefined` are PAN-OS built-in definitions, not operator objects (F4.2), so "
+    "`predefined` are PAN-OS built-in definitions, not operator objects, so "
     "the report does not list them."
 )
 
@@ -336,15 +336,15 @@ PROPERTY_RULE = (
     "Each matrix row names the properties its emitter reads. A property the parse "
     "captured that no output read for this entry is listed here. A finding is an "
     "operator action, not a broken output: it does not change the exit code, which "
-    "the F4.1 gate still decides."
+    "the gate still decides."
 )
 
 
 def covering_row(section: str) -> ContainerRow | None:
     """The table row that covers a section path.
 
-    Matching uses `container_coverage.covers`, so this is the same rule F4.2
-    pinned. The longest matching row wins, because a sub-shape row describes the
+    Matching uses `container_coverage.covers`, so this is the same rule the table
+    states. The longest matching row wins, because a sub-shape row describes the
     entry more exactly than the general row for its container.
     """
     matches = [row for row in container_coverage.CONTAINER_TABLE if container_coverage.covers(row.path, section)]
@@ -362,7 +362,7 @@ def row_detail(row: ContainerRow) -> str:
 
 
 def matrix_row_for(section: str) -> dict | None:
-    """The matrix row that covers a section path (F4.4 scan scope).
+    """The matrix row that covers a section path (scan scope).
 
     None when no row covers it, or when the covering row is not an emitted row: a
     report, bookkeeping, count-only, or nested-block destination has no
@@ -381,16 +381,16 @@ class EntryLedger:
         self.source = source
         self.parents = parents if parents is not None else container_coverage.parent_map(source.root)
         self._marks = {}
-        # F4.4: the read record is only meaningful for an output, so it stays off during
+        # The read record is only meaningful for an output, so it stays off during
         # the parse and the run turns it on before the first generator call.
         self.recording = False
 
     def start_recording(self) -> None:
-        """Start recording which keys an output reads from a captured object (F4.4)."""
+        """Start recording which keys an output reads from a captured object."""
         self.recording = True
 
     # --- the source part -----------------------------------------------------
-    # F8.9: a run may have read more than one response, so the source part is answered through a method
+    # A run may have read more than one response, so the source part is answered through a method
     # rather than the attribute, and `RunView` answers the same method for its set. A single ledger holds
     # one response, so its answer is itself, and a one-response run is unchanged.
 
@@ -403,11 +403,11 @@ class EntryLedger:
         return [self.source]
 
     def source_of(self, entry: ET.Element) -> ParsedSource:
-        """The source that holds this entry (F5.4, F8.9). For one ledger that is its own source."""
+        """The source that holds this entry. For one ledger that is its own source."""
         return self.source
 
     def line_of(self, entry: ET.Element) -> int | None:
-        """The line this entry's response names, read through the source that holds it (F4.2 rule 5)."""
+        """The line this entry's response names, read through the source that holds it (rule 5)."""
         return self.source.line_of(entry)
 
     # --- marks ---------------------------------------------------------------
@@ -417,7 +417,7 @@ class EntryLedger:
 
         `captured` is stored as a `RecordingDict`, so a field a method adds after the
         mark is still in the report, and the object also records the keys an output
-        reads from it (F4.4). The destination is what the caller states: `mark` states
+        reads from it. The destination is what the caller states: `mark` states
         no destination of its own, so a per-entry fact on the object answers through
         `EntryLedger.destination` at read time.
         """
@@ -444,13 +444,13 @@ class EntryLedger:
     def is_report_entry(self, entry: ET.Element) -> bool:
         """True when this entry is a report row: section level, not predefined.
 
-        An entry inside a config-object entry is a property level (F4.2 AC-3.2),
+        An entry inside a config-object entry is a property level,
         so the property matrix owns it and this report counts it on the parent row.
         `predefined` entries are PAN-OS definitions, not operator objects, so they are
         not rows; the definitions rule is read through `container_coverage.is_predefined`,
-        which answers for a read that declares the built-in place (F8.1) as well as for the
-        walk. An entry whose container is the envelope has no container the table can read
-        (F5.4), so a file input writes no row for it; a per-scope source reads its root
+        which answers for a read that declares the built-in place as well as for the
+        walk. An entry whose container is the envelope has no container the table can read,
+        so a file input writes no row for it; a per-scope source reads its root
         through the place rule, so its scope entry is a row.
         """
         container = self.parents.get(entry)
@@ -471,7 +471,7 @@ class EntryLedger:
         2. The destination `mark` recorded, which is what the caller stated.
         3. The container table row.
 
-        F6.5: a scope entry is an object the output writes, so the table row alone decides. The
+        A scope entry is an object the output writes, so the table row alone decides. The
         `devices` entry stays `bookkeeping`, because no provider resource exists for a device.
         """
         mark = self.mark_for(entry)
@@ -516,7 +516,7 @@ class EntryLedger:
         return value or ""
 
     def captured_fields(self, mark: dict | None) -> tuple:
-        """Keys the parse method kept for an entry, in sorted order (F4.3 AC-3)."""
+        """Keys the parse method kept for an entry, in sorted order."""
         if not mark:
             return ()
         return tuple(
@@ -528,7 +528,7 @@ class EntryLedger:
         )
 
     def property_entry_count(self, entry: ET.Element) -> int:
-        """Entries inside this entry. The property scan (F4.4) reports the properties;
+        """Entries inside this entry. The property scan reports the properties;
         the entry row shows the count.
 
         The entry itself is not a property entry of itself.
@@ -538,14 +538,14 @@ class EntryLedger:
     def scope(self, entry: ET.Element) -> dict:
         """The scope facts the entry sits in, read from its scope ancestors.
 
-        These are the keys the F3.9 grouping rule (`_report_scope_path`) uses, so the
+        These are the keys the grouping rule (`_report_scope_path`) uses, so the
         conversion report groups rows the same way the other reports do.
 
         A scope is an entry, not an attribute: the name of a device group, a template,
         or a device sits on the `<entry>` the scope container holds, so the walk has to
         read the entry that defines each scope, not the container above it.
 
-        The container name comes from `container_coverage.container_tag` (F5.4), so a
+        The container name comes from `container_coverage.container_tag`, so a
         per-scope entry takes the declared scope as its fact instead of the fallback.
         """
         facts = dict.fromkeys(container_coverage.SCOPE_FACT_KEYS, "")
@@ -583,7 +583,7 @@ class EntryLedger:
         if mark:
             # The fact the reading rule stated for a `number` text it cannot read is printed as detail, because the
             # field it names is stored with no value, so `captured_fields` drops it and the property scan cannot
-            # see it (F4.3 rule 4). The entry line is the output that reports it.
+            # see it (rule 4). The entry line is the output that reports it.
             fact = self.recorded_fact(entry, mark)
             if fact:
                 detail = f"{detail} - {fact}" if detail else fact
@@ -596,7 +596,7 @@ class EntryLedger:
             "detail": detail,
             "fields": self.captured_fields(mark),
             # The captured object itself, so a report line can read a value through the recorded
-            # read (F4.4): `fields` is the names, and the row must carry the object to print a value.
+            # read: `fields` is the names, and the row must carry the object to print a value.
             "captured": mark["captured"] if mark else {},
             "property_entries": self.property_entry_count(entry),
         }
@@ -646,7 +646,7 @@ class EntryLedger:
 
         Each row carries the difference as `unused_properties`, so the pair answer is `pair_answer`: the fact name
         when the two sets are the same set, and the difference when they are not. `property_findings` is the subset
-        whose answer is a difference, so the finding shape F4.4 pins stays as it is.
+        whose answer is a difference, so the finding shape stays as the property scan states it.
         """
         rows = []
         for entry in self.entries():
@@ -665,13 +665,13 @@ class EntryLedger:
         return sorted(rows, key=lambda row: (row["line"] or 0, row["container"], row["name"]))
 
     def property_findings(self) -> list:
-        """Entries with a captured property no output read (F4.4), in report order: the subset of `block_rows`
+        """Entries with a captured property no output read, in report order: the subset of `block_rows`
         whose pair answer is a difference, so the scan scope rule is stated once.
         """
         return [row for row in self.block_rows() if row["unused_properties"]]
 
 
-# --- the run view (F8.9, `docs/API_CONVERSION_PATH.md` §6) ---------------------
+# --- the run view (`docs/API_CONVERSION_PATH.md` §6) ---------------------
 
 
 class RunPart:
@@ -700,14 +700,14 @@ class RunPart:
 
 
 class RunView:
-    """The entry protocol answered across the responses one run read (F8.9).
+    """The entry protocol answered across the responses one run read.
 
     The view holds the parts in run order and answers each protocol method through the ledger that holds
     the entry, so the protocol has one answer for a run that read many responses and the same answer as a
     single ledger for a run that read one. It states no row shape, no field name, no naming rule, no sort
     rule, no writer, no console line, and no environment name: every answer is the owner's answer.
 
-    It builds no tree across responses, because F8.5 keeps one line map and one parent map per response.
+    It builds no tree across responses, because the line map and the parent map stay per response.
     `parents` is the merged answer of the per-response maps, so an entry's parents are the parents of the
     response that holds it, and no parent crosses a response.
 
@@ -804,14 +804,14 @@ class RunView:
         return len(self.gaps())
 
     def start_recording(self) -> None:
-        """Turn on the read record for every response the run read (F4.4)."""
+        """Turn on the read record for every response the run read."""
         for part in self.ordered:
             part.ledger().start_recording()
 
 
 # --- wording ---------------------------------------------------------------
 # The wording functions take a row dict, so the generator can group rows with the
-# F3.9 scope rule (`TerraformGenerator._report_scope_path`) and print the scope in
+# scope rule (`TerraformGenerator._report_scope_path`) and print the scope in
 # front of each line. Grouping stays in one place.
 #
 # The report line shapes are the fixed-width ones `docs/ARCHITECTURE.md` §3.2 states. The console line
@@ -820,7 +820,7 @@ class RunView:
 # fixed-width matrix-row column, so the matrix row stays in the report.
 
 
-# The row identity the report names: object type, then entry name (F4.3 rule 2). The console line names
+# The row identity the report names: object type, then entry name (rule 2). The console line names
 # the same identity, so a console line and a report row name the same entry.
 def entry_identity(row: dict) -> str:
     return f"{row['container']}/{row['name']}"
@@ -838,7 +838,7 @@ def report_value(value) -> str:
 
 
 def captured_part(row: dict) -> str:
-    """The captured part of a report line, in the sorted field order the report already uses (F4.3 rule 4).
+    """The captured part of a report line, in the sorted field order the report already uses (rule 4).
 
     A row that reaches another output names the fields it captured, so the line keeps the names. A row
     whose kind prints a value (`PRINTS_VALUE_KINDS`, `docs/COVERAGE_MATRIX.md` §1) has no other output, so
@@ -846,7 +846,7 @@ def captured_part(row: dict) -> str:
     captured object: that read is the property use the property scan counts. A row whose kind names no field
     (`NAMES_NO_FIELD_KINDS`, the same §1 rule) records a relation the entry carries no value for, so the line
     states the row identity only. A row with no captured field says `name only`, because a field the entry
-    carries no value for is not a captured field (F4.3 rule 3).
+    carries no value for is not a captured field (rule 3).
     """
     fields = row["fields"]
     if not fields or row["destination"] in NAMES_NO_FIELD_KINDS:
@@ -911,7 +911,7 @@ def property_line(row: dict) -> str:
 def property_fact(row: dict) -> str:
     """The fact part for a property finding: the properties no output read.
 
-    The scan measures the keys of the object the parse method built (F4.3 rule 4), so the console line
+    The scan measures the keys of the object the parse method built (rule 4), so the console line
     names them as parsed-object key names, never as an XML tag.
     """
     return f"{NO_OUTPUT_READ}: " + ", ".join(row["unused_properties"])
@@ -956,7 +956,7 @@ def unit_line(row: dict, part: str) -> str:
     """One unit line: the part that names which set holds the unit, then the unit name.
 
     The name is the deepest scope the export declares, read through `unit_manifest`, so the line names no directory:
-    the directory is the §5 shape of the identity, and the report names the input name only (F4.2 rule 6).
+    the directory is the §5 shape of the identity, and the report names the input name only (rule 6).
     """
     return f"  {part:<28} {unit_manifest.unit_name(unit_manifest.facts_of(row))}"
 
@@ -966,7 +966,7 @@ def gap_fact(row: dict) -> str:
 
     The fact is the words the report line already uses for the same finding (`docs/ARCHITECTURE.md` §3.2),
     so the console and the report cannot disagree. Captured fields are the parsed-object key names
-    (F4.3 rule 5), so a console line may name them, and a row whose kind prints a value prints the value.
+    (rule 5), so a console line may name them, and a row whose kind prints a value prints the value.
     """
     fact = f"{row['destination']}  {row['detail'] or 'no detail'}  {captured_part(row)}"
     if row["property_entries"]:
@@ -977,8 +977,8 @@ def gap_fact(row: dict) -> str:
 def console_lines(ledger: EntryLedger, scope_path) -> list:
     """The console block for the gap rows: the header, then one line per gap.
 
-    Empty when there is nothing to say, so a run with no gap prints nothing new. `scope_path` is the
-    F3.9 grouping rule, so a console line names the scope the report groups the entry under.
+    Empty when there is nothing to say, so a run with no gap prints nothing new. `scope_path` is the grouping
+    rule, so a console line names the scope the report groups the entry under.
     """
     gaps = ledger.gaps()
     if not gaps:

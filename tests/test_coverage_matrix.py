@@ -1,4 +1,4 @@
-"""Coverage matrix tests (F2.8).
+"""Coverage matrix tests.
 
 COVERAGE_MATRIX (resource_mapping.py) is the provider-resource <->
 Panorama-XML-element matrix. These tests enforce it in three directions:
@@ -7,12 +7,12 @@ Panorama-XML-element matrix. These tests enforce it in three directions:
   report-only can never gain a row without first leaving
   REPORT_ONLY_TYPES, and an emitter change must add or remove its row
   in the same change.
-- row shape (F4.4): eight fields. A row names the emitter method that writes
+- row shape: eight fields. A row names the emitter method that writes
   its output file and the properties that emitter reads. The declared
   properties are grounded in the emitter source (or the generator helper it
-  calls), or in the shape table the emitter prints from (F7.1), and the measured
+  calls), or in the shape table the emitter prints from, and the measured
   read sets are pinned by tests/test_property_coverage.py. A row whose type declares no `name` is checked
-  against the field that carries it (F6.5 decision 4), and the one row whose block
+  against the field that carries it (decision 4), and the one row whose block
   carries the entry name and the location only declares no property.
 - element grounding: every row's fixture actually contains the row's
   Panorama XML element with the named entry.
@@ -135,7 +135,7 @@ def test_fixture_contains_the_row_element(row):
 
 
 def _name_field(row: dict) -> str:
-    """The field the block carries the entry name in (F6.5 decision 4).
+    """The field the block carries the entry name in (decision 4).
 
     `entry_coverage.name_field` is the one rule for that field, read from `DATA_SOURCE_SCHEMA` and
     `REPORT_SCOPE_KEYS`, so this test checks a block against the same rule the emitter prints and
@@ -153,7 +153,7 @@ def test_row_emits_the_provider_resource(row):
     the row's output file whose body carries the name field with the emitted name.
     """
     outputs = _generate(row["fixture"])
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): `output_file` is the kind the per-type table names, so
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): `output_file` is the kind the per-type table names, so
     # the file is the unit's file and the reader keys it by the path from the output directory.
     text = file_text(outputs, row["output_file"])
     assert text, f"row for {row['resource']}: converter wrote no {row['output_file']!r} (files: {sorted(outputs)})"
@@ -178,7 +178,7 @@ def test_row_emits_the_provider_resource(row):
     )
 
 
-# --- F4.4 row shape --------------------------------------------------------
+# --- row shape --------------------------------------------------------
 
 # The eight fields of a row. `emitter` is the generator method that writes
 # `output_file`; `properties` is what that method reads from the entry.
@@ -195,7 +195,7 @@ MATRIX_ROW_FIELDS = (
     "properties",
 )
 
-# F6.5 decision 4: the row whose block carries the entry name and the location only, so it declares
+# The row whose block carries the entry name and the location only, so it declares
 # no property and the property scan has nothing to measure for it.
 NAME_ONLY_ROWS = {"panos_vsys"}
 
@@ -236,7 +236,7 @@ def test_row_names_its_emitter_and_properties(row, converter_module):
 
     A row whose block carries the entry name and the location only declares no property: the entry
     name is the row identity, not a property, and the emitter reads nothing else from the entry
-    (F6.5 decision 4). That is the one exception.
+    (decision 4). That is the one exception.
     """
     assert sorted(row) == sorted(MATRIX_ROW_FIELDS), row["resource"]
     assert row["emitter"], f"row for {row['resource']} names no emitter"
@@ -250,7 +250,7 @@ def test_row_names_its_emitter_and_properties(row, converter_module):
 
 
 def _shape_table_grounding(row: dict) -> set:
-    """The properties the row's emitter prints through a shape table (F7.1, F7.8, F7.14, F15.1).
+    """The properties the row's emitter prints through a shape table.
 
     `generate_virtual_routers`, `generate_filter_containers` and `generate_security_profiles` have no
     per-field branch: each prints the fields the shape table declares for the level it reads, and the two
@@ -263,17 +263,17 @@ def _shape_table_grounding(row: dict) -> set:
         return {field for shape_row in resource_mapping.PROTOCOL_SHAPE.values() for field in shape_row["fields"]}
     if "generate_filter_containers" in row["emitter"]:
         return {field for shape_row in resource_mapping.FILTER_SHAPE.values() for field in shape_row["fields"]}
-    # F15.1: the profile emitter prints the fields `PROFILE_SHAPE` states, so the table grounds them.
+    # The profile emitter prints the fields `PROFILE_SHAPE` states, so the table grounds them.
     if "generate_security_profiles" in row["emitter"]:
         return {field for shape_row in resource_mapping.PROFILE_SHAPE.values() for field in shape_row["fields"]}
-    # Epic 18: the log forwarding emitter prints the fields `LOG_FORWARDING_SHAPE` states, so the table grounds them.
+    # The log forwarding emitter prints the fields `LOG_FORWARDING_SHAPE` states, so the table grounds them.
     if "generate_log_forwarding_profiles" in row["emitter"]:
         return {field for shape_row in resource_mapping.LOG_FORWARDING_SHAPE.values() for field in shape_row["fields"]}
-    # F7.14: the two certificate emitters print the fields `CERTIFICATE_SHAPE` states, so the table grounds
+    # The two certificate emitters print the fields `CERTIFICATE_SHAPE` states, so the table grounds
     # them. `tests/test_data_source_schema.py` is what keeps that table against the live provider schema.
     if "generate_certificates" in row["emitter"] or "generate_certificate_profiles" in row["emitter"]:
         return {field for shape_row in resource_mapping.CERTIFICATE_SHAPE.values() for field in shape_row["fields"]}
-    # Piece 19: a rule row's emitter has no per-field branch. It prints the fields `RULE_ENTRY_FIELDS` declares for
+    # A rule row's emitter has no per-field branch. It prints the fields `RULE_ENTRY_FIELDS` declares for
     # the row, so the table grounds them, and `tests/test_rule_data.py` is what keeps the printed map against the
     # rows `parse_rows` reads.
     if row["resource"] in import_blocks.rule_types():

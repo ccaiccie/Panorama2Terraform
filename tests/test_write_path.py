@@ -1,4 +1,4 @@
-"""F6.10.3 the write path: which file belongs to the unit set and which to the codebase root set, the one
+"""The write path: which file belongs to the unit set and which to the codebase root set, the one
 function that writes bytes, and how the gate reads each set
 (`docs/CODEBASE_ASSEMBLY.md` §14, `docs/ARCHITECTURE.md` §6).
 
@@ -21,7 +21,7 @@ Five groups:
    tool writes a file, so the byte rule (`docs/ARCHITECTURE.md` §6) is enforced in one place. A section header
    is stated once per unit, read through the file's own once record rather than through the text it holds.
 4. Default output, not an opt-in: no flag names the layout, so a golden can pin what a default run emits.
-5. The write boundary (`docs/MULTI_RUN_CODEBASE.md` §6, Piece 11C.3): a run that writes into a codebase another
+5. The write boundary (`docs/MULTI_RUN_CODEBASE.md` §6): a run that writes into a codebase another
    run wrote overwrites the file shapes it has content for inside the unit directory its own set names, removes
    nothing, owns only the files in the two sets, and holds no record of what it wrote, so the difference between
    two runs is read through git.
@@ -95,9 +95,9 @@ OPERATOR_FILE = "terraform.tfvars"
 
 # The unit set, as the decision states it: the per-type `.tf` files of one unit, plus the files the run
 # writes once per unit, plus that unit's printed form. The per-type table names one file per resource kind,
-# so the list here names the shapes the table does not: the files that hold no resource block. F15.1 moved
-# `security_profiles.tf` out of this list, because the six profile types are now resource kinds the per-type
-# table names, and the file holds one resource block per profile entry.
+# so the list here names the shapes the table does not: the files that hold no resource block.
+# `security_profiles.tf` is not in this list, because the six profile types are now resource
+# kinds the per-type table names, and the file holds one resource block per profile entry.
 UNIT_FILES = (
     "provider.tf",
     "scope.tf",
@@ -246,7 +246,7 @@ def test_a_per_unit_file_names_no_path_so_the_reader_names_the_unit(corpus_run):
 
 
 def test_the_run_writes_one_directory_per_unit_the_manifest_names(corpus_run):
-    """The write path is what F6.10.3 landed: the manifest row names the unit, so the run writes one directory
+    """The write path: the manifest row names the unit, so the run writes one directory
     per unit `unit_manifest.units` names, and the directory holds the unit set. A unit the manifest names gets
     a directory even when the run writes no block inside it, so the shape is the rule and not the content.
     """
@@ -288,7 +288,7 @@ def test_the_run_writes_no_directory_for_a_unit_it_read_only_through_the_record(
     the run read only through the record. The second run added no directory and wrote no file inside those 10:
     every byte inside them is the byte the first run wrote. It wrote inside the one directory its own set names,
     and the files it changed at the root are the codebase root set, the set the run owns. The gate for a partial
-    run is Piece 11B.4, so this pin measures the write and reads no gate result.
+    run is the codebase rule, so this pin measures the write and reads no gate result.
     """
     out = _copy(corpus_run, tmp_path / "into")
     before = written_bytes(out)
@@ -363,7 +363,7 @@ def test_the_record_directory_is_the_output_directory_for_the_prune(corpus_run, 
     there is no third builder and no path rule in the module that owns the record: the caller names the record
     path through the builder for the set the record belongs to.
 
-    The path 2 case (F8.6): a run that read N requests writes N records in the same root-set file, and the
+    The path 2 case: a run that read N requests writes N records in the same root-set file, and the
     action protects the N entries its own record names.
     """
     assert provenance.PROVENANCE_FILE in ROOT_TEXT, "the record names the set it belongs to"
@@ -441,7 +441,7 @@ def test_a_new_unit_set_file_shape_names_the_unit_set_and_the_two_counts_do_not_
     assert not [name for name in data_file_set(corpus_run) if Path(name).suffix == ".csv"], "no printed member"
 
     # A broken rule data row inside a unit directory is a finding, because the data rule reads the pair inside the
-    # directories its rows name: this is the boundary Piece 18 recorded as open and Piece 20 closed.
+    # directories its rows name: this is the boundary the data rule states.
     out = _copy(corpus_run, tmp_path / "rule_data")
     planted = f"{UNIT_DIR}/{rule_data.data_file(types[0])}"
     write_path.write_file(out / planted, '{"entry": "not a rule row"}')
@@ -773,7 +773,7 @@ def test_add_once_keeps_its_own_once_record(converter_module, tmp_path):
     """
     generator = converter_module.TerraformGenerator(str(tmp_path / "gen"))
     section = "one action per unit\n"
-    header = "# Actions (F6.7): the file states one action per unit\nThe block names its own unit.\n\n"
+    header = "# Actions: the file states one action per unit\nThe block names its own unit.\n\n"
     assert section in header, "the pin needs the header to contain the section text"
     out = converter_module.UnitText(generator, "actions.tf", header)
     first = {"name": "Edge-DG"}
@@ -870,7 +870,7 @@ def test_the_golden_set_reads_as_the_unit_set_so_the_case_holds_unit_directories
     assert len({Path(name).parent.name for name in paths}) == 1, "one unit, so one directory"
 
 
-# --- 5. The write boundary (`docs/MULTI_RUN_CODEBASE.md` §6, Piece 11C.3) ------
+# --- 5. The write boundary (`docs/MULTI_RUN_CODEBASE.md` §6) ------
 
 
 def test_the_run_overwrites_the_files_it_owns_in_a_unit_directory_it_wrote_into(converter_module, corpus_run, tmp_path):

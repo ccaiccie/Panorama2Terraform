@@ -1,4 +1,4 @@
-# Certificate entries (F7.14)
+# Certificate entries
 
 resource "panos_certificate_import" "vsys_cert_47923f51" {
   location = {

@@ -1,9 +1,9 @@
-"""F6.2 ownership as data: one row per entry a matrix row covers, as `OWNERSHIP.json`.
+"""Ownership as data: one row per entry a matrix row covers, as `OWNERSHIP.json`.
 
 Ownership is a per-entry fact, so the file holds one row per entry, not one row per unit
 (`unit_manifest.py` rule 4 pins the per-unit shape). Six rules, stated once here.
 
-1. The row scope is the F4.4 rule, read through the report row: an entry a matrix row covers,
+1. The row scope is the rule, read through the report row: an entry a matrix row covers,
    whose destination writes an object (`emitted`). An entry inside a config-object entry is a
    property level, so the parent row's count covers it and it writes no row. A skipped entry (no
    name, or a reference pointer that carries only `<id>`) and a report-only entry write no row:
@@ -21,8 +21,8 @@ Ownership is a per-entry fact, so the file holds one row per entry, not one row 
    §2.1), so each unit owns its own entry.
 4. The owner rule. The ancestor entry owns the name, as `docs/CODEBASE_ASSEMBLY.md` §1 rule 2 states
    it. The export states the relation in three cases: the shared unit, the parent source the run
-   declares with `--parent` (the F5.4 rule), and the device-group `parent` field, which the parse
-   captures from F6.5 and which orders two device groups inside one source. A device group with no
+   declares with `--parent` (the rule), and the device-group `parent` field, which the parse
+   captures and which orders two device groups inside one source. A device group with no
    `parent` is a top-level group, so it is not the ancestor of another top-level group: two
    top-level groups that repeat a name are peers, and the case stays `ambiguous`.
    `disable_override` does not choose the owner: it names the entry that no descendant may override
@@ -35,18 +35,18 @@ Ownership is a per-entry fact, so the file holds one row per entry, not one row 
    row does not declare the property. A row from a declared parent source states `unknown`, because
    `main()` builds the parent ledger from entry names and never runs the parse methods, so no mark
    exists there; the owner rule still names the parent source as the ancestor.
-6. A finding is an operator action, so it does not change the exit code, which the F4.1 gate decides.
+6. A finding is an operator action, so it does not change the exit code, which the gate decides.
    The report prints one line per finding, in report order, and the console prints no ownership line.
    The scan reads a captured value through the non-recording read (`RecordingDict.value`), so it is not
-   an output read and cannot move a property finding (the F5.6 rule).
+   an output read and cannot move a property finding (the rule).
 
 The scan result holds the declared fields plus the facts the report line reads (`line`,
 `container`, `reason`) and the unit fact the owner rule reads (`chain`, the device group chain the
-export states, F6.5). `render` writes only the declared fields, and `parse_rows` refuses a file that
+export states). `render` writes only the declared fields, and `parse_rows` refuses a file that
 states anything else. Report order is fixed: findings are sorted by line, then object type, then name,
 so the same sources produce the same bytes.
 
-The gate rule `data_files` (F6.8, `ARCHITECTURE.md` §4.6) reads the written file back through `parse_rows`
+The gate rule `data_files` (`ARCHITECTURE.md` §4.6) reads the written file back through `parse_rows`
 here, so no second shape rule appears, and reports a `directory` that is not the §5 shape of the facts the
 row states, an `owner` that names no unit the manifest names or a row of this record, and a `kind`
 `ambiguous` row that names an owner. Pinned by
@@ -76,7 +76,7 @@ OWNERSHIP_FILE = "OWNERSHIP.json"
 FACT_KEYS = unit_manifest.FACT_KEYS
 
 # The field the record names the source on, stated once. Its value is the source name, never its path
-# (F4.2 rule 6), which for a path 2 row is the response name the request identity produced. The unit join
+# (rule 6), which for a path 2 row is the response name the request identity produced. The unit join
 # (`api_requests.py`, `docs/API_CONVERSION_PATH.md` §3) reads the field through this module, so the join
 # states no field name of its own.
 SOURCE_FIELD = "source"
@@ -105,7 +105,7 @@ FINDING_RULE = (
     "declares, so a repeated name in two device groups is an operator decision. `disable_override` "
     "names the entry that no descendant may override, so a second entry with the same name is an "
     "operator decision as well. A finding is an operator action, not a broken output: it does not "
-    "change the exit code, which the F4.1 gate still decides."
+    "change the exit code, which the gate still decides."
 )
 
 # One reason per case the rule cannot decide on its own (rule 4).
@@ -149,7 +149,7 @@ def parent_map(ledger) -> dict:
     """{device group: the parent group the export states}, for the groups this ledger read (rule 4).
 
     The parse captures the field, so the relation is a fact and not a guess. The read is the
-    non-recording read, so the scan does not count it as a property an output used (the F5.6 rule).
+    non-recording read, so the scan does not count it as a property an output used (the rule).
     A ledger built from a declared parent source runs no parse method, so it has no marks and this
     map is empty there: the parent source is already the ancestor, and the chain adds nothing.
     """
@@ -185,8 +185,8 @@ def chain_of(groups: dict, unit: str) -> tuple:
 def scan_row(ledger, entry, matrix_row: dict, groups: dict) -> dict:
     """One row for an entry the scan scope covers, or None when the entry is not in scope.
 
-    `is_report_entry` is the F4.3 row rule, and `matrix_row_for` is the F4.4 row rule, so the scan
-    adds no second scope rule. The destination is the F4.3 fact: only an entry that writes an object
+    `is_report_entry` is the row rule, and `matrix_row_for` is the row rule, so the scan
+    adds no second scope rule. The destination is the fact: only an entry that writes an object
     can own a name.
     """
     if not ledger.is_report_entry(entry):
@@ -211,7 +211,7 @@ def scan_row(ledger, entry, matrix_row: dict, groups: dict) -> dict:
         "line": row["line"],
         "container": row["container"],
         "reason": "",
-        # The device group chain the export states for this row's unit (rule 4, F6.5). A fact the
+        # The device group chain the export states for this row's unit (rule 4). A fact the
         # owner rule reads, not a data field, so it is not written.
         "chain": chain_of(groups, unit["device_group"]),
     }
@@ -269,7 +269,7 @@ def is_ancestor(row: dict, group: list) -> bool:
     """True when the export states that this entry's unit is the ancestor of the others (rule 4).
 
     Three cases state the relation: the shared unit, the parent source the run declares, and the
-    device-group `parent` chain the parse captures (F6.5). A group that states no parent is a
+    device-group `parent` chain the parse captures. A group that states no parent is a
     top-level group, so it is not the ancestor of another top-level group: two top-level groups that
     repeat a name are peers, and the rule names no owner for them.
     """
@@ -285,7 +285,7 @@ def build_rows(ledger, parent_ledger, sanitize: Callable[[str], str]) -> list:
     """One row per entry the scan scope covers, in the identity order.
 
     The run ledger and the declared parent ledger are read with the same row rule, so the matrix row
-    that covers a run entry is the row that covers a parent entry (the F5.4 rule). A run with no
+    that covers a run entry is the row that covers a parent entry (the rule). A run with no
     declared parent source has no parent to read, so no row comes from it.
     """
     rows = []
@@ -296,7 +296,7 @@ def build_rows(ledger, parent_ledger, sanitize: Callable[[str], str]) -> list:
             if container is None:
                 continue
             # The source is read through the entry, so the shape decision is the one rule: a run view answers
-            # the response that holds the entry (F8.9), and a single-response ledger answers its own source.
+            # the response that holds the entry, and a single-response ledger answers its own source.
             matrix_row = entry_coverage.matrix_row_for(
                 container_coverage.section_path(container, current.parents, current.source_of(entry))
             )
@@ -365,7 +365,7 @@ def finding_line(row: dict) -> str:
     """One finding line: line, object type, entry name, matrix row, the reason.
 
     The shape is the shape the other finding sections use, and the line names a source by its report
-    value, never by its path (F4.2 rule 6), because the reason names the units, not a file.
+    value, never by its path (rule 6), because the reason names the units, not a file.
     """
     name = f"{row['container']}/{row['entry']}"
     line = f"{row['line'] if row['line'] is not None else 0}"

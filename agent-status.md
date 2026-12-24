@@ -1,68 +1,41 @@
 # Agent Status
 
-## Hygiene pass, 2026-12-18 — complete
+## Work-id pass, 2026-12-18 — complete
 
-### Branch cleanup
+### The rule
 
-Deleted 12 fully-merged branches (`address-value-row`, `decision-record`, `dev`, `input-shapes`,
-`log-forwarding-gate`, `phase2-rewrite`, `pin-update`, `plan/api-documentation-and-mocks`, `site-order`,
-`tag-row`, `virtual-wire-emit`, `virtual-wire-object`) and 4 stale diverged branches from the Nov-11
-pre-rewrite era (`development`, `history-rewrite`, `licensing`, `new-lic`). Local branches: only `main`
-remains. Remote branches untouched; nothing is pushed yet.
+`DRAFT.md` rule 13 keeps a work id in the planning files and the commit message, and out of code comments, help
+text, and anything the binary prints. The pass `backlog.md` named ran repo-wide: every comment, docstring,
+fixture comment, response header, workflow comment, and emitted string that carried a work id now names the rule
+or the owner document that states it instead.
 
-### AGENTS.md
+### What changed (commit `e08386f`)
 
-Fixed the stale file references (`to-do.html` → `to-do.md`, `agent-status.html` → `agent-status.md`),
-fixed typos (`gramatically` → `grammatically`, `chnages` → `changes`, `describe` → `described`),
-removed the duplicate blanking line, fixed trailing whitespace. Added it to the root index
-(`README.md` repository layout) so the layout pin passes. Commits `3de16ff`, `0cb0d44`.
+- `src/` and `tests/`: the mechanical passes removed 2,204 id tokens from 132 files; the 224 lines they could
+  not take were rewritten by hand, and the stranded punctuation the line joins left was rejoined. The emitted
+  strings that carried an id lost it: the credential `description`, the property-scan report line, and the
+  shadow-coverage sanity note.
+- `tests/golden/`: the four cases were regenerated from the tool, so the set equals the bytes a run writes. 52
+  files changed and every diff is the id and nothing else.
+- `tests/responses/`: the harness marker reads `offline harness` without the id in the 11 response bytes, and
+  the three pins that read it read the marker. The backlog entry's claim that no pin reads a work id was stale:
+  four pins read one, and the source-fetch refusal pin now reads the rule's wording instead.
+- `tools/`, `tests/fixtures/`, `.github/`: the same rewrite, including the CI workflow's version comment.
+- Test function names keep the id in underscore form (`test_..._the_f3_9_scope_rule`): `docs/WRITING_RULES.md`
+  rule 5 allows a feature id written as a name, and rule 13's forbidden list is comments, help text, and binary
+  output. `acceptance.md` criterion 1 states the exception.
+- One line keeps its id by design: `src/panorama_to_terraform.py` prints `Monitor Phase 1 and Phase 2
+  negotiations` — IKE terminology in the operator's checklist, not a planning reference.
 
-### Open decisions adopted (commit `05b4dcd`)
+### The gate
 
-- **Stale-file boundary**: staleness is an operator or orchestrator concern; the tool's boundary is
-  write-what-you-built, keep-what-you-didn't, and name both in the report. The tool holds no record of
-  what it wrote before, so it cannot decide staleness. Recorded in `backlog.md` and
-  `MULTI_RUN_CODEBASE.md` §6 and §9.
-- **`--prune-cache` multi-run consequence**: no rule change; entries an earlier run read stay in the
-  cache until the run that read them prunes, or the operator clears the cache. Recorded in `backlog.md`
-  and `ARCHITECTURE.md` §3.3.
-- **F8.6 device-fact record scope**: the default (`whole-config`) stands; when a command-as-source read
-  lands, that piece states the scope answer. Recorded in `backlog.md` and
-  `API_CONVERSION_PATH.md` §2.5.
-- **F8.7 row half**: closed by F8.9's `entry_coverage.RunView`, whose `rows()` method answers the
-  cross-response row set. The `join_units` docstring now references `RunView` instead of `backlog.md`;
-  the `test_sanity_gate.py` comment updated; `MULTI_RUN_CODEBASE.md` §9 no longer lists it as blocked.
+The full suite passes with no failure and no new skip, with `TF_PLUGIN_CACHE_DIR` set and the Terraform and
+tflint binaries on the PATH, so the four tflint pins run. `ruff check` and `ruff format --check` are clean over
+122 files, and `tools/check_documents.py` reports every document agrees with measurement. Every Python file
+parses.
 
-### CI-line binaries installed
+### Where the work sits
 
-Terraform 1.16.7 and tflint 0.66.0 installed at `~/.local/bin/` (outside the repository), matching the
-CI workflow's pins. The four pins that skipped for a missing binary now run. The `backlog.md` entry
-about the CI-line gate binary is resolved (commit `591dec0`).
-
-### Gate measurement
-
-With both binaries present and `TF_PLUGIN_CACHE_DIR` set (a local plugin cache at
-`/tmp/opencode/tf-plugin-cache`, which keeps `terraform init` from re-downloading the provider on every
-run), the full suite passes: no failures, no skips. The ruff 0.17.6 lint gate and format gate are clean,
-and `tools/check_documents.py` reports every document agrees with measurement.
-
-The plugin cache is a local environment setting, not a committed file. A test run without it is slower
-because each `terraform init` re-downloads the provider; with it the run completes well inside the gate
-window.
-
-### Commits on `hygiene-pass`
-
-1. `8851e23` docs(status): the status is blanked to start the hygiene pass
-2. `3de16ff` docs(agents): fix the stale file references and typos in AGENTS.md
-3. `05b4dcd` docs(decisions): adopt the open decisions and close the stale F8.7 entry
-4. `2c42b60` docs(status): record the hygiene pass progress
-5. `0cb0d44` docs(readme): name AGENTS.md in the repository layout
-6. `591dec0` docs(backlog): the CI-line gate binary is installed, the entry is resolved
-
-### Open for the next task
-
-- The work-id pass (DRAFT.md rule 13): ~1,822 lines across `src/` and `tests/` carry work ids in
-  comments; mechanical, no pin moves.
-- The `ContainerRow.table` refactor (F8.2 finding): make `api_requests.LIST_JOIN` data read through the
-  container table.
-- The Epic 13 input-shape facts and the F3.5 rulebase literal re-measure on 2.0.15 (research pass).
+The work is on the `workid-pass` branch in the `Panorama2Terraform-workid` worktree, unmerged: commit `e08386f`
+carries the pass, commit `32d33e8` resolves the backlog entry. The review merges the branch, and the worktree
+and branch are removed after the merge.

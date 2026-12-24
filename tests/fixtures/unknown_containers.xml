@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  F4.2 entry coverage fixture: config sections that hold entries no parse
+  entry coverage fixture: config sections that hold entries no parse
   method reads. A Panorama export can hold these, and the converter used to
   skip them without saying so.
 

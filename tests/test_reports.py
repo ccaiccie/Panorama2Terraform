@@ -1,4 +1,4 @@
-"""F3.9: the two operator-facing migration reports name the scope each entry came from.
+"""The two operator-facing migration reports name the scope each entry came from.
 
 Both reports group by one rule, shared through `TerraformGenerator`: device
 group first, then the template or the device the export places the entry in,
@@ -9,19 +9,19 @@ group for an entry whose scope is a template or a device.
 The fixture (tests/fixtures/report_grouping.xml) puts the same names in two
 device groups, which is the case a flat report cannot tell apart.
 
-The manual setup report's routing section (F7.1) names only the protocol entries the
+The manual setup report's routing section names only the protocol entries the
 `.tf` cannot hold, and its rows come from the ledger, so it uses the same grouping rule. The marker the VPN
 section names is the table's one statement, `resource_mapping.PLACEHOLDER_TEXT`, so the report, the print site
 that wrote it, and the gate rule read the same fact.
 
-Epic 11 (`docs/MULTI_RUN_CODEBASE.md` §7): the run's report gains one section that names the run's unit set and
+(`docs/MULTI_RUN_CODEBASE.md` §7): The run's report gains one section that names the run's unit set and
 the codebase's unit set. Both sets are read through `unit_manifest.units`, the one unit rule, and the body is
-grouped by the same F3.9 rule this module pins, so the section adds no unit rule and no grouping rule of its own.
+grouped by the same scope rule this module pins, so the section adds no unit rule and no grouping rule of its own.
 It names a unit by name, never by directory, and it prints only when the codebase set names a unit the run set
 does not, so a run that read the whole codebase writes the report bytes it writes today. The section is report
 content and prints no console line; the console shape has one owner, `container_coverage.console_line`.
 
-Epic 14 (`docs/IMPORT_BINDING.md` §2, decision 4, taken 2026-11-26): the report gains one section after the unit
+(`docs/IMPORT_BINDING.md` §2, decision 4, taken 2026-11-26): The report gains one section after the unit
 section that names the units the run marked and the entries inside them the property scan reads as a whole block.
 The marked units are read through `unit_manifest.marked_units` and the value through `unit_manifest.mode_of`, so the
 section states no unit rule, no row field and no value of the pair, and the entry lines read the pair answer through
@@ -29,12 +29,12 @@ section states no unit rule, no row field and no value of the pair, and the entr
 when the run marked a unit, so a run that declares nothing writes the report bytes it writes today, and it is report
 content that prints no console line, so the console keeps the kinds `docs/ARCHITECTURE.md` §3.2 states.
 
-Epic 14 (`docs/IMPORT_BINDING.md` §2, decision 6, taken 2026-11-26): the report gains the state scan's third
+(`docs/IMPORT_BINDING.md` §2, decision 6, taken 2026-11-26): The report gains the state scan's third
 section, after the drift section and before the unit section, for a bound entry that needs a serial the state
 document names no value for. The heading, the rule paragraph, the line shape and the finding set are read through
 their owner, `state_coverage.py` rule 7, so this module pins the printing condition and the grouping only: the
 section prints when the run read a state document and marked a unit, so a run that read no state document, or read
-one and declared no pair, writes the report bytes it writes today, and the group is the same F3.9 rule. The section
+one and declared no pair, writes the report bytes it writes today, and the group is the same scope rule. The section
 is report content and prints no console line, so the console keeps the kinds §3.2 states, and the fact names an
 operator action, so the gate still decides the exit code.
 """
@@ -134,7 +134,7 @@ def test_each_interface_section_lists_only_its_own_entries(tmp_path):
 
 
 def test_same_named_interface_appears_under_each_device_group(tmp_path):
-    """The F3.9 point: two ethernet1/1 entries, one per device group."""
+    """the point: two ethernet1/1 entries, one per device group."""
     iface, _vpn = _reports(tmp_path)
     sections = _sections(iface)
     occurrences = [title for title, body in sections.items() if "Interface: ethernet1/1" in body]
@@ -285,9 +285,9 @@ def test_no_report_when_there_is_nothing_to_report(tmp_path):
     assert "VPN_MIGRATION_REPORT.txt" not in files
 
 
-# --- manual setup report: the routing entries the file cannot express (F7.1) --
+# --- manual setup report: the routing entries the file cannot express --
 
-PROTOCOL_SECTION = "--- Routing protocol entries the generated file cannot express (F7.1) ---"
+PROTOCOL_SECTION = "--- Routing protocol entries the generated file cannot express ---"
 
 
 def _manual_sections(text: str) -> dict[str, str]:
@@ -304,7 +304,7 @@ def _manual_sections(text: str) -> dict[str, str]:
 
 
 def test_protocol_report_sections_name_the_scope_and_the_router(tmp_path):
-    """The protocol rows use the same grouping rule as the other report sections (F3.9).
+    """The protocol rows use the same grouping rule as the other report sections.
 
     tests/fixtures/router_scopes.xml puts one entry the `.tf` cannot express in each of the
     two scopes, so a flat section cannot tell them apart.
@@ -333,7 +333,7 @@ def test_device_router_section_names_the_device(tmp_path):
 
 
 def test_protocol_report_prints_only_what_the_file_cannot_hold(tmp_path):
-    """The capture decision is the print decision, for the entries the `.tf` cannot hold (F7.1).
+    """The capture decision is the print decision, for the entries the `.tf` cannot hold.
 
     The report names the entry the shape table states no provider field for, with the fields
     the table declares for that level, read through the captured object. An entry the emitter
@@ -351,13 +351,13 @@ def test_protocol_report_prints_only_what_the_file_cannot_hold(tmp_path):
 
 
 def test_protocol_report_is_byte_identical_between_runs(tmp_path):
-    """The rows come from the ledger in report order, so the section cannot drift (F4.2 rule)."""
+    """The rows come from the ledger in report order, so the section cannot drift (rule)."""
     first = _generate(tmp_path, "bgp.xml")
     second = _generate(tmp_path / "again", "bgp.xml")
     assert first["MANUAL_SETUP_REPORT.txt"] == second["MANUAL_SETUP_REPORT.txt"]
 
 
-# --- the run's unit section (Epic 11, `docs/MULTI_RUN_CODEBASE.md` §7) ---------
+# --- the run's unit section (`docs/MULTI_RUN_CODEBASE.md` §7) ---------
 
 ENTRY_LINES = "Entry lines are grouped by"
 UNIT_HEADLINE = f"--- {entry_coverage.UNIT_HEADING} ---"
@@ -571,7 +571,7 @@ def test_the_report_prints_no_console_line_for_the_unit_section(tmp_path):
         assert normalized not in shapes, stdout_line
 
 
-# --- the marked-unit section (Epic 14, decision 4 of `docs/IMPORT_BINDING.md` §2, taken 2026-11-26) ---
+# --- the marked-unit section (decision 4 of `docs/IMPORT_BINDING.md` §2, taken 2026-11-26) ---
 
 
 def _marked_pair(converter_module, tmp_path, first=CODEBASE_FIXTURE, second=MARKED_FIXTURE):
@@ -804,7 +804,7 @@ def test_the_report_prints_no_console_line_for_the_marked_section(converter_modu
         assert not any(normalized == " ".join(scan_line.split()) for scan_line in block), (line, block)
 
 
-# --- the serial section (Epic 14, decision 6, `docs/IMPORT_BINDING.md` §2, taken 2026-11-26) ---
+# --- the serial section (decision 6, `docs/IMPORT_BINDING.md` §2, taken 2026-11-26) ---
 
 SERIAL_HEADLINE = f"--- {state_coverage.SERIAL_HEADING} ---"
 

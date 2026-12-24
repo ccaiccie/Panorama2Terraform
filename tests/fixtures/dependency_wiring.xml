@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  F2.6 dependency wiring fixture.
+  dependency wiring fixture.
 
   Layout:
   - Wire-DG holds address, address-group, service, service-group, tag,

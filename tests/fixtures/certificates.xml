@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  F7.14 certificate fixture: the entries the two certificate parse methods read.
+  certificate fixture: the entries the two certificate parse methods read.
 
   Each entry sits in a scope its row's type can place, so the location block names the place the
   export put it in: the import entries sit under a device's virtual system and under a template,

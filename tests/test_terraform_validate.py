@@ -6,10 +6,9 @@ The gate has two checks:
    the provider declared in the output must be resolvable.
 2. ``terraform validate`` succeeds against the v2 provider, for the
    sample config, the kitchen-sink fixture (which exercises every
-   resource type), the crypto-profile-only fixture (which exercises the
-   F2.8 standalone-profile emission path in vpn.tf), the two-device
-   fixture (which exercises the F3.6 ``location.ngfw`` placement), and
-   the filter fixture (which exercises the F7.8 container emission).
+   resource type), the crypto-profile-only fixture (which exercises the standalone-profile emission path in
+   vpn.tf), the two-device fixture (which exercises the ``location.ngfw`` placement), and
+   the filter fixture (which exercises the container emission).
 
 A plan reads the directory it runs on, and every fixture here writes one directory per unit, so each pin
 calls the same function the CLI calls on ``--validate``, once per unit directory the manifest record names.

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- F6.5 scope fixture: one entry for each of the six scope types the coverage matrix names, so
+<!-- scope fixture: one entry for each of the six scope types the coverage matrix names, so
      every scope row has a fixture that carries its element and a block the pipeline test can read.
 
   Edge-FW        the device group. It states a parent, so the run writes the scope object and the
@@ -13,7 +13,7 @@
                  and template lists are fields the block prints.
   edge-tag       a template variable inside the stack. The export states the value inside `type`, in
                  the field that names the kind, so the value prints as a literal: the
-                 value-to-variable mapping is F6.6. `template_stack` is the placement fact the emitter
+                 value-to-variable mapping is the site rule. `template_stack` is the placement fact the emitter
                  reads to choose the location sub-block, so the row declares it.
 
 A device member that names the PAN-OS "this device" placeholder is never printed, so the placeholder

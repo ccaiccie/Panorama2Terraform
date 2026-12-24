@@ -6,7 +6,7 @@
         <entry name="vsys1">
           <network>
             <virtual-router>
-              <!-- F7.7: one router with an auth profile entry at each of the four routing levels, each entry
+              <!-- One router with an auth profile entry at each of the four routing levels, each entry
                    stating every field its row declares. A field the provider marks `sensitive` prints as the
                    variable the entry names, so none of these values can reach a generated file. The provider
                    accepts `ah` or `esp` in one `ospfv3` profile entry, not both, so the two choice levels are

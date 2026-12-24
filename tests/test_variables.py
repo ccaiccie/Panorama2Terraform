@@ -1,23 +1,23 @@
-"""F2.10: clean generated config - every emitted variable is consumed.
+"""Clean generated config - every emitted variable is consumed.
 
 The generated `variables.tf` declares the names the run named, and the provider block in `provider.tf`
 consumes each one in the same unit directory (`docs/CODEBASE_ASSEMBLY.md` §14). No dead variables: a
 declared variable that no `.tf` file references is a failure. (The old `device_group` variable was dead: v2
 location is derived per resource from the source XML, so no global device-group variable has a consumer.)
 
-F6.6 adds the second half of the declaration set: the site values the value-to-variable table mapped. The
+The second half of the declaration set: the site values the value-to-variable table mapped. The
 set is read through `site_data.parse_rows`, so the file and the data cannot disagree. §9 rule 4 is the rule for
 one pair: one name names one source, stated once as `site_data.record_pair` and read both by the site that
 records the pair and by the writer that merges the rows, so one name cannot hold two sources.
 
-F7.1 adds the sensitive rule: `sensitive = true` is the table's `reference_only` row, so a name that is not
+The sensitive rule: `sensitive = true` is the table's `reference_only` row, so a name that is not
 in the table is never a secret.
 
-F7.7 adds the second way a reference-only name is named: a `sensitive` field the run read inside an entry
+The second way a reference-only name is named: a `sensitive` field the run read inside an entry
 cannot name itself, so the name is the §5 name of the entry that holds it, and the declaration set holds that
 name for the run that read it.
 
-F6.10.4 adds the third part of the declaration set: a name the table records with no value for it, because the
+The third part of the declaration set: a name the table records with no value for it, because the
 tool cannot read the fact it names. The set is read through the table and through the provider block that
 references it.
 
@@ -72,7 +72,7 @@ from conftest import (
 CASES = {
     "sample": SAMPLE_CONFIG,
     "kitchen_sink": FIXTURES_DIR / "kitchen_sink.xml",
-    # F7.7: the fixture that states an auth profile at each of the four routing levels, so the run records a
+    # The fixture that states an auth profile at each of the four routing levels, so the run records a
     # reference-only name for a field it read inside an entry.
     "auth_profile": FIXTURES_DIR / "auth_profile.xml",
 }
@@ -117,7 +117,7 @@ def _site_rows(case: str) -> list:
 
 
 def _held_names(case: str) -> set[str]:
-    """F6.10.4 and §11: the names the table declares with no value, read through the table.
+    """And §11: the names the table declares with no value, read through the table.
 
     A name the tool cannot fill is a declaration only for the units whose provider block prints it, so the
     reader keeps the names one run actually references. `provider.tf` is the unit's file, so the file set is
@@ -138,7 +138,7 @@ def _held_names(case: str) -> set[str]:
 
 
 def _provider_arguments(case: str) -> dict[str, set[str]]:
-    """The arguments one provider block states, keyed by the unit directory the file names (F2.10, §14).
+    """The arguments one provider block states, keyed by the unit directory the file names (§14).
 
     The gate's block reader serves `resource`, `data`, `import` and `action`, so this reader is the provider
     form of the same rule: the block's own level, one argument per line, no comment.
@@ -152,7 +152,7 @@ def _provider_arguments(case: str) -> dict[str, set[str]]:
 
 
 def _reference_names(case: str, converter_module) -> set[str]:
-    """F7.7: the names a run records for a `sensitive` field it read inside an entry, read through the table.
+    """The names a run records for a `sensitive` field it read inside an entry, read through the table.
 
     A `sensitive` value cannot name itself, so the name is the §5 name of the entry that holds the field: an
     entry names itself when the field is its own, and a level inside an entry names the entry that holds it. The
@@ -200,14 +200,14 @@ def _reference_names(case: str, converter_module) -> set[str]:
 
 @pytest.mark.parametrize("case", list(CASES))
 def test_the_declaration_set_is_the_names_the_run_named(case, converter_module):
-    """No dead variable survives: the declaration set is the values the table mapped (F6.6), the names the
-    table records with no value for it (F6.10.4, §11), and the reference names (F7.7). The file and the data
+    """No dead variable survives: the declaration set is the values the table mapped, the names the
+    table records with no value for it (§11), and the reference names. The file and the data
     read the same run.
 
     §11: the table holds no row for a credential, so the set cannot hold one, and the pin states no name list:
     it reads the table's shape words and the naming rule.
     """
-    # F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): `variables.tf` is the unit's file, so the declaration
+    # (`docs/CODEBASE_ASSEMBLY.md` §14): `variables.tf` is the unit's file, so the declaration
     # set is the union across the unit set, read in path order.
     declared = set(VAR_DECL_RE.findall(file_text(_generate(case), "variables.tf")))
     site = {name for row in _site_rows(case) for name in row["variables"]}
@@ -216,7 +216,7 @@ def test_the_declaration_set_is_the_names_the_run_named(case, converter_module):
         f"{sorted(site)} plus {sorted(_held_names(case))} plus "
         f"{sorted(_reference_names(case, converter_module))}"
     )
-    # A field cannot name itself (F7.7), and §11 states no credential row, so no declaration is named by a
+    # A field cannot name itself, and §11 states no credential row, so no declaration is named by a
     # table field the provider marks sensitive.
     reference_fields = {
         field for field, shape in resource_mapping.VALUE_VARIABLES.items() if shape == resource_mapping.REFERENCE_ONLY
@@ -229,7 +229,7 @@ def test_every_declared_variable_is_consumed(case):
     """Every `variable "X"` has a `var.X` reference in the generated output.
 
     The rule lives in `sanity_checks.py`, so the conversion gate and this test
-    share it (F4.1).
+    share it.
     """
     findings = sanity_checks.check_variables(_generate(case))
     assert findings == [], f"{case}: " + ", ".join(f.render() for f in findings)
@@ -242,7 +242,7 @@ def test_the_provider_block_prints_only_the_names_the_table_states(case):
 
     The host row is read by every unit, because a unit is one plan against one state and a plan needs the host
     it plans against (§14). The serial row is read only by a unit whose manifest row names a device, because a
-    declaration with no consumer is a finding (F6.10.4, F2.10).
+    declaration with no consumer is a finding.
     """
     provider_arguments = {
         naming.variable_name(field)
@@ -300,7 +300,7 @@ def test_the_generated_block_names_the_environment_the_fetch_layer_reads(case):
 
 
 def test_the_entry_point_names_no_environment_name_of_its_own():
-    """F8.9 criterion 7, in the shape of the pin above: the module the row names is the only tool module that
+    """Criterion 7, in the shape of the pin above: the module the row names is the only tool module that
     states the environment name, so the path 2 entry point reads it through that module and holds none of its own.
     The entry point does not read the environment either, because the run takes the key through `source_fetch.fetch`.
     The exemption and the name that justifies it come from the row this pin reads through `tests/conftest.py`
@@ -332,9 +332,9 @@ def test_the_entry_point_names_no_environment_name_of_its_own():
 
 @pytest.mark.parametrize("case", list(CASES))
 def test_a_variable_block_is_sensitive_when_the_table_marks_its_name_reference_only(case, converter_module):
-    """F7.1: `sensitive = true` follows `VALUE_VARIABLES`, not a name list.
+    """`sensitive = true` follows `VALUE_VARIABLES`, not a name list.
 
-    A reference-only name is the §5 name of the entry that holds a field the table marks `sensitive` (F7.7),
+    A reference-only name is the §5 name of the entry that holds a field the table marks `sensitive`,
     because a value cannot name itself. The pin reads it through the table and the naming rule, so a name
     outside the two is never a secret.
 
@@ -357,8 +357,8 @@ def test_a_variable_block_is_sensitive_when_the_table_marks_its_name_reference_o
         assert ("sensitive" in body) == (name in entry_names), (
             f"{case}: variable {name!r} sensitive marking is unexpected: {marking}"
         )
-    # F6.10.4 and §11: `operator_supplied` is the shape word for a name the run cannot fill, and it states no
-    # marking, so the declarations for the provider arguments hold none.
+    # `docs/CODEBASE_ASSEMBLY.md` §11: `operator_supplied` is the shape word for a name the run cannot
+    # fill, and it states no marking, so the declarations for the provider arguments hold none.
     assert resource_mapping.OPERATOR_SUPPLIED != resource_mapping.REFERENCE_ONLY
     named = [
         body

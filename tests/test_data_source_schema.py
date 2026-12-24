@@ -1,4 +1,4 @@
-"""F5.5: `DATA_SOURCE_SCHEMA` pinned against the live provider schema.
+"""`DATA_SOURCE_SCHEMA` pinned against the live provider schema.
 
 The table is data, so these tests do not restate it row by row. They compare each
 row with the provider schema the `provider_schema` fixture reads, through the two
@@ -24,9 +24,9 @@ Pins:
 - `LOCATION_SCHEMA` stays inside the data shape for a type in both tables;
 - the 126 types that exist in both sets share the shape and the `name` fact, and the
   four types that exist in one set only stay asymmetric (a set fact, not a `name` fact);
-- `RESOURCE_NAME_FIELDS` states the name fact for the two resource-only types (F7.14), so `name_field` has a
+- `RESOURCE_NAME_FIELDS` states the name fact for the two resource-only types, so `name_field` has a
   fact source for them;
-- `CERTIFICATE_SHAPE` is the live shape for the two certificate resources (F7.14), field set and `sensitive`
+- `CERTIFICATE_SHAPE` is the live shape for the two certificate resources, field set and `sensitive`
   flags only, because the shape word is how the provider reads a level and not a fact the schema declares.
 """
 
@@ -156,7 +156,7 @@ def test_the_name_level_asymmetries_stay_asymmetries(provider_schema, provider_d
 
 
 def test_the_name_fact_for_a_resource_only_type(provider_schema):
-    """F7.14: `RESOURCE_NAME_FIELDS` is the fact source `name_field` reads when the data table has no row, so
+    """`RESOURCE_NAME_FIELDS` is the fact source `name_field` reads when the data table has no row, so
     the table holds exactly the asymmetric types and each row states the field the live schema declares.
 
     `panos_certificate_import` declares `name`, so its row states `name`. `panos_virtual_router_interface`
@@ -171,7 +171,7 @@ def test_the_name_fact_for_a_resource_only_type(provider_schema):
 
 
 def test_the_certificate_table_is_the_live_shape(provider_schema):
-    """Every `CERTIFICATE_SHAPE` row is the shape the provider declares for its level (F7.14), read through the
+    """Every `CERTIFICATE_SHAPE` row is the shape the provider declares for its level, read through the
     table and not restated row by row.
 
     The walk goes from the entry row through `CERTIFICATE_TYPES`, the table that names the type each entry row

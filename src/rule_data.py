@@ -1,21 +1,21 @@
-"""Epic 9 the rule as data: the declared row shape `RULE_ROW_FIELDS` and the two forms of the same rows.
+"""The rule as data: the declared row shape `RULE_ROW_FIELDS` and the two forms of the same rows.
 
 A codebase separates the standard from the site (`docs/CODEBASE_ASSEMBLY.md` §9), and the tool's part is the data
 a module consumes. For the four `*_policy_rules` types the single object iterates the rows, so the rule set is data
-and the block is one `for_each` block per rule type per unit. The write path landed in Piece 18 and the emitter change
-is Piece 19; this module owns the row shape, the two file names, the chain grouping the single object reads, and the
-two forms, and the run writes the pair through `write_path.py`.
+and the block is one `for_each` block per rule type per unit. The write path writes the pair and the emitter
+change prints it; this module owns the row shape, the two file names, the chain grouping the single object reads,
+and the two forms, and the run writes the pair through `write_path.py`.
 
 Seven rules, stated once here. Every other rule is read through its owner, so no second rule appears.
 
 1. **The row shape.** `RULE_ROW_FIELDS = ("directory", "resource", "entry", "key", "pivot", "properties")`.
-   `directory` is the join to the manifest, the same join `OWNERSHIP.json` (F6.2), `REFERENCE_EDGES.json` (F6.3)
-   and `SITE_DATA.json` (F6.6) use, read through `unit_manifest.directory_name`. `resource` names the coverage
+   `directory` is the join to the manifest, the same join `OWNERSHIP.json`, `REFERENCE_EDGES.json`
+   and `SITE_DATA.json` use, read through `unit_manifest.directory_name`. `resource` names the coverage
    matrix row that covers the rule. `entry` is the entry name. `key` is the `for_each` key: the chain ordinal,
    zero-padded to four digits, joined by `_` to the identity digest. `pivot` is the entry name the rule is placed
    directly after, the empty string for the first rule of a chain. `properties` is the field set the matrix row
    names, sorted, read through the recorded object. `rulebase` is not declared: the parse records no rulebase fact,
-   so no column can name a field the parse cannot capture (F3.5), and `docs/COVERAGE_MATRIX.md` §1 holds the honesty
+   so no column can name a field the parse cannot capture, and `docs/COVERAGE_MATRIX.md` §1 holds the honesty
    rule for every properties column. The column enters the shape when the live fact lands, not before.
 2. **The key is the identity, not the name.** The key is `state_coverage.ownership_key` read with the facts as
    `unit_manifest.facts_of` reads them, so no second key rule exists, and the digest is `unit_manifest.identity_digest`
@@ -23,9 +23,10 @@ Seven rules, stated once here. Every other rule is read through its owner, so no
    virtual systems, is two entries, so `build_rows` states two rows with two digests. Because the digest is the unit
    identity digest, the key's digest half is the same digest `directory` names, and `parse_rows` refuses a row whose
    two halves disagree.
-3. **The chain grouping is the F2.5 and F3.2 rule, stated once here.** Chains per (rule type, device group, vsys),
-   `Shared` read through `unit_manifest.SHARED_UNIT` for the device group the parse cannot place, and `vsys1` for the
-   virtual system the export declares none for. Document order within a chain, first-seen order across chains. The
+3. **The chain grouping is the device group and vsys rule, stated once here.** Chains per (rule type, device
+   group, vsys), `Shared` read through `unit_manifest.SHARED_UNIT` for the device group the parse cannot
+   place, and `vsys1` for the virtual system the export declares none for. Document order within a chain,
+   first-seen order across chains. The
    ordinal is the position in the chain, so the sorted key order is the XML order inside the chain, which is the apply
    order the single object needs. `TerraformGenerator._policy_rule_chains` reads the grouping here, so the group is
    stated once.
@@ -146,7 +147,7 @@ RULE_ENTRY_FIELDS = {
         "disabled": ("disabled", "bool"),
         "log_end": ("log_end", "bool"),
         "log_start": ("log_start", "bool"),
-        # F4.4: the parsed-object key the emitter reads for the profile group reference, printed as the object
+        # The parsed-object key the emitter reads for the profile group reference, printed as the object
         # `profile_setting.group`.
         "profile_group": ("profile_setting", "object"),
         "services": ("services", "string_list"),
@@ -164,7 +165,7 @@ RULE_ENTRY_FIELDS = {
         # The one row field the parse records as one value and the provider takes as a list, through `_get_text`.
         "destination_zone": ("destination_zone", "string_list"),
         "disabled": ("disabled", "bool"),
-        # F4.4: the provider takes one name here, so a member list cannot print as the field.
+        # The provider takes one name here, so a member list cannot print as the field.
         "service": ("service", "string"),
         "source_addresses": ("source_addresses", "string_list"),
         "source_translation_address": ("source_translation", "object"),
@@ -196,13 +197,13 @@ RULE_ENTRY_FIELDS = {
         "description": ("description", "string"),
         "destination_addresses": ("destination_addresses", "string_list"),
         "disabled": ("disabled", "bool"),
-        # The provider declares the fact as an object with one `enabled` field (F2.9).
+        # The provider declares the fact as an object with one `enabled` field.
         "enforce_symmetric_return": ("enforce_symmetric_return", "object"),
         "schedule": ("schedule", "string"),
         "services": ("services", "string_list"),
         "source_addresses": ("source_addresses", "string_list"),
         "source_users": ("source_users", "string_list"),
-        # v2 models the PBF source as `from { zone = [...] }` (F2.9).
+        # v2 models the PBF source as `from { zone = [...] }`.
         "source_zones": ("from", "object"),
     },
 }
@@ -224,7 +225,7 @@ RULE_ENTRY_READERS = {
     },
 }
 
-# The NAT family is the one provider field the parse records no value for (F3.5), so no row column names it and the
+# The NAT family is the one provider field the parse records no value for, so no row column names it and the
 # block states the default word the export implies. IPv4 is the Panorama default family.
 RULE_BODY_DEFAULTS = {"panos_nat_policy_rules": ("nat_type", "ipv4")}
 
@@ -278,13 +279,13 @@ def printed_entries(text: str, resource_type: str) -> list:
 
 
 def chains(rules: list) -> list:
-    """The chain grouping the single object reads (F2.5, F3.2), stated once here.
+    """The chain grouping the single object reads, stated once here.
 
     One pass over the rules in document order, so the group is the order the export lists them. A rule is placed
     directly after the rule before it, and the first rule of a chain anchors at the end of the rulebase, so the pivot
     is the entry before it, or the empty string for the first rule of a chain. The `Shared` name is read through its
     owner; the `vsys1` name is the default this rule needs for a rule the export does not place in a virtual system,
-    which is the fact the chain groups by and not the parse's honest scope (F3.5).
+    which is the fact the chain groups by and not the parse's honest scope.
     """
     grouped: dict[tuple[str, str], list] = {}
     for rule in rules:

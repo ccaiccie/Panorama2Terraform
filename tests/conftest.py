@@ -5,7 +5,7 @@ The tool's modules live in `src/` and are not an installed package. The import r
 `pyproject.toml` `pythonpath = ["src"]` is the only place the path is stated for tests. This file builds the
 paths a test reads the layout through, states no second path rule, and holds the definitions more than one
 test module reads: the terraform binary, the two resource-line patterns, the rule-block parser, the record
-read-back the Epic 11 pins read (the join key per record, and the four records read back through each module's
+read-back the codebase pins read (the join key per record, and the four records read back through each module's
 `parse_rows`), and the two runs the partial-run pins read (one run writes a codebase, a second run writes into a
 copy of its output), the two mode values read through their owner, the shape-table row the pins read as data, the scan
 exception table the scan pins read as data, the size of the printed fixture set as the table the pin that holds it
@@ -58,10 +58,10 @@ GOLDEN_DIR = TESTS_DIR / "golden"
 # and reads the pair through this file, which is the rule `docs/ARCHITECTURE.md` §1.1 states.
 CODEBASE_FIXTURE = "kitchen_sink.xml"
 RUN_FIXTURE = "address_objects.xml"
-# The committed API responses (F8.4). A response is not a Panorama export, so the scan and the fixture
+# The committed API responses. A response is not a Panorama export, so the scan and the fixture
 # assembler never read it: `FIXTURES_DIR` is the corpus, and this is a separate set (§1.1).
 RESPONSES_DIR = TESTS_DIR / "responses"
-# The committed tflint material (Piece 11): the content that violates each rule the gate's tflint check reads, and
+# The committed tflint material: the content that violates each rule the gate's tflint check reads, and
 # the answer tflint 0.66.0 with the bundled ruleset 0.17.0 gave for it, measured 2026-11-18. Test material, so no
 # tool rule reads it and it is not corpus material.
 TFLINT_DIR = TESTS_DIR / "tflint"
@@ -143,7 +143,7 @@ SCAN_ROWS = (
 def tf_files(output_dir) -> dict[str, str]:
     """The `.tf` files a run wrote, keyed by the path from the output directory.
 
-    F6.10.3 (`docs/CODEBASE_ASSEMBLY.md` §14): the run writes one directory per unit, so a test reads the
+    (`docs/CODEBASE_ASSEMBLY.md` §14): The run writes one directory per unit, so a test reads the
     file set the way the gate reads it, through `sanity_checks.read_tf_files`. A test that names a file
     names the path, because a per-unit file names its unit only by its directory.
     """
@@ -151,7 +151,7 @@ def tf_files(output_dir) -> dict[str, str]:
 
 
 def parts(files: dict[str, str], name: str) -> dict[str, str]:
-    """The parts of one file name across the unit set, keyed by the path the reader names (F6.10.3, §14).
+    """The parts of one file name across the unit set, keyed by the path the reader names (§14).
 
     A per-unit file names its unit only by its directory, so one file shape holds one part per unit. A test
     that pins one file for one unit reads the part; a test that pins the shape across the run reads the
@@ -170,7 +170,7 @@ def file_text(files: dict[str, str], name: str) -> str:
 
 
 def written_bytes(output_dir) -> dict[str, bytes]:
-    """The bytes a run wrote, keyed by the path from the output directory (F6.10.3, §14).
+    """The bytes a run wrote, keyed by the path from the output directory (§14).
 
     The run writes the root set at the root and the unit set inside one directory per unit, so a test that
     pins two runs writing the same bytes compares the whole layout, not only the files at the root.
@@ -180,7 +180,7 @@ def written_bytes(output_dir) -> dict[str, bytes]:
 
 
 def tf_bytes(output_dir) -> dict[str, bytes]:
-    """The `.tf` bytes a directory holds, keyed by the path from that directory (F6.10.3, §14).
+    """The `.tf` bytes a directory holds, keyed by the path from that directory (§14).
 
     A golden case is the output of one run, so the `.tf` set sits inside the unit directories and not at the
     case root: a read of `glob('*.tf')` at the case root answers nothing, and a pin built on it compares two
@@ -191,7 +191,7 @@ def tf_bytes(output_dir) -> dict[str, bytes]:
     return {key: value for key, value in written_bytes(output_dir).items() if Path(key).suffix == ".tf"}
 
 
-# --- The predefined read content, shared by the modules that read it (F8.1) -----
+# --- The predefined read content, shared by the modules that read it -----
 
 # The two shapes the one scope path definition validates for the built-in place: the place, and one built-in
 # entry inside it. Two test modules read the same content, so it is stated here (§1.1). It is harness content,
@@ -206,12 +206,12 @@ PREDEFINED_PLACE_BODY = (
 PREDEFINED_ENTRY_BODY = '<entry name="url-list"><description>built-in</description></entry>\n'
 
 
-# --- The rule row set, shared by the modules that read it (Epic 9, Phase 9D) -----
+# --- The rule row set, shared by the modules that read it -----
 
 # The rule-type set, read through the module that owns it, so no test module states its own list.
 RULE_TYPES = tuple(sorted(import_blocks.rule_types()))
 
-# --- The mode values, shared by the modules that read them (Epic 14, decision 1) ----
+# --- The mode values, shared by the modules that read them (decision 1) ----
 
 # The two mode values, read through the owner `import_blocks`, so no test module states the pair a second time.
 # Four test modules read the pair as data: `tests/test_import_blocks.py` group 8, `tests/test_unit_manifest.py`,
@@ -219,7 +219,7 @@ RULE_TYPES = tuple(sorted(import_blocks.rule_types()))
 # read through `unit_manifest`, the owner decision 2 names, so this file holds no copy of it.
 MODE_VALUES = import_blocks.MODE_VALUES
 
-# --- The declaration the pins read (Epic 14, decision 3, taken 2026-11-26) ----
+# --- The declaration the pins read (decision 3, taken 2026-11-26) ----
 
 # The pair between a place and the fact it names is stated once, in `container_coverage` rule 4, so a pin that builds
 # a declaration reads the pair through that owner and holds no mapping of its own. Three test modules build a
@@ -276,7 +276,7 @@ def declaration_args(pairs: tuple) -> tuple:
 
 def data_file_set(output_dir) -> list[str]:
     """The files the gate's data count names: the four records at the codebase root, plus the rule data pair's
-    data member inside each unit directory its own rows name (Epic 9, rule 5).
+    data member inside each unit directory its own rows name (rule 5).
 
     The names are read through `rule_data`, the module that owns the row shape and the three forms, and the unit
     set through `sanity_checks.unit_directories`, which reads the manifest record, so this states no file-name rule
@@ -294,7 +294,7 @@ def data_file_set(output_dir) -> list[str]:
     return sorted(names)
 
 
-# --- The records read back as data, shared by the merged-set pins (Epic 11, Piece 11B.3) ---
+# --- The records read back as data, shared by the merged-set pins ---
 
 # The join key per record, read through the table `codebase_state.py` states, so no test module states a table of its
 # own. Three test modules read this copy: `tests/test_codebase_state.py`, `tests/test_reference_edges.py` and
@@ -320,7 +320,7 @@ def record_rows(output_dir) -> dict:
     return rows
 
 
-# --- The pattern the partial-run pins read (Epic 11, Piece 11B.4) -------------
+# --- The pattern the partial-run pins read -------------
 
 
 # Three test modules read the same two runs: one run writes a codebase, and a second run writes into a copy of
@@ -376,7 +376,7 @@ def run_records(module_name, source, out_dir) -> dict:
     return record_rows(out_dir)
 
 
-# --- The content the `number` reading-rule pins read (F7.1 rule 11) ------------
+# --- The content the `number` reading-rule pins read (rule 11) ------------
 
 # One text the signed-integer rule cannot read, the `number` field the pins read the rule through, and the fact
 # the reading rule states for that text. Two test modules read this pair, so it lives in this file:
@@ -387,7 +387,7 @@ UNREAD_NUMBER_TEXT = "not-a-number"
 NUMBER_FIELD = "tag"
 UNREAD_NUMBER_FACT = f"{NUMBER_FIELD} {UNREAD_NUMBER_TEXT!r} is not a signed integer"
 
-# --- The corpus read rule the corpus pins read (F3.8, F3.9) ---------------------
+# --- The corpus read rule the corpus pins read ---------------------
 
 
 def input_refusal(path, member: str | None = None) -> str | None:
@@ -506,7 +506,7 @@ CORPUS_ROWS = (
 def declared_terraform_minimum() -> str:
     """Read the Terraform minimum through its owner, `commit_actions.TERRAFORM_MINIMUM`.
 
-    The minimum has one owner in `src/` (Epic 12 decision 2), so a pin reads the version through this helper
+    The minimum has one owner in `src/` (decision 2), so a pin reads the version through this helper
     instead of stating it as a string. The pins that read the generated `terraform` block, the generated
     `README.md` line and the generated `actions.tf` header read the version here, so a change to the owner moves
     the pins with it, and the committed goldens are compared against the same value. The provider version has the
@@ -520,7 +520,7 @@ def declared_provider() -> tuple[str, str]:
     """Read the panos provider source and version from the golden provider.tf.
 
     The golden provider.tf is the single source of truth for which provider
-    version the tests verify against (F2.1 pins it). F6.10.3: `provider.tf` is a unit-set file, so a
+    version the tests verify against (pins it). `provider.tf` is a unit-set file, so a
     golden case holds one per unit, and each states the same provider block, so any one gives the version.
     """
     path = sorted((GOLDEN_DIR / "sample").rglob("provider.tf"))[0]
@@ -540,7 +540,7 @@ def emitted_types() -> set[str]:
     return types
 
 
-# --- The rule-shape parser the policy pins read (F2.5, Epic 9 Piece 19) -------
+# --- The rule-shape parser the policy pins read -------
 
 # `tests/test_policy_order.py`, `tests/test_real_or_report.py` and `tests/test_edge_cases.py` all read these
 # functions, so they live in the one shared helper file (§1.1) and no module defines its own copy. The emitter
@@ -587,7 +587,7 @@ def rule_blocks(text: str, resource_type: str) -> list[dict]:
     digest halves of that key, and the printed text of each field.
 
     `pivot` and `depends_on` are not part of the answer, because instances inside one block create in key order
-    (Epic 9 decision 4) and `pivot` stays a row column of the data record the block does not print. A block reads
+    (decision 4) and `pivot` stays a row column of the data record the block does not print. A block reads
     the map the emitter printed for the same unit, and the emitter prints the map before the block, so the parser
     pairs a block with the map occurrence that ends before it.
     """
@@ -710,7 +710,7 @@ def provider_schema(provider_schemas) -> dict:
 
 @pytest.fixture(scope="session")
 def provider_data_schemas(provider_schemas) -> dict:
-    """The panos provider's data source schemas, keyed by data source type (F5.5)."""
+    """The panos provider's data source schemas, keyed by data source type."""
     return provider_schemas["data_source_schemas"]
 
 
@@ -728,7 +728,7 @@ def splitter_module():
 
 @pytest.fixture(scope="session")
 def xml_input_module(converter_module):
-    """The shared safe-input module (F3.8) both entry points import.
+    """The shared safe-input module both entry points import.
 
     Returned after the converter loads, so the module object is the one the
     scripts hold: a test and a script then share one UnsafeInputError class.
@@ -738,7 +738,7 @@ def xml_input_module(converter_module):
 
 @pytest.fixture(scope="session")
 def fetch_module(xml_input_module):
-    """The F5.2 fetch module as the converter holds it.
+    """the fetch module as the converter holds it.
 
     The same module object, so a test and the script share one
     SourceFetchError class and the same parse_bytes reference the door is.
@@ -750,7 +750,7 @@ def fetch_module(xml_input_module):
 def make_parser(converter_module, xml_input_module):
     """Return a factory that builds a PanoramaParser bound to a fixture file.
 
-    F5.2: the parser takes a ParsedSource, so the factory reads the fixture
+    The parser takes a ParsedSource, so the factory reads the fixture
     through the door and hands the contract, not a path.
     """
 
@@ -775,7 +775,7 @@ def per_scope_response(request, body: str) -> bytes:
 
 
 def refusal_rows() -> tuple:
-    """The committed refusal responses (piece 17B), one row per refusal shape the response rule at
+    """The committed refusal responses, one row per refusal shape the response rule at
     `src/source_fetch.py` states: the shape the file shows, and the request whose key-free identity names the file.
 
     A refusal file cannot be named by a request that already has an answered response, because one request identity
@@ -802,7 +802,7 @@ def refusal_rows() -> tuple:
 
 
 def doc_derived_rows() -> tuple:
-    """The committed doc-derived responses (piece 17C), one row per read whose content is the documented shape with
+    """The committed doc-derived responses, one row per read whose content is the documented shape with
     doc-derived names: the shape the file shows, and the request whose key-free identity names the file.
 
     Both files are answered by the wrapper decision, so they are part of the answered set, not the refusal set. Each
@@ -870,7 +870,7 @@ def run_script(module_name, *args: str) -> subprocess.CompletedProcess:
 def run_main(module, argv: list):
     """Run the converter main() in process with the given argv. Returns the exit code.
 
-    F5.2 tests need an in-process run so an injected producer can stand in for the
+    The tests for a network source need an in-process run so an injected producer can stand in for the
     network. Console output is redirected, so an in-process run does not fill the
     pytest report.
     """
@@ -886,13 +886,13 @@ def run_main(module, argv: list):
 def run_pipeline(module, fixture_name, output_dir, extra_args: tuple = ()):
     """Run the converter pipeline in process and return the parser it built.
 
-    The F4.4 property scan measures which keys an output reads from a captured object,
+    the property scan measures which keys an output reads from a captured object,
     so a test that wants the read record must run the pipeline in process: `run_script`
     runs a subprocess and the record is lost with the process. `main()` builds the
     parser itself, so this helper hooks `PanoramaParser.__init__` to get the instance
     back.
 
-    `extra_args` is appended to argv (F5.4), so a run can declare a source, a host, or a
+    `extra_args` is appended to argv, so a run can declare a source, a host, or a
     scope path. `fixture_name` is None when argv names the source instead of a file.
 
     Returns None when the run refuses the input before the parse, because no parser
@@ -924,7 +924,7 @@ def run_pipeline(module, fixture_name, output_dir, extra_args: tuple = ()):
     return captured.get("parser")
 
 
-# --- The device-serial content the pins read (Epic 14, decision 6, piece 14B.1) ---
+# --- The device-serial content the pins read (decision 6) ---
 
 # The pair the serial pins read: one entry the export places inside a virtual system, and the state document's
 # entry for the same object with no serial for it. Two test modules read the same content, so the builder lives

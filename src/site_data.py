@@ -1,19 +1,19 @@
-"""F6.6 the site data layer: one row per site as `SITE_DATA.json`, and the `.tfvars` written from it.
+"""The site data layer: one row per site as `SITE_DATA.json`, and the `.tfvars` written from it.
 
 A codebase separates the standard from the site (`docs/CODEBASE_ASSEMBLY.md` §9). Six rules, stated once
 here.
 
 1. **One record file per run at the codebase root, one row per site.** The record stays at the root, because a
-   reader cannot find a per-unit file before it knows the directory name (F6.1 rule 5). The printed form is the
+   reader cannot find a per-unit file before it knows the directory name (rule 5). The printed form is the
    unit's file, so the run writes it inside the directory the row names (`docs/CODEBASE_ASSEMBLY.md` §14). A site
    is a unit (the
    device group and the template the export joins through one device), so the row joins to
-   `CODEBASE_MANIFEST.json` on `directory` — the same join `OWNERSHIP.json` (F6.2) and `REFERENCE_EDGES.json`
-   (F6.3) use. No second unit rule appears here: the identity and the directory name are read through
+   `CODEBASE_MANIFEST.json` on `directory` — the same join `OWNERSHIP.json` and `REFERENCE_EDGES.json`
+   use. No second unit rule appears here: the identity and the directory name are read through
    `unit_manifest.facts_of` and `unit_manifest.directory_name`.
 2. **A row is written for a site that names a value**, following the rule that a file is written only when it
    has content. A unit that names no value writes no row, and a run that names no value writes no file.
-   `localhost.localdomain` names no device (F3.5), so it names no value and no variable.
+   `localhost.localdomain` names no device, so it names no value and no variable.
 3. **The row shape.** `directory` is the join; `variables` is `{the variable name: the value}`, sorted by
    name. For a string value the name is the value read through the §5 rule (`naming.py`), so the row states no
    value twice: the value is the fact and the name is the mapping result. `parse_rows` reads a written file
@@ -34,7 +34,7 @@ here.
    declares no other kind. No table row maps a field to a list today, so a corpus run writes only strings; the
    writer prints a list because the row shape declares one.
 6. **No timestamp and no path**, so two runs on the same bytes write the same bytes. The record is one of
-   the four data files the gate rule `data_files` reads (`ARCHITECTURE.md` §4.5, F6.8), and no report names
+   the four data files the gate rule `data_files` reads (`ARCHITECTURE.md` §4.5), and no report names
    a field this module states. The `.tfvars` is its printed form, so the same rule reads the printed form
    and does not count it as a data file.
 
@@ -71,7 +71,7 @@ SITE_ROW_FIELDS = ("directory", "variables")
 SITE_ROW_ORDER_FIELDS = ("directory",)
 
 TFVARS_HEADER = (
-    "# Site values (F6.6), written from " + SITE_DATA_FILE + ". Terraform loads a\n"
+    "# Site values, written from " + SITE_DATA_FILE + ". Terraform loads a\n"
     "# *.auto.tfvars file automatically, so this file holds the site values and\n"
     "# terraform.tfvars stays the operator's file for the credentials. Set the values\n"
     "# here, or with TF_VAR_<name>.\n\n"
@@ -163,7 +163,7 @@ def record_pair(store: dict, name: str, source: str) -> None:
     refusal.
 
     `source` is the fact the name names: the value for a site value, the field for a fact the tool cannot read,
-    and the entry name for a name the run records with no value (F7.7), because a value cannot name itself. The
+    and the entry name for a name the run records with no value, because a value cannot name itself. The
     record site (`TerraformGenerator.printed_value`) and the writer below both read this function, so no site
     states the rule a second time. The refusal is the writer's decision, the way `parse_rows` refuses a row that
     is not the declared shape: the file cannot print one line for one name twice, and a reference cannot name two

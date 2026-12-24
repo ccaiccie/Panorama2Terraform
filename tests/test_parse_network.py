@@ -1,6 +1,6 @@
 """Unit tests for PanoramaParser network parse methods (zones, interfaces, routers, BGP, OSPF).
 
-F7.1, F7.2, F7.5: `parse_bgp`, `parse_ospf`, `parse_ospfv3` and `parse_rip` build one router's levels, so the
+`parse_bgp`, `parse_ospf`, `parse_ospfv3` and `parse_rip` build one router's levels, so the
 protocol entries are captured fields of the router record and the router keeps one mark. An entry the `.tf`
 cannot express is marked for the report, and `entry_coverage.protocol_report_rows` is the one list of them.
 """
@@ -78,10 +78,10 @@ def test_parse_interfaces_other_types(make_parser):
 
 
 def test_parse_ethernet_subinterface_units(make_parser):
-    """F3.3: ethernet subinterface units are individual entries.
+    """Ethernet subinterface units are individual entries.
 
-    F4.4: `parent` is a field only for a kind whose row declares it, so the subinterface object carries it and
-    the physical entry carries no key for it (`docs/COVERAGE_MATRIX.md` §1). F3.3 criterion 3 reads as: every
+    `parent` is a field only for a kind whose row declares it, so the subinterface object carries it and
+    the physical entry carries no key for it (`docs/COVERAGE_MATRIX.md` §1). The interface criterion reads as: every
     entry carries kind, mode and vsys, and `parent` where its row declares it.
     """
     p = _parser(make_parser, "interfaces_ethernet.xml")
@@ -95,15 +95,15 @@ def test_parse_ethernet_subinterface_units(make_parser):
     assert sub["ip_addresses"] == ["192.168.1.10/24"]
     # The physical entry keeps only its own address.
     assert by_name["ethernet1/1"]["ip_addresses"] == ["192.168.1.1/24"]
-    # F3.3 criterion 3, read against the row for each kind.
+    # The interface criterion, read against the row for each kind.
     assert "parent" not in by_name["ethernet1/1"], sorted(by_name["ethernet1/1"])
     assert all(i.get("parent") is not None or i["type"] in ("ethernet", "vlan", "loopback", "tunnel") for i in ifaces)
 
 
 def test_parse_virtual_wire_units(make_parser):
-    """F3.3: the virtual-wire container is parsed as individual entries.
+    """The virtual-wire container is parsed as individual entries.
 
-    F4.4: the parse keeps no `parent` value for a nested-block entry. The type the block prints
+    The parse keeps no `parent` value for a nested-block entry. The type the block prints
     (`panos_ethernet_interface`) declares no `parent` attribute, so `parent` is not a property the entry can
     carry: it is a fact of the parent entry, and the child's name states the parent part. The rule is in
     `docs/COVERAGE_MATRIX.md` §1, so the object carries no key for it and the entry line names no `parent`.
@@ -114,7 +114,7 @@ def test_parse_virtual_wire_units(make_parser):
     vw = by_name["ethernet1/4.1"]
     assert vw["type"] == "ethernet"
     assert vw["mode"] == "virtual-wire"
-    # No key, so no captured field for it (F4.3 rule 3).
+    # No key, so no captured field for it (rule 3).
     assert "parent" not in vw, sorted(vw)
     assert vw["comment"] == "Wire unit on ethernet1/4"
 
@@ -153,7 +153,7 @@ def test_parse_virtual_routers_from_vsys(make_parser):
     by_name = {v["name"]: v for v in vrouters}
 
     dmz = by_name["vr-dmz"]
-    # A router outside a template declares no template (F3.5); the emitter
+    # A router outside a template declares no template; the emitter
     # decides the location, the parser does not guess one.
     assert dmz["template"] == ""
     assert dmz["vsys"] == "vsys1"
@@ -163,7 +163,7 @@ def test_parse_virtual_routers_from_vsys(make_parser):
 
 
 def test_parse_virtual_routers_device_level(make_parser):
-    """A router under devices/entry/<device>/network is parsed (F3.5).
+    """A router under devices/entry/<device>/network is parsed.
 
     A firewall's own config export declares network config at device level,
     which the old template-plus-vsys walk missed.
@@ -179,7 +179,7 @@ def test_parse_virtual_routers_device_level(make_parser):
 
 
 def test_parse_redist_profile_entries_read_the_levels_the_table_states(make_parser):
-    """The two methods the `protocol` row's field names give read the two redist profile lists (F7.10).
+    """The two methods the `protocol` row's field names give read the two redist profile lists.
 
     `_parse_router` calls a parse method for each field the `protocol` row states, so the two entry levels are
     read by `parse_redist_profile` and `parse_redist_profile_ipv6` through `_protocol_entry_level`, which states
@@ -233,7 +233,7 @@ def test_parse_logical_routers(make_parser):
 
 
 def test_parse_bgp_enabled(make_parser):
-    """`parse_bgp` builds the `protocol/bgp` level of one router (F7.1).
+    """`parse_bgp` builds the `protocol/bgp` level of one router.
 
     The router entry is the object the emitter places, so the level is a captured field of that entry
     instead of a record of its own, and the router keeps one mark.
@@ -263,7 +263,7 @@ def test_parse_bgp_enabled(make_parser):
     assert not set(group["type"]["external"]) & entry_coverage.NON_FIELD_KEYS, group["type"]
 
     # The peer the export puts inside the peer-group element is captured on that entry, so the
-    # membership is the parent entry and `peer_group` is not a captured field (F7.1).
+    # membership is the parent entry and `peer_group` is not a captured field.
     assert len(group["peer"]) == 1
     peer = group["peer"][0]
     assert peer["name"] == "10.55.0.2"
@@ -278,13 +278,13 @@ def test_parse_bgp_enabled(make_parser):
     assert redist["name"] == "redist-static"
     assert redist["enable"] is True
     assert redist["address_family_identifier"] == "ipv4-unicast"
-    # F7.11: the fixture states the number fields the row gained, so they read as numbers. A field the export
+    # The fixture states the number fields the row gained, so they read as numbers. A field the export
     # does not state is still empty and prints nothing, which the report peer pins.
     assert redist["metric"] == 10
 
 
 def test_parse_bgp_reads_the_fields_the_table_added(make_parser):
-    """`parse_bgp` reads the eight `protocol/bgp` fields F7.10 added as the row states them.
+    """`parse_bgp` reads the eight `protocol/bgp` fields the row declares.
 
     Five are `bool` values and two are `single` levels, so `_protocol_level` reads them with no field name of its
     own, and `dampening_profile` is the entry level the method states as a path through `_protocol_branch`. The
@@ -330,7 +330,7 @@ def test_parse_bgp_reads_the_fields_the_table_added(make_parser):
 
 
 def test_parse_bgp_keeps_a_peer_no_group_names_for_the_report(make_parser):
-    """A peer at the `bgp` level that no peer group names is marked for the report (F7.1).
+    """A peer at the `bgp` level that no peer group names is marked for the report.
 
     `PROTOCOL_SHAPE` states no provider field for it, so the emitter cannot express it and the manual
     report prints it. `entry_coverage.protocol_report_rows` is the one list these entries come from.
@@ -341,13 +341,13 @@ def test_parse_bgp_keeps_a_peer_no_group_names_for_the_report(make_parser):
     assert [(row["router"], row["level"], row["name"]) for row in rows] == [("default", "peer", "10.55.0.9")], rows
     # The captured object is the same object the parse marked, so the report and the scan read one record.
     assert rows[0]["captured"]["peer_as"] == "65003"
-    # F7.11: this entry states only three of the fields its row declares, so a field the export does not state
-    # reads empty, which is the rule that keeps an empty field out of the file (F4.3 rule 3).
+    # This entry states only three of the fields its row declares, so a field the export does not state
+    # reads empty, which is the rule that keeps an empty field out of the file (rule 3).
     assert rows[0]["captured"]["max_prefixes"] == "", rows[0]["captured"]
 
 
 def test_parse_bgp_reads_the_fields_the_six_rows_added(make_parser):
-    """F7.11: `parse_bgp` reads the fields the `peer_group`, `peer` and `redist_rules` rows gained as the rows
+    """`parse_bgp` reads the fields the `peer_group`, `peer` and `redist_rules` rows gained as the rows
     state them, and reads the three `single` levels inside a peer entry through their own rows.
 
     `parse_bgp` states a path and no field name, so the row is the only owner of these names. A `single` level
@@ -391,14 +391,14 @@ def test_parse_bgp_reads_the_fields_the_six_rows_added(make_parser):
 
 
 def test_parse_bgp_absent(make_parser):
-    """A router with no BGP element has no `bgp` level, so nothing prints for it (F7.1)."""
+    """A router with no BGP element has no `bgp` level, so nothing prints for it."""
     p = _parser(make_parser, "zones.xml")
     for router in p.parse_virtual_routers():
         assert router["protocol"]["bgp"] == {}, router
 
 
 def test_parse_ospf(make_parser):
-    """`parse_ospf` builds the `protocol/ospf` level of one router (F7.1, F7.4).
+    """`parse_ospf` builds the `protocol/ospf` level of one router.
 
     `ospf.xml` puts one interface inside an area and one at the OSPF level, which is the case the
     `.tf` cannot express, and one area of each type so the two body shapes print.
@@ -417,12 +417,12 @@ def test_parse_ospf(make_parser):
     area = ospf["area"][0]
     assert area["name"] == "0.0.0.0"
     # A `one_of` area type is the value itself: the provider key is `stub`, and the export states it. The
-    # fields of the body live inside the chosen element, so the parse reads them there (F7.2).
-    # F7.4: `default_route` is the one choice the provider requires inside the body, so the export states
+    # fields of the body live inside the chosen element, so the parse reads them there.
+    # `default_route` is the one choice the provider requires inside the body, so the export states
     # it by presence and the value read is the child element's tag.
     assert area["type"] == {"stub": {"accept_summary": True, "default_route": {"advertise": {"metric": 10}}}}
     # A range entry prints inside the area, with the choice block the provider requires. The entry that
-    # states neither has no `.tf` shape, so it is not in the printed list (F7.1).
+    # states neither has no `.tf` shape, so it is not in the printed list.
     assert len(area["range"]) == 1, area["range"]
     assert area["range"][0]["name"] == "10.0.0.0/8"
     assert str(area["range"][0]["advertise"]) == "{}"
@@ -433,9 +433,9 @@ def test_parse_ospf(make_parser):
     assert inner["link_type"] == {"broadcast": {}}
     assert inner["metric"] == 10
     assert inner["passive"] is False
-    # F7.4: a neighbor entry holds the entry name, which is the whole shape the provider declares.
+    # A neighbor entry holds the entry name, which is the whole shape the provider declares.
     assert [entry["name"] for entry in inner["neighbor"]] == ["10.0.0.2"]
-    # F7.4: the virtual link is read through the same area rule, and the `ospf` row states no `instance_id`
+    # The virtual link is read through the same area rule, and the `ospf` row states no `instance_id`
     # for it, so the captured dict holds no key for a field the provider does not declare here.
     link = area["virtual_link"][0]
     assert link["name"] == "10.0.0.2"
@@ -443,7 +443,7 @@ def test_parse_ospf(make_parser):
     assert link["transit_area_id"] == "0.0.0.1"
     assert "instance_id" not in link
 
-    # F7.4: the `nssa` body holds the entry level `nssa_ext_range`, and the default-route choice the export
+    # The `nssa` body holds the entry level `nssa_ext_range`, and the default-route choice the export
     # states as `no`. `str()` is the print, which is the empty object a `block` level states.
     nssa = ospf["area"][1]["type"]["nssa"]
     assert str(nssa["default_route"]["no"]) == "{}"
@@ -466,7 +466,7 @@ def test_parse_ospf(make_parser):
 
 
 def test_parse_ospf_reads_the_levels_the_table_states(make_parser):
-    """`parse_ospf` reads the `protocol/ospf` levels outside `area` as their rows state them (F7.9).
+    """`parse_ospf` reads the `protocol/ospf` levels outside `area` as their rows state them.
 
     A `bool` field is the shape the row states, so the read is `yes` or `no` the way `enable` is read, and a
     `single` level is one object read by `_protocol_level` with no field name of its own. `export_rules` is a
@@ -504,7 +504,7 @@ def test_parse_ospf_reads_the_levels_the_table_states(make_parser):
 
 
 def test_parse_ospfv3(make_parser):
-    """`parse_ospfv3` builds the `protocol/ospfv3` level of one router (F7.2, F7.4).
+    """`parse_ospfv3` builds the `protocol/ospfv3` level of one router.
 
     `ospfv3.xml` puts one interface inside an area and one at the level, which is the case the `.tf` cannot
     express. The area subtree is read by the same reader as `parse_ospf`, so the same facts hold.
@@ -517,11 +517,11 @@ def test_parse_ospfv3(make_parser):
 
     assert len(ospfv3["area"]) == 1
     area = ospfv3["area"][0]
-    # F7.4: the second area states a `default-route` element with no child, so it is not in the printed
+    # The second area states a `default-route` element with no child, so it is not in the printed
     # list and the report names it below.
     assert area["name"] == "0.0.0.0"
     # The fields of the chosen body live inside the chosen element, the same rule as the `ospf` level.
-    # F7.4: the value read is the child element's tag `no`, and the key the print states is `disable`.
+    # The value read is the child element's tag `no`, and the key the print states is `disable`.
     nssa = area["type"]["nssa"]
     assert nssa["accept_summary"] is True
     assert str(nssa["default_route"]["no"]) == "{}"
@@ -535,9 +535,9 @@ def test_parse_ospfv3(make_parser):
     # selects, which is `p2p` here.
     assert inner["link_type"] == {"point-to-point": {}}
     assert inner["passive"] is False
-    # F7.4: a neighbor entry holds the entry name, which is the whole shape the provider declares.
+    # A neighbor entry holds the entry name, which is the whole shape the provider declares.
     assert [entry["name"] for entry in inner["neighbor"]] == ["10.0.0.2"]
-    # F7.4: `instance_id` is the one field the provider declares for this level and not for the `ospf` one,
+    # `instance_id` is the one field the provider declares for this level and not for the `ospf` one,
     # so the same reader reads it here.
     link = area["virtual_link"][0]
     assert link["name"] == "10.0.0.2"
@@ -556,7 +556,7 @@ def test_parse_ospfv3(make_parser):
 
 
 def test_parse_ospfv3_reads_the_levels_the_table_states(make_parser):
-    """`parse_ospfv3` reads the four `protocol/ospfv3` levels outside `area` as their rows state them (F7.3).
+    """`parse_ospfv3` reads the four `protocol/ospfv3` levels outside `area` as their rows state them.
 
     A `single` level is one object, so `_protocol_level` reads it with no field name of its own, and
     `export_rules` is a `string_list`, so the method fills it with the entries the export holds. The entry is
@@ -580,7 +580,7 @@ def test_parse_ospfv3_reads_the_levels_the_table_states(make_parser):
     assert p.ledger.mark_for(element) is not None, "an export rule is a marked entry"
     assert rule["name"] == "static-af"
     assert (rule["metric"], rule["new_path_type"], rule["new_tag"]) == (10, "internal", "0"), rule
-    # F7.10: the three `bool` fields the row gained are read through the row, and a field the export states as
+    # The three `bool` fields the row gained are read through the row, and a field the export states as
     # `no` reads as false.
     assert (
         ospfv3["allow_redist_default_route"],
@@ -590,7 +590,7 @@ def test_parse_ospfv3_reads_the_levels_the_table_states(make_parser):
 
 
 def test_parse_rip_reads_the_levels_the_table_states(make_parser):
-    """`parse_rip` reads the `protocol/rip` levels as their rows state them (F7.5).
+    """`parse_rip` reads the `protocol/rip` levels as their rows state them.
 
     A `single` level is one object read by `_protocol_level` with no field name of its own, and the two
     `string_list` levels are filled with the entries the export holds. An interface entry fills the choice it
@@ -636,7 +636,7 @@ def test_parse_rip_reads_the_levels_the_table_states(make_parser):
 
 
 def test_parse_bgp_reads_the_policy_levels_the_table_states(make_parser):
-    """`parse_bgp` reads the `policy` level and its four entry levels as their rows state them (F7.6).
+    """`parse_bgp` reads the `policy` level and its four entry levels as their rows state them.
 
     `policy` is a `single` level, so `_protocol_level` reads it with no field name of its own, and the four
     levels inside it that hold entries are filled through the path the row names. A level inside an entry is
@@ -655,7 +655,7 @@ def test_parse_bgp_reads_the_policy_levels_the_table_states(make_parser):
         True,
     ), address
     # A choice level is the one key the export states, and the value is what the field reader reads for the
-    # alternative: a value alternative is the value, so the read holds no dict for it (F7.6). The key is the
+    # alternative: a value alternative is the value, so the read holds no dict for it. The key is the
     # spelling the export states, so the print applies the row's mapping to it.
     choice = address["aggregate_route_attributes"]
     assert tuple(list(choice[name]) for name in ("as_path", "community", "extended_community")) == (
@@ -704,21 +704,21 @@ def test_parse_bgp_reads_the_policy_levels_the_table_states(make_parser):
 
 
 def test_parse_rip_absent(make_parser):
-    """A router with no RIP element has no `rip` level, so nothing prints for it (F7.5)."""
+    """A router with no RIP element has no `rip` level, so nothing prints for it."""
     p = _parser(make_parser, "zones.xml")
     for router in p.parse_virtual_routers():
         assert router["protocol"]["rip"] == {}, router
 
 
 def test_parse_ospfv3_absent(make_parser):
-    """A router with no OSPFv3 element has no `ospfv3` level, so nothing prints for it (F7.2)."""
+    """A router with no OSPFv3 element has no `ospfv3` level, so nothing prints for it."""
     p = _parser(make_parser, "zones.xml")
     for router in p.parse_virtual_routers():
         assert router["protocol"]["ospfv3"] == {}, router
 
 
 def test_parse_ospf_absent(make_parser):
-    """A router with no OSPF element has no `ospf` level, so nothing prints for it (F7.1)."""
+    """A router with no OSPF element has no `ospf` level, so nothing prints for it."""
     p = _parser(make_parser, "zones.xml")
     for router in p.parse_virtual_routers():
         assert router["protocol"]["ospf"] == {}, router
